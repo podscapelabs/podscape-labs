@@ -1,4 +1,5 @@
 "use client";
+import {shortcutDisplayLabel} from "./shortcut-display";
 import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
@@ -73,7 +74,7 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="device
      aria-description="Press and hold to rearrange or replace. Keyboard: F2."
      {...gesture} onKeyDown={e=>{if(e.key==="F2"){e.preventDefault();setSelected(index);setEditing(true)}}}
      onClick={e=>{gesture.onClick(e);if(!e.defaultPrevented&&!editing){if(item.onClick)item.onClick();else if(item.href)router.push(item.href)}}}>
-     <span className={homeStyles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span className={styles.shortcutLabel}>{item.label}</span>
+     <span className={homeStyles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span className={styles.shortcutLabel} title={item.label}>{shortcutDisplayLabel(item.label)}</span>
     </button>
    })}
   </nav>
