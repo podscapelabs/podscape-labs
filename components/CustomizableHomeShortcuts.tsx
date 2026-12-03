@@ -12,7 +12,7 @@ export function CustomizableHomeShortcuts({isOwner=false}:{isOwner?:boolean}){
   const router=useRouter();
   const {ids,change,reset}=useNavigationPreferences("home",isOwner);
   const canvasEditing=useHomeCanvasEditing();
-  const {editing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change,canvasEditing);
+  const {editing,setEditing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change,canvasEditing);
   const accessibleChoices=availableNavigationChoices(isOwner);
   const choices=ids.map(id=>choiceById.get(id)).filter((x):x is NonNullable<typeof x>=>Boolean(x));
   const current=choices[selected]||choices[0];
@@ -44,7 +44,7 @@ export function CustomizableHomeShortcuts({isOwner=false}:{isOwner?:boolean}){
       </div>
       <button type="button" onClick={()=>{if(confirmWorkspaceReset("home-shortcuts")){reset();setSelected(0)}}}>Reset shortcuts</button>
     </div>}
-    <div className={styles.shortcutHeading}><strong>Shortcuts</strong><button type="button" onClick={()=>window.dispatchEvent(new Event("podscape-edit-home"))}>Customize</button></div>
+    <div className={styles.shortcutHeading}><strong>Shortcuts</strong>{!canvasEditing&&!editing?<button type="button" onClick={()=>setEditing(true)}>Customize</button>:null}</div>
     <nav className={`${styles.shortcuts} ${editing?styles.shortcutEditing:""}`} aria-label="Explore Podscape">
       {choices.map((item,index)=><button type="button" data-shortcut-index={index}
         className={`${styles.shortcut} ${styles[item.tone]} ${editing?styles.jiggling:""} ${editing&&selected===index?styles.shortcutSelected:""}`}
