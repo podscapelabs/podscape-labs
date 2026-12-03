@@ -8,6 +8,7 @@ import styles from "./LedgerLayout.module.css";
 import spotlight from "@/app/ledger/discover.module.css";
 import Link from "next/link";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
+import {PortalShell} from "./PortalShell";
 import {PortalShortcutDock} from "./PortalShortcutDock";
 import {FirstActionEmptyState} from "./FirstActionEmptyState";
 import {SpeciesRequestButton} from "./SpeciesRequestForm";
@@ -176,26 +177,12 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
       </div>;
 
   return <>
-    {heroMode && mode === "catalogue" ? <header className={spotlight.hero} aria-labelledby="ledger-hero-title">
-      {featured?.image ? <img src={featured.image} alt="" className={spotlight.heroPhoto} fetchPriority="high" decoding="async" /> : null}
-      <div className={spotlight.heroShade} aria-hidden="true" />
-      <div className={spotlight.heroInner}>
-        <p className={spotlight.heroEyebrow}>PODSCAPE / SPECIES ARCHIVE</p>
-        <h1 id="ledger-hero-title">Index</h1>
-        <p className={spotlight.heroDescription}>Discover fascinating species, explore their stories, and grow your own collection.</p>
-        <div className={spotlight.heroDiscovery} aria-label="Species search and filters">
-        <div className={spotlight.heroSearch} role="search" aria-label="Search the Index">
+    {heroMode && mode === "catalogue" ? <div className={spotlight.shortcutStrip}><PortalShell title="Index" icon="leaf" description="Discover species, care and your collection." search={<><div className={spotlight.heroSearch} role="search" aria-label="Search the Index">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>
           <input id="ledger-hero-search" type="search" aria-label="Search Index species" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search species, genus, or morph…" autoComplete="off"/>
           {query ? <button type="button" onClick={()=>setQuery("")} aria-label="Clear species search">×</button> : null}
         </div>
-          {catalogueToolbar}
-          <div className={`v2-filter-bar ${styles.filterBar} ${spotlight.heroFilterOptions}`}>{filterOptions}</div>
-        </div>
-      </div>
-    </header> : null}
-    {heroMode && mode==="catalogue"?<div className={spotlight.shortcutStrip} aria-label="Index shortcuts">
-        <PortalShortcutDock portal="leaf-ledger" label="Index shortcuts"
+          </>} shortcuts={<PortalShortcutDock portal="leaf-ledger" label="Index shortcuts"
           defaults={["discover","collection","colonies","guide","request","add-photo"]}
           features={[
            {id:"discover",label:"Discover",icon:"leaf",onClick:()=>{setWishlistOnly(false);setCollectionOnly(false);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}},
@@ -211,8 +198,8 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
             {id:"manager",label:"Manager",icon:"manager",href:signedIn?"/keeper":"/account/login"},
             {id:"collections",label:"Saved Species",icon:"bookmark",...(signedIn?{onClick:()=>{setWishlistOnly(false);setCollectionOnly(true);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
             {id:"progress",label:"My Progress",icon:"achievement",href:signedIn?"/account/progress":"/account/login"}
-          ]}/>
-    </div>:null}
+          ]}/>}/></div> : null}
+    {heroMode&&mode==="catalogue"?<div className={spotlight.shortcutStrip}>{catalogueToolbar}<div className={`v2-filter-bar ${styles.filterBar}`}>{filterOptions}</div></div>:null}
     {heroMode&&mode==="catalogue"&&signedIn?<SpeciesRequestButton launchSignal={requestLaunch} onLaunchConsumed={()=>setRequestLaunch(0)} hideTrigger/>:null}
      {heroMode&&mode==="catalogue"&&signedIn?<div><MemberPhotoGallery launcherOnly compact species={records.map(record=>({id:record.id,name:speciesDisplayName(record),scientific:speciesScientificName(record)}))} launchSignal={photoLaunch}/></div>:null}
     <div className={heroMode && mode === "catalogue" ? spotlight.content : undefined}>
