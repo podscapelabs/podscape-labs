@@ -12,12 +12,12 @@ export const metadata:Metadata={
 };
 
 const upcoming:{icon:PodscapeIconName;label:string;title:string;copy:string}[]=[
-  {icon:"vendor",label:"COMING LATER",title:"Vendor Directory",copy:"A dedicated place to discover independent isopod breeders and hobby businesses."},
   {icon:"creative",label:"COMING LATER",title:"Creative Network",copy:"Meet the artists, makers and photographers creating around our little world."},
   {icon:"community",label:"IN THE WORKS",title:"Trading Post",copy:"A community space for proposing isopod swaps, with clear agreements and keeper-to-keeper communication."}
 ];
 const explore:{icon:PodscapeIconName;title:string;copy:string;href:string;cta:string}[]=[
-  {icon:"leaf",title:"Explore the Leaf Ledger",copy:"Discover species and learn about the animals behind the hobby.",href:"/ledger",cta:"Browse species"},
+  {icon:"vendor",title:"Vendor Directory",copy:"Discover independent breeders and hobby businesses.",href:"/shop/vendors",cta:"Browse vendors"},
+  {icon:"leaf",title:"Explore the Index",copy:"Discover species and learn about the animals behind the hobby.",href:"/ledger",cta:"Browse species"},
   {icon:"book",title:"Learn something new",copy:"Care, setup and husbandry resources for curious keepers.",href:"/field-guide",cta:"Read guides"},
   {icon:"creative",title:"Play together, at your own pace",copy:"Puzzles, quizzes and little challenges in the Fun Zone.",href:"/fun-zone",cta:"Visit Fun Zone"},
   {icon:"note",title:"Follow the studio",copy:"Behind-the-scenes updates and projects taking shape at PodScape Labs.",href:"/from-the-lab",cta:"From the Lab"}
@@ -36,7 +36,7 @@ export default function CommunityPage(){
       
       <header className={styles.hero}>
         <div className={styles.heroText}>
-          <p className={styles.eyebrow}>PODSCAPE / COMMUNITY</p>
+          
           <h1>Better together,<br/><em>little by little.</em></h1>
           <p>A place for keepers, creators and curious minds to find their people, share discoveries and grow the hobby together.</p>
           <Link href="#explore" className={styles.heroCta}>Explore the community <span aria-hidden="true">↓</span></Link>
@@ -53,7 +53,7 @@ export default function CommunityPage(){
         <p>PodScape began with a fascination for tiny creatures. The community is where that curiosity extends beyond our own enclosures—from first-time keepers to breeders, artists and people who just love discovering something new.</p>
       </section>
       <section className={styles.section} id="explore" aria-label="Explore PodScape">
-        <div className={styles.sectionHeading}><WorkspaceSectionHeader title="Find your corner of PodScape" description="Explore the experiences that are available now." meta="Open now"/></div>
+        <div className={styles.sectionHeading}><WorkspaceSectionHeader title="Find your corner of PodScape" description="Explore the experiences that are available now."/></div>
         <div className={styles.exploreGrid}>{explore.map(item=><Link className={styles.exploreCard} href={item.href} key={item.href}>
           <span className={styles.exploreIcon}><PodscapeLineIcon name={item.icon}/></span>
           <strong>{item.title}</strong><p>{item.copy}</p><span className={styles.cardLink}>{item.cta} <span aria-hidden="true">↗</span></span>
@@ -61,7 +61,7 @@ export default function CommunityPage(){
       </section>
       <section className={styles.section} aria-label="PodScape social channels">
         <div className={styles.sectionHeading}><WorkspaceSectionHeader title="Find PodScape beyond the portal" description="Follow along and join the conversation."/></div>
-        <p className={styles.sectionDescription}>Follow along, say hello and join the little world we&apos;re growing together.</p>
+        
         <div className={styles.exploreGrid}>{socials.map(item=><a className={styles.exploreCard} href={item.href} target="_blank" rel="noopener noreferrer" key={item.name}>
           <span className={styles.exploreIcon} aria-hidden="true"><PodscapeLineIcon name="community"/></span>
           <strong>{item.name}</strong><p>{item.copy}</p><span className={styles.cardLink}>Visit {item.name} <span aria-hidden="true">↗</span></span>
