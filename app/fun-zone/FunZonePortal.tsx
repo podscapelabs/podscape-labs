@@ -121,7 +121,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
   if(id==="rankings")return <FunZoneRankingsSpotlight/>;
   if(id==="featured")return <FunZoneCarousel/>;
   if(id==="categories")return <section className={styles.card} aria-label="Game categories">
-   <div className={styles.blockTitle}><div><span className={styles.eyebrow}>GAME LIBRARY</span><h2>Pick a game.</h2></div><span className={styles.subtle}>{ARCADE_GAMES.length} games</span></div>
+   <div className={styles.blockTitle}><div><h2>Pick a game.</h2></div><span className={styles.subtle}>{ARCADE_GAMES.length} games</span></div>
    <details className={styles.learningTrail} aria-label="Suggested beginner learning path"><summary><span>New here? Start with the basics</span><PodscapeLineIcon name="arrow-right"/></summary>
     <div><span className={styles.learningTrailEyebrow}>NEW TO THE HOBBY?</span><strong>Start simple. Learn as you play.</strong><p>These games introduce everyday keeper words before the more scientific challenges.</p></div>
     <div className={styles.learningTrailLinks}>
@@ -133,38 +133,38 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
    </details>
    <div className={styles.categoryGrid}>{ARCADE_CATEGORIES.map(item=><button key={item} type="button" aria-pressed={category===item} onClick={()=>setCategory(item)}>
     <span className={styles.categoryIcon}><PodscapeLineIcon name={item==="Word Games"?"letters":item==="Puzzles & Logic"?"connections":item==="Trivia & Knowledge"?"quiz":item==="Simulations"?"gamepad":"podbound"}/></span>
-    <strong>{item}</strong><small>{categoryCounts[item]} {categoryCounts[item]===1?"game":"games"}</small>
+    <strong>{item}</strong><small>{item==="PodBound"?"Card game project":`${categoryCounts[item]} ${categoryCounts[item]===1?"game":"games"}`}</small>
    </button>)}</div>
    <div className={styles.categoryListing}><div className={styles.categoryHeading}><h3>{category}</h3></div>
-    {ARCADE_GAMES.filter(game=>game.category===category).length?<div className={styles.categoryGames}>{ARCADE_GAMES.filter(game=>game.category===category).map(game=><GameCard key={game.key} game={game} isFavourite={favourites.includes(game.key)} onToggle={toggleFavourite}/>)}</div>:<p className={styles.empty}>More games are coming to this category.</p>}
+    {category==="PodBound"?<div className={styles.inlineLinks}><Link href="/podbound">Explore PodBound →</Link><Link href="/podbound/cards">Card catalogue →</Link></div>:ARCADE_GAMES.filter(game=>game.category===category).length?<div className={styles.categoryGames}>{ARCADE_GAMES.filter(game=>game.category===category).map(game=><GameCard key={game.key} game={game} isFavourite={favourites.includes(game.key)} onToggle={toggleFavourite}/>)}</div>:<p className={styles.empty}>More games are coming to this category.</p>}
    </div>
   </section>;
-  if(id==="favourites")return <section className={styles.card} aria-label="Your favourite games"><div className={styles.blockTitle}><div><span className={styles.eyebrow}>YOUR ARCADE</span><h2>My Games</h2></div><span className={styles.subtle}>{favouriteGames.length} saved</span></div>
+  if(id==="favourites")return <section className={styles.card} aria-label="Your favourite games"><div className={styles.blockTitle}><div><h2>My Games</h2></div><span className={styles.subtle}>{favouriteGames.length} saved</span></div>
     {favouriteGames.length?<div className={styles.favouritesGrid}>{favouriteGames.map(game=><GameCard key={game.key} game={game} compact isFavourite onToggle={toggleFavourite}/>)}</div>:<p className={styles.empty}>Save a game with the heart icon to keep it here. Puzzle progress stays separate.</p>}
    </section>;
-  if(id==="progress")return <section className={styles.card} aria-label="Game progress"><div className={styles.blockTitle}><div><span className={styles.eyebrow}>PLAY & PROGRESS</span><h2>My Play Progress</h2></div><PodscapeLineIcon name="achievement"/></div>
+  if(id==="progress")return <section className={styles.card} aria-label="Game progress"><div className={styles.blockTitle}><div><h2>My Play Progress</h2></div><PodscapeLineIcon name="achievement"/></div>
    <div className={styles.statGrid}><div><strong>{userId?exp.toLocaleString("en-CA"):"—"}</strong><small>Lifetime EXP</small></div><div><strong>{trackingAvailable?done:"—"}</strong><small>Puzzles completed</small></div></div>
    <div className={styles.inlineLinks}><Link href="/account/progress">View My Progress →</Link></div>
   </section>;
   if(id==="exchange")return <PodExchangeWatchlist/>;
   if(id.startsWith("game:")){
    const game=ARCADE_GAMES.find(g=>g.key===id.slice(5));
-   return game?<section className={styles.card} aria-label={game.title}><div className={styles.blockTitle}><div><span className={styles.eyebrow}>PINNED GAME</span><h2>{game.title}</h2></div><PodscapeLineIcon name={game.icon}/></div><p className={styles.pinnedDescription}>{game.description}</p>{userId&&trackingAvailable?<p className={styles.pinnedDescription}>{completedByGame[game.key]||0} recorded completions</p>:null}<div className={styles.inlineLinks}><Link href={game.href}>Play {game.title} →</Link><button type="button" onClick={()=>toggleFavourite(game.key)}><PodscapeLineIcon name="heart"/> {favourites.includes(game.key)?"Saved":"Save game"}</button></div></section>:null;
+   return game?<section className={styles.card} aria-label={game.title}><div className={styles.blockTitle}><div><h2>{game.title}</h2></div><PodscapeLineIcon name={game.icon}/></div><p className={styles.pinnedDescription}>{game.description}</p>{userId&&trackingAvailable?<p className={styles.pinnedDescription}>{completedByGame[game.key]||0} recorded completions</p>:null}<div className={styles.inlineLinks}><Link href={game.href}>Play {game.title} →</Link><button type="button" onClick={()=>toggleFavourite(game.key)}><PodscapeLineIcon name="heart"/> {favourites.includes(game.key)?"Saved":"Save game"}</button></div></section>:null;
   }
   return null;
  };
  return <div className={`${styles.portal} ${editing?homeEditStyles.homeCanvasEditing:""}`} data-workspace-root="fun-zone" onPointerMove={e=>{if(editing)moveDrag(e)}} onPointerUp={()=>{if(editing)stopDrag()}} onPointerCancel={()=>{if(editing)stopDrag()}}>
-  <PortalShell title="Fun Zone" icon="gamepad" description="Games, puzzles and challenges." search={<div role="search" aria-label="Search games"><form className={shellStyles.searchField} onSubmit={e=>{e.preventDefault();document.getElementById("portal-game-results")?.scrollIntoView({block:"nearest"});}}><PodscapeLineIcon name="search"/><input type="search" aria-label="Find a game" placeholder="Find a game…" value={gameQuery} onChange={e=>setGameQuery(e.target.value)}/><button type="submit" aria-label="Show matching games"><PodscapeLineIcon name="arrow-right"/></button></form>{gameQuery.trim()?<div id="portal-game-results" className={shellStyles.results} aria-live="polite">{ARCADE_GAMES.filter(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase())).map(game=><Link key={game.key} href={game.href}>{game.title} →</Link>)}{!ARCADE_GAMES.some(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase()))?<p>No matching games.</p>:null}</div>:null}</div>} shortcuts={<PortalShortcutDock portal="fun-zone" label="Fun Zone shortcuts" scope={scopeKey}
+  <PortalShell title="Fun Zone" icon="gamepad" description="Games, puzzles and challenges." search={<div role="search" aria-label="Search games"><form className={shellStyles.searchField} onSubmit={e=>{e.preventDefault();if(gameQuery.trim())document.getElementById("portal-game-results")?.focus();else if(active.includes("categories"))document.getElementById("arcade-games")?.scrollIntoView({block:"start"});else setShortcutPanel("categories");}}><PodscapeLineIcon name="search"/><input type="search" aria-label="Find a game" placeholder="Find a game…" value={gameQuery} onChange={e=>setGameQuery(e.target.value)}/><button type="submit" aria-label="Show matching games"><PodscapeLineIcon name="arrow-right"/></button></form>{gameQuery.trim()?<div id="portal-game-results" tabIndex={-1} className={shellStyles.results} aria-live="polite">{ARCADE_GAMES.filter(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase())).map(game=><Link key={game.key} href={game.href}>{game.title} →</Link>)}{!ARCADE_GAMES.some(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase()))?<p>No matching games.</p>:null}</div>:null}</div>} shortcuts={<PortalShortcutDock portal="fun-zone" label="Fun Zone shortcuts" scope={scopeKey}
     defaults={["categories","favourites","rankings","exchange","picture","progress"]}
     features={[
      {id:"categories",label:"Categories",icon:"grid",...(active.includes("categories")?{href:"#arcade-games"}:{onClick:()=>setShortcutPanel(value=>value==="categories"?null:"categories")})},
      {id:"favourites",label:"My games",icon:"bookmark",...(active.includes("favourites")?{href:"#arcade-favourites"}:{onClick:()=>setShortcutPanel(value=>value==="favourites"?null:"favourites")})},
-     {id:"rankings",label:"Rankings",icon:"trophy",href:active.includes("rankings")?"#rankings-spotlight":"/fun-zone/leaderboard"},
+     {id:"rankings",label:"Rankings",icon:"trophy",href:"/fun-zone/leaderboard"},
      {id:"exchange",label:"Pod Exchange",icon:"gamepad",href:"/fun-zone/pod-exchange"},
      {id:"picture",label:"Picture puzzles",icon:"grid",href:"/fun-zone/picture-puzzles"},
      {id:"progress",label:"My progress",icon:"achievement",href:"/account/progress"},
      {id:"market-rank",label:"Market rankings",icon:"trophy",href:"/fun-zone/pod-exchange/rankings"},
-     {id:"all-puzzles",label:"Puzzle library",icon:"grid",href:"/fun-zone/picture-puzzles"},
+     {id:"podbound",label:"PodBound",icon:"podbound",href:"/podbound"},{id:"all-puzzles",label:"Puzzle library",icon:"grid",href:"/fun-zone/picture-puzzles"},
      {id:"ledger",label:"Index",icon:"leaf",href:"/ledger"},
      ...ARCADE_GAMES.map(game=>({id:"game:"+game.key,label:game.title,icon:game.icon,href:game.href}))
      ] satisfies PortalShortcut[]}/>}/>

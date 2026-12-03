@@ -66,14 +66,9 @@ export type PreferenceArea="bottom"|"home";
 export function cleanPreference(value:unknown,area:PreferenceArea,isOwner=false):string[]{
   const defaults=area==="bottom"?initialBottom:initialHome;
   const expected=defaults.length;
-  if(!Array.isArray(value)||value.some(id=>typeof id!=="string"||!choiceById.has(id)||(!isOwner&&choiceById.get(id)?.ownerOnly))||new Set(value).size!==value.length)return [...defaults];
-  // Restore a sixth slot without discarding existing five-slot preferences.
-  if(area==="home"&&value.length===5)return [...value,...defaults.filter(id=>!value.includes(id))].slice(0,expected) as string[];
-  if(area==="home"&&value.length!==expected){
-    return [...value.slice(0,expected),...defaults.filter(id=>!value.includes(id))].slice(0,expected);
-  }
-  if(value.length!==expected)return [...defaults];
-  return value as string[];
+  if(!Array.isArray(value))return [...defaults];
+  const valid=value.filter((id):id is string=>typeof id==="string"&&choiceById.has(id)&&(isOwner||!choiceById.get(id)?.ownerOnly));
+  return [...new Set([...valid,...defaults])].slice(0,expected);
 }
 export function readPreference(area:PreferenceArea,isOwner=false):string[]{
   try{return cleanPreference(JSON.parse(localStorage.getItem("podscape-nav-v1-"+area)||"null"),area,isOwner)}

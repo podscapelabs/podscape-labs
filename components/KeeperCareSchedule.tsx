@@ -1,13 +1,15 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import {CARE_SCHEDULE_CHANGED,parseCareReminder,careDaysUntil,type CareReminder} from "@/lib/care-schedule-date";
 import styles from "./KeeperCollectionHub.module.css";
 type Bin={id:string;name:string;species:string;label:string};
-type Reminder={intervalDays:number;lastMisted:string};
+type Reminder=CareReminder;
 export function KeeperCareSchedule({bins,embedded=false}:{bins:Bin[];embedded?:boolean}){
  const [records,setRecords]=useState<Record<string,Reminder>>({});
- useEffect(()=>{const next:Record<string,Reminder>={};for(const bin of bins){try{const value=JSON.parse(localStorage.getItem("podscape-keeper-reminder-"+bin.id)||"null");if(value&&Number.isInteger(value.intervalDays)&&value.intervalDays>0)next[bin.id]={intervalDays:value.intervalDays,lastMisted:value.lastMisted||""};}catch{}}setRecords(next);},[bins]);
- const upcoming=bins.map(bin=>{const record=records[bin.id];let due:Date|null=null;if(record?.lastMisted){due=new Date(record.lastMisted+"T12:00:00");if(Number.isNaN(due.getTime()))due=null;else due.setDate(due.getDate()+record.intervalDays);}return{...bin,due,record};}).sort((a,b)=>(a.due?.getTime()??Infinity)-(b.due?.getTime()??Infinity));
+ useEffect(()=>{const refresh=()=>{const next:Record<string,Reminder>={};for(const bin of bins)try{const value=parseCareReminder(JSON.parse(localStorage.getItem("podscape-keeper-reminder-"+bin.id)||"null"));if(value)next[bin.id]=value;}catch{}setRecords(next);};refresh();window.addEventListener(CARE_SCHEDULE_CHANGED,refresh);window.addEventListener("focus",refresh);window.addEventListener("storage",refresh);const timer=window.setInterval(refresh,60000);return ()=>{window.removeEventListener(CARE_SCHEDULE_CHANGED,refresh);window.removeEventListener("focus",refresh);window.removeEventListener("storage",refresh);window.clearInterval(timer)};},[bins]);
+ const now=new Date();
+ const upcoming=bins.map(bin=>({...bin,record:records[bin.id],days:careDaysUntil(records[bin.id],now)})).sort((a,b)=>(a.days??Infinity)-(b.days??Infinity));
  const [savedMessage,setSavedMessage]=useState("");
  function saveInterval(binId:string,value:number){
   if(!Number.isInteger(value)||value<0||value>365)return;
@@ -23,27 +25,19 @@ export function KeeperCareSchedule({bins,embedded=false}:{bins:Bin[];embedded?:b
     localStorage.setItem(key,JSON.stringify(next));
     setRecords(old=>({...old,[binId]:{intervalDays:value,lastMisted}}));
    }
-   setSavedMessage("Schedule saved on this device.");
+   window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));setSavedMessage("Schedule saved on this device.");
   }catch{setSavedMessage("Could not save this schedule on this device.")}
  }
- const start=new Date();start.setHours(0,0,0,0);
- if(embedded)return <section className={styles.embeddedSchedule} aria-label="Care schedule">
-  <p className={styles.empty}>Set your misting rotation for each bin. Scheduling is optional and saved on this device only; these are planning dates, not care recommendations.</p>
+ return <section className={embedded?styles.embeddedSchedule:styles.hub} aria-label="Care schedule">
+  {!embedded?<div className={styles.top}><div><h2>Care schedule</h2><p>Your misting rotation across all bins.</p></div><Link className={styles.scan} href="/keeper/scan">Quick Care →</Link></div>:null}
+  <p className={styles.empty}>Choose an interval for each bin. Schedules are optional, saved on this device, and are not husbandry recommendations or automatic notifications.</p>
   {savedMessage?<p role="status" className={styles.empty}>{savedMessage}</p>:null}
-  <div className={styles.groups}>{upcoming.length?upcoming.map(bin=>{
-   const days=bin.due?Math.ceil((bin.due.getTime()-start.getTime())/86400000):null;
-   return <div key={bin.id} className={styles.bin}>
-    <span><strong>{bin.species} · {bin.name}</strong><small>{bin.label||"No location"} · {days===null?"Not scheduled":days<0?"Past scheduled date":days===0?"Due today":"In "+days+" days"}</small></span>
+  <div className={styles.groups}>{upcoming.length?upcoming.map(bin=><div key={bin.id} className={styles.bin}>
+    <Link href={"/keeper/"+bin.id}><strong>{bin.species} · {bin.name}</strong><small>{bin.label||"No location"} · {!bin.record?"Not set":bin.days===null?"Awaiting first misting":bin.days<0?Math.abs(bin.days)+"d overdue":bin.days===0?"Due today":"In "+bin.days+" days"}</small></Link>
     <label className={styles.condition}>Interval <select aria-label={"Misting interval for "+bin.species+" "+bin.name} value={bin.record?.intervalDays||0} onChange={event=>saveInterval(bin.id,Number(event.target.value))}>
-     <option value={0}>Not set</option>
-     {[...new Set([1,2,3,4,5,7,10,14,21,30,45,60,90,...(bin.record?.intervalDays?[bin.record.intervalDays]:[])])].sort((a,b)=>a-b).map(n=><option value={n} key={n}>Every {n}d</option>)}
+      <option value={0}>Not set</option>{[...new Set([1,2,3,4,5,7,10,14,21,30,45,60,90,...(bin.record?.intervalDays?[bin.record.intervalDays]:[])])].sort((a,b)=>a-b).map(n=><option value={n} key={n}>Every {n}d</option>)}
     </select></label>
-   </div>
-  }):<p className={styles.empty}>No bins yet. Use Add Bin in your shortcuts to create one.</p>}</div>
-  <p className={styles.empty}>Dates advance when you record misting with Quick Care. For advanced per-bin options, open its details.</p>
+   </div>):<p className={styles.empty}>No bins yet. <Link href="/keeper/new">Add a bin →</Link></p>}</div>
+  <p className={styles.empty}>Dates advance when you record misting. Open a bin for detailed settings and care history.</p>
  </section>;
- return <section className={styles.hub}><div className={styles.top}><div><p className={styles.eyebrow}>KEEPER / YOUR ROUTINE</p><h2>Care schedule</h2><p>A glance at your misting rotation across all bins.</p></div><Link className={styles.scan} href="/keeper/scan">▣ Quick Care</Link></div>
- <p className={styles.empty}>Care intervals are saved on this device only. These are planning dates, not husbandry recommendations or automatic notifications.</p>
- <div className={styles.groups}>{upcoming.length?upcoming.map(bin=>{const days=bin.due?Math.ceil((bin.due.getTime()-start.getTime())/86400000):null;return <Link key={bin.id} className={styles.bin} href={"/keeper/"+bin.id}><span><strong>{bin.species} · {bin.name}</strong><small>{bin.label||"No bin label"}{bin.record?" · Every "+bin.record.intervalDays+" days":""}</small></span><span className={styles.condition}>{days===null?"Not configured":days<0?"Past scheduled date":days===0?"Scheduled today":"In "+days+" days"}</span><span aria-hidden="true">↗</span></Link>}):<p className={styles.empty}>No bins yet. Add your first enclosure from My Collection.</p>}</div>
- <p className={styles.empty}>Misting is logged separately in your care history. Date estimates here update when you save the bin schedule.</p></section>;
 }

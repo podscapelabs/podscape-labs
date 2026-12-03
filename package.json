@@ -28,7 +28,8 @@
     "test:ranking-modal-refinement": "node scripts/verify-ranking-modal-refinement.mjs",
     "test:pod-access": "node scripts/verify-pod-access.mjs",
     "test:onboarding-personalization": "node scripts/verify-onboarding-personalization.mjs",
-    "test:fun-zone-learning": "node scripts/verify-fun-zone-learning.mjs"
+    "test:fun-zone-learning": "node scripts/verify-fun-zone-learning.mjs",
+    "test:portal-refinement": "node scripts/verify-portal-refinement.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

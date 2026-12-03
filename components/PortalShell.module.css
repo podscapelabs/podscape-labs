@@ -42,3 +42,6 @@
  .shell .shortcuts :global(button[data-shortcut-index])>span:first-child{width:29px;height:29px}
 }
 .shell .search :global([data-portal-search-field]) button svg,.shell .search .searchField button svg{width:20px;height:20px}
+
+/* Search result targets, keyboard focus and in-page destinations share a comfortable offset. */
+.shell .results:focus-visible{outline:2px solid var(--theme-focus,var(--ps-focus));outline-offset:2px}.shell .results a{min-height:44px;display:flex;align-items:center}.shell .search :global(button[type="submit"]):focus-visible{outline:2px solid var(--theme-focus,var(--ps-focus));outline-offset:2px}

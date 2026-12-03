@@ -5,20 +5,22 @@ import shellStyles from "./PortalShell.module.css";
 import {useState} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
-import {ownerDesks} from "@/data/owner-desks";
+import {ownerDesks,ownerOperations} from "@/data/owner-desks";
 import styles from "@/app/account/owner-tools/page.module.css";
 
-type Group="all"|"content"|"community"|"commerce"|"games";
+type Group="all"|"content"|"community"|"commerce"|"games"|"operations";
 const groups=[
  {id:"all" as Group,label:"All desks"},
  {id:"content" as Group,label:"Content"},
  {id:"community" as Group,label:"Community"},
  {id:"commerce" as Group,label:"Commerce"},
  {id:"games" as Group,label:"Games"},
+ {id:"operations" as Group,label:"Operations"},
 ];
 const groupByHref:Record<string,Exclude<Group,"all">>={
  "/account/owner-tools/species-requests":"community",
  "/admin/feedback":"community",
+ "/admin/photo-contributions":"community",
  "/admin/spotlight":"content",
  "/admin/updates":"content",
  "/admin/species":"content",
@@ -33,13 +35,14 @@ export function OwnerDeskDirectory({shortcuts,actions}:{shortcuts?:ReactNode;act
  const [query,setQuery]=useState("");
  const [group,setGroup]=useState<Group>("all");
  const term=query.trim().toLowerCase();
- const desks=ownerDesks.filter(d=>
-  (group==="all"||groupByHref[d.href]===group)&&
+ const directory=[...ownerDesks,...ownerOperations.filter(item=>item.href!=="/keeper").map(item=>({...item,label:"Operations"}))];
+ const desks=directory.filter(d=>
+  (group==="all"||(groupByHref[d.href]||"operations")===group)&&
   (!term||[d.title,d.label,d.description].join(" ").toLowerCase().includes(term))
  );
  const search=<form className={shellStyles.searchField} role="search" aria-label="Search studio desks" onSubmit={e=>{e.preventDefault();document.getElementById("owner-desks")?.scrollIntoView({block:"start"});}}><PodscapeLineIcon name="search"/><input id="owner-desk-search" type="search" aria-label="Find a desk" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim())setGroup("all");}} placeholder="Find a desk…" autoComplete="off"/><button type="submit" aria-label="Show matching desks"><PodscapeLineIcon name="arrow-right"/></button></form>;
  return <>{shortcuts?<PortalShell title="Owner Studio" icon="grid" description="Manage content, feedback and operations." search={search} shortcuts={shortcuts} actions={actions}/>:null}<section id="owner-desks" className={styles.directory} aria-labelledby="owner-directory-title">
-  <div className={styles.sectionHeading}><div><h2 id="owner-directory-title">Studio desks</h2></div><span className={styles.sectionHint}>{desks.length} of {ownerDesks.length}</span></div>
+  <div className={styles.sectionHeading}><div><h2 id="owner-directory-title">Studio desks</h2></div><span role="status" aria-live="polite" className={styles.sectionHint}>{desks.length} of {directory.length}</span></div>
   <div className={styles.directoryTools}>
    {!shortcuts?search:null}
    <div className={styles.filters} role="group" aria-label="Filter desks by workstream">

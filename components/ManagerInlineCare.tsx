@@ -1,4 +1,5 @@
 "use client";
+import {CARE_SCHEDULE_CHANGED} from "@/lib/care-schedule-date";
 import {useState,useTransition} from "react";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
@@ -15,13 +16,13 @@ function synchronizeReminder(binId:string):string|null|undefined{
   if(!Number.isInteger(parsed?.intervalDays))return undefined;
   const now=new Date();
   const localDay=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
-  localStorage.setItem(key,JSON.stringify({...parsed,lastMisted:localDay,updatedAt:now.toISOString()}));
+  localStorage.setItem(key,JSON.stringify({...parsed,lastMisted:localDay,updatedAt:now.toISOString()}));window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));
   return old;
  }catch{return undefined}
 }
 function restoreReminder(binId:string,old:string|null|undefined){
  if(old===undefined)return;
- try{const key="podscape-keeper-reminder-"+binId;if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old)}catch{}
+ try{const key="podscape-keeper-reminder-"+binId;if(old===null)localStorage.removeItem(key);else localStorage.setItem(key,old);window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));}catch{}
 }
 const actions=[
  {label:"Misted",kind:"maintenance",icon:"droplet"},
