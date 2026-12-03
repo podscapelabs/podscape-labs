@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { PlatformShell } from "@/components/PlatformShell";
+import {PortalShell} from "@/components/PortalShell";
 import {PortalShortcutDock} from "@/components/PortalShortcutDock";
 import { PodscapeLineIcon } from "@/components/PodscapeLineIcon";
 import { getSpeciesRecords } from "@/lib/species-store";
@@ -32,32 +33,28 @@ export default async function PodBoundHome() {
 
   return <PlatformShell><div className={styles.site}>
     <main className={styles.main}>
-      <section className={styles.hero} aria-labelledby="game-title">
-        <div className={styles.heroArt} aria-hidden="true"><span className={styles.cardBack}><PodscapeLineIcon name="podbound" /></span><span className={styles.cardFront}><PodscapeLineIcon name="leaf" /></span></div>
-        <div className={styles.heroCopy}>
-          <p className={styles.kicker}>SMALL CREATURES. BIG DECISIONS.</p>
-          <h1 id="game-title">PodBound</h1>
-          <p>Welcome to PodBound. Build your colony, navigate changing environments, and discover a strategy card game inspired by the incredible lives of isopods.</p>
-          <a className={styles.heroButton} href="#the-game">Discover the game <span aria-hidden="true">→</span></a>
-        </div>
-      </section>
-
-      <section className={styles.section} aria-labelledby="explore-title">
-        <div className={styles.heading}><h2 id="explore-title">Explore PodBound</h2><span>One little world. Plenty to discover.</span></div>
-        <PortalShortcutDock portal="podbound" label="PodBound shortcuts" defaults={["game","cards","shop","ledger","arcade","fullshop"]} features={[
+      <PortalShell title="PodBound" icon="podbound" description="Strategy, species and original card artwork." search={<form data-portal-search-field action="/podbound/cards" method="get" role="search" aria-label="Search PodBound cards"><PodscapeLineIcon name="search"/><input type="search" name="q" aria-label="Search PodBound cards" placeholder="Search cards…" maxLength={100}/><button type="submit" aria-label="Search cards"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={<PortalShortcutDock portal="podbound" label="PodBound shortcuts" defaults={["game","cards","shop","ledger","arcade","fullshop"]} features={[
           {id:"game",label:"The Game",icon:"podbound",href:"#the-game"},
           {id:"cards",label:"Card Gallery",icon:"book",href:"/podbound/cards"},
           {id:"shop",label:"PodBound Shop",icon:"shop",href:"#shop-title"},
           {id:"ledger",label:"Real Species",icon:"leaf",href:"#ledger-title"},
           {id:"arcade",label:"Fun Zone",icon:"gamepad",href:"/fun-zone"},
           {id:"fullshop",label:"Explore Shop",icon:"shop",href:"/shop"},
-          {id:"species",label:"Leaf Ledger",icon:"leaf",href:"/ledger"},
+          {id:"species",label:"Index",icon:"leaf",href:"/ledger"},
           {id:"puzzles",label:"Picture puzzles",icon:"grid",href:"/fun-zone/picture-puzzles"},
           {id:"progress",label:"My Progress",icon:"achievement",href:"/account/progress"},
           {id:"guides",label:"Care Guides",icon:"book",href:"/field-guide"}
-        ]}/>
-
+        ]}/>}/>
+      <section className={styles.hero} aria-labelledby="game-title">
+        <div className={styles.heroArt} aria-hidden="true"><span className={styles.cardBack}><PodscapeLineIcon name="podbound" /></span><span className={styles.cardFront}><PodscapeLineIcon name="leaf" /></span></div>
+        <div className={styles.heroCopy}>
+          
+          <h2 id="game-title">Small creatures. Big decisions.</h2>
+          <p>Welcome to PodBound. Build your colony, navigate changing environments, and discover a strategy card game inspired by the incredible lives of isopods.</p>
+          <a className={styles.heroButton} href="#the-game">Discover the game <span aria-hidden="true">→</span></a>
+        </div>
       </section>
+
 
       <section id="the-game" className={styles.story} aria-labelledby="story-title">
         <p className={styles.smallLabel}>MEET THE GAME</p>
@@ -77,7 +74,7 @@ export default async function PodBoundHome() {
       </section>
 
       <section className={styles.section} aria-labelledby="ledger-title">
-        <div className={styles.heading}><h2 id="ledger-title">From the Leaf Ledger</h2><Link href="/ledger">Explore the Ledger →</Link></div>
+        <div className={styles.heading}><h2 id="ledger-title">From the Index</h2><Link href="/ledger">Explore the Index →</Link></div>
         <div className={styles.ledgerCard}>
           <div className={styles.speciesImage}>{featuredSpecies?.image ? <Image src={featuredSpecies.image} alt={featuredSpecies.imageAlt || speciesDisplayName(featuredSpecies)} fill sizes="(max-width: 700px) 35vw, 350px" style={{objectFit:"cover"}}/> : <PodscapeLineIcon name="leaf" />}</div>
           <div className={styles.ledgerCopy}><small>REAL SPECIES. REAL INSPIRATION.</small><h3>{featuredSpecies ? speciesDisplayName(featuredSpecies) : "Meet the creatures behind the cards"}</h3><p>Every PodBound species has a real story. Discover the animals, habitats and natural history that inspire the game.</p><Link href={featuredSpecies ? `/ledger/${featuredSpecies.slug}` : "/ledger"}>Meet the real species →</Link></div>
