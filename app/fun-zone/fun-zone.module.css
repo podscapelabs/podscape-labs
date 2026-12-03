@@ -91,3 +91,6 @@
 .balance span{display:flex;align-items:center;gap:7px}
 .balance span svg{width:17px;height:17px;flex:none}
 @media(max-width:680px){.balance span svg{width:14px;height:14px}}
+
+/* Keep gameplay artwork expressive while aligning the surrounding UI. */
+.hero h1,.heading h1{font-size:var(--ps-workspace-title);line-height:1.12;letter-spacing:-.025em}.sectionHeading h2{font-size:var(--ps-workspace-section)}.puzzleCard,.carousel,.milestone{border-radius:var(--ps-widget-radius)}.puzzleDetails{padding:var(--ps-space-md)}.puzzleDetails h3{font-size:1rem}.library{margin-top:var(--ps-space-lg)}.categories button{min-height:44px;border-radius:var(--ps-action-radius)}
