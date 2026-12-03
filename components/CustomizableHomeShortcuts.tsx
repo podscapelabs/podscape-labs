@@ -1,7 +1,7 @@
 "use client";
 import {useRouter} from "next/navigation";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
-import {choiceById,availableNavigationChoices,navigationGroups,moveNavigationSlot,swapNavigationSlot} from "./navigation-customization";
+import {choiceById,isPortalChoice,availableNavigationChoices,navigationGroups,moveNavigationSlot,swapNavigationSlot} from "./navigation-customization";
 import {useNavigationPreferences} from "./useNavigationPreferences";
 import {useShortcutEditor} from "./useShortcutEditor";
 import {confirmWorkspaceReset} from "./workspace-edit-standards";
@@ -44,10 +44,11 @@ export function CustomizableHomeShortcuts({isOwner=false}:{isOwner?:boolean}){
       </div>
       <button type="button" onClick={()=>{if(confirmWorkspaceReset("home-shortcuts")){reset();setSelected(0)}}}>Reset shortcuts</button>
     </div>}
+    <div className={styles.shortcutHeading}><strong>Shortcuts</strong><button type="button" onClick={()=>window.dispatchEvent(new Event("podscape-edit-home"))}>Customize</button></div>
     <nav className={`${styles.shortcuts} ${editing?styles.shortcutEditing:""}`} aria-label="Explore Podscape">
       {choices.map((item,index)=><button type="button" data-shortcut-index={index}
         className={`${styles.shortcut} ${styles[item.tone]} ${editing?styles.jiggling:""} ${editing&&selected===index?styles.shortcutSelected:""}`}
-        aria-label={editing?`Choose or drag ${item.label}`:item.label}
+        aria-label={editing?`Choose or drag ${item.label}`:`${item.label}${isPortalChoice(item.id)?" portal":" shortcut"}`}
         key={item.id} style={editing?{animationDelay:`${index*-75}ms`}:undefined} {...handlers(index)} onClick={event=>{handlers(index).onClick(event);if(!event.defaultPrevented)router.push(item.href)}}>
         <span className={styles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span>{item.label}</span>
       </button>)}
