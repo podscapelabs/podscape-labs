@@ -12,6 +12,7 @@ export type LedgerExplorerSnapshot={
  sort:"catalogue"|"common"|"scientific"|"recent";
  filtersOpen:boolean;
  collectionOnly?:boolean;
+ wishlistOnly?:boolean;
  scrollY:number;
 };
 export type LedgerBrowseOrder={
