@@ -15,7 +15,7 @@ const aliases:Record<string,string>={
  "Market rankings":"Markets","Puzzle library":"Library","Platform Analytics":"Analytics","Feedback Desk":"Feedback",
  "Puzzle Desk":"Puzzles","Early Access":"Access","Photo Contributions":"Photos","Species Requests":"Requests",
  "Spotlight Desk":"Spotlight","Updates Desk":"Updates","Vendor Desk":"Vendors","PodBound Card Desk":"PodBound",
- "Owner Security":"Security","Leaf Ledger":"Index"
+ "Owner Security":"Security","Leaf Ledger":"Index", "Species Collection":"Species", "Arcade Rankings":"Rankings","Market Rankings":"Markets","Care History":"History","Import bins":"Import","Community":"Community","Collection":"Collection","Categories":"Categories"
 };
 export function shortcutDisplayLabel(full:string):string{
  if(aliases[full])return aliases[full];
