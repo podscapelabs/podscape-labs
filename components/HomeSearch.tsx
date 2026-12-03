@@ -42,12 +42,12 @@ export function HomeSearch(){
  },[focused]);
 
  return <div className={styles.root} ref={root}>
-  <form className={styles.form} action="/search" onSubmit={event=>{
+  <form data-portal-search-field className={styles.form} action="/search" onSubmit={event=>{
    event.preventDefault();
    if(submitted){setFocused(false);router.push("/search?q="+encodeURIComponent(submitted))}
   }} role="search" aria-label="Search PodScape">
    <span className={styles.icon}><PodscapeLineIcon name="search"/></span>
-   <input type="search" name="q" aria-label="Search PodScape" placeholder="Search species, products, guides…" autoComplete="off" value={query} onChange={event=>setQuery(event.target.value)} onFocus={()=>setFocused(true)}/>
+   <input type="search" name="q" aria-label="Search PodScape" placeholder="Search PodScape…" autoComplete="off" value={query} onChange={event=>setQuery(event.target.value)} onFocus={()=>setFocused(true)}/>
    <button type="submit" className={styles.go} aria-label="Show search results"><span aria-hidden="true">→</span></button>
   </form>
   {focused&&submitted.length>0?<div className={styles.suggestions} aria-live="polite">
