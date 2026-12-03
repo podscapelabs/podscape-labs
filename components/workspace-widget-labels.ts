@@ -4,6 +4,7 @@
  * Use these labels in widget libraries, dashboard headings, and edit controls.
  */
 export const homeWidgetNames={
+ collectionSummary:"My Collection Overview",
  recent:"Recently Updated",
  colony:"My Colony",
  games:"Play a Little",
