@@ -3,7 +3,7 @@
 import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
-import {availableNavigationChoices,navigationGroups,type NavChoice} from "@/components/navigation-customization";
+import {availableNavigationChoices,navigationGroups,isPortalChoice,type NavChoice} from "@/components/navigation-customization";
 import styles from "@/components/MarketingHome.module.css";
 import pins from "./menu-pins.module.css";
 
@@ -51,8 +51,9 @@ export function MenuPinnedDirectory({isOwner=false}:{isOwner?:boolean}){
    <div className={pins.groupHeading}><h2>Pinned to top</h2><span>{pinned.length} / 12</span></div>
    <nav className={pins.list} aria-label="Your pinned destinations">{pinned.map(item=><MenuItem key={item.id} item={item} pinned onToggle={()=>toggle(item.id)} pinLimitReached={pinLimitReached}/>)}</nav>
   </section>:null}
+  {visibleChoices.some(item=>isPortalChoice(item.id)&&!pinnedIds.has(item.id))?<section className={styles.menuGroup} aria-label="Portals"><h2>Portals</h2><nav className={pins.list} aria-label="Dedicated portal entrances">{visibleChoices.filter(item=>isPortalChoice(item.id)&&!pinnedIds.has(item.id)).map(item=><MenuItem key={item.id} item={item} pinned={false} onToggle={()=>toggle(item.id)} pinLimitReached={pinLimitReached}/>)}</nav></section>:null}
   {navigationGroups.map(group=>{
-   const choices=visibleChoices.filter(item=>item.group===group&&item.id!=="menu"&&!pinnedIds.has(item.id));
+   const choices=visibleChoices.filter(item=>item.group===group&&item.id!=="menu"&&!isPortalChoice(item.id)&&!pinnedIds.has(item.id));
    if(!choices.length)return null;
    return <section key={group} className={styles.menuGroup} aria-label={group}>
     <h2>{group}</h2>
