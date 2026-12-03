@@ -18,7 +18,7 @@ export const managerWidgetNames={
  hero:"Manager Overview",
  stats:"Colony Totals",
  care:"Care Schedule",
- tools:"Quick Tools",
+ tools:"Shortcuts",
  activity:"Recent Care",
  enclosures:"Your Bins",
  insights:"Colony Insights",
