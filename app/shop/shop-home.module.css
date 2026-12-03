@@ -105,3 +105,5 @@
 
 /* Portal refinement: keep the catalogue closer to the top. */
 .hero{min-height:0;padding:var(--ps-space-xl);border-radius:var(--ps-widget-radius)}.hero h1{font-size:var(--ps-workspace-title);letter-spacing:-.025em;line-height:1.12}.hero .previewTag{margin-top:10px}.heroCopy>p:not(.eyebrow){margin-top:8px;font-size:var(--ps-workspace-copy)}.section{margin-top:var(--ps-space-xl)}.product,.category,.feature,.community,.empty{border-radius:var(--ps-widget-radius)}.category{min-height:80px;gap:6px;padding:12px}.empty,.community{padding:var(--ps-space-lg)}.search{border-radius:var(--ps-action-radius);padding:9px 12px}.productBody{gap:4px;padding:var(--ps-space-md)}@media(max-width:720px){.hero{padding:var(--ps-space-lg)}.section{margin-top:var(--ps-space-lg)}}
+
+.previewNotice{font-size:.72rem;color:var(--ps-text-secondary);margin:0 0 12px;line-height:1.35}
