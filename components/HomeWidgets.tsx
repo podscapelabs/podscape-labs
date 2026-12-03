@@ -16,6 +16,7 @@ import {FirstActionEmptyState} from "./FirstActionEmptyState";
 import {RecentCategoryCards,type RecentGroup} from "./RecentCategoryCards";
 import {homeWidgetNames} from "./workspace-widget-labels";
 import {PortalShell} from "./PortalShell";
+import {HomeCareSummary} from "./HomeCareSummary";
 import {HomeMarketNews} from "./HomeMarketNews";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
 import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose} from "./workspace-widget-policy";
@@ -39,7 +40,7 @@ const definitions:Record<WidgetId,WidgetDef>={
   guides:{name:homeWidgetNames.guides,description:"Jump into a recent care guide.",icon:"book",group:"Discovery",preview:"Continue discovering husbandry",size:"compact"},
   colony:{name:homeWidgetNames.colony,description:"Quick access to your most recently updated enclosure.",icon:"jar",group:"My Keeper Tools",preview:"Colony · Species · Recorded count",size:"compact"},
   progress:{name:homeWidgetNames.progress,description:"View your level and earned EXP at a glance.",icon:"achievement",group:"My Keeper Tools",preview:"Keeper level · Earned EXP",size:"compact"},
-  schedule:{name:homeWidgetNames.schedule,description:"One-tap access to the existing Manager care schedule.",icon:"calendar",group:"My Keeper Tools",preview:"Open your care schedule",size:"compact"},
+  schedule:{name:homeWidgetNames.schedule,description:"See due, overdue and configured misting schedules.",icon:"calendar",group:"My Keeper Tools",preview:"Due today · Overdue · Scheduled",size:"wide"},
   marketNews:{name:"Market News",description:"Latest fictional headlines from The Pod Exchange, with a direct link to trade.",icon:"news",group:"Play & Community",preview:"The Leaf Street Journal · Latest headlines",size:"compact"},
   games:{name:homeWidgetNames.games,description:"Get straight into your Fun Zone activities.",icon:"gamepad",group:"Play & Community",preview:"Puzzles · Quizzes · Word games",size:"compact"},
   community:{name:homeWidgetNames.community,description:"Find your way back to the keeper community.",icon:"community",group:"Play & Community",preview:"Keepers · Creators · Updates",size:"compact"},
@@ -66,7 +67,7 @@ function readLayout():Layout{
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
 
-export function HomeWidgets({recentGroups,colony,progress,collectionSummary,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
+export function HomeWidgets({recentGroups,colony,progress,collectionSummary,careBinIds,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
   const [layout,setLayout]=useState<Layout>({order:defaultOrder,visible:defaultVisible});
   const [editing,setEditing]=useState(false);
   const [libraryView,setLibraryView]=useState<WidgetLibraryView>("available");
@@ -155,14 +156,14 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,pinO
                 {available.filter(id=>widgetGroup("home",id)===group&&widgetMatchesView(layout.visible.includes(id),libraryView)).map(id=>{
                   const widget=definitions[id],added=layout.visible.includes(id);
                   return <article key={id} className={styles.widgetGalleryCard}>
-                    <div className={styles.widgetPreview} aria-hidden="true">
+                    <div className={styles.widgetPreview}>
                       <span><PodscapeLineIcon name={widget.icon}/></span>
                       <div><strong>{widget.name}</strong><small>{widget.preview}</small></div>
                       <i>{widget.size==="wide"?"Featured / wide":"Compact"}</i>
                     </div>
                     <div className={styles.widgetGalleryCopy}>
                       <strong>{widget.name}</strong><p>{widgetPurpose("home",id)}</p>
-                      <button type="button" className={added?styles.widgetRemove:styles.widgetAdd} onClick={()=>added?remove(id):add(id)} aria-label={added?`Remove ${widget.name} from Home`:`Add ${widget.name} to Home`}>{added?"✓ Added · Remove":"+ Add to Home"}</button>
+                      <button type="button" className={added?styles.widgetRemove:styles.widgetAdd} onClick={()=>added?remove(id):add(id)} aria-label={added?`Remove ${widget.name} from Home`:`Add ${widget.name} to Home`}>{added?"Remove":"+ Add"}</button>
                     </div>
                   </article>;
                 })}
@@ -200,7 +201,7 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,pinO
       if(id==="marketNews")return <HomeMarketNews/>;
       if(id==="games")return compact(id,"creative",definitions.games.name.toUpperCase(),"Fun Zone","Word games, puzzles and quizzes.","/fun-zone","Play now");
       if(id==="progress")return compact(id,"achievement",definitions.progress.name.toUpperCase(),progress?`Level ${progress.level} Keeper`:"Your keeper journey",progress?`${progress.exp.toLocaleString("en-CA")} EXP earned so far.`:"Sign in to start tracking milestones.",progress?"/account/progress":"/account","View progress");
-      if(id==="schedule")return compact(id,"calendar",definitions.schedule.name.toUpperCase(),"Upcoming care","View and organize your care activities.","/keeper/schedule","View schedule");
+      if(id==="schedule")return <HomeCareSummary binIds={careBinIds??null} userId={userId}/>;
       if(id==="guides")return compact(id,"book",definitions.guides.name.toUpperCase(),guide?.title||"Explore field guides",guide?.description||"Care, husbandry and habitat resources.",guide?.href||"/field-guide",guide?"Read guide":"Browse guides");
       return compact(id,"community",definitions.community.name.toUpperCase(),"Keeper community","Discover keepers, creators and updates.","/community","Explore community");
     })()}
