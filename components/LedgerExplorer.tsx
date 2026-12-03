@@ -180,7 +180,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   return <>
     {heroMode && mode === "catalogue" ? <div className={spotlight.shortcutStrip}><PortalShell title="Index" icon="leaf" description="Discover species, care and your collection." search={<><div className={shellStyles.searchField} role="search" aria-label="Search the Index">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>
-          <input id="ledger-hero-search" type="search" aria-label="Search Index species" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search species, genus, or morph…" autoComplete="off"/>
+          <input id="ledger-hero-search" type="search" aria-label="Search Index species" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search species…" autoComplete="off"/>
           {query ? <button type="button" onClick={()=>setQuery("")} aria-label="Clear species search">×</button> : null}
         </div>
           </>} shortcuts={<PortalShortcutDock portal="leaf-ledger" label="Index shortcuts"
