@@ -23,10 +23,10 @@ export const starterChoices:StarterChoice[] = [
  visible:["recent","guides","pins"],homeShortcuts:["ledger","guides","search","shop","community","podbound"],bottomShortcuts:["home","ledger","search","guides","menu"],
  preview:[{label:homeWidgetNames.recent,icon:"news"},{label:homeWidgetNames.guides,icon:"book"},{label:homeWidgetNames.pins,icon:"bookmark"}]},
  {id:"keeper",title:"Keeper",description:"Put your colonies, care schedule and progress up front.",icon:"jar",
- visible:["collectionSummary","colony","schedule","progress","recent"],homeShortcuts:["manager","collection","scan","qr","ledger","guides"],bottomShortcuts:["home","manager","scan","collection","menu"],
+ visible:["collectionSummary","colony","schedule","progress","recent"],homeShortcuts:["manager","quick-care","multi-care","collection","scan","schedule"],bottomShortcuts:["home","manager","scan","collection","menu"],
  preview:[{label:homeWidgetNames.colony,icon:"jar"},{label:homeWidgetNames.schedule,icon:"calendar"},{label:homeWidgetNames.progress,icon:"achievement"}]},
  {id:"collector",title:"Collector",description:"Keep favourite species and your own colonies close.",icon:"bookmark",
- visible:["collectionSummary","pins","colony","recent"],homeShortcuts:["ledger","collection","manager","shop","search","guides"],bottomShortcuts:["home","ledger","collection","shop","menu"],
+ visible:["collectionSummary","pins","colony","recent"],homeShortcuts:["ledger","index-collection","wishlist","manager","shop","guides"],bottomShortcuts:["home","ledger","index-collection","shop","menu"],
  preview:[{label:homeWidgetNames.pins,icon:"bookmark"},{label:homeWidgetNames.colony,icon:"jar"},{label:homeWidgetNames.recent,icon:"news"}]},
  {id:"play",title:"Puzzle Lover",description:"Lead with Fun Zone games and achievement progress.",icon:"gamepad",
  visible:["games","progress","recent"],homeShortcuts:["fun-zone","progress","podbound","ledger","community","guides"],bottomShortcuts:["home","fun-zone","progress","podbound","menu"],
@@ -63,7 +63,7 @@ export function applyStarterPreferences(options:StarterPreferenceOptions):boolea
   const known=new Set<string>(homeWidgetOrder);
   const current=Array.isArray(saved?.order)?saved.order.filter((id):id is string=>typeof id==="string"&&known.has(id)):[];
   // A chosen starter is a deliberate reorder of the optional widgets; core
-  // greeting/hero/shortcuts/spotlight stay in their established positions.
+  // greeting and shortcuts stay in the fixed portal header.
   const core=["greeting","shortcuts"];
   if(options.widgets!==undefined||chosen){
    const visible=[...new Set(options.widgets??chosen?.visible??[])].filter(id=>known.has(id)&&!core.includes(id));

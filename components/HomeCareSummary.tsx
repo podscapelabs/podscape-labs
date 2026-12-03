@@ -28,7 +28,7 @@ export function HomeCareSummary({binIds,userId}:{binIds:string[]|null;userId:str
  return <section className={styles.summaryWidget} aria-label="Care Schedule">
   <div className={styles.summaryWidgetHeading}><h2>Care Schedule</h2><PodscapeLineIcon name="calendar"/></div>
   {!userId?<p><Link href="/account/login">Sign in</Link> to see your colony care.</p>:binIds===null?<p>Colony records are unavailable. <Link href="/keeper">Open Manager →</Link></p>:!counts?<p>Loading saved schedules…</p>:!binIds.length?<p><Link href="/keeper/new">Add your first bin →</Link></p>:<>
-  <div className={styles.summaryWidgetGrid}>{[{name:"Due today",value:counts.due},{name:"Overdue",value:counts.overdue},{name:"Upcoming",value:counts.upcoming},{name:"Not dated",value:counts.unscheduled+counts.awaiting}].map(item=><Link href="/keeper/schedule" key={item.name}><strong>{item.value}</strong><small>{item.name}</small></Link>)}</div>
-  <p className={styles.summaryWidgetNote}>{counts.awaiting?`${counts.awaiting} awaiting a first misting. `:""}Based on misting schedules saved on this device. <Link href="/keeper/schedule">Open schedule →</Link></p></>}
+  <div className={styles.summaryWidgetGrid}>{[{name:"Due today",value:counts.due},{name:"Overdue",value:counts.overdue},{name:"Upcoming",value:counts.upcoming},{name:"Not dated",value:counts.unscheduled+counts.awaiting}].map(item=><Link href="/keeper?workflow=schedule" key={item.name}><strong>{item.value}</strong><small>{item.name}</small></Link>)}</div>
+  <p className={styles.summaryWidgetNote}>{counts.awaiting?`${counts.awaiting} awaiting a first misting. `:""}Based on misting schedules saved on this device. <Link href="/keeper?workflow=schedule">Open schedule →</Link></p></>}
  </section>;
 }

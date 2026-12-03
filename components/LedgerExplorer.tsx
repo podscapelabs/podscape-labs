@@ -36,6 +36,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
 }) {
   const urlParams=useSearchParams();
   const requestedView=urlParams.get("view");
+  const requestedSearch=urlParams.get("q");
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [requestLaunch,setRequestLaunch]=useState(0);
@@ -65,7 +66,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
       const url=new URL(window.location.href);url.searchParams.delete("view");window.history.replaceState(null,"",url.pathname+url.search+url.hash);
     }else if(requestedQuery!==null){
       setQuery(requestedQuery.slice(0,120));
-      setCollectionOnly(false);
+      setCollectionOnly(false);setWishlistOnly(false);
       setGenus("all");setCare("all");setOrganism("all");
       pendingScrollRef.current=null;
     }else try{
@@ -89,6 +90,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     if(pendingScrollRef.current===null){restoredRef.current=true;setScrollRestored(true);}
   },[mode,records,requestedView,signedIn]);
   useEffect(()=>{if(mode==="catalogue"&&signedIn&&(requestedView==="wishlist"||requestedView==="collection")){setCollectionOnly(requestedView==="collection");setWishlistOnly(requestedView==="wishlist");setQuery("");setGenus("all");setCare("all");setOrganism("all");}},[requestedView,mode,signedIn]);
+  useEffect(()=>{if(mode==="catalogue"&&requestedSearch!==null&&!requestedView){setQuery(requestedSearch.slice(0,120));setCollectionOnly(false);setWishlistOnly(false);setGenus("all");setCare("all");setOrganism("all");}},[requestedSearch,requestedView,mode]);
   const genera = useMemo(() => [...new Set(records.map((record) => record.genus).filter(Boolean))].sort(), [records]);
   const careLevels = useMemo(() => [...new Set(records.map((record) => record.careLevel).filter(Boolean))].sort(), [records]);
   const saved = useMemo(() => new Set(collectedIds), [collectedIds]);
@@ -213,7 +215,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
             {id:"springtails",label:"Springtails",icon:"leaf",onClick:()=>{setOrganism("springtail");setGenus("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"})}},
             {id:"search",label:"Search species",icon:"search",onClick:()=>{const field=document.getElementById("ledger-hero-search") as HTMLInputElement|null;field?.scrollIntoView({behavior:"smooth",block:"center"});field?.focus({preventScroll:true});}},
             {id:"manager",label:"Manager",icon:"manager",href:signedIn?"/keeper":"/account/login"},
-            {id:"collections",label:"Saved Species",icon:"bookmark",...(signedIn?{onClick:()=>selectCatalogueView("collection",true)}:{href:"/account/login"})},
+            {id:"collections",label:"Saved Species",icon:"bookmark",legacy:true,...(signedIn?{onClick:()=>selectCatalogueView("collection",true)}:{href:"/account/login"})},
             {id:"progress",label:"My Progress",icon:"achievement",href:signedIn?"/account/progress":"/account/login"}
           ]}/>}/></div> : null}
     {heroMode&&mode==="catalogue"?<div className={spotlight.shortcutStrip}>{catalogueToolbar}<div className={`v2-filter-bar ${styles.filterBar}`}>{filterOptions}</div></div>:null}

@@ -164,9 +164,9 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
      {id:"picture",label:"Picture puzzles",icon:"grid",href:"/fun-zone/picture-puzzles"},
      {id:"progress",label:"My progress",icon:"achievement",href:"/account/progress"},
      {id:"market-rank",label:"Market rankings",icon:"trophy",href:"/fun-zone/pod-exchange/rankings"},
-     {id:"podbound",label:"PodBound",icon:"podbound",href:"/podbound"},{id:"all-puzzles",label:"Puzzle library",icon:"grid",href:"/fun-zone/picture-puzzles"},
+     {id:"podbound",label:"PodBound",icon:"podbound",href:"/podbound"},{id:"all-puzzles",label:"Puzzle library",icon:"grid",href:"/fun-zone/picture-puzzles",legacy:true},
      {id:"ledger",label:"Index",icon:"leaf",href:"/ledger"},
-     ...ARCADE_GAMES.map(game=>({id:"game:"+game.key,label:game.title,icon:game.icon,href:game.href}))
+     ...ARCADE_GAMES.map(game=>({id:"game:"+game.key,label:game.title,icon:game.icon,href:game.href,legacy:game.key==="picture-puzzles"||game.key==="pod-exchange"}))
      ] satisfies PortalShortcut[]}/>}/>
    {shortcutPanel&&!active.includes(shortcutPanel)?<div className={styles.shortcutContent} role="region" aria-label={shortcutPanel==="categories"?"Browse game categories":"Your saved games"}>
     <button type="button" className={styles.shortcutClose} onClick={()=>setShortcutPanel(null)} aria-label="Close shortcut details">Close <PodscapeLineIcon name="close"/></button>
@@ -191,7 +191,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
          <span><PodscapeLineIcon name={icon(id)}/></span><div><strong>{label(id)}</strong><small>{id==="rankings"?"Top keepers & market leaders":id==="featured"?"Highlights & play now":id==="categories"?"Browse the game library":id==="favourites"?"Your saved games":id==="progress"?"EXP & milestones":"Duck Bucks & market prices"}</small></div><i>Wide</i>
         </div>
         <div className={homeEditStyles.widgetGalleryCopy}><strong>{label(id)}</strong><p>{widgetPurpose("fun-zone",id)}</p>
-         <button type="button" className={added?homeEditStyles.widgetRemove:homeEditStyles.widgetAdd} aria-pressed={added} onClick={()=>added?remove(id):add(id)}>{added?"✓ Added · Remove":"+ Add to Fun Zone"}</button>
+         <button type="button" className={added?homeEditStyles.widgetRemove:homeEditStyles.widgetAdd} aria-pressed={added} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button>
         </div>
        </article>;
       })}
@@ -201,7 +201,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
        return <article key={id} className={homeEditStyles.widgetGalleryCard}>
         <div className={homeEditStyles.widgetPreview} aria-hidden="true"><span><PodscapeLineIcon name={game.icon}/></span><div><strong>{game.title}</strong><small>{game.category}</small></div><i>Compact</i></div>
         <div className={homeEditStyles.widgetGalleryCopy}><strong>{game.title}</strong><p>{game.description}</p>
-         <button type="button" className={added?homeEditStyles.widgetRemove:homeEditStyles.widgetAdd} aria-pressed={added} onClick={()=>added?remove(id):add(id)}>{added?"✓ Added · Remove":"+ Add to Fun Zone"}</button>
+         <button type="button" className={added?homeEditStyles.widgetRemove:homeEditStyles.widgetAdd} aria-pressed={added} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button>
         </div>
        </article>;
       })}

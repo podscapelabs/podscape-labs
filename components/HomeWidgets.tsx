@@ -13,7 +13,8 @@ import {recordExperienceAction} from "./experience-achievements";
 import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import {useWorkspaceEditorDialog} from "./useWorkspaceEditorDialog";
 import {FirstActionEmptyState} from "./FirstActionEmptyState";
-import {RecentCategoryCards,type RecentGroup} from "./RecentCategoryCards";
+import {ARCADE_GAMES} from "@/lib/fun-zone-arcade";
+import {RecentCategoryCards,type RecentGroup,type RecentItem} from "./RecentCategoryCards";
 import {homeWidgetNames} from "./workspace-widget-labels";
 import {PortalShell} from "./PortalShell";
 import {HomeCareSummary} from "./HomeCareSummary";
@@ -42,8 +43,8 @@ const definitions:Record<WidgetId,WidgetDef>={
   progress:{name:homeWidgetNames.progress,description:"View your level and earned EXP at a glance.",icon:"achievement",group:"My Keeper Tools",preview:"Keeper level · Earned EXP",size:"compact"},
   schedule:{name:homeWidgetNames.schedule,description:"See due, overdue and configured misting schedules.",icon:"calendar",group:"My Keeper Tools",preview:"Due today · Overdue · Scheduled",size:"wide"},
   marketNews:{name:"Market News",description:"Latest fictional headlines from The Pod Exchange, with a direct link to trade.",icon:"news",group:"Play & Community",preview:"The Leaf Street Journal · Latest headlines",size:"compact"},
-  games:{name:homeWidgetNames.games,description:"Get straight into your Fun Zone activities.",icon:"gamepad",group:"Play & Community",preview:"Puzzles · Quizzes · Word games",size:"compact"},
-  community:{name:homeWidgetNames.community,description:"Find your way back to the keeper community.",icon:"community",group:"Play & Community",preview:"Keepers · Creators · Updates",size:"compact"},
+  games:{name:homeWidgetNames.games,description:"Discover three games from the live arcade catalogue.",icon:"gamepad",group:"Play & Community",preview:"Three playable arcade entries",size:"wide"},
+  community:{name:homeWidgetNames.community,description:"Latest approved vendor and community resources.",icon:"community",group:"Play & Community",preview:"Vendor discovery · Community",size:"compact"},
   pins:{name:homeWidgetNames.pins,description:"Your saved species, games and colonies in one place.",icon:"bookmark",group:"Discovery",preview:"Pinned species · Games · Colonies",size:"wide"}
 };
 const available=(Object.keys(definitions) as WidgetId[]).filter(id=>widgetAllowed("home",id));
@@ -67,7 +68,7 @@ function readLayout():Layout{
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
 
-export function HomeWidgets({recentGroups,colony,progress,collectionSummary,careBinIds,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
+export function HomeWidgets({recentGroups,colony,progress,collectionSummary,careBinIds,latestVendor,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestVendor?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
   const [layout,setLayout]=useState<Layout>({order:defaultOrder,visible:defaultVisible});
   const [editing,setEditing]=useState(false);
   const [libraryView,setLibraryView]=useState<WidgetLibraryView>("available");
@@ -199,11 +200,11 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
       if(id==="collectionSummary")return <section className={styles.summaryWidget} aria-label={definitions.collectionSummary.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.collectionSummary.name}</h2><PodscapeLineIcon name="jar"/></div>{collectionSummary?<div className={styles.summaryWidgetGrid}>{[{name:"Bins",value:collectionSummary.bins,href:"/keeper/collection"},{name:"Recorded pods",value:collectionSummary.population,href:"/keeper"},{name:"My species",value:collectionSummary.species,href:"/ledger?view=collection"},{name:"Wishlist",value:collectionSummary.wishlist,href:"/ledger?view=wishlist"}].map(item=><Link href={item.href} key={item.name}><strong>{item.value.toLocaleString("en-CA")}</strong><small>{item.name}</small></Link>)}</div>:<p>{userId?"Collection totals are unavailable right now.":"Sign in to see your own collection totals."} <Link href={userId?"/keeper":"/account/login"}>{userId?"Open Manager":"Sign in"} →</Link></p>}</section>;
       if(id==="colony")return compact(id,"jar",definitions.colony.name.toUpperCase(),colony?colony.name:"Add your first colony",colony?`${colony.speciesName} · ${colony.quantity} recorded`:"Add a colony in Manager to get a quick link here.",colony?"/keeper/"+colony.id:"/keeper/new",colony?"Open colony":"Add first colony");
       if(id==="marketNews")return <HomeMarketNews/>;
-      if(id==="games")return compact(id,"creative",definitions.games.name.toUpperCase(),"Fun Zone","Word games, puzzles and quizzes.","/fun-zone","Play now");
+      if(id==="games")return <section className={styles.summaryWidget} aria-label={definitions.games.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.games.name}</h2><Link href="/fun-zone">All games →</Link></div><div className={styles.widgetMiniList}>{ARCADE_GAMES.filter(game=>game.category!=="Simulations").slice(0,3).map(game=><Link href={game.href} key={game.key}><PodscapeLineIcon name={game.icon}/><span><strong>{game.title}</strong><small>{game.category}</small></span><PodscapeLineIcon name="arrow-right"/></Link>)}</div></section>;
       if(id==="progress")return compact(id,"achievement",definitions.progress.name.toUpperCase(),progress?`Level ${progress.level} Keeper`:"Your keeper journey",progress?`${progress.exp.toLocaleString("en-CA")} EXP earned so far.`:"Sign in to start tracking milestones.",progress?"/account/progress":"/account","View progress");
       if(id==="schedule")return <HomeCareSummary binIds={careBinIds??null} userId={userId}/>;
       if(id==="guides")return compact(id,"book",definitions.guides.name.toUpperCase(),guide?.title||"Explore field guides",guide?.description||"Care, husbandry and habitat resources.",guide?.href||"/field-guide",guide?"Read guide":"Browse guides");
-      return compact(id,"community",definitions.community.name.toUpperCase(),"Keeper community","Discover keepers, creators and updates.","/community","Explore community");
+      return <section className={styles.summaryWidget} aria-label={definitions.community.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.community.name}</h2><Link href="/community">Community →</Link></div>{latestVendor?<div className={styles.widgetMiniList}><Link href={latestVendor.href}><PodscapeLineIcon name="vendor"/><span><strong>{latestVendor.title}</strong><small>{latestVendor.description}</small></span><PodscapeLineIcon name="arrow-right"/></Link></div>:<p>No vendor highlight available. <Link href="/shop/vendors">Browse the directory →</Link></p>}</section>;
     })()}
     </WorkspaceEditBlock>)}
     {hydrated&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}

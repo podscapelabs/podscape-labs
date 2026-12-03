@@ -26,7 +26,8 @@ type Tile={title:string;label:string;description:string;href:string;image?:strin
 function TileCard({item}:{item:Tile}){return <Link href={item.href} className={styles.tile}><div className={styles.tileVisual}>{item.image?<Image src={item.image} alt={item.alt||item.title} fill sizes="(max-width: 720px) 33vw, 300px"/>:<span className={styles.tilePlaceholder}><PodscapeLineIcon name={item.label==="GUIDE"?"book":item.label==="SHOP"?"shop":"podbound"}/></span>}<span className={styles.tileTag}>{item.label}</span></div><div className={styles.tileCopy}><strong>{item.title}</strong><small>{item.description}</small><span className={styles.tileArrow} aria-hidden="true">→</span></div></Link>}
 export async function MarketingSite(){
  const [records,products,guides,spotlights,isOwner]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated()]);
- const species=records.filter(r=>isSpeciesRecordActive(r)&&r.image).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
+ const recordsById=new Map(records.map(record=>[record.id,record]));
+ const species=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)&&r.image).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
  const hero=species[0];
  const db=await customerSupabase();
  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
@@ -52,11 +53,11 @@ export async function MarketingSite(){
   }
   if(ownedResult.data?.length){
     const entry=ownedResult.data[0];
-    const matched=records.find(record=>record.id===entry.species_id);
+    const matched=recordsById.get(entry.species_id);
     colony={id:entry.id,name:entry.name,quantity:entry.quantity||0,speciesName:matched?speciesDisplayName(matched):"Your colony"};
   }
   ownedPins=(ownedResult.data||[]).map(entry=>{
-    const matched=records.find(record=>record.id===entry.species_id);
+    const matched=recordsById.get(entry.species_id);
     return {kind:"colony" as const,id:entry.id,title:entry.name,description:(matched?speciesDisplayName(matched):"Colony")+" · "+(entry.quantity||0)+" recorded",href:"/keeper/"+entry.id};
   });
   if(progressResult.data){
@@ -107,8 +108,9 @@ export async function MarketingSite(){
   const batch=items.filter(item=>Date.parse(newestAt)-Date.parse(item.updatedAt)<=48*60*60*1000).slice(0,12);
   return [{category,newestAt,items:batch.map(({title,description,href,details})=>({title,description,href,...(details!==undefined?{details}:{})}))}];
  }).sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt));
+ const latestVendor=recentEntries.filter(entry=>entry.category==="shop_vendors"&&entry.href==="/shop/vendors"&&Number.isFinite(Date.parse(entry.updatedAt))).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt))[0]||null;
  return <div className={styles.site}><a className="skip-link" href="#platform-main">Skip to content</a><Header/><main id="platform-main" className={styles.main}>
- <HomeWidgets recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} pinOptions={pinOptions} userId={user?.id||null}
+ <HomeWidgets recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} latestVendor={latestVendor?{title:latestVendor.title,description:latestVendor.description,href:latestVendor.href}:null} pinOptions={pinOptions} userId={user?.id||null}
   greeting={<Link href="/account"><HomeGreeting name={name}/></Link>} search={<HomeSearch/>}
   hero={<section className={styles.hero} aria-label="Discover PodScape">{hero&&<Image src={hero.image!} alt={hero.imageAlt||speciesDisplayName(hero)} fill sizes="(max-width: 720px) 100vw, 1100px" className={styles.heroImage}/>}<div className={styles.heroContent}><span className={styles.eyebrow}>EXPLORE PODSCAPE</span><h2>Small creatures.<br/>Big world.</h2><p>Discover species, care guides, community and more.</p></div></section>}
   shortcuts={<CustomizableHomeShortcuts isOwner={isOwner}/>}
