@@ -25,3 +25,5 @@
 .card .primary:hover,.compact .primary:hover{filter:brightness(.95)}
 .card .primary:focus-visible,.compact .primary:focus-visible{outline:3px solid var(--theme-focus,var(--forest));outline-offset:3px}
 .card .secondary,.compact .secondary{color:var(--theme-text-primary,var(--ink));background:var(--theme-surface-raised,var(--paper-strong))}
+
+.card,.compact{background:var(--ps-surface,var(--paper));border-color:var(--ps-border,var(--line));color:var(--ps-text,var(--ink));border-radius:var(--ps-widget-radius);padding:var(--ps-space-lg);gap:var(--ps-space-md)}.compact{padding:var(--ps-space-md)}.compact .mark{width:36px;height:36px;border-radius:var(--ps-action-radius)}.compact .mark svg{width:21px;height:21px}.compact .body h3{font:650 .95rem/1.3 var(--ps-font-ui);margin:0 0 4px}.compact .eyebrow{margin-bottom:4px;letter-spacing:.05em}.body p{font-size:var(--ps-workspace-copy);line-height:1.4}.compact .actions{margin-top:8px;gap:6px}.actions a{border-radius:var(--ps-action-radius);min-height:var(--ps-min-control)}@media(max-width:450px){.compact .actions a{width:auto;flex:1 1 110px;padding:8px;font-size:.7rem}}
