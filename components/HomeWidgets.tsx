@@ -21,16 +21,18 @@ import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type Widge
 import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose} from "./workspace-widget-policy";
 
 export type HomeColony={id:string;name:string;quantity:number;speciesName:string}|null;
+export type HomeCollectionSummary={bins:number;population:number;species:number;wishlist:number}|null;
 export type HomeProgress={level:number;exp:number}|null;
 type CoreId="greeting"|"shortcuts";
 type BlockId=CoreId|WidgetId;
 const coreIds:CoreId[]=["greeting","shortcuts"];
 const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Shortcuts"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews";
+type WidgetId="collectionSummary"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
+  collectionSummary:{name:homeWidgetNames.collectionSummary,description:"Your recorded bins, population, species and wishlist.",icon:"jar",group:"My Keeper Tools",preview:"Bins · Population · Collection · Wishlist",size:"wide"},
   hero:{name:"Featured Discovery",description:"A photographic introduction to PodScape.",icon:"leaf",group:"Discovery",preview:"Featured species photography",size:"wide"},
   spotlight:{name:"PodScape Spotlight",description:"Curated highlights from across PodScape.",icon:"leaf",group:"Discovery",preview:"Photography · Featured content",size:"wide"},
   recent:{name:homeWidgetNames.recent,description:"The latest content, features and improvements, grouped into six categories.",icon:"news",group:"Discovery",preview:"Species · Improvements · Features · More",size:"wide"},
@@ -48,7 +50,7 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews"];
+const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary"];
 const defaultVisible:WidgetId[]=["hero","spotlight","recent"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
@@ -64,7 +66,7 @@ function readLayout():Layout{
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
 
-export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
+export function HomeWidgets({recentGroups,colony,progress,collectionSummary,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
   const [layout,setLayout]=useState<Layout>({order:defaultOrder,visible:defaultVisible});
   const [editing,setEditing]=useState(false);
   const [libraryView,setLibraryView]=useState<WidgetLibraryView>("available");
@@ -193,6 +195,7 @@ export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,gree
         <div className={styles.heading}><h2>{definitions.recent.name}</h2>{recentGroups.length>1?<span className={styles.spotlightHint}>Browse by category <span aria-hidden="true">↔</span></span>:null}</div>
         {recentGroups.length?<RecentCategoryCards groups={recentGroups}/>:<FirstActionEmptyState icon="news" eyebrow={definitions.recent.name.toUpperCase()} title="There’s more to explore." description="New updates will appear here when published. In the meantime, discover species and keeper resources across PodScape." primary={{href:"/ledger",label:"Explore species"}} secondary={{href:"/field-guide",label:"Read guides"}} compact/>}
       </section>;
+      if(id==="collectionSummary")return <section className={styles.summaryWidget} aria-label={definitions.collectionSummary.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.collectionSummary.name}</h2><PodscapeLineIcon name="jar"/></div>{collectionSummary?<div className={styles.summaryWidgetGrid}>{[{name:"Bins",value:collectionSummary.bins,href:"/keeper/collection"},{name:"Recorded pods",value:collectionSummary.population,href:"/keeper"},{name:"My species",value:collectionSummary.species,href:"/ledger?view=collection"},{name:"Wishlist",value:collectionSummary.wishlist,href:"/ledger?view=wishlist"}].map(item=><Link href={item.href} key={item.name}><strong>{item.value.toLocaleString("en-CA")}</strong><small>{item.name}</small></Link>)}</div>:<p>{userId?"Collection totals are unavailable right now.":"Sign in to see your own collection totals."} <Link href={userId?"/keeper":"/account/login"}>{userId?"Open Manager":"Sign in"} →</Link></p>}</section>;
       if(id==="colony")return compact(id,"jar",definitions.colony.name.toUpperCase(),colony?colony.name:"Add your first colony",colony?`${colony.speciesName} · ${colony.quantity} recorded`:"Add a colony in Manager to get a quick link here.",colony?"/keeper/"+colony.id:"/keeper/new",colony?"Open colony":"Add first colony");
       if(id==="marketNews")return <HomeMarketNews/>;
       if(id==="games")return compact(id,"creative",definitions.games.name.toUpperCase(),"Fun Zone","Word games, puzzles and quizzes.","/fun-zone","Play now");
