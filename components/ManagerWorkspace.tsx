@@ -4,6 +4,7 @@ import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibr
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
+import {shortcutDisplayLabel} from "./shortcut-display";
 import {useShortcutEditor} from "./useShortcutEditor";
 import {moveNavigationSlot} from "./navigation-customization";
 import {HomeCanvasEditContext} from "./HomeCanvasEditContext";
@@ -112,7 +113,7 @@ function ManagerQuickShortcuts({ids,change,primaryHref,canvasEditing,onWorkflow}
       return <button type="button" key={id} data-shortcut-index={index} className={`${homeStyles.shortcut} ${index%3===0?homeStyles.sand:index%3===1?homeStyles.sage:homeStyles.rose} ${editing?homeStyles.jiggling:""} ${editing&&selected===index?homeStyles.shortcutSelected:""}`}
        aria-label={editing?`Choose or drag ${tool.label}`:tool.label} style={editing?{animationDelay:`${index*-75}ms`}:undefined}
        {...dragHandlers} onClick={event=>{dragHandlers.onClick(event);if(!event.defaultPrevented&&!editing&&!canvasEditing){const mode=workflow(tool.id);if(mode)onWorkflow(mode);else router.push(destination(tool))}}}>
-       <span className={homeStyles.shortcutIcon}><PodscapeLineIcon name={tool.icon}/></span><span>{tool.label}</span>
+       <span className={homeStyles.shortcutIcon}><PodscapeLineIcon name={tool.icon}/></span><span title={tool.label}>{shortcutDisplayLabel(tool.label)}</span>
       </button>;
     })}
    </nav>
