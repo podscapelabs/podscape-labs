@@ -188,6 +188,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
           features={[
            {id:"discover",label:"Discover",icon:"leaf",onClick:()=>{setWishlistOnly(false);setCollectionOnly(false);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}},
            {id:"collection",label:"My Collection",icon:"bookmark",...(signedIn?{onClick:()=>{setWishlistOnly(false);setCollectionOnly(true);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
+           {id:"wishlist",label:"Wishlist",icon:"heart",...(signedIn?{onClick:()=>{setCollectionOnly(false);setWishlistOnly(true);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
            {id:"colonies",label:"My Colonies",icon:"jar",href:signedIn?"/keeper/collection":"/account/login"},
            {id:"guide",label:"Care Guides",icon:"book",href:"/field-guide"},
            {id:"request",label:"Request Species",icon:"note",...(signedIn?{onClick:()=>setRequestLaunch(value=>value+1)}:{href:"/account/login"})},
