@@ -8,38 +8,29 @@
 /* One visual contract for every portal, regardless of its search implementation. */
 .shell{gap:16px;padding:16px;margin-bottom:20px;border-radius:18px}.destination{gap:12px;min-height:44px}.mark{width:42px;height:42px}.copy h1{font:550 clamp(1.45rem,4.6vw,2rem)/1.15 var(--ps-font-display,serif);letter-spacing:-.02em}.copy p{font-size:.78rem;line-height:1.4;margin-top:4px}.shortcuts{padding-top:8px}.shell .search :global([data-portal-search-field]),.shell .search .searchField{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;min-height:48px;padding:0 10px;border:1px solid var(--theme-border,var(--ps-border));border-radius:12px;background:var(--theme-surface-secondary,var(--ps-surface-muted));color:var(--theme-accent,var(--ps-accent));box-shadow:none;margin:0}.shell .search :global([data-portal-search-field]) input,.shell .search .searchField input{flex:1;width:100%;min-width:0;min-height:44px;padding:0;border:0!important;box-shadow:none!important;background:transparent;color:var(--theme-text-primary,var(--ps-text));font:400 16px/1.2 var(--ps-font-ui,inherit)}.shell .search input::placeholder{color:var(--theme-text-secondary,var(--ps-text-secondary));opacity:1}.shell .search :global([data-portal-search-field]) svg,.shell .search .searchField svg{width:19px;height:19px;color:var(--theme-accent,var(--ps-accent));flex:none}.shell .search :global([data-portal-search-field]) button,.shell .search .searchField button{display:grid;place-items:center;flex:none;width:36px;min-width:36px;height:44px;min-height:44px;padding:0;border:0;border-radius:9px;background:transparent;color:var(--theme-accent,var(--ps-accent));font:600 19px/1 var(--ps-font-ui,inherit)}.shell .search :global([data-portal-search-field]):focus-within,.shell .search .searchField:focus-within{outline:2px solid var(--theme-focus,var(--ps-focus));outline-offset:2px}.shell .shortcuts :global(nav[aria-label]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;width:100%;padding:0;margin:0;max-width:none}.shell .shortcuts :global(button[data-shortcut-index]){box-sizing:border-box;min-height:74px;padding:6px 1px;gap:5px;border-radius:10px}.shell .shortcuts :global(button[data-shortcut-index])>span:last-child{font-size:clamp(.53rem,17cqi,.74rem);letter-spacing:-.025em;white-space:normal;overflow-wrap:normal;word-break:normal;hyphens:none}.shell .shortcuts :global(button[data-shortcut-index])>span:first-child{width:29px;height:29px;border-radius:9px}.shell .shortcuts :global(button[data-shortcut-index])>span:first-child svg{width:20px;height:20px}@media(max-width:720px){.shell{padding:12px;gap:13px;margin-bottom:18px}.mark{width:38px;height:38px}.destination{gap:10px}.shortcuts{padding-top:5px}.shell .shortcuts :global(nav[aria-label]){gap:5px}}@media(max-width:350px){.shell .shortcuts :global(nav[aria-label]){grid-template-columns:repeat(3,minmax(0,1fr))}.shell .shortcuts :global(button[data-shortcut-index])>span:last-child{font-size:.72rem}}
 
-/* Six saved shortcuts, full single-line labels. On phones use three generous
-   columns rather than squeezing six labels into narrow squares. Intrinsic
-   minimums preserve unusually long custom names without clipping. */
+/* One row at every screen width. Keep six tiles visible where possible;
+   exceptionally long custom labels scroll within the row, never wrap. */
 .shell .shortcuts :global(nav[aria-label]){
- grid-template-columns:repeat(6,minmax(max-content,1fr));
- gap:8px;overflow-x:auto;scrollbar-width:thin;
+ display:grid;grid-template-columns:repeat(6,minmax(max-content,1fr));
+ gap:5px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+ padding:2px 0 4px;max-width:100%;box-sizing:border-box;
 }
+.shell .shortcuts :global(nav[aria-label])::-webkit-scrollbar{display:none}
 .shell .shortcuts :global(button[data-shortcut-index]){
  container-type:normal;min-width:max-content;width:100%;min-height:78px;
- padding:9px 8px;gap:7px;overflow:visible;justify-content:center;
+ padding:8px 4px;gap:7px;overflow:visible;justify-content:center;
 }
 .shell .shortcuts :global(button[data-shortcut-index])>span:last-child{
  display:block;width:auto;max-width:none;min-height:0;padding:0;
- font:600 .75rem/1.25 var(--ps-font-ui,inherit);
- letter-spacing:0;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;
- hyphens:none;text-wrap:nowrap;overflow:visible;text-overflow:unset;
+ font:600 .72rem/1.25 var(--ps-font-ui,inherit);letter-spacing:-.02em;
+ white-space:nowrap;word-break:keep-all;overflow-wrap:normal;hyphens:none;
+ text-wrap:nowrap;overflow:visible;text-overflow:unset;
  -webkit-line-clamp:unset;line-clamp:unset;
 }
-.shell .shortcuts :global(button[data-shortcut-index])>span:first-child{
- width:34px;height:34px;
-}
-.shell .shortcuts :global(button[data-shortcut-index])>span:first-child svg{
- width:22px;height:22px;
-}
+.shell .shortcuts :global(button[data-shortcut-index])>span:first-child{width:32px;height:32px}
+.shell .shortcuts :global(button[data-shortcut-index])>span:first-child svg{width:22px;height:22px}
 @media(max-width:720px){
- .shell .shortcuts :global(nav[aria-label]){
-  grid-template-columns:repeat(3,minmax(max-content,1fr));gap:8px;
- }
- .shell .shortcuts :global(button[data-shortcut-index]){
-  min-height:74px;padding:8px 7px;
- }
- .shell .shortcuts :global(button[data-shortcut-index])>span:last-child{
-  font-size:.72rem;
- }
+ .shell .shortcuts :global(nav[aria-label]){grid-template-columns:repeat(6,minmax(max-content,1fr));gap:5px}
+ .shell .shortcuts :global(button[data-shortcut-index]){min-height:76px;padding:8px 3px}
+ .shell .shortcuts :global(button[data-shortcut-index])>span:last-child{font-size:.65rem}
 }
