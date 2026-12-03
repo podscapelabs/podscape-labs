@@ -1,5 +1,7 @@
 "use client";
 import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibraryChrome";
+import {PortalShell} from "@/components/PortalShell";
+import shellStyles from "@/components/PortalShell.module.css";
 import {PortalShortcutDock,type PortalShortcut} from "@/components/PortalShortcutDock";
 import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
@@ -63,6 +65,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
  const [layout,setLayout]=useState<SavedLayout>({order:[...defaultOrder],visible:[...defaultVisible]});
  const [favourites,setFavourites]=useState<string[]>([]);
  const [hydrated,setHydrated]=useState(false);
+ const [gameQuery,setGameQuery]=useState("");
  const [category,setCategory]=useState<ArcadeCategory>("Word Games");
  const [editing,setEditing]=useState(false);
  const [libraryOpen,setLibraryOpen]=useState(false);
@@ -151,12 +154,10 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
   return null;
  };
  return <div className={`${styles.portal} ${editing?homeEditStyles.homeCanvasEditing:""}`} data-workspace-root="fun-zone" onPointerMove={e=>{if(editing)moveDrag(e)}} onPointerUp={()=>{if(editing)stopDrag()}} onPointerCancel={()=>{if(editing)stopDrag()}}>
-  <header className={styles.hero}><div><span className={styles.heroEyebrow}>PODSCAPE / FUN ZONE</span><h1>Your little arcade.</h1><p>Games, puzzles and a little market drama.</p></div></header>
-  <section className={styles.quickStart} aria-label="Explore Fun Zone"><div className={styles.quickStartHeading}><strong>Explore the arcade</strong><span>Everything one tap away</span></div>
-   <PortalShortcutDock portal="fun-zone" label="Fun Zone shortcuts" scope={scopeKey}
+  <PortalShell title="Fun Zone" icon="gamepad" description="Games, puzzles and challenges." search={<div role="search" aria-label="Search games"><label className={shellStyles.searchField}><PodscapeLineIcon name="search"/><input type="search" aria-label="Find a game" placeholder="Find a game…" value={gameQuery} onChange={e=>setGameQuery(e.target.value)}/></label>{gameQuery.trim()?<div className={shellStyles.results} aria-live="polite">{ARCADE_GAMES.filter(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase())).map(game=><Link key={game.key} href={game.href}>{game.title} →</Link>)}{!ARCADE_GAMES.some(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase()))?<p>No matching games.</p>:null}</div>:null}</div>} shortcuts={<PortalShortcutDock portal="fun-zone" label="Fun Zone shortcuts" scope={scopeKey}
     defaults={["categories","favourites","rankings","exchange","picture","progress"]}
     features={[
-     {id:"categories",label:"Game categories",icon:"grid",...(active.includes("categories")?{href:"#arcade-games"}:{onClick:()=>setShortcutPanel(value=>value==="categories"?null:"categories")})},
+     {id:"categories",label:"Categories",icon:"grid",...(active.includes("categories")?{href:"#arcade-games"}:{onClick:()=>setShortcutPanel(value=>value==="categories"?null:"categories")})},
      {id:"favourites",label:"My games",icon:"bookmark",...(active.includes("favourites")?{href:"#arcade-favourites"}:{onClick:()=>setShortcutPanel(value=>value==="favourites"?null:"favourites")})},
      {id:"rankings",label:"Rankings",icon:"trophy",href:active.includes("rankings")?"#rankings-spotlight":"/fun-zone/leaderboard"},
      {id:"exchange",label:"Pod Exchange",icon:"gamepad",href:"/fun-zone/pod-exchange"},
@@ -164,13 +165,13 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
      {id:"progress",label:"My progress",icon:"achievement",href:"/account/progress"},
      {id:"market-rank",label:"Market rankings",icon:"trophy",href:"/fun-zone/pod-exchange/rankings"},
      {id:"all-puzzles",label:"Puzzle library",icon:"grid",href:"/fun-zone/picture-puzzles"},
-     {id:"ledger",label:"Leaf Ledger",icon:"leaf",href:"/ledger"},
+     {id:"ledger",label:"Index",icon:"leaf",href:"/ledger"},
      ...ARCADE_GAMES.map(game=>({id:"game:"+game.key,label:game.title,icon:game.icon,href:game.href}))
-    ] satisfies PortalShortcut[]}/>
+     ] satisfies PortalShortcut[]}/>}/>
    {shortcutPanel&&!active.includes(shortcutPanel)?<div className={styles.shortcutContent} role="region" aria-label={shortcutPanel==="categories"?"Browse game categories":"Your saved games"}>
     <button type="button" className={styles.shortcutClose} onClick={()=>setShortcutPanel(null)} aria-label="Close shortcut details">Close <PodscapeLineIcon name="close"/></button>
     {renderWidget(shortcutPanel)}
-   </div>:null}</section>
+   </div>:null}
   {editing?<WorkspaceEditToolbar title="Arrange Fun Zone" description="Drag the handles or use arrows to reorder games and widgets." onAdd={()=>{finishCanvas();setLibraryOpen(true)}} onReset={reset} onDone={finishCanvas}/>:null}
   <div className={styles.widgets}>{active.map((id,i)=><div key={id} id={id==="rankings"?"rankings-spotlight":id==="categories"?"arcade-games":id==="favourites"?"arcade-favourites":undefined}><WorkspaceEditBlock id={id} scope="fun-zone" label={label(id)} index={i} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={beginDrag} move={moveDrag} stop={stopDrag} onLongPress={()=>enterCanvas(id)}>{renderWidget(id)}</WorkspaceEditBlock></div>)}</div>
   {hydrated&&!editing?<div className={homeEditStyles.addWidgetFooter}><button type="button" className={homeEditStyles.addWidgetButton} onClick={()=>setLibraryOpen(true)}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
