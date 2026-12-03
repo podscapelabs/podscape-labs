@@ -15,7 +15,6 @@ import {useWorkspaceEditorDialog} from "./useWorkspaceEditorDialog";
 import {FirstActionEmptyState} from "./FirstActionEmptyState";
 import {RecentCategoryCards,type RecentGroup} from "./RecentCategoryCards";
 import {homeWidgetNames} from "./workspace-widget-labels";
-import {choiceById,portalDirectory} from "./navigation-customization";
 import {HomeMarketNews} from "./HomeMarketNews";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
 import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose} from "./workspace-widget-policy";
@@ -25,13 +24,12 @@ export type HomeProgress={level:number;exp:number}|null;
 type CoreId="greeting"|"shortcuts";
 type BlockId=CoreId|WidgetId;
 const coreIds:CoreId[]=["greeting","shortcuts"];
-const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Quick Tools"};
+const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Shortcuts"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="portals"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews";
+type WidgetId="hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
-  portals:{name:"Portal Directory",description:"Explore dedicated spaces within PodScape.",icon:"home",group:"Discovery",preview:"Discover · Keep · Play",size:"wide"},
   hero:{name:"Featured Discovery",description:"A photographic introduction to PodScape.",icon:"leaf",group:"Discovery",preview:"Featured species photography",size:"wide"},
   spotlight:{name:"PodScape Spotlight",description:"Curated highlights from across PodScape.",icon:"leaf",group:"Discovery",preview:"Photography · Featured content",size:"wide"},
   recent:{name:homeWidgetNames.recent,description:"The latest content, features and improvements, grouped into six categories.",icon:"news",group:"Discovery",preview:"Species · Improvements · Features · More",size:"wide"},
@@ -49,8 +47,8 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","hero","shortcuts","portals","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews"];
-const defaultVisible:WidgetId[]=["hero","portals","spotlight","recent"];
+const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews"];
+const defaultVisible:WidgetId[]=["hero","spotlight","recent"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
 function readLayout():Layout{
@@ -143,7 +141,7 @@ export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,gree
     {editing&&<div className={styles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)close()}}>
       <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="widget-library-title">
         <WidgetLibraryHeading eyebrow="YOUR LITTLE WORLD, YOUR WAY" titleId="widget-library-title" onDone={close}/>
-        <p>Choose what appears on Home. Welcome and Quick Tools stay available; everything else is optional.</p>
+        <p>Choose what appears on Home. Welcome and Shortcuts stay available; everything else is optional.</p>
         <WidgetLibrarySummary added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} arrangeLabel="Arrange Home" onArrange={()=>{close();setCanvasEditing(true)}}/>
         <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>layout.visible.includes(id)).length} total={available.length}/>
           {!available.some(id=>widgetMatchesView(layout.visible.includes(id),libraryView))?<WidgetLibraryEmptyState view={libraryView}/>:null}
@@ -180,7 +178,6 @@ export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,gree
       if(id==="hero")return <div key={id} className={styles.homeBlock}>{hero}</div>;
       if(id==="shortcuts")return <div key={id} className={styles.homeBlock}>{shortcuts}</div>;
       if(id==="spotlight")return spotlight ? <div key={id} className={styles.homeBlock}>{spotlight}</div> : <section className={styles.section}><div className={styles.heading}><h2>PodScape Spotlight</h2></div><p className={styles.widgetLibraryEmpty}>New highlights will appear here when published.</p></section>;
-      if(id==="portals")return <section className={styles.portalDirectory} aria-label="PodScape portals"><div className={styles.heading}><h2>Explore your portals</h2><Link href="/menu">All tools →</Link></div><p>Dedicated spaces for every part of your hobby. Use shortcuts to jump straight to your favorite portals or tools.</p><nav className={styles.portalDirectoryGrid} aria-label="Portal directory">{portalDirectory.map(portal=>{const choice=choiceById.get(portal.id);return choice?<Link key={choice.id} href={choice.href} className={styles.portalDirectoryLink}><span className={`${styles.portalDirectoryIcon} ${styles[choice.tone]}`}><PodscapeLineIcon name={choice.icon}/></span><span><strong>{choice.label}</strong><small>{portal.purpose}</small></span><PodscapeLineIcon name="arrow-right"/></Link>:null})}</nav><details className={styles.portalHelp}><summary>Make PodScape your own</summary><p>Portals are dedicated workspaces. Shortcuts are six customizable quick links on Home. Widgets show useful content and can be added, removed or arranged. Your bottom navigation follows you throughout PodScape.</p></details></section>;
       if(id==="pins")return <section className={styles.section} key={id} aria-label={definitions.pins.name}>
         <div className={styles.heading}><h2>{definitions.pins.name}</h2><Link href="/menu">Discover →</Link></div>
         {activePins.length?<div className={styles.pinnedGrid}>{activePins.map(item=><article key={pinKey(item)} className={styles.pinnedCard}>
