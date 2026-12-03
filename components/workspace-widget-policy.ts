@@ -6,7 +6,6 @@ export type WidgetPortal="home"|"manager"|"species"|"fun-zone";
 type Placement={group:string;purpose:string;placement:"required"|"optional"};
 export const widgetPlacement={
  home:{
-  portals:{group:"Discover",purpose:"Explore dedicated portals and learn how shortcuts connect your workspace",placement:"optional"},
   hero:{group:"Discover",purpose:"Optional photographic discovery banner",placement:"optional"},
   spotlight:{group:"Discover",purpose:"Curated PodScape highlights and photography",placement:"optional"},
   recent:{group:"Discover",purpose:"Recently updated content across PodScape",placement:"optional"},
