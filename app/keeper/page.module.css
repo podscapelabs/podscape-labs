@@ -661,3 +661,6 @@
 .managerHistoryEntry>div a{color:var(--accent);font-weight:800;text-decoration:underline}
 .managerHistoryEntry summary:focus-visible{outline:2px solid var(--focus);outline-offset:-3px}
 @media(max-width:520px){.managerHistoryEmbedded .managerHistoryFilters{grid-template-columns:1fr}.managerHistoryEntry summary{padding:10px}}
+
+/* Shared Manager workspace scale; care interactions remain unchanged. */
+.managerHero{border-radius:var(--ps-widget-radius)}.managerHeroContent h1{font-size:var(--ps-workspace-title);letter-spacing:-.025em;line-height:1.12}.managerHeroContent p{font-size:var(--ps-workspace-copy);line-height:1.4}.managerWorkspace .metrics a,.managerWorkflowEntry,.managerModuleList .managerDueRow{border-radius:var(--ps-widget-radius)}.managerWorkspace .section header h2{font-size:var(--ps-workspace-section)}.managerResultRow>button{min-height:44px;border-radius:var(--ps-action-radius)}
