@@ -25,3 +25,5 @@
 @media(max-width:345px){.dock .grid>.shortcut{font-size:.55rem;min-height:72px}.dock .grid{gap:4px}}
 @media(prefers-reduced-motion:reduce){.jiggling{animation:none}}
 
+
+.dock .grid{gap:var(--ps-shortcut-gap);max-width:none}.dock .grid>.shortcut{min-height:var(--ps-shortcut-height);border-radius:var(--ps-action-radius);font:650 var(--ps-shortcut-label)/1.15 var(--ps-font-ui);gap:5px}.dock .grid>.shortcut>span:first-child{width:var(--ps-shortcut-icon);height:var(--ps-shortcut-icon);border-radius:9px}.dock .grid>.shortcut>span:first-child svg{width:var(--ps-shortcut-glyph);height:var(--ps-shortcut-glyph)}.editor{border-radius:var(--ps-widget-radius);padding:var(--ps-space-md)}.editor :is(button,select){min-height:var(--ps-min-control);border-radius:var(--ps-action-radius)}@media(min-width:721px){.jiggling{animation:none}}
