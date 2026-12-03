@@ -14,4 +14,4 @@
 .result small{font-size:.58rem;text-transform:uppercase;letter-spacing:.08em;color:var(--forest)}
 .result strong{font:400 1rem/1.2 var(--serif)}
 .more{display:block;padding:11px 14px;color:var(--forest);font-size:.73rem;font-weight:750;text-decoration:none}
-@media(min-width:721px){.root{display:none}}
+
