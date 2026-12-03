@@ -42,7 +42,7 @@ const library:Tool[]=[
  {id:"activity",label:"Recent activity",href:"/keeper/activity",icon:"note"},
  {id:"archived",label:"Archived bins",href:"/keeper/collection?view=archived",icon:"bin"},
  {id:"saved",label:"Saved species",href:"/keeper/collection?view=saved",icon:"bookmark"},
- {id:"ledger",label:"Leaf Ledger",href:"/ledger",icon:"leaf"},
+ {id:"ledger",label:"Index",href:"/ledger",icon:"leaf"},
  {id:"guides",label:"Care Guides",href:"/field-guide",icon:"book"},
  {id:"import",label:"Import bins",href:"/keeper/import",icon:"grid"},
  {id:"photos",label:"Species photos",href:"/ledger",icon:"camera"}
@@ -105,6 +105,7 @@ function ManagerQuickShortcuts({ids,change,primaryHref,canvasEditing,onWorkflow}
     </div>
     <button type="button" onClick={()=>{if(confirmWorkspaceReset("manager-shortcuts")){change([...initial.tools]);setSelected(0)}}}>Reset shortcuts</button>
    </div>:null}
+   <div className={homeStyles.shortcutHeading}><strong>Shortcuts</strong></div>
    <nav className={`${homeStyles.shortcuts} ${styles.managerHomeShortcuts} ${editing?homeStyles.shortcutEditing:""}`} aria-label="Manager shortcuts">
     {ids.map((id,index)=>{const tool=library.find(item=>item.id===id);if(!tool)return null;const dragHandlers=handlers(index);
       return <button type="button" key={id} data-shortcut-index={index} className={`${homeStyles.shortcut} ${index%3===0?homeStyles.sand:index%3===1?homeStyles.sage:homeStyles.rose} ${editing?homeStyles.jiggling:""} ${editing&&selected===index?homeStyles.shortcutSelected:""}`}
@@ -205,11 +206,11 @@ export function ManagerWorkspace({hero,stats,enclosures,bins,events,activityAvai
  };
  return <HomeCanvasEditContext.Provider value={canvasEditing}><div className={`${styles.managerWorkspace} ${canvasEditing?homeStyles.homeCanvasEditing:""}`} data-workspace-root="manager" onPointerMove={event=>{if(canvasEditing)dragMove(event)}} onPointerUp={()=>{if(canvasEditing)stop()}} onPointerCancel={()=>{if(canvasEditing)stop()}}>
 {!canvasEditing&&<button type="button" className={homeStyles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Manager dashboard"><PodscapeLineIcon name="edit"/> Edit Manager</button>}
-  {canvasEditing?<WorkspaceEditToolbar title="Arrange Manager" description="Drag sections to arrange your workspace. Quick Tools stay grouped." onAdd={()=>{finishCanvas();setEditing(true);setSlot(null)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
+  {canvasEditing?<WorkspaceEditToolbar title="Arrange Manager" description="Drag sections to arrange your workspace. Shortcuts stay grouped." onAdd={()=>{finishCanvas();setEditing(true);setSlot(null)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
   {editing?<div className={homeStyles.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget){setEditing(false);setSlot(null)}}}>
    <div className={`${homeStyles.widgetEditor} ${homeStyles.widgetLibrary}`} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manager-widget-title">
     <WidgetLibraryHeading eyebrow="YOUR WORKSPACE, YOUR WAY" titleId="manager-widget-title" onDone={()=>{setEditing(false);setSlot(null)}}/>
-    <p>Choose which widgets you see. Quick Tools can be rearranged or replaced to match your routine.</p>
+    <p>Choose which widgets you see. Shortcuts can be rearranged or replaced to match your routine.</p>
     <div className={styles.managerPresets} role="group" aria-label="Dashboard starting layouts"><button type="button" onClick={()=>applyPreset("compact")}>Everyday Manager <small>Your chosen shortcuts, bins and care in one workspace</small></button><button type="button" onClick={()=>applyPreset("detailed")}>Detailed dashboard <small>All collection widgets</small></button></div>
     <WidgetLibrarySummary added={defaults.filter(id=>layout.visible.includes(id)).length} total={defaults.length} arrangeLabel="Arrange Manager" onArrange={()=>{setEditing(false);setSlot(null);setCanvasEditing(true)}}/>
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={defaults.filter(id=>layout.visible.includes(id)).length} total={defaults.length}/>
