@@ -125,7 +125,7 @@ function swapManagerSlot(ids:string[],slot:number,id:string){
  return next;
 }
 
-export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable,scope,primaryHref,speciesOptions=[]}:{hero:ReactNode;stats:ReactNode;enclosures:ReactNode;bins:ManagerBin[];events:ManagerEvent[];activityAvailable:boolean;scope:string;primaryHref:string;speciesOptions?:{id:string;name:string;scientific:string;existingNames:string[]}[]}){
+export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable,scope,primaryHref,speciesOptions=[]}:{hero?:ReactNode;stats:ReactNode;enclosures:ReactNode;bins:ManagerBin[];events:ManagerEvent[];activityAvailable:boolean;scope:string;primaryHref:string;speciesOptions?:{id:string;name:string;scientific:string;existingNames:string[]}[]}){
  const router=useRouter();
  const storageKey=managerStorageKey(scope);
  const [layout,setLayout]=useState<Layout>(initial);
