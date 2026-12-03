@@ -1,4 +1,7 @@
 "use client";
+import type {ReactNode} from "react";
+import {PortalShell} from "./PortalShell";
+import shellStyles from "./PortalShell.module.css";
 import {useState} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
@@ -26,7 +29,7 @@ const groupByHref:Record<string,Exclude<Group,"all">>={
  "/admin/puzzle-desk":"games",
  "/admin/podbound":"games",
 };
-export function OwnerDeskDirectory(){
+export function OwnerDeskDirectory({shortcuts,actions}:{shortcuts?:ReactNode;actions?:ReactNode}={}){
  const [query,setQuery]=useState("");
  const [group,setGroup]=useState<Group>("all");
  const term=query.trim().toLowerCase();
@@ -34,10 +37,11 @@ export function OwnerDeskDirectory(){
   (group==="all"||groupByHref[d.href]===group)&&
   (!term||[d.title,d.label,d.description].join(" ").toLowerCase().includes(term))
  );
- return <section id="owner-desks" className={styles.directory} aria-labelledby="owner-directory-title">
+ const search=<label className={shellStyles.searchField} htmlFor="owner-desk-search"><PodscapeLineIcon name="search"/><input id="owner-desk-search" type="search" aria-label="Find a desk" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a desk…" autoComplete="off"/></label>;
+ return <>{shortcuts?<PortalShell title="Owner Studio" icon="grid" description="Manage content, feedback and operations." search={search} shortcuts={shortcuts} actions={actions}/>:null}<section id="owner-desks" className={styles.directory} aria-labelledby="owner-directory-title">
   <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>YOUR WORKSPACE</p><h2 id="owner-directory-title">Studio desks</h2></div><span className={styles.sectionHint}>{desks.length} of {ownerDesks.length}</span></div>
   <div className={styles.directoryTools}>
-   <label className={styles.searchLabel} htmlFor="owner-desk-search"><PodscapeLineIcon name="search"/><input id="owner-desk-search" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a desk…" autoComplete="off"/></label>
+   {!shortcuts?search:null}
    <div className={styles.filters} role="group" aria-label="Filter desks by workstream">
     {groups.map(item=><button key={item.id} type="button" aria-pressed={group===item.id} onClick={()=>setGroup(item.id)}>{item.label}</button>)}
    </div>
@@ -50,5 +54,5 @@ export function OwnerDeskDirectory(){
    </Link>)}
   </div>
   {!desks.length?<div className={styles.noResults}><strong>No matching desks</strong><p>Try another search or choose All desks.</p><button type="button" onClick={()=>{setQuery("");setGroup("all")}}>Show all desks</button></div>:null}
- </section>;
+ </section></>;
 }
