@@ -36,13 +36,12 @@ export async function MarketingSite(){
  let ownedPins:PinOption[]=[];
  let progress:HomeProgress=null;
  if(user&&db){
-  const [colonyResult,progressResult,ownedResult]=await Promise.all([
-    db.from("keeper_enclosures").select("id,name,species_id,quantity").eq("user_id",user.id).eq("is_archived",false).order("updated_at",{ascending:false}).limit(1).maybeSingle(),
+  const [progressResult,ownedResult]=await Promise.all([
     db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle(),
-    db.from("keeper_enclosures").select("id,name,species_id,quantity").eq("user_id",user.id).eq("is_archived",false)
+    db.from("keeper_enclosures").select("id,name,species_id,quantity").eq("user_id",user.id).eq("is_archived",false).order("updated_at",{ascending:false})
   ]);
-  if(colonyResult.data){
-    const entry=colonyResult.data;
+  if(ownedResult.data?.length){
+    const entry=ownedResult.data[0];
     const matched=records.find(record=>record.id===entry.species_id);
     colony={id:entry.id,name:entry.name,quantity:entry.quantity||0,speciesName:matched?speciesDisplayName(matched):"Your colony"};
   }
@@ -73,7 +72,7 @@ export async function MarketingSite(){
  type Entry={category:RecentGroup["category"];title:string;description:string;href:string;updatedAt:string;details?:string[]};
  const recentEntries:Entry[]=[
   ...records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r))
-   .map(r=>({category:"leaf_ledger" as const,title:speciesDisplayName(r),description:r.summary||"Explore this species in Leaf Ledger.",href:"/ledger/"+r.slug,updatedAt:r.updatedAt})),
+   .map(r=>({category:"leaf_ledger" as const,title:speciesDisplayName(r),description:r.summary||"Explore this species in the Index.",href:"/ledger/"+r.slug,updatedAt:r.updatedAt})),
   ...guides.filter(g=>!g.archivedAt&&g.status==="published")
    .map(g=>({category:"field_guide" as const,title:g.title,description:g.summary||"Read this PodScape Field Guide article.",href:"/field-guide/"+g.slug,updatedAt:g.updatedAt})),
   ...products.filter(p=>!p.archivedAt&&p.status==="published")
@@ -102,7 +101,7 @@ export async function MarketingSite(){
  return <div className={styles.site}><a className="skip-link" href="#platform-main">Skip to content</a><Header/><main id="platform-main" className={styles.main}>
  <HomeWidgets recentGroups={recentGroups} colony={colony} progress={progress} pinOptions={pinOptions} userId={user?.id||null}
   greeting={<div className={styles.greetingWorkspace}><div className={styles.homeGreetingRow}><Link href="/account" className={styles.welcome}><span className={styles.welcomeMark}><PodscapeLineIcon name="leaf"/></span><HomeGreeting name={name}/><span className={styles.welcomeArrow}>→</span></Link></div><HomeSearch/></div>}
-  hero={<section className={styles.hero} aria-label="Discover PodScape">{hero&&<Image src={hero.image!} alt={hero.imageAlt||speciesDisplayName(hero)} fill priority sizes="(max-width: 720px) 100vw, 1100px" className={styles.heroImage}/>}<div className={styles.heroContent}><span className={styles.eyebrow}>EXPLORE PODSCAPE</span><h2>Small creatures.<br/>Big world.</h2><p>Discover species, care guides, community and more.</p></div></section>}
+  hero={<section className={styles.hero} aria-label="Discover PodScape">{hero&&<Image src={hero.image!} alt={hero.imageAlt||speciesDisplayName(hero)} fill sizes="(max-width: 720px) 100vw, 1100px" className={styles.heroImage}/>}<div className={styles.heroContent}><span className={styles.eyebrow}>EXPLORE PODSCAPE</span><h2>Small creatures.<br/>Big world.</h2><p>Discover species, care guides, community and more.</p></div></section>}
   shortcuts={<><CustomizableHomeShortcuts isOwner={isOwner}/><ShortcutWelcomeTip userId={user?.id||null} isOwner={isOwner}/><InstallPodscape/></>}
   spotlight={featured.length ? <section className={styles.section} aria-label="PodScape Spotlight"><div className={styles.heading}><h2>PodScape Spotlight</h2><span className={styles.spotlightHint}>Swipe to explore <span aria-hidden="true">↔</span></span></div><div className={styles.spotlightRail} role="region" aria-roledescription="carousel" aria-label="Curated PodScape highlights" tabIndex={0}>{featured.map(item=><TileCard item={item} key={item.href}/>)}</div></section> : null}
  />
