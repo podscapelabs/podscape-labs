@@ -34,3 +34,10 @@
  .shell .shortcuts :global(button[data-shortcut-index]){min-height:76px;padding:8px 3px}
  .shell .shortcuts :global(button[data-shortcut-index])>span:last-child{font-size:.65rem}
 }
+
+/* Extra horizontal clearance, without adding another shortcut row. */
+.shell .shortcuts :global(button[data-shortcut-index]){padding-inline:9px;min-width:max-content;min-height:78px}
+.shell .shortcuts :global(nav[aria-label]){gap:6px;grid-template-columns:repeat(6,minmax(max-content,1fr));scroll-padding-inline:4px}
+.shell .shortcuts :global(button[data-shortcut-index])>span:last-child{letter-spacing:0;white-space:nowrap}
+@media(max-width:720px){.shell .shortcuts :global(button[data-shortcut-index]){padding-inline:7px}.shell .shortcuts :global(nav[aria-label]){grid-template-columns:repeat(6,minmax(max-content,1fr));gap:6px}}
+.shell .search :global([data-portal-search-field]) button svg,.shell .search .searchField button svg{width:20px;height:20px}
