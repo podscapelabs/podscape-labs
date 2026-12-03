@@ -63,10 +63,7 @@ export default async function KeeperIndex({ searchParams }: { searchParams: Prom
           <p>Sign in to manage bins, care records, and colony details.</p>
           <Link href="/account/login">Member sign in →</Link>
         </section> : unavailable ? <section className={styles.empty} role="alert"><h2>Manager is temporarily unavailable.</h2><p>The Keeper database connection could not be reached.</p></section> : <>
-          <ManagerWorkspace hero={<section className={styles.managerHero} aria-label="Manager portal">
-            {heroSpecies?.image?<div className={styles.managerHeroPhoto}><Image src={heroSpecies.image} alt="" fill sizes="(max-width: 720px) 100vw, 1100px" style={{objectFit:"cover",objectPosition:`${heroSpecies.imagePositionX}% ${heroSpecies.imagePositionY}%`}}/></div>:null}
-            <div className={styles.managerHeroContent}><span>MANAGER · YOUR WORKSPACE</span><h1>Your colonies</h1><p>Everything you need to keep your colonies organized.</p><div className={styles.managerHeroActions}><Link href={firstBinHref}>{recent.length?"Open latest bin":"Create your first bin"} <span aria-hidden="true">→</span></Link>{recent.length?<Link className={styles.heroSecondaryAction} href="/keeper/collection?view=active">Browse all bins</Link>:null}</div></div>
-          </section>} scope={managerUser?.id || "guest"} primaryHref={firstBinHref} speciesOptions={speciesOptions} bins={managerBins} events={activity} activityAvailable={activityAvailable} stats={<div className={styles.metrics} role="group" aria-label="Manager collection snapshot">
+          <ManagerWorkspace hero={null} scope={managerUser?.id || "guest"} primaryHref={firstBinHref} speciesOptions={speciesOptions} bins={managerBins} events={activity} activityAvailable={activityAvailable} stats={<div className={styles.metrics} role="group" aria-label="Manager collection snapshot">
             <Link href="/keeper/collection"><PodscapeLineIcon name="leaf" /><strong>{uniqueSpecies}</strong><span>Species</span><b>›</b></Link>
             <Link href="/keeper/collection"><PodscapeLineIcon name="bin" /><strong>{active.length}</strong><span>Bins</span><b>›</b></Link>
             <Link href="/keeper/collection"><PodscapeLineIcon name="community" /><strong>{totalPopulation}</strong><span>Recorded population</span><b>›</b></Link>
