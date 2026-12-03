@@ -10,7 +10,7 @@ import type { RecentGroup } from "./RecentCategoryCards";
 import {getPublishedUpdates} from "@/lib/podscape-updates";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import type { PinOption } from "./home-pins";
-import { games as funZoneGames } from "@/lib/fun-zone-games";
+import { ARCADE_GAMES } from "@/lib/fun-zone-arcade";
 import { InstallPodscape } from "./InstallPodscape";
 import { ShortcutWelcomeTip } from "./ShortcutWelcomeTip";
 import { getSpeciesRecords } from "@/lib/species-store";
@@ -58,8 +58,7 @@ export async function MarketingSite(){
  const pinOptions:PinOption[]=[
   ...records.filter(record=>isSpeciesRecordActive(record)&&record.kind==="species"&&record.status==="published").map(record=>({kind:"species" as const,id:record.slug,title:speciesDisplayName(record),description:record.summary||"Discover this species",href:"/ledger/"+record.slug})),
   ...ownedPins,
-  ...funZoneGames.map(game=>({kind:"game" as const,id:game.key,title:game.title,description:game.subtitle,href:"/fun-zone/"+game.key})),
-  {kind:"game",id:"word-search",title:"Word Search",description:"Find hidden isopod terms",href:"/fun-zone/word-search"}
+  ...ARCADE_GAMES.map(game=>({kind:"game" as const,id:game.key,title:game.title,description:game.description,href:game.href}))
  ];
  const featured:Tile[]=spotlights.map(item=>({title:item.title,label:item.label,description:item.description,href:item.href,image:item.image,alt:item.alt}));
  // Automatic catalogue activity stays separate from manually curated platform announcements.
