@@ -28,7 +28,7 @@ export function ShortcutWelcomeTip({userId,isOwner=false}:{userId:string|null;is
  const skipped=false;
  const [focus,setFocus]=useState<Focus>(null);
  const [appearance,setAppearance]=useState<StarterAppearance>("keep");
- const applyShortcuts=false;
+ const [applyShortcuts,setApplyShortcuts]=useState(false);
  const [homeSlots,setHomeSlots]=useState<string[]|undefined>(undefined);
  const [bottomSlots,setBottomSlots]=useState<string[]|undefined>(undefined);
  const [widgets,setWidgets]=useState<string[]|undefined>(undefined);
@@ -47,7 +47,7 @@ export function ShortcutWelcomeTip({userId,isOwner=false}:{userId:string|null;is
   if(!storageKey)return;
   const replay=()=>{
    setStep(0);setFocus(null);setAppearance("keep");
-   setHomeSlots(undefined);setBottomSlots(undefined);setWidgets(undefined);setNotice("");setVisible(true);
+   setHomeSlots(undefined);setBottomSlots(undefined);setWidgets(undefined);setApplyShortcuts(false);setNotice("");setVisible(true);
   };
   window.addEventListener("podscape-open-onboarding",replay);
   return ()=>window.removeEventListener("podscape-open-onboarding",replay);
@@ -55,6 +55,7 @@ export function ShortcutWelcomeTip({userId,isOwner=false}:{userId:string|null;is
  const dismiss=()=>{
   if(storageKey)try{localStorage.setItem(storageKey,"seen")}catch{}
   setVisible(false);
+  const url=new URL(window.location.href);if(url.searchParams.has("onboarding")){url.searchParams.delete("onboarding");window.history.replaceState(null,"",url.pathname+url.search+url.hash)}
   opener.current?.focus();
  };
 
@@ -90,7 +91,7 @@ export function ShortcutWelcomeTip({userId,isOwner=false}:{userId:string|null;is
  const current=steps[step];
  const selected=starterChoices.find(choice=>choice.id===focus);
  const currentWidgets=()=>{try{const current=localStorage.getItem(onboardingLayoutKey);const previous=localStorage.getItem(previousOnboardingLayoutKey);const saved=JSON.parse(current||previous||"null");if(Array.isArray(saved?.visible))return [...new Set<string>([...(current?[]:["hero","spotlight"]),...saved.visible])].filter(id=>id in widgetLabels);}catch{}return ["hero","spotlight","recent"];};
- const slotEditor=(area:"home"|"bottom")=>{const draft=area==="home"?homeSlots:bottomSlots;const setter=area==="home"?setHomeSlots:setBottomSlots;const ids=draft??(applyShortcuts&&selected?(area==="home"?selected.homeShortcuts:selected.bottomShortcuts):readPreference(area,isOwner));const choices=availableNavigationChoices(isOwner).filter(item=>!item.planned||ids.includes(item.id));return <div className={styles.slotEditor}>{ids.map((id,index)=><label key={index}><span>{index+1}. {choiceById.get(id)?.label}</span><select aria-label={`Choose ${area} slot ${index+1}`} value={id} onChange={e=>setter(swapNavigationSlot(ids,index,e.target.value))}>{navigationGroups.filter(group=>choices.some(item=>item.group===group)).map(group=><optgroup key={group} label={group}>{choices.filter(item=>item.group===group).map(item=><option key={item.id} value={item.id}>{item.label}{ids.includes(item.id)&&item.id!==id?" (swap)":""}</option>)}</optgroup>)}</select></label>)}<button type="button" className={styles.keepSlots} onClick={()=>setter(undefined)}>Keep existing {area==="home"?"shortcuts":"navigation"}</button></div>;};
+ const slotEditor=(area:"home"|"bottom")=>{const draft=area==="home"?homeSlots:bottomSlots;const setter=area==="home"?setHomeSlots:setBottomSlots;const ids=draft??(applyShortcuts&&selected?(area==="home"?selected.homeShortcuts:selected.bottomShortcuts):readPreference(area,isOwner));const choices=availableNavigationChoices(isOwner).filter(item=>!item.planned||ids.includes(item.id));return <div className={styles.slotEditor}>{ids.map((id,index)=><label key={index}><span>{index+1}. {choiceById.get(id)?.label}</span><select aria-label={`Choose ${area} slot ${index+1}`} value={id} onChange={e=>setter(swapNavigationSlot(ids,index,e.target.value))}>{navigationGroups.filter(group=>choices.some(item=>item.group===group)).map(group=><optgroup key={group} label={group}>{choices.filter(item=>item.group===group).map(item=><option key={item.id} value={item.id}>{item.label}{ids.includes(item.id)&&item.id!==id?" (swap)":""}</option>)}</optgroup>)}</select></label>)}<button type="button" className={styles.keepSlots} onClick={()=>{setter(readPreference(area,isOwner))}}>Keep existing {area==="home"?"shortcuts":"navigation"}</button></div>;};
  return <div className={styles.scrim}>
   <section className={styles.dialog} ref={modalRef} data-onboarding-dialog role="dialog" aria-modal="true" aria-labelledby="customize-welcome-title" aria-describedby="customize-welcome-description">
    <div className={styles.tourTop}>
@@ -112,7 +113,7 @@ export function ShortcutWelcomeTip({userId,isOwner=false}:{userId:string|null;is
     <fieldset className={styles.layoutChoices}><legend>Start with what matters to you</legend>
      <div className={styles.presetGrid}>
       <label className={styles.presetTile} data-selected={focus===null}>
-       <input type="radio" name="podscape-starting-layout" checked={focus===null} onChange={()=>{setFocus(null);setWidgets(undefined)}}/>
+       <input type="radio" name="podscape-starting-layout" checked={focus===null} onChange={()=>{setFocus(null);setWidgets(undefined);setApplyShortcuts(false)}}/>
        <span className={styles.presetTileIcon}><PodscapeLineIcon name="home"/></span>
        <strong>Keep current</strong>
        <small>Nothing overwritten</small>
@@ -132,7 +133,7 @@ export function ShortcutWelcomeTip({userId,isOwner=false}:{userId:string|null;is
      </div>
      {selected?<div className={styles.previewWidgets}>{selected.preview.map(item=><span key={item.label}><PodscapeLineIcon name={item.icon}/><small>{item.label}</small></span>)}</div>:
       <div className={styles.keepPreview}><PodscapeLineIcon name="check"/><p>Everything stays the way you have it. You can still choose individual widgets below.</p></div>}
-     <fieldset className={styles.widgetPicker}><legend>Choose your widgets</legend>{homeWidgetOrder.filter(id=>id in widgetLabels).map(id=>{const ids=widgets??selected?.visible??currentWidgets();return <label key={id}><input type="checkbox" checked={ids.includes(id)} onChange={e=>setWidgets(e.target.checked?[...ids,id]:ids.filter(x=>x!==id))}/>{widgetLabels[id]}</label>})}</fieldset><button type="button" className={styles.keepSlots} onClick={()=>{setFocus(null);setWidgets(undefined)}}>Keep existing widgets</button>
+     {selected?<label className={styles.presetCheckbox}><input type="checkbox" checked={applyShortcuts} onChange={event=>{setApplyShortcuts(event.target.checked);if(event.target.checked){setHomeSlots(undefined);setBottomSlots(undefined)}}}/> Also use this preset’s suggested shortcuts and navigation</label>:null}<fieldset className={styles.widgetPicker}><legend>Choose your widgets</legend>{homeWidgetOrder.filter(id=>id!=="greeting"&&id!=="shortcuts"&&id in widgetLabels).map(id=>{const ids=widgets??selected?.visible??currentWidgets();return <label key={id}><input type="checkbox" checked={ids.includes(id)} onChange={e=>setWidgets(e.target.checked?[...ids,id]:ids.filter(x=>x!==id))}/>{widgetLabels[id]}</label>})}</fieldset><button type="button" className={styles.keepSlots} onClick={()=>{setFocus(null);setWidgets(undefined)}}>Keep existing widgets</button>
     </div>
     <p className={styles.setupAssurance}><PodscapeLineIcon name="lock"/> Your saved colonies, collected species and EXP are never replaced.</p>
    </div>:null}

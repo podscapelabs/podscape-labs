@@ -38,6 +38,7 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="device
  useEffect(()=>{
   try{const saved=localStorage.getItem(storageKey);setIds(normalized(saved?JSON.parse(saved):defaults,available,defaults))}catch{setIds(normalized(defaults,available,defaults))}
   setReady(true);
+ const sync=(event:StorageEvent)=>{if(event.key===storageKey){try{setIds(normalized(event.newValue?JSON.parse(event.newValue):defaults,available,defaults))}catch{setIds(normalized(defaults,available,defaults))}}};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
  // Storage scope changes must reload that portal's own choices, not another user's.
  },[storageKey]);
  const update=(next:string[])=>{const valid=normalized(next,available,defaults);setIds(valid);try{localStorage.setItem(storageKey,JSON.stringify(valid))}catch{}};
@@ -69,7 +70,7 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="device
    {ids.map((id,index)=>{
     const item=features.find(entry=>entry.id===id);if(!item)return null;
     const gesture=handlers(index);
-    return <button type="button" key={id} data-shortcut-index={index} className={[homeStyles.shortcut,styles.shortcut,editing?styles.jiggling:"",editing&&selected===index?styles.selected:""].filter(Boolean).join(" ")}
+    return <button type="button" key={id} data-shortcut-index={index} data-shortcut-selected={editing&&selected===index?"true":undefined} aria-pressed={editing?selected===index:undefined} className={[homeStyles.shortcut,styles.shortcut,editing?styles.jiggling:"",editing&&selected===index?styles.selected:""].filter(Boolean).join(" ")}
      aria-label={editing?"Choose or drag "+item.label:item.label}
      aria-description="Press and hold to rearrange or replace. Keyboard: F2."
      {...gesture} onKeyDown={e=>{if(e.key==="F2"){e.preventDefault();setSelected(index);setEditing(true)}}}

@@ -8,7 +8,7 @@ export type PlatformArea = {
 export const platformAreas: PlatformArea[] = [
   {
     key: "ledger",
-    title: "Leaf Ledger",
+    title: "Index",
     description: "Browse species, build your collection, and keep track of what you care for.",
     href: "/ledger",
   },
@@ -45,7 +45,7 @@ export const platformAreas: PlatformArea[] = [
 ];
 
 export const labBench = [
-  { status: "Cataloguing", area: "Leaf Ledger", detail: "Species records are being prepared", tone: "ledger" },
+  { status: "Cataloguing", area: "Index", detail: "Species records are being prepared", tone: "ledger" },
   { status: "Testing", area: "PodBound 2.0", detail: "Playtesting in progress", tone: "podbound" },
   { status: "Building", area: "Creative Network", detail: "Platform structure in development", tone: "creative" },
   { status: "Researching", area: "Field Guide", detail: "Husbandry material in development", tone: "guide" },
@@ -53,8 +53,8 @@ export const labBench = [
 
 export const navigation = [
   { label: "Explore", href: "/explore" },
-  { label: "Leaf Ledger", href: "/ledger" },
-  { label: "My Collection", href: "/ledger/my-collection" },
+  { label: "Index", href: "/ledger" },
+  { label: "My Collection", href: "/ledger?view=collection" },
   { label: "PodBound", href: "/podbound" },
   { label: "Field Guide", href: "/field-guide" },
   { label: "Fun Zone", href: "/fun-zone" },

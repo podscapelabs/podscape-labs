@@ -14,7 +14,7 @@ export function OwnerDeskHeader({area,title,description,icon,actions=[],aside,ba
 }){
  return <header className={styles.hero} aria-label={title}>
   <div className={styles.identity}>
-   <p className={styles.eyebrow}>OWNER STUDIO / {area.toUpperCase()}</p>
+   {area&&area.toLowerCase()!==title.toLowerCase()?<p className={styles.eyebrow}>{area}</p>:null}
    <h1>{title}</h1>
    <p className={styles.description}>{description}</p>
    <nav className={styles.actions} aria-label={title+" actions"}>

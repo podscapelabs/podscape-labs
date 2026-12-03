@@ -29,7 +29,7 @@ export function KeeperCareSchedule({bins,embedded=false}:{bins:Bin[];embedded?:b
   }catch{setSavedMessage("Could not save this schedule on this device.")}
  }
  return <section className={embedded?styles.embeddedSchedule:styles.hub} aria-label="Care schedule">
-  {!embedded?<div className={styles.top}><div><h2>Care schedule</h2><p>Your misting rotation across all bins.</p></div><Link className={styles.scan} href="/keeper/scan">Quick Care →</Link></div>:null}
+  {!embedded?<div className={styles.top}><div><h2>Care schedule</h2><p>Your misting rotation across all bins.</p></div><Link className={styles.scan} href="/keeper?workflow=care">Quick Care →</Link></div>:null}
   <p className={styles.empty}>Choose an interval for each bin. Schedules are optional, saved on this device, and are not husbandry recommendations or automatic notifications.</p>
   {savedMessage?<p role="status" className={styles.empty}>{savedMessage}</p>:null}
   <div className={styles.groups}>{upcoming.length?upcoming.map(bin=><div key={bin.id} className={styles.bin}>

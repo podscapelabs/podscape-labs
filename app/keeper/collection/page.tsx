@@ -34,7 +34,7 @@ export default async function MyColoniesPage({searchParams}:{searchParams:Promis
       <div className={styles.inner}>
         <nav className={styles.breadcrumb} aria-label="Breadcrumb"><Link href="/keeper">← Manager Dashboard</Link></nav>
         <header className={styles.heading}>
-          <p className={styles.eyebrow}>MANAGER · YOUR COLLECTION</p>
+          
           <h1>{savedView?"Saved species":archivedView?"Archived bins":"My Colonies"}</h1>
           <p>{savedView?"Species saved for later, separate from your active enclosures.":archivedView?"Your preserved bins and care records.":"Find a bin, record care, or manage your collection."}</p>
           <nav className={styles.views} aria-label="Collection views"><Link href="/keeper/collection?view=active" aria-current={view==="active"?"page":undefined}>Active bins</Link><Link href="/keeper/collection?view=saved" aria-current={savedView?"page":undefined}>Saved species</Link><Link href="/keeper/collection?view=archived" aria-current={archivedView?"page":undefined}>Archived</Link></nav>
@@ -43,12 +43,12 @@ export default async function MyColoniesPage({searchParams}:{searchParams:Promis
           <h2 className={styles.overviewLabel}>Collection snapshot</h2>
           <div className={styles.overviewStats}>
             <div><strong>{bins.filter(bin=>!bin.isArchived).length}</strong><span>Active bins</span></div>
-            <div><strong>{member.ids.length}</strong><span>In collection</span></div>
+            <div><strong>{member.ids.length}</strong><span>Species collected</span></div>
             <div><strong>{bins.filter(bin=>bin.isArchived).length}</strong><span>Archived</span></div>
           </div>
           <div className={styles.primaryTools}>
-            <Link href="/keeper/scan?manual=1"><PodscapeLineIcon name="droplet"/> Quick Care</Link>
-            <Link href="/keeper/new"><PodscapeLineIcon name="bin"/> Add a bin</Link>
+            <Link href="/keeper?workflow=care"><PodscapeLineIcon name="droplet"/> Quick Care</Link>
+            <Link href="/keeper?workflow=add"><PodscapeLineIcon name="bin"/> Add a bin</Link>
           </div>
           <details className={styles.moreTools}><summary>More collection tools <PodscapeLineIcon name="arrow-down"/></summary><nav aria-label="More collection tools">
             <Link href="/keeper/import"><PodscapeLineIcon name="note"/> Import spreadsheet</Link>

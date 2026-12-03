@@ -24,7 +24,7 @@ export default async function OwnerAnalyticsPage() {
     {label:"Registered",value:stats.accounts,icon:"community" as const,description:"All created accounts"},
     {label:"Confirmed",value:stats.confirmed,icon:"check" as const,description:"Verified email"},
     {label:"New this week",value:stats.last7d,icon:"calendar" as const,description:"Last 7 rolling days"},
-    {label:"New this month",value:stats.last30d,icon:"calendar" as const,description:"Last 30 rolling days"},
+    {label:"New · 30 days",value:stats.last30d,icon:"calendar" as const,description:"Last 30 rolling days"},
   ];
   return <main className={styles.page}><div className={styles.wrap}>
     <OwnerDeskHeader area="Analytics" title="Platform pulse" description="A clear view of the community and the activity behind PodScape." icon="community"/>
@@ -78,8 +78,8 @@ export default async function OwnerAnalyticsPage() {
           {label:"Member profiles",value:stats.memberProfiles,icon:"community" as const},
           {label:"Approved testers",value:stats.approvedTesters,icon:"check" as const},
           {label:"Registrations · 24h",value:stats.last24h,icon:"calendar" as const},
-          {label:"Registrations · 30d",value:stats.last30d,icon:"calendar" as const},
-        ].map(item=><article className={styles.smallMetric} key={item.label}><PodscapeLineIcon name={item.icon}/><span><strong>{format(item.value)}</strong><small>{item.label}</small></span></article>)}
+          {label:"Email confirmation rate",value:stats.accounts&&stats.confirmed!==null?Math.round(100*stats.confirmed/stats.accounts):null,icon:"check" as const},
+        ].map(item=><article className={styles.smallMetric} key={item.label}><PodscapeLineIcon name={item.icon}/><span><strong>{format(item.value)}{item.label==="Email confirmation rate"&&item.value!==null?"%":""}</strong><small>{item.label}</small></span></article>)}
       </div>
       <p className={styles.privacy}><PodscapeLineIcon name="lock"/> Private owner summary. No member email addresses or individual browsing histories are shown. Bin totals include owner and test records. Share only the aggregate snapshot above.</p>
     </section>

@@ -45,3 +45,6 @@
 
 /* Search result targets, keyboard focus and in-page destinations share a comfortable offset. */
 .shell .results:focus-visible{outline:2px solid var(--theme-focus,var(--ps-focus));outline-offset:2px}.shell .results a{min-height:44px;display:flex;align-items:center}.shell .search :global(button[type="submit"]):focus-visible{outline:2px solid var(--theme-focus,var(--ps-focus));outline-offset:2px}
+
+/* Shared selected state takes precedence over base tile surface in every portal. */
+.shell .shortcuts :global(button[data-shortcut-selected="true"]){outline:2px solid var(--theme-accent,var(--ps-accent));outline-offset:1px;background:var(--theme-surface-secondary,var(--ps-surface-muted))}.shell .shortcuts :global(button[data-shortcut-selected="true"]):focus-visible{outline-offset:3px}.shell .shortcuts :global(button[data-shortcut-index]){touch-action:manipulation}.shell .shortcuts :global(button[data-shortcut-selected="true"]){touch-action:none}@media(prefers-reduced-motion:reduce){.shell .shortcuts :global(button[data-shortcut-index]){animation:none!important;transition:none!important}}

@@ -30,3 +30,6 @@
 /* Owner hero actions must retain the theme-defined contrast on mobile. */
 .actions a.action{color:var(--portal-hero-button-text,var(--ps-accent-text,#17382a));background:var(--portal-hero-button-bg,var(--ps-accent));border-color:transparent}
 .actions a.action svg{color:inherit;stroke:currentColor}
+
+/* Detailed desks are secondary workspaces, not oversized portal banners. */
+.hero{min-height:0;padding:clamp(14px,2.5vw,22px);border-radius:var(--ps-widget-radius,14px);margin-bottom:16px}.identity h1{font-size:var(--ps-workspace-title,2rem)}.actions{margin-top:10px}.actions a{min-height:44px}.icon{width:clamp(48px,8vw,72px);height:clamp(48px,8vw,72px)}.sectionActions{flex-wrap:wrap;justify-content:flex-end}.sectionHeader>div{min-width:0}@media(max-width:650px){.hero{padding:14px}.identity h1{font-size:1.55rem}.sectionHeader{flex-wrap:wrap}}
