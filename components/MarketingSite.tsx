@@ -36,6 +36,7 @@ export async function MarketingSite(){
  let ownedPins:PinOption[]=[];
  let progress:HomeProgress=null;
  let collectionSummary:HomeCollectionSummary=null;
+ let careBinIds:string[]|null=null;
  if(user&&db){
   const [progressResult,ownedResult,collectionResult,wishlistResult]=await Promise.all([
     db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle(),
@@ -43,6 +44,7 @@ export async function MarketingSite(){
     db.from("member_species_collection").select("species_id").eq("user_id",user.id),
     db.from("member_species_wishlist").select("species_id").eq("user_id",user.id)
   ]);
+  if(!ownedResult.error)careBinIds=(ownedResult.data||[]).map(entry=>entry.id);
   if(!ownedResult.error&&!collectionResult.error&&!wishlistResult.error){
     const collected=new Set((collectionResult.data||[]).map(entry=>entry.species_id));
     const wished=new Set((wishlistResult.data||[]).map(entry=>entry.species_id).filter(id=>!collected.has(id)));
@@ -106,7 +108,7 @@ export async function MarketingSite(){
   return [{category,newestAt,items:batch.map(({title,description,href,details})=>({title,description,href,...(details!==undefined?{details}:{})}))}];
  }).sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt));
  return <div className={styles.site}><a className="skip-link" href="#platform-main">Skip to content</a><Header/><main id="platform-main" className={styles.main}>
- <HomeWidgets recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} pinOptions={pinOptions} userId={user?.id||null}
+ <HomeWidgets recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} pinOptions={pinOptions} userId={user?.id||null}
   greeting={<Link href="/account"><HomeGreeting name={name}/></Link>} search={<HomeSearch/>}
   hero={<section className={styles.hero} aria-label="Discover PodScape">{hero&&<Image src={hero.image!} alt={hero.imageAlt||speciesDisplayName(hero)} fill sizes="(max-width: 720px) 100vw, 1100px" className={styles.heroImage}/>}<div className={styles.heroContent}><span className={styles.eyebrow}>EXPLORE PODSCAPE</span><h2>Small creatures.<br/>Big world.</h2><p>Discover species, care guides, community and more.</p></div></section>}
   shortcuts={<CustomizableHomeShortcuts isOwner={isOwner}/>}
