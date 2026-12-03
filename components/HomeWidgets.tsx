@@ -21,15 +21,17 @@ import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose} from "./work
 
 export type HomeColony={id:string;name:string;quantity:number;speciesName:string}|null;
 export type HomeProgress={level:number;exp:number}|null;
-type CoreId="greeting"|"hero"|"shortcuts"|"spotlight";
+type CoreId="greeting"|"shortcuts";
 type BlockId=CoreId|WidgetId;
-const coreIds:CoreId[]=["greeting","hero","shortcuts","spotlight"];
-const coreLabels:Record<CoreId,string>={greeting:"Welcome",hero:"Featured Discovery",shortcuts:"Quick Tools",spotlight:"PodScape Spotlight"};
+const coreIds:CoreId[]=["greeting","shortcuts"];
+const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Quick Tools"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews";
+type WidgetId="hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
+  hero:{name:"Featured Discovery",description:"A photographic introduction to PodScape.",icon:"leaf",group:"Discovery",preview:"Featured species photography",size:"wide"},
+  spotlight:{name:"PodScape Spotlight",description:"Curated highlights from across PodScape.",icon:"leaf",group:"Discovery",preview:"Photography · Featured content",size:"wide"},
   recent:{name:homeWidgetNames.recent,description:"The latest content, features and improvements, grouped into six categories.",icon:"news",group:"Discovery",preview:"Species · Improvements · Features · More",size:"wide"},
   guides:{name:homeWidgetNames.guides,description:"Jump into a recent care guide.",icon:"book",group:"Discovery",preview:"Continue discovering husbandry",size:"compact"},
   colony:{name:homeWidgetNames.colony,description:"Quick access to your most recently updated enclosure.",icon:"jar",group:"My Keeper Tools",preview:"Colony · Species · Recorded count",size:"compact"},
@@ -42,20 +44,21 @@ const definitions:Record<WidgetId,WidgetDef>={
 };
 const available=(Object.keys(definitions) as WidgetId[]).filter(id=>widgetAllowed("home",id));
 const groups=portalWidgetGroups.home;
-const storageKey="podscape-home-widgets-v2";
+const storageKey="podscape-home-widgets-v3";
+const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
 const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews"];
-const defaultVisible:WidgetId[]=["recent"];
+const defaultVisible:WidgetId[]=["hero","spotlight","recent"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
 function readLayout():Layout{
  try{
-  const saved=localStorage.getItem(storageKey),legacy=saved?null:localStorage.getItem(legacyKey);
-  const value=JSON.parse(saved||legacy||"null");
+  const saved=localStorage.getItem(storageKey),previous=saved?null:localStorage.getItem(previousKey),legacy=saved||previous?null:localStorage.getItem(legacyKey);
+  const value=JSON.parse(saved||previous||legacy||"null");
   if(!value||!Array.isArray(value.order)||!Array.isArray(value.visible))throw Error("No saved layout");
   const oldOrder=uniqueAllowed(value.order as unknown[],defaultOrder);
-  const order=legacy?[...coreIds,...new Set(oldOrder),...available.filter(id=>!oldOrder.includes(id))]:[...new Set(oldOrder),...defaultOrder.filter(id=>!oldOrder.includes(id))];
-  const visible=uniqueAllowed(value.visible as unknown[],available);
+  const order=legacy?uniqueAllowed([...defaultOrder.filter(id=>id==="greeting"||id==="hero"||id==="shortcuts"||id==="spotlight"),...oldOrder,...defaultOrder],defaultOrder):[...oldOrder,...defaultOrder.filter(id=>!oldOrder.includes(id))];
+  const visible=uniqueAllowed(saved?value.visible:["hero","spotlight",...value.visible],available);
   return {order,visible};
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
@@ -126,11 +129,11 @@ export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,gree
   const removePin=(pin:HomePin)=>{const next=pins.filter(p=>pinKey(p)!==pinKey(pin));writeHomePins(userId,next);setPins(next)};
   const guide=recentGroups.find(group=>group.category==="field_guide")?.items[0];
   const compact=(id:WidgetId,icon:PodscapeIconName,eyebrow:string,title:string,description:string,href:string,cta:string)=>(
-    <section className={styles.widgetCard} key={id} aria-label={definitions[id].name}>
-      <span className={styles.widgetSymbol}><PodscapeLineIcon name={icon}/></span>
+    <Link href={href} className={`${styles.widgetCard} ${styles.widgetActionCard}`} key={id} aria-label={`${definitions[id].name}: ${title}. ${description}. ${cta}`}>
+      <span className={styles.widgetSymbol} aria-hidden="true"><PodscapeLineIcon name={icon}/></span>
       <div><small>{eyebrow}</small><h3>{title}</h3><p>{description}</p></div>
-      <Link href={href}>{cta} →</Link>
-    </section>
+      <span className={styles.widgetActionArrow} aria-hidden="true"><PodscapeLineIcon name="arrow-right"/></span>
+    </Link>
   );
   return <HomeCanvasEditContext.Provider value={canvasEditing}><section className={`${styles.widgetArea} ${canvasEditing?styles.homeCanvasEditing:""}`} aria-label="Your customizable homepage" data-workspace-root="home" onPointerMove={event=>{if(canvasEditing)moveDrag(event)}} onPointerUp={()=>{if(canvasEditing)stopDrag()}} onPointerCancel={()=>{if(canvasEditing)stopDrag()}}>
 {!canvasEditing&&<button type="button" className={styles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Home dashboard"><PodscapeLineIcon name="edit"/> Edit Home</button>}
@@ -138,7 +141,7 @@ export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,gree
     {editing&&<div className={styles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)close()}}>
       <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="widget-library-title">
         <WidgetLibraryHeading eyebrow="YOUR LITTLE WORLD, YOUR WAY" titleId="widget-library-title" onDone={close}/>
-        <p>Add the widgets you love, remove the ones you don&apos;t. Changes are saved on this device.</p>
+        <p>Choose what appears on Home. Welcome and Quick Tools stay available; everything else is optional.</p>
         <WidgetLibrarySummary added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} arrangeLabel="Arrange Home" onArrange={()=>{close();setCanvasEditing(true)}}/>
         <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>layout.visible.includes(id)).length} total={available.length}/>
           {!available.some(id=>widgetMatchesView(layout.visible.includes(id),libraryView))?<WidgetLibraryEmptyState view={libraryView}/>:null}
@@ -152,7 +155,7 @@ export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,gree
                     <div className={styles.widgetPreview} aria-hidden="true">
                       <span><PodscapeLineIcon name={widget.icon}/></span>
                       <div><strong>{widget.name}</strong><small>{widget.preview}</small></div>
-                      <i>{widget.size==="wide"?"Wide":"Compact"}</i>
+                      <i>{widget.size==="wide"?"Featured / wide":"Compact"}</i>
                     </div>
                     <div className={styles.widgetGalleryCopy}>
                       <strong>{widget.name}</strong><p>{widgetPurpose("home",id)}</p>
@@ -174,7 +177,7 @@ export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,gree
       if(id==="greeting")return <div key={id} className={styles.homeBlock}>{greeting}</div>;
       if(id==="hero")return <div key={id} className={styles.homeBlock}>{hero}</div>;
       if(id==="shortcuts")return <div key={id} className={styles.homeBlock}>{shortcuts}</div>;
-      if(id==="spotlight")return spotlight ? <div key={id} className={styles.homeBlock}>{spotlight}</div> : null;
+      if(id==="spotlight")return spotlight ? <div key={id} className={styles.homeBlock}>{spotlight}</div> : <section className={styles.section}><div className={styles.heading}><h2>PodScape Spotlight</h2></div><p className={styles.widgetLibraryEmpty}>New highlights will appear here when published.</p></section>;
       if(id==="pins")return <section className={styles.section} key={id} aria-label={definitions.pins.name}>
         <div className={styles.heading}><h2>{definitions.pins.name}</h2><Link href="/menu">Discover →</Link></div>
         {activePins.length?<div className={styles.pinnedGrid}>{activePins.map(item=><article key={pinKey(item)} className={styles.pinnedCard}>
@@ -190,13 +193,13 @@ export function HomeWidgets({recentGroups,colony,progress,pinOptions,userId,gree
         <div className={styles.heading}><h2>{definitions.recent.name}</h2>{recentGroups.length>1?<span className={styles.spotlightHint}>Browse by category <span aria-hidden="true">↔</span></span>:null}</div>
         {recentGroups.length?<RecentCategoryCards groups={recentGroups}/>:<FirstActionEmptyState icon="news" eyebrow={definitions.recent.name.toUpperCase()} title="There’s more to explore." description="New updates will appear here when published. In the meantime, discover species and keeper resources across PodScape." primary={{href:"/ledger",label:"Explore species"}} secondary={{href:"/field-guide",label:"Read guides"}} compact/>}
       </section>;
-      if(id==="colony")return compact(id,"jar",definitions.colony.name.toUpperCase(),colony?colony.name:"Your colonies, close at hand",colony?`${colony.speciesName} · ${colony.quantity} recorded`:"Add a colony in Manager to get a quick link here.",colony?"/keeper/"+colony.id:"/keeper/new",colony?"Open colony":"Add first colony");
+      if(id==="colony")return compact(id,"jar",definitions.colony.name.toUpperCase(),colony?colony.name:"Add your first colony",colony?`${colony.speciesName} · ${colony.quantity} recorded`:"Add a colony in Manager to get a quick link here.",colony?"/keeper/"+colony.id:"/keeper/new",colony?"Open colony":"Add first colony");
       if(id==="marketNews")return <HomeMarketNews/>;
-      if(id==="games")return compact(id,"creative",definitions.games.name.toUpperCase(),"A little playtime?","Word games, puzzles and quizzes whenever you need a break.","/fun-zone","Play now");
+      if(id==="games")return compact(id,"creative",definitions.games.name.toUpperCase(),"Fun Zone","Word games, puzzles and quizzes.","/fun-zone","Play now");
       if(id==="progress")return compact(id,"achievement",definitions.progress.name.toUpperCase(),progress?`Level ${progress.level} Keeper`:"Your keeper journey",progress?`${progress.exp.toLocaleString("en-CA")} EXP earned so far.`:"Sign in to start tracking milestones.",progress?"/account/progress":"/account","View progress");
-      if(id==="schedule")return compact(id,"calendar",definitions.schedule.name.toUpperCase(),"Keep your colonies on track","Open your existing Manager care schedule to see and organize care activities.","/keeper/schedule","View schedule");
+      if(id==="schedule")return compact(id,"calendar",definitions.schedule.name.toUpperCase(),"Upcoming care","View and organize your care activities.","/keeper/schedule","View schedule");
       if(id==="guides")return compact(id,"book",definitions.guides.name.toUpperCase(),guide?.title||"Explore field guides",guide?.description||"Care, husbandry and habitat resources.",guide?.href||"/field-guide",guide?"Read guide":"Browse guides");
-      return compact(id,"community",definitions.community.name.toUpperCase(),"Your community corner","Discover keepers, creators and what's growing around PodScape.","/community","Explore community");
+      return compact(id,"community",definitions.community.name.toUpperCase(),"Keeper community","Discover keepers, creators and updates.","/community","Explore community");
     })()}
     </WorkspaceEditBlock>)}
     {hydrated&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
