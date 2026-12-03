@@ -10,7 +10,7 @@ import { OwnerDeskDirectory } from "@/components/OwnerDeskDirectory";
 import { TestAchievementButton } from "@/components/TestAchievementButton";
 import { OwnerThemeRestoreButton } from "@/components/OwnerThemeRestoreButton";
 import { PodscapeLineIcon } from "@/components/PodscapeLineIcon";
-import {OwnerDeskHeader} from "@/components/OwnerDeskFoundation";
+
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Owner Studio | PodScape Labs", robots: { index: false, follow: false } };
@@ -24,17 +24,9 @@ export default async function OwnerToolsPage() {
   const security = ownerOperations.find(item => item.href.includes("reset-password"));
   return <main className={styles.page}>
     <div className={styles.inner}>
-      <OwnerDeskHeader area="Platform" title="Owner Studio" description="Manage content, member feedback, analytics and operations from one workspace." icon="grid" backHref={user?"/account":"/app"} backLabel="Back to PodScape" actions={[{href:"#owner-desks",label:"Browse Studio desks",icon:"grid"}]}/>
-
-      <section className={styles.quickSection} aria-label="Owner quick access">
-        <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>RIGHT AT HAND</p><h2>Quick actions</h2></div></div>
-        <PortalShortcutDock portal="owner-studio" label="Owner Studio shortcuts"
+      <OwnerDeskDirectory actions={<Link href="/app">Home →</Link>} shortcuts={<PortalShortcutDock portal="owner-studio" label="Owner Studio shortcuts"
           defaults={["/account/owner-tools/analytics","/admin/feedback","/admin/puzzle-desk","/admin/early-access","/admin/species","/admin/products"]}
-          features={[...ownerOperations,...ownerDesks].map(item=>({id:item.href,label:item.title,icon:item.icon,href:item.href}))}/>
-
-      </section>
-
-      <OwnerDeskDirectory />
+          features={[...ownerOperations,...ownerDesks].map(item=>({id:item.href,label:item.title,icon:item.icon,href:item.href}))}/>}/>
 
       <section className={styles.other} aria-labelledby="more-heading">
         <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>OPERATIONS</p><h2 id="more-heading">Platform controls</h2></div></div>
