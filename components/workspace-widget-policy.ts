@@ -13,7 +13,7 @@ export const widgetPlacement={
   guides:{group:"Discover",purpose:"Continue reading field guides",placement:"optional"},
   pins:{group:"Discover",purpose:"Your saved species, games and colonies",placement:"optional"},
   colony:{group:"Keep",purpose:"Open your most recently updated colony",placement:"optional"},
-  schedule:{group:"Keep",purpose:"Jump to the Manager care schedule",placement:"optional"},
+  schedule:{group:"Keep",purpose:"Due, overdue and configured misting schedules saved on this device",placement:"optional"},
   progress:{group:"Personal",purpose:"See your keeper level and EXP",placement:"optional"},
   games:{group:"Play",purpose:"Launch Fun Zone quickly",placement:"optional"},
   marketNews:{group:"Play",purpose:"Follow the latest fictional market headline",placement:"optional"},
