@@ -78,7 +78,7 @@ function normalize(value:unknown):Layout{
 
 function ManagerQuickShortcuts({ids,change,primaryHref,canvasEditing,onWorkflow}:{ids:string[];change:(ids:string[])=>void;primaryHref:string;canvasEditing:boolean;onWorkflow:(mode:ManagerWorkflow)=>void}){
  const router=useRouter();
- const {editing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change,canvasEditing);
+ const {editing,setEditing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change,canvasEditing);
  const current=library.find(tool=>tool.id===ids[selected])||library[0];
  const destination=(tool:Tool)=>tool.href;
  const workflow=(id:string):ManagerWorkflow|null=>id==="add"?"add":id==="schedule"?"schedule":id==="history"||id==="activity"?"history":id==="colonies"?"colonies":id==="care"?"care":id==="notes"?"notes":id==="population"?"population":id==="bulkcare"?"bulk":null;
@@ -105,7 +105,7 @@ function ManagerQuickShortcuts({ids,change,primaryHref,canvasEditing,onWorkflow}
     </div>
     <button type="button" onClick={()=>{if(confirmWorkspaceReset("manager-shortcuts")){change([...initial.tools]);setSelected(0)}}}>Reset shortcuts</button>
    </div>:null}
-   <div className={homeStyles.shortcutHeading}><strong>Shortcuts</strong></div>
+   <div className={homeStyles.shortcutHeading}><strong>Shortcuts</strong>{!canvasEditing&&!editing?<button type="button" onClick={()=>setEditing(true)}>Customize</button>:null}</div>
    <nav className={`${homeStyles.shortcuts} ${styles.managerHomeShortcuts} ${editing?homeStyles.shortcutEditing:""}`} aria-label="Manager shortcuts">
     {ids.map((id,index)=>{const tool=library.find(item=>item.id===id);if(!tool)return null;const dragHandlers=handlers(index);
       return <button type="button" key={id} data-shortcut-index={index} className={`${homeStyles.shortcut} ${index%3===0?homeStyles.sand:index%3===1?homeStyles.sage:homeStyles.rose} ${editing?homeStyles.jiggling:""} ${editing&&selected===index?homeStyles.shortcutSelected:""}`}
