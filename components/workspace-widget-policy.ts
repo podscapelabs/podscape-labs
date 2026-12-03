@@ -6,6 +6,8 @@ export type WidgetPortal="home"|"manager"|"species"|"fun-zone";
 type Placement={group:string;purpose:string;placement:"required"|"optional"};
 export const widgetPlacement={
  home:{
+  hero:{group:"Discover",purpose:"Optional photographic discovery banner",placement:"optional"},
+  spotlight:{group:"Discover",purpose:"Curated PodScape highlights and photography",placement:"optional"},
   recent:{group:"Discover",purpose:"Recently updated content across PodScape",placement:"optional"},
   guides:{group:"Discover",purpose:"Continue reading field guides",placement:"optional"},
   pins:{group:"Discover",purpose:"Your saved species, games and colonies",placement:"optional"},
