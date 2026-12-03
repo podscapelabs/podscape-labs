@@ -1644,3 +1644,8 @@ h1, h2, h3 { text-wrap: balance; }
  --game-state-text:#ffffff;
  --game-state-outline:#ffffff;
 }
+
+/* Shared workspace density contract. Keep portal identity in the theme palette. */
+:root{--ps-space-xs:4px;--ps-space-sm:8px;--ps-space-md:12px;--ps-space-lg:16px;--ps-space-xl:24px;--ps-workspace-gutter:16px;--ps-widget-radius:14px;--ps-action-radius:10px;--ps-shortcut-height:78px;--ps-shortcut-icon:32px;--ps-shortcut-glyph:21px;--ps-shortcut-gap:6px;--ps-shortcut-label:.73rem;--ps-workspace-title:clamp(1.65rem,4vw,2.35rem);--ps-workspace-section:clamp(1.14rem,2.5vw,1.4rem);--ps-workspace-copy:.78rem;--ps-motion-fast:150ms}
+@media(max-width:720px){:root{--ps-workspace-gutter:14px;--ps-shortcut-height:74px;--ps-shortcut-icon:29px;--ps-shortcut-glyph:20px;--ps-shortcut-gap:5px;--ps-shortcut-label:clamp(.61rem,2.05vw,.72rem)}}
+@media(prefers-reduced-motion:reduce){:root{--ps-motion-fast:0ms}}
