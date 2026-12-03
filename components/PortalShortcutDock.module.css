@@ -27,3 +27,7 @@
 
 
 .dock .grid{gap:var(--ps-shortcut-gap);max-width:none}.dock .grid>.shortcut{min-height:var(--ps-shortcut-height);border-radius:var(--ps-action-radius);font:650 var(--ps-shortcut-label)/1.15 var(--ps-font-ui);gap:5px}.dock .grid>.shortcut>span:first-child{width:var(--ps-shortcut-icon);height:var(--ps-shortcut-icon);border-radius:9px}.dock .grid>.shortcut>span:first-child svg{width:var(--ps-shortcut-glyph);height:var(--ps-shortcut-glyph)}.editor{border-radius:var(--ps-widget-radius);padding:var(--ps-space-md)}.editor :is(button,select){min-height:var(--ps-min-control);border-radius:var(--ps-action-radius)}@media(min-width:721px){.jiggling{animation:none}}
+
+/* Match Home: break at spaces only, with type scaled to each actual tile. */
+.dock .grid>.shortcut{container-type:inline-size;padding-inline:1px}
+.dock .grid>.shortcut>.shortcutLabel{display:block;width:100%;max-width:100%;padding:0;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;text-wrap:balance;line-height:1.18;font-size:clamp(.56rem,18cqi,.74rem);font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;line-clamp:unset;min-height:2.36em;align-content:center}
