@@ -167,12 +167,12 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     window.history.replaceState(null,"",url.pathname+url.search+url.hash);
     if(scroll)document.getElementById("ledger-directory")?.scrollIntoView({block:"start"});
   }
-  const catalogueToolbar = <div className={spotlight.catalogueToolbar}>
+  const catalogueToolbar = <div className={styles.catalogueControls}>{mode==="catalogue"&&signedIn?<div className={styles.catalogueViews} role="group" aria-label="Species collection view">{([{id:"all",label:"Discover",icon:"leaf"},{id:"collection",label:"Collection",icon:"bookmark"},{id:"wishlist",label:"Wishlist",icon:"heart"}] as const).map(view=><button key={view.id} type="button" aria-pressed={view.id==="wishlist"?wishlistOnly:view.id==="collection"?collectionOnly:!wishlistOnly&&!collectionOnly} onClick={()=>selectCatalogueView(view.id)}><PodscapeLineIcon name={view.icon}/><span>{view.label}</span></button>)}</div>:null}<div className={spotlight.catalogueToolbar}>
        <div className={spotlight.organismTabs} role="group" aria-label="Browse organisms">
          {([["all","All organisms"],["isopod","Isopods"],["springtail","Springtails"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={organism===key} onClick={()=>{setOrganism(key);setGenus("all")}}>{label}</button>)}
        </div>
        {mode==="catalogue"?<button type="button" className={spotlight.catalogueFilterButton} aria-expanded={filtersOpen} aria-controls="ledger-filter-options" onClick={()=>setFiltersOpen(value=>!value)}><PodscapeLineIcon name="filter"/><span>Filter</span>{organism!=="all"||genus!=="all"||care!=="all"||sort!=="catalogue"?<span className={spotlight.filterCount} aria-label="Filters active"/>:null}</button>:null}
-     </div>;
+     </div></div>;
   const filterOptions = <div id={mode === "catalogue" ? "ledger-filter-options" : undefined} className={`${styles.filterRow} ${mode === "catalogue" ? spotlight.collapsibleFilters : ""}`} hidden={mode === "catalogue" && !filtersOpen}>
         <label className={styles.filterPill} data-active={genus !== "all"}>
           <select className={styles.filterSelect} aria-label="Filter by genus" value={genus} onChange={(event) => setGenus(event.target.value)}>
@@ -242,7 +242,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
       <span id="ledger-directory-title" role="status" aria-live="polite" aria-atomic="true">{mode==="catalogue"&&collectionOnly?"My Collection · ":wishlistOnly?"Wishlist · ":""}{results.length} {results.length === 1 ? "record" : "records"}</span>
       <div className={styles.metaActions}>
         {mode==="catalogue"&&signedIn&&!heroMode?<SpeciesRequestButton/>:null}
-        {mode==="catalogue"&&signedIn?<div className={styles.catalogueViews} role="group" aria-label="Species collection view">{([{id:"all",label:"Discover"},{id:"collection",label:"Collection"},{id:"wishlist",label:"Wishlist"}] as const).map(view=><button key={view.id} type="button" aria-pressed={view.id==="wishlist"?wishlistOnly:view.id==="collection"?collectionOnly:!wishlistOnly&&!collectionOnly} onClick={()=>selectCatalogueView(view.id)}>{view.label}</button>)}</div>:null}
+        
         {filtersActive ? <button type="button" onClick={clear}>Clear filters</button> : null}
         {mode === "catalogue" ? <details className={styles.legend}>
           <summary>Collection status</summary>
@@ -258,12 +258,12 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     {results.length ? (mode === "collection"
       ? <div className={collectionStyles.grid}>{results.map((record) => <CollectionSpeciesRow record={record} details={collectionDetailsById[record.id]} key={record.id} />)}</div>
       : <div className="v2-species-grid" onClickCapture={event=>{if((event.target as HTMLElement).closest("a[href^=\"/ledger/\"]"))saveBrowseContext()}}>{results.map((record, index) => <LedgerSpeciesCard record={record} key={record.id} nativeNavigation={mode==="catalogue"} approvedPhotos={approvedPhotosById[record.id]||[]} showCollectionAction collected={saved.has(record.id)} wished={wished.has(record.id)} signedIn={signedIn} collectionDetails={collectionDetailsById[record.id]} />).flatMap((card, index) => {
-        const insertSpotlight = index === 3 && !!featured && !filtersActive;
+        const insertSpotlight = index === 3 && !!featured && !filtersActive && !collectionOnly && !wishlistOnly;
         return insertSpotlight ? [card, <aside key="species-spotlight" className={spotlight.feature} aria-label="Featured species">
           {featured!.image ? <img className={spotlight.featurePhoto} src={featured!.image} alt="" loading="lazy" decoding="async" /> : <span className={spotlight.featureFallback} aria-hidden="true"><PodscapeLineIcon name="leaf"/></span>}
           <div className={spotlight.featureCopy}><small>Featured species</small><h2>{featured!.name}</h2><p>{featured!.summary || "Explore this species in the Index."}</p><a href={`/ledger/${featured!.slug}`}>View species →</a></div>
         </aside>] : [card];
-      })}{results.length < 4 && featured && !filtersActive ? <aside className={spotlight.feature} aria-label="Featured species">
+      })}{results.length < 4 && featured && !filtersActive && !collectionOnly && !wishlistOnly ? <aside className={spotlight.feature} aria-label="Featured species">
         {featured.image ? <img className={spotlight.featurePhoto} src={featured.image} alt="" loading="lazy" decoding="async" /> : null}
         <div className={spotlight.featureCopy}><small>Featured species</small><h2>{featured.name}</h2><p>{featured.summary || "Explore this species in the Index."}</p><a href={`/ledger/${featured.slug}`}>View species →</a></div>
       </aside> : null}</div>

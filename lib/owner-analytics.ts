@@ -1,6 +1,8 @@
 import "server-only";
 
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import {isAdminAuthenticated} from "@/lib/admin-auth";
+import {getKeeperAnalytics,type KeeperAnalytics} from "./owner-keeper-analytics";
 
 export type SignupDay = { day: string; count: number };
 export type OwnerAnalyticsStats = {
@@ -14,6 +16,12 @@ export type OwnerAnalyticsStats = {
   memberProfiles: number | null;
   approvedTesters: number | null;
   accountError: boolean;
+  keeper: KeeperAnalytics|null;
+  careRecords: number|null;
+  careLast30d: number|null;
+  collectionEntries: number|null;
+  wishlistEntries: number|null;
+  snapshotAt: string;
 };
 
 function countResult(value: number | null, error: unknown) {
@@ -34,17 +42,28 @@ export async function getOwnerAnalyticsStats(): Promise<OwnerAnalyticsStats> {
   const empty: OwnerAnalyticsStats = {
     accounts: null, confirmed: null, last24h: null, last7d: null, last30d: null,
     registrationsByDay: [...byDate].map(([day, count]) => ({day, count})),
-    activeBins: null, memberProfiles: null, approvedTesters: null, accountError: true
+    activeBins: null, memberProfiles: null, approvedTesters: null, accountError: true,
+    keeper:null,careRecords:null,careLast30d:null,collectionEntries:null,wishlistEntries:null,snapshotAt:now.toISOString()
   };
+  if(!(await isAdminAuthenticated()))return empty;
   const supabase = getSupabaseAdmin();
   if (!supabase) return empty;
 
-  const [bins, profiles, testers] = await Promise.all([
+  const [bins, profiles, testers, keeper, care, recentCare, collection, wishlist] = await Promise.all([
     supabase.from("keeper_enclosures").select("id", {count:"exact", head:true}).eq("is_archived", false),
     supabase.from("customer_profiles").select("id", {count:"exact", head:true}),
     supabase.from("early_access_testers").select("email", {count:"exact", head:true}).eq("active", true),
+    getKeeperAnalytics(supabase).catch(()=>({bins:null,summary:null})),
+    supabase.from("keeper_events").select("id",{count:"exact",head:true}),
+    supabase.from("keeper_events").select("id",{count:"exact",head:true}).gte("created_at",new Date(now.getTime()-30*86400000).toISOString()),
+    supabase.from("member_species_collection").select("species_id",{count:"exact",head:true}),
+    supabase.from("member_species_wishlist").select("species_id",{count:"exact",head:true}),
   ]);
   empty.activeBins = countResult(bins.count, bins.error);
+  empty.keeper=keeper.summary;
+  if(empty.keeper&&empty.activeBins!==null&&empty.keeper.activeBins!==empty.activeBins)empty.keeper=null;
+  empty.careRecords=countResult(care.count,care.error);empty.careLast30d=countResult(recentCare.count,recentCare.error);
+  empty.collectionEntries=countResult(collection.count,collection.error);empty.wishlistEntries=countResult(wishlist.count,wishlist.error);
   empty.memberProfiles = countResult(profiles.count, profiles.error);
   empty.approvedTesters = countResult(testers.count, testers.error);
 
@@ -53,6 +72,7 @@ export async function getOwnerAnalyticsStats(): Promise<OwnerAnalyticsStats> {
   // 7/30-day number. A future server-only aggregate SQL RPC can replace this.
   try {
     const users: { created_at: string; confirmed_at?: string | null }[] = [];
+    const ownerIds=new Set<string>();
     const perPage = 1000;
     const maxPages = 20;
     let totalFromApi: number | null = null;
@@ -61,6 +81,7 @@ export async function getOwnerAnalyticsStats(): Promise<OwnerAnalyticsStats> {
       const {data, error} = await supabase.auth.admin.listUsers({page, perPage});
       if (error || !data) throw error || new Error("Auth list unavailable");
       if (page === 1 && typeof data.total === "number") totalFromApi = data.total;
+      for(const user of data.users)if(user.app_metadata?.role==="owner")ownerIds.add(user.id);
       users.push(...data.users.map(user=>({created_at:user.created_at,confirmed_at:user.confirmed_at})));
       if (data.users.length < perPage || (totalFromApi !== null && users.length >= totalFromApi)) {
         complete = true;
@@ -69,6 +90,7 @@ export async function getOwnerAnalyticsStats(): Promise<OwnerAnalyticsStats> {
     }
     empty.accounts = totalFromApi ?? (complete ? users.length : null);
     if (complete) {
+      if(empty.keeper&&keeper.bins){const owned=keeper.bins.filter(bin=>ownerIds.has(bin.user_id));empty.keeper.ownerBins=owned.length;empty.keeper.ownerPopulation=owned.reduce((sum,bin)=>sum+bin.quantity,0);}
       const inMs = (timestamp:string, days:number) => {
         const age = now.getTime() - Date.parse(timestamp);
         return Number.isFinite(age) && age >= 0 && age < days * 86400_000;

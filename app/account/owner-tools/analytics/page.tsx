@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getOwnerAnalyticsStats } from "@/lib/owner-analytics";
 import { PodscapeLineIcon } from "@/components/PodscapeLineIcon";
+import {OwnerAnalyticsShare} from "@/components/OwnerAnalyticsShare";
 import { OnlineNow } from "@/components/OnlineNow";
 import styles from "./page.module.css";
 
@@ -15,12 +16,15 @@ const format = (value:number|null) => value === null ? "—" : value.toLocaleStr
 export default async function OwnerAnalyticsPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin");
   const stats = await getOwnerAnalyticsStats();
+  const keeper=stats.keeper;
+  const date=new Date(stats.snapshotAt).toLocaleDateString("en-CA",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
+  const shareLines=[`PodScape community snapshot · ${date} (UTC)`,...(keeper?[`🪲 ${format(keeper.isopods)} recorded isopods`,`🌱 ${format(keeper.springtails)} recorded springtails`,`${format(keeper.population)} total recorded organisms`,`${format(keeper.activeBins)} active bins across ${format(keeper.keepers)} keeper accounts`,`${format(keeper.speciesRepresented)} species/morph records represented`,...(keeper.unclassified?[`${format(keeper.unclassified)} organisms awaiting classification`]:[])]:[]),...(stats.careRecords!==null?[`${format(stats.careRecords)} keeper log entries`]:[]),"Keeper-entered counts across active bins; includes owner/test records. Not a live census."];
   const peak = Math.max(1,...stats.registrationsByDay.map(item=>item.count));
   const metrics = [
     {label:"Registered",value:stats.accounts,icon:"community" as const,description:"All created accounts"},
     {label:"Confirmed",value:stats.confirmed,icon:"check" as const,description:"Verified email"},
     {label:"New this week",value:stats.last7d,icon:"calendar" as const,description:"Last 7 rolling days"},
-    {label:"Active bins",value:stats.activeBins,icon:"jar" as const,description:"Includes owner/test bins"},
+    {label:"New this month",value:stats.last30d,icon:"calendar" as const,description:"Last 30 rolling days"},
   ];
   return <main className={styles.page}><div className={styles.wrap}>
     <OwnerDeskHeader area="Analytics" title="Platform pulse" description="A clear view of the community and the activity behind PodScape." icon="community"/>
@@ -35,6 +39,18 @@ export default async function OwnerAnalyticsPage() {
         </article>)}
       </div>
       {stats.accountError ? <p role="status" className={styles.notice}>Some account statistics are temporarily unavailable; “—” means unverified, not zero.</p> : null}
+    </section>
+
+    <section className={styles.section} aria-labelledby="keeper-totals-title">
+      <div className={styles.sectionHeading}><h2 id="keeper-totals-title">Keeper community</h2><span className={styles.detail}>Active bins</span></div>
+      <div className={styles.populationHero}><div><span>Recorded isopods</span><strong>{format(keeper?.isopods??null)}</strong><small>Keeper-entered population estimates</small></div><PodscapeLineIcon name="leaf"/></div>
+      <div className={styles.secondaryGrid}>
+        {[{label:"Recorded springtails",value:keeper?.springtails??null,icon:"leaf" as const},{label:"All recorded organisms",value:keeper?.population??null,icon:"jar" as const},{label:"Keeper accounts with bins",value:keeper?.keepers??null,icon:"community" as const},{label:"Species/morphs in bins",value:keeper?.speciesRepresented??null,icon:"book" as const},{label:"Active bins",value:stats.activeBins,icon:"bin" as const},{label:"Keeper log entries",value:stats.careRecords,icon:"note" as const},{label:"Log entries · 30d",value:stats.careLast30d,icon:"calendar" as const},{label:"Collection entries",value:stats.collectionEntries,icon:"bookmark" as const},{label:"Wishlist entries",value:stats.wishlistEntries,icon:"heart" as const},{label:"Average recorded per bin",value:keeper?.averagePerBin===null||keeper?.averagePerBin===undefined?null:Math.round(keeper.averagePerBin),icon:"jar" as const}].map(item=><article className={styles.smallMetric} key={item.label}><PodscapeLineIcon name={item.icon}/><span><strong>{format(item.value)}</strong><small>{item.label}</small></span></article>)}
+      </div>
+      {keeper?.unclassified?<p className={styles.notice}>{format(keeper.unclassified)} recorded organisms could not be classified from the species catalogue.</p>:null}
+      {keeper&&keeper.ownerBins!==null&&keeper.ownerPopulation!==null?<details className={styles.info}><summary>Owner vs. other accounts</summary><p>Owner-role accounts: {format(keeper.ownerBins)} active bins · {format(keeper.ownerPopulation)} recorded organisms. Other accounts: {format(keeper.activeBins-keeper.ownerBins)} bins · {format(keeper.population-keeper.ownerPopulation)} recorded organisms. Test accounts without an owner role may be included in either group.</p></details>:null}
+      <p className={styles.notice}>Active (non-archived) bins only. Counts are keeper-entered, not independently verified. Species/morph totals count distinct catalogue IDs; collection and wishlist entries are saved records across all accounts. “—” indicates unavailable data.</p>
+      {keeper?<OwnerAnalyticsShare summary={shareLines.filter(line=>!line.includes("— recorded")).join("\n")}/>:<p role="status" className={styles.notice}>Population summary is temporarily unavailable. No partial totals are presented.</p>}
     </section>
 
     <section className={styles.bottomGrid} aria-label="Activity and registration trend">
@@ -65,7 +81,7 @@ export default async function OwnerAnalyticsPage() {
           {label:"Registrations · 30d",value:stats.last30d,icon:"calendar" as const},
         ].map(item=><article className={styles.smallMetric} key={item.label}><PodscapeLineIcon name={item.icon}/><span><strong>{format(item.value)}</strong><small>{item.label}</small></span></article>)}
       </div>
-      <p className={styles.privacy}><PodscapeLineIcon name="lock"/> Private owner summary. No member email addresses or individual browsing histories are shown. Bin totals currently include your own colonies; owner/community separation is planned for a dedicated adoption breakdown.</p>
+      <p className={styles.privacy}><PodscapeLineIcon name="lock"/> Private owner summary. No member email addresses or individual browsing histories are shown. Bin totals include owner and test records. Share only the aggregate snapshot above.</p>
     </section>
   </div></main>;
 }
