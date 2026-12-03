@@ -1,9 +1,10 @@
 "use client";
 import {managerWidgetNames} from "./workspace-widget-labels";
-import {ManagerInlineCare} from "./ManagerInlineCare";
+
 
 import {useEffect,useState} from "react";
 import Link from "next/link";
+import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {CARE_SCHEDULE_CHANGED,parseCareReminder,careDaysUntil,type CareReminder} from "@/lib/care-schedule-date";
 import styles from "@/app/keeper/page.module.css";
 
@@ -17,7 +18,7 @@ function careDue(bin:ManagerBin,reminder:Reminder|undefined,now:Date):DueBin{
 function dueLabel(days:number|null){return days===null?"Set schedule":days<0?`${Math.abs(days)}d overdue`:days===0?"Due today":`In ${days}d`;}
 function displayDate(iso:string){const date=new Date(iso);return Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleDateString(undefined,{month:"short",day:"numeric"});}
 
-export function ManagerCareOverview({bins}:{bins:ManagerBin[]}){
+export function ManagerCareOverview({bins,onCare,onSchedule}:{bins:ManagerBin[];onCare:(id:string)=>void;onSchedule:()=>void}){
  const [reminders,setReminders]=useState<Record<string,Reminder>>({});
  const [loaded,setLoaded]=useState(false);
  useEffect(()=>{
@@ -36,16 +37,16 @@ export function ManagerCareOverview({bins}:{bins:ManagerBin[]}){
  const unconfigured=scheduled.filter(bin=>bin.intervalDays===null||bin.days===null);
  const configured=scheduled.length-unconfigured.length;
  return <section className={styles.managerModule} aria-label={managerWidgetNames.care}>
-  <header><div><h2>{managerWidgetNames.care}</h2></div><Link href="/keeper/schedule">View schedule →</Link></header>
+  <header><div><h2>{managerWidgetNames.care}</h2></div><button type="button" className={styles.managerTextButton} onClick={onSchedule}>Schedule →</button></header>
   {!bins.length?<div className={styles.managerAttentionEmpty}><p>Add a colony to start organizing care.</p><Link href="/keeper/new">Add first bin →</Link></div>
    :!loaded?<p className={styles.managerModuleEmpty}>Loading saved schedules…</p>
    :due.length?<div className={styles.managerAttention}>
      <div className={styles.managerAttentionCount}><strong>{due.length}</strong><span>{due.length===1?"bin needs attention":"bins need attention"}</span></div>
-     <div className={styles.managerModuleList}>{due.slice(0,3).map(bin=><div className={styles.managerDueRow} key={bin.id}><Link href={"/keeper/"+bin.id}><span><strong>{bin.displayName}</strong><small>{bin.scientificName}</small><small>{[bin.binDetail,dueLabel(bin.days)].filter(Boolean).join(" · ")}</small></span></Link><ManagerInlineCare binId={bin.id} binName={bin.displayName} compact/></div>)}</div>
-     <Link className={styles.managerAttentionAction} href="/keeper/schedule">Open care schedule →</Link>
+     <div className={styles.managerModuleList}>{due.slice(0,3).map(bin=><div className={styles.managerDueRow} key={bin.id}><Link href={"/keeper/"+bin.id}><span><strong>{bin.displayName}</strong><small>{bin.scientificName}</small><small>{[bin.binDetail,dueLabel(bin.days)].filter(Boolean).join(" · ")}</small></span></Link><button type="button" className={styles.managerCareButton} onClick={()=>onCare(bin.id)} aria-label={"Log care for "+bin.displayName}><PodscapeLineIcon name="droplet"/> Care</button></div>)}</div>
+     <button type="button" className={styles.managerAttentionAction} onClick={onSchedule}>{due.length>3?`View all ${due.length} due bins →`:"Open care schedule →"}</button>
     </div>
-   :<div className={styles.managerAttentionEmpty}><strong>{configured>0?"All scheduled care is up to date":"Your care schedule is ready to set up"}</strong><p>{configured>0?"Nothing is currently due.":"Build your own care routine, at your pace."}</p><Link href="/keeper/schedule">{configured>0?"View care schedule →":"Set up schedules →"}</Link></div>}
-  {loaded&&unconfigured.length>0&&configured>0?<p className={styles.managerModuleFine}>{unconfigured.length} bins have no care schedule yet · Scheduling is optional</p>:null}
+   :<div className={styles.managerAttentionEmpty}><strong>{configured>0?"All scheduled care is up to date":"Your care schedule is ready to set up"}</strong><p>{configured>0?"Nothing is currently due.":"Build your own care routine, at your pace."}</p><button type="button" className={styles.managerTextButton} onClick={onSchedule}>{configured>0?"View care schedule →":"Set up schedules →"}</button></div>}
+  {loaded&&unconfigured.length>0&&configured>0?<p className={styles.managerModuleFine}>{unconfigured.length} bins have no dated schedule yet · Scheduling is optional</p>:null}
   <p className={styles.managerModuleFine}>Schedules saved on this device · Not automatic reminders or care advice.</p>
  </section>;
 }
@@ -59,17 +60,18 @@ export function ManagerActivityFeed({events,available=true}:{events:ManagerEvent
  </section>;
 }
 
-export function ManagerInsights({bins,events}:{bins:ManagerBin[];events:ManagerEvent[]}){
+export function ManagerInsights({bins,events,available=true}:{bins:ManagerBin[];events:ManagerEvent[];available?:boolean}){
  const breeding=bins.filter(bin=>bin.breeding&&bin.breeding!=="unknown"&&bin.breeding!=="none"&&bin.breeding!=="not-observed").length;
  const records=events.filter(event=>event.quantityChange!==null&&event.quantityChange!==0).length;
- const statusCounts=[...new Set(bins.map(bin=>bin.status).filter(Boolean))].length;
+ const knownBreeding=bins.filter(bin=>bin.breeding&&bin.breeding!=="unknown").length;
+ const zeroCount=bins.filter(bin=>bin.quantity===0).length;
  return <section className={styles.managerModule} aria-label={managerWidgetNames.insights}>
   <header><div><h2>{managerWidgetNames.insights}</h2></div><Link href="/keeper/collection">Explore bins →</Link></header>
   <div className={styles.managerInsightGrid}>
-   <div><strong>{breeding}</strong><span>Breeding statuses recorded</span></div>
-   <div><strong>{records}</strong><span>Population changes in recent logs</span></div>
-   <div><strong>{statusCounts}</strong><span>Colony status categories</span></div>
+   <div><strong>{breeding}</strong><span>Bins with breeding reported</span></div>
+   <div><strong>{available?records:"—"}</strong><span>Population changes in recent logs</span></div>
+   <div><strong>{zeroCount}</strong><span>Bins with zero recorded pods</span></div>
   </div>
-  <p className={styles.managerModuleFine}>Based on your current enclosure fields and recent log entries—not automated population estimates or health assessments.</p>
+  <p className={styles.managerModuleFine}>Breeding status recorded for {knownBreeding} of {bins.length} bins. Based on saved records, not automatic population or health estimates.</p>
  </section>;
 }

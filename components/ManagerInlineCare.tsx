@@ -78,3 +78,8 @@ export function ManagerInlineCare({binId,binName,compact=false}:{binId:string;bi
   </div>:null}
  </div>;
 }
+
+/** Dashboard row opens the same stable Manager workflow as the shortcut and due list. */
+export function ManagerCareLaunch({binId,binName}:{binId:string;binName:string}){
+ return <button type="button" className={styles.launch} aria-label={"Log care for "+binName} onClick={()=>window.dispatchEvent(new CustomEvent("podscape-manager-care",{detail:{id:binId}}))}><PodscapeLineIcon name="droplet"/><span>Care</span></button>;
+}

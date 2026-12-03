@@ -1,13 +1,13 @@
 /** Compact visual names only; full labels remain in pickers and accessible names. */
 const aliases:Record<string,string>={
  "Owner Tools":"Studio","Species Desk":"Species","Product Desk":"Products","Guide Desk":"Guides",
- "My Collection":"Collection","QR Creator":"QR","Care Schedule":"Schedule","Crossword Colony":"Crossword",
+ "Quick Care":"Care","Add observation":"Notes","Bulk QR labels":"Bulk QR","Archived bins":"Archived","My Collection":"Collection","QR Creator":"QR","Care Schedule":"Schedule","Crossword Colony":"Crossword",
  "Colony Connections":"Connect","Word Burrow":"Burrow","Species Detective":"Detective","Word Search":"Word Find",
  "Keeper's Challenge":"Challenge","Word of the Week":"Word Week","Species Quiz":"Quiz",
  "Card Catalogue":"Cards","My Progress":"Progress","Updates & Improvements":"Updates","Explore PodScape":"Explore",
- "Vendor Directory":"Vendors","Creative Network":"Creators","Scan bin":"Scan","Create QR":"QR","Bulk QR labels":"Bulk QR",
+ "Vendor Directory":"Vendors","Creative Network":"Creators","Scan bin":"Scan","Create QR":"QR",
  "Log care":"Care","Multi-care":"Multi-care","Add note":"Notes","All colonies":"Colonies","Care history":"History",
- "Recent activity":"Activity","Archived bins":"Archived","Saved species":"Saved","Care Guides":"Guides","Import bins":"Import",
+ "Recent activity":"Activity","Saved species":"Saved","Care Guides":"Guides","Import bins":"Import",
  "Species photos":"Photos","My Colonies":"Colonies","Request Species":"Request","Add Photo":"Photos","Search species":"Search",
  "Saved Species":"Saved","Community makers":"Makers","Browse products":"Products","Search Shop":"Search",
  "Vendor Application":"Apply","Game categories":"Categories","My games":"My games","Pod Exchange":"Exchange",

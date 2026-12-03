@@ -17,3 +17,6 @@
 .colonyActions button:first-child{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent)}
 .colonyActions button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 @media(max-width:400px){.colonyActions{flex-direction:column}.colonyActions button{min-height:34px}}
+
+/* A fixed, visible target separates selection from write actions. */
+.selectedSummary{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;margin:8px 0 12px;border:1px solid var(--accent);border-radius:var(--ps-action-radius,10px);background:var(--surface-secondary)}.selectedSummary>svg{width:20px;height:20px;flex:none;color:var(--accent)}.selectedSummary>span{display:grid;gap:3px;flex:1;min-width:0}.selectedSummary strong{font-size:.85rem;overflow-wrap:anywhere}.selectedSummary small{font-size:.7rem;color:var(--text-secondary)}.selectedSummary a{min-height:44px;display:flex;align-items:center;color:var(--accent);font-size:.72rem;font-weight:700;flex:none}.header>button,.form button,.message button,.selectTools button,.colonyActions button{min-height:44px}.header>button{width:44px}.tasks button:disabled,.form button:disabled,.selectTools button:disabled{opacity:.55;cursor:default}.panel :is(button,input,textarea,select,a):focus-visible{outline:2px solid var(--theme-focus,var(--accent));outline-offset:2px}
