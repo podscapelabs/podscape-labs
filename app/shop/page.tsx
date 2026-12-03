@@ -55,5 +55,5 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{cat
    {visible.length?<div className={styles.products}>{visible.map(p=><ShopProductCard product={p} key={p.id}/>)}</div>:<div className={styles.empty}><strong>{query?"No matching products.":selectedCategory?"Nothing published here yet.":"The catalogue is taking shape."}</strong><p>{selectedCategory?"We're preparing this collection. Explore other categories in the meantime.":"Product listings will appear here as soon as they're published."}</p>{selectedCategory||query?<Link href="/shop#products">View all products →</Link>:null}</div>}
   </section>
   <section className={styles.section} id="community"><div className={styles.community}><small>More than a storefront</small><h2>Made by the community.</h2><p>Discover independent breeders, artists and makers through the PodScape Vendor Directory. Vendor purchases happen on their own websites.</p><Link href="/shop/vendors">Explore Vendor Directory →</Link></div></section>
- </div></main></PlatformShell>;
+ </div></div></main></PlatformShell>;
 }
