@@ -249,3 +249,6 @@
  .content{padding-top:13px}
 }
 @media(max-width:375px){.heroDiscovery .catalogueFilterButton span:not(.filterCount){display:none}}
+
+/* Index preserves its photograph and search while sharing the workspace rhythm. */
+.hero{border-radius:var(--ps-widget-radius)}.hero h1{font-size:var(--ps-workspace-title);letter-spacing:-.025em;line-height:1.12}.heroInner{padding:var(--ps-space-xl)}.heroDiscovery{margin-top:var(--ps-space-md);gap:var(--ps-space-sm)}.shortcutStrip{margin-top:var(--ps-space-md)}.heroDiscovery .catalogueFilterButton,.heroDiscovery .organismTabs button{border-radius:var(--ps-action-radius);min-height:44px}@media(max-width:720px){.heroInner{padding:var(--ps-space-lg)}}
