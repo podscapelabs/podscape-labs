@@ -42,6 +42,16 @@ export const navigationGroups:NavGroup[]=["Main","Discover","Keeper tools","Play
 export const initialBottom=["home","shop","scan","manager","menu"];
 export const initialHome=["ledger","shop","fun-zone","community","guides","podbound"];
 export const choiceById=new Map(navigationChoices.map(item=>[item.id,item]));
+/** Portal entrances share the same canonical destinations as shortcuts and navigation. */
+export const portalDirectory=[
+ {id:"ledger",purpose:"Discover species and care information."},
+ {id:"manager",purpose:"Manage colonies and everyday care."},
+ {id:"fun-zone",purpose:"Play games and test your knowledge."},
+ {id:"shop",purpose:"Browse products and supplies."},
+ {id:"podbound",purpose:"Explore the original strategy card game."},
+ {id:"guides",purpose:"Learn about husbandry and habitats."}
+] as const;
+export function isPortalChoice(id:string){return portalDirectory.some(portal=>portal.id===id)}
 export function availableNavigationChoices(isOwner:boolean){return navigationChoices.filter(item=>isOwner||!item.ownerOnly)}
 export type PreferenceArea="bottom"|"home";
 export function cleanPreference(value:unknown,area:PreferenceArea,isOwner=false):string[]{
