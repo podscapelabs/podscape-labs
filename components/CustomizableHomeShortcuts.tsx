@@ -1,4 +1,5 @@
 "use client";
+import {shortcutDisplayLabel} from "./shortcut-display";
 import {useRouter} from "next/navigation";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {choiceById,isPortalChoice,availableNavigationChoices,navigationGroups,moveNavigationSlot,swapNavigationSlot} from "./navigation-customization";
@@ -50,7 +51,7 @@ export function CustomizableHomeShortcuts({isOwner=false}:{isOwner?:boolean}){
         className={`${styles.shortcut} ${styles[item.tone]} ${editing?styles.jiggling:""} ${editing&&selected===index?styles.shortcutSelected:""}`}
         aria-label={editing?`Choose or drag ${item.label}`:`${item.label}${isPortalChoice(item.id)?" portal":" shortcut"}`}
         key={item.id} style={editing?{animationDelay:`${index*-75}ms`}:undefined} {...handlers(index)} onClick={event=>{handlers(index).onClick(event);if(!event.defaultPrevented)router.push(item.href)}}>
-        <span className={styles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span>{item.label}</span>
+        <span className={styles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span title={item.label}>{shortcutDisplayLabel(item.label)}</span>
       </button>)}
     </nav>
   </section>;
