@@ -17,7 +17,7 @@ export type StarterChoice = {
 export const homeWidgetOrder = ["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews"] as const;
 export const starterChoices:StarterChoice[] = [
  {id:"balanced",title:"Balanced",description:"A little of everything, with fresh discoveries first.",icon:"home",
- visible:["recent"],homeShortcuts:[...initialHome],bottomShortcuts:[...initialBottom],
+ visible:["hero","spotlight","recent"],homeShortcuts:[...initialHome],bottomShortcuts:[...initialBottom],
  preview:[{label:homeWidgetNames.recent,icon:"news"},{label:"Quick Shortcuts",icon:"grid"},{label:"Discovery Hero",icon:"leaf"}]},
  {id:"explorer",title:"Explorer",description:"Explore species, read care guides, and save favourites.",icon:"leaf",
  visible:["recent","guides","pins"],homeShortcuts:["ledger","guides","search","shop","community","podbound"],bottomShortcuts:["home","ledger","search","guides","menu"],
@@ -33,11 +33,16 @@ export const starterChoices:StarterChoice[] = [
  preview:[{label:homeWidgetNames.games,icon:"gamepad"},{label:homeWidgetNames.progress,icon:"achievement"},{label:homeWidgetNames.recent,icon:"news"}]}
 ];
 
-export const onboardingLayoutKey = "podscape-home-widgets-v2";
+export const onboardingLayoutKey = "podscape-home-widgets-v3";
+export const previousOnboardingLayoutKey = "podscape-home-widgets-v2";
 export const onboardingHomeNavKey = "podscape-nav-v1-home";
 export const onboardingBottomNavKey = "podscape-nav-v1-bottom";
 export type StarterPreferenceOptions = {
- focus:StarterFocus;
+ focus:StarterFocus|null;
+ widgets?:string[];
+ homeSlots?:string[];
+ bottomSlots?:string[];
+ isOwner?:boolean;
  appearance:StarterAppearance;
  shortcuts:boolean;
 };
@@ -49,23 +54,24 @@ export type StarterPreferenceOptions = {
  */
 export function applyStarterPreferences(options:StarterPreferenceOptions):boolean{
  const chosen=starterChoices.find(item=>item.id===options.focus);
- if(!chosen||!["keep","system",...THEME_IDS].includes(options.appearance))return false;
+ if((options.focus!==null&&!chosen)||!["keep","system",...THEME_IDS].includes(options.appearance))return false;
  const keys=[onboardingLayoutKey,onboardingHomeNavKey,onboardingBottomNavKey,"podscape-theme"] as const;
  const before=new Map<string,string|null>();
  try{
   for(const key of keys)before.set(key,localStorage.getItem(key));
-  const saved=JSON.parse(localStorage.getItem(onboardingLayoutKey)||"null") as {order?:unknown;visible?:unknown}|null;
+  const saved=JSON.parse(localStorage.getItem(onboardingLayoutKey)||localStorage.getItem(previousOnboardingLayoutKey)||"null") as {order?:unknown;visible?:unknown}|null;
   const known=new Set<string>(homeWidgetOrder);
   const current=Array.isArray(saved?.order)?saved.order.filter((id):id is string=>typeof id==="string"&&known.has(id)):[];
   // A chosen starter is a deliberate reorder of the optional widgets; core
   // greeting/hero/shortcuts/spotlight stay in their established positions.
-  const core=["greeting","hero","shortcuts","spotlight"];
-  const order=[...new Set([...core,...chosen.visible,...current,...homeWidgetOrder])];
-  localStorage.setItem(onboardingLayoutKey,JSON.stringify({order,visible:chosen.visible}));
-  if(options.shortcuts){
-   localStorage.setItem(onboardingHomeNavKey,JSON.stringify(cleanPreference(chosen.homeShortcuts,"home")));
-   localStorage.setItem(onboardingBottomNavKey,JSON.stringify(cleanPreference(chosen.bottomShortcuts,"bottom")));
+  const core=["greeting","shortcuts"];
+  if(options.widgets!==undefined||chosen){
+   const visible=[...new Set(options.widgets??chosen?.visible??[])].filter(id=>known.has(id)&&!core.includes(id));
+   const order=[...new Set(chosen?[...core,...visible,...current,...homeWidgetOrder]:[...current,...homeWidgetOrder])];
+   localStorage.setItem(onboardingLayoutKey,JSON.stringify({order,visible}));
   }
+  if(options.homeSlots||(options.shortcuts&&chosen))localStorage.setItem(onboardingHomeNavKey,JSON.stringify(cleanPreference(options.homeSlots??chosen!.homeShortcuts,"home",options.isOwner)));
+  if(options.bottomSlots||(options.shortcuts&&chosen))localStorage.setItem(onboardingBottomNavKey,JSON.stringify(cleanPreference(options.bottomSlots??chosen!.bottomShortcuts,"bottom",options.isOwner)));
   if(options.appearance!=="keep")chooseThemePreference(options.appearance);
  }catch{
   for(const [key,value] of before){
@@ -74,7 +80,7 @@ export function applyStarterPreferences(options:StarterPreferenceOptions):boolea
   return false;
  }
  window.dispatchEvent(new Event("podscape-home-widgets-changed"));
- if(options.shortcuts){
+ if(options.shortcuts||options.homeSlots||options.bottomSlots){
   for(const area of ["home","bottom"])window.dispatchEvent(new CustomEvent("podscape-nav-updated",{detail:{area}}));
  }
  return true;
