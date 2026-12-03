@@ -29,7 +29,7 @@ export function toggleHomePin(userId:string|null,pin:HomePin):boolean{
    const current=localStorage.getItem(key);
    const data=JSON.parse(current||localStorage.getItem(previous)||localStorage.getItem(legacy)||"null") as {order?:string[];visible?:string[]}|null;
    const order=Array.isArray(data?.order)?data.order:["greeting","hero","shortcuts","spotlight","recent"];
-   const visible=Array.isArray(data?.visible)?(current?data.visible:[...new Set(["hero","spotlight",...data.visible])]):["hero","portals","spotlight","recent"];
+   const visible=Array.isArray(data?.visible)?(current?data.visible:[...new Set(["hero","spotlight",...data.visible])]):["hero","spotlight","recent"];
    localStorage.setItem(key,JSON.stringify({order:order.includes("pins")?order:[...order,"pins"],visible:visible.includes("pins")?visible:[...visible,"pins"]}));
    window.dispatchEvent(new Event("podscape-home-widgets-changed"));
   }catch{}
