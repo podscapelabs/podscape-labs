@@ -2,7 +2,7 @@
 const aliases:Record<string,string>={
  "Owner Tools":"Studio","Species Desk":"Species","Product Desk":"Products","Guide Desk":"Guides",
  "My Collection":"Collection","QR Creator":"QR","Care Schedule":"Schedule","Crossword Colony":"Crossword",
- "Colony Connections":"Connect","Word Burrow":"Burrow","Species Detective":"Detective","Word Search":"Wordsearch",
+ "Colony Connections":"Connect","Word Burrow":"Burrow","Species Detective":"Detective","Word Search":"Word Find",
  "Keeper's Challenge":"Challenge","Word of the Week":"Word Week","Species Quiz":"Quiz",
  "Card Catalogue":"Cards","My Progress":"Progress","Updates & Improvements":"Updates","Explore PodScape":"Explore",
  "Vendor Directory":"Vendors","Creative Network":"Creators","Scan bin":"Scan","Create QR":"QR","Bulk QR labels":"Bulk QR",
@@ -15,7 +15,7 @@ const aliases:Record<string,string>={
  "Market rankings":"Markets","Puzzle library":"Library","Platform Analytics":"Analytics","Feedback Desk":"Feedback",
  "Puzzle Desk":"Puzzles","Early Access":"Access","Photo Contributions":"Photos","Species Requests":"Requests",
  "Spotlight Desk":"Spotlight","Updates Desk":"Updates","Vendor Desk":"Vendors","PodBound Card Desk":"PodBound",
- "Owner Security":"Security","Leaf Ledger":"Index", "Species Collection":"Species", "Arcade Rankings":"Rankings","Market Rankings":"Markets" ,"Care History":"History","Community":"Community","Collection":"Collection","Categories":"Categories"
+ "Owner Security":"Security","Leaf Ledger":"Index", "Species Collection":"Collection", "Arcade Rankings":"Rankings","Market Rankings":"Markets" ,"Care History":"History","Community":"Community","Collection":"Collection","Categories":"Categories"
 };
 export function shortcutDisplayLabel(full:string):string{
  if(aliases[full])return aliases[full];
