@@ -904,3 +904,26 @@
 .favoritesWelcomeBody>nav a:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:5px}
 @media(max-width:600px){.favoritesWelcome{padding:12px;gap:10px;border-radius:14px}.favoritesWelcomeIcon{width:38px;height:38px}.favoritesWelcomeBody>strong{font-size:19px}.favoritesWelcomeBody>nav a{min-height:40px}}
 
+
+/* Home refinement: one compact, theme-aware action surface rather than a card
+   with a second CTA row. Long names wrap; the entire card is a touch target. */
+.widgetArea .widgetActionCard{display:grid;grid-template-columns:36px minmax(0,1fr) 20px;align-items:center;gap:10px;margin:0 0 10px;padding:10px 12px;min-height:66px;min-width:0;border-radius:var(--ps-radius-control,12px);border-color:var(--ps-border,var(--line));background:var(--ps-surface,var(--paper));color:var(--ps-text,var(--ink));text-decoration:none;box-sizing:border-box}
+.widgetActionCard .widgetSymbol{width:36px;height:36px;border-radius:10px;background:var(--ps-surface-muted,var(--paper-strong));color:var(--ps-accent,var(--forest))}
+.widgetActionCard .widgetSymbol svg{width:20px;height:20px}
+.widgetActionCard>div{min-width:0;display:grid;gap:3px}
+.widgetActionCard>div small{font-size:.62rem;letter-spacing:.035em;line-height:1.2;color:var(--ps-accent,var(--forest))}
+.widgetActionCard h3{font:700 .93rem/1.25 inherit;font-family:inherit;font-size:.93rem;font-weight:700;line-height:1.25;margin:0;overflow-wrap:anywhere}
+.widgetActionCard p{font-size:.72rem;line-height:1.35;color:var(--ps-text-secondary,var(--muted));overflow-wrap:anywhere}
+.widgetActionArrow{display:grid;place-items:center;color:var(--ps-accent,var(--forest))}
+.widgetActionArrow svg{width:18px;height:18px}
+.widgetActionCard:hover{border-color:var(--ps-accent,var(--forest))}
+.widgetActionCard:focus-visible{outline:3px solid var(--ps-focus,var(--forest));outline-offset:2px}
+/* Library labels should remain legible without taking space over the title. */
+.widgetArea .widgetGalleryCard{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.widgetArea .widgetPreview{min-height:64px;padding:10px;gap:9px;background:transparent}
+.widgetArea .widgetPreview i{position:static;display:none}
+.widgetArea .widgetPreview small{display:block;font-size:.68rem;line-height:1.25;overflow-wrap:anywhere}
+.widgetArea .widgetGalleryCopy{padding:8px 10px 8px 0;display:flex;justify-content:center;align-items:flex-end}
+.widgetArea .widgetGalleryCopy>strong,.widgetArea .widgetGalleryCopy p{display:none}
+.widgetArea .widgetGalleryCopy button{width:auto;min-width:108px;max-width:126px;min-height:44px;padding:8px;font-size:.68rem;white-space:normal}
+@media(max-width:370px){.widgetArea .widgetGalleryCopy button{min-width:90px;max-width:100px}.widgetArea .widgetPreview>span{width:30px;height:30px}.widgetArea .widgetPreview>span svg{width:18px;height:18px}}
