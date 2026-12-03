@@ -1,5 +1,6 @@
 "use client";
 
+import {useSearchParams} from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { LedgerSpeciesCard } from "./LedgerSpeciesCard";
 import { CollectionSpeciesRow } from "./CollectionSpeciesRow";
@@ -33,6 +34,8 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   featured?: { slug: string; name: string; summary: string; image: string | null };
   heroMode?: boolean;
 }) {
+  const urlParams=useSearchParams();
+  const requestedView=urlParams.get("view");
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [requestLaunch,setRequestLaunch]=useState(0);
@@ -56,7 +59,10 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     if(mode!=="catalogue"||didRestoreRef.current)return;
     didRestoreRef.current=true;
     const requestedQuery=new URLSearchParams(window.location.search).get("q");
-    if(requestedQuery!==null){
+    if(requestedView==="wishlist"||requestedView==="collection"){
+      setCollectionOnly(signedIn&&requestedView==="collection");setWishlistOnly(signedIn&&requestedView==="wishlist");
+      setQuery("");setGenus("all");setCare("all");setOrganism("all");pendingScrollRef.current=null;
+    }else if(requestedQuery!==null){
       setQuery(requestedQuery.slice(0,120));
       setCollectionOnly(false);
       setGenus("all");setCare("all");setOrganism("all");
@@ -67,6 +73,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
         const saved=JSON.parse(raw) as Partial<LedgerExplorerSnapshot>;
         if(typeof saved.query==="string")setQuery(saved.query);
         if(typeof saved.collectionOnly==="boolean"&&signedIn)setCollectionOnly(saved.collectionOnly);
+        if(saved.wishlistOnly&&signedIn){setCollectionOnly(false);setWishlistOnly(true);}
         if(saved.organism==="isopod"||saved.organism==="springtail"||saved.organism==="all")setOrganism(saved.organism);
         if(typeof saved.genus==="string"&&(saved.genus==="all"||records.some(item=>item.genus===saved.genus)))setGenus(saved.genus);
         if(typeof saved.care==="string"&&(saved.care==="all"||records.some(item=>item.careLevel===saved.care)))setCare(saved.care);
@@ -79,7 +86,8 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     setRestorationReady(true);
     // Preserve the scroll position until the restored filters have rendered.
     if(pendingScrollRef.current===null){restoredRef.current=true;setScrollRestored(true);}
-  },[mode,records]);
+  },[mode,records,requestedView,signedIn]);
+  useEffect(()=>{if(mode==="catalogue"&&signedIn&&(requestedView==="wishlist"||requestedView==="collection")){setCollectionOnly(requestedView==="collection");setWishlistOnly(requestedView==="wishlist");setQuery("");setGenus("all");setCare("all");setOrganism("all");}},[requestedView,mode,signedIn]);
   const genera = useMemo(() => [...new Set(records.map((record) => record.genus).filter(Boolean))].sort(), [records]);
   const careLevels = useMemo(() => [...new Set(records.map((record) => record.careLevel).filter(Boolean))].sort(), [records]);
   const saved = useMemo(() => new Set(collectedIds), [collectedIds]);
@@ -104,7 +112,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   const saveBrowseContext=()=>{
     if(mode!=="catalogue")return;
     try{
-      const snapshot:LedgerExplorerSnapshot={query,genus,care,sort,organism,filtersOpen,collectionOnly,scrollY:window.scrollY};
+      const snapshot:LedgerExplorerSnapshot={query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,scrollY:window.scrollY};
       sessionStorage.setItem(LEDGER_EXPLORER_STATE_KEY,JSON.stringify(snapshot));
       sessionStorage.setItem(LEDGER_BROWSE_ORDER_KEY,JSON.stringify({slugs:results.map(item=>item.slug)}));
     }catch{}
@@ -113,7 +121,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     if(mode!=="catalogue"||!restorationReady||!scrollRestored)return;
     let pendingFrame:number|null=null;
     const save=()=>{
-      try{sessionStorage.setItem(LEDGER_EXPLORER_STATE_KEY,JSON.stringify({query,genus,care,sort,organism,filtersOpen,collectionOnly,scrollY:window.scrollY} satisfies LedgerExplorerSnapshot));}catch{}
+      try{sessionStorage.setItem(LEDGER_EXPLORER_STATE_KEY,JSON.stringify({query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,scrollY:window.scrollY} satisfies LedgerExplorerSnapshot));}catch{}
     };
     const queueSave=()=>{
       if(pendingFrame!==null)return;
@@ -127,7 +135,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
       window.removeEventListener("pagehide",save);
       if(pendingFrame!==null)cancelAnimationFrame(pendingFrame);
     };
-  },[mode,query,genus,care,sort,organism,filtersOpen,collectionOnly,restorationReady,scrollRestored]);
+  },[mode,query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,restorationReady,scrollRestored]);
   useEffect(()=>{
     if(mode!=="catalogue"||!restorationReady||restoredRef.current)return;
     let second=0;
@@ -187,8 +195,8 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
           defaults={["discover","collection","colonies","guide","request","add-photo"]}
           features={[
            {id:"discover",label:"Discover",icon:"leaf",onClick:()=>{setWishlistOnly(false);setCollectionOnly(false);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}},
-           {id:"collection",label:"My Collection",icon:"bookmark",...(signedIn?{onClick:()=>{setWishlistOnly(false);setCollectionOnly(true);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
-           {id:"wishlist",label:"Wishlist",icon:"heart",...(signedIn?{onClick:()=>{setCollectionOnly(false);setWishlistOnly(true);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
+           {id:"collection",label:"My Collection",icon:"bookmark",...(signedIn?{onClick:()=>{setWishlistOnly(false);setCollectionOnly(true);setQuery("");setGenus("all");setCare("all");setOrganism("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
+           {id:"wishlist",label:"Wishlist",icon:"heart",...(signedIn?{onClick:()=>{setCollectionOnly(false);setWishlistOnly(true);setQuery("");setGenus("all");setCare("all");setOrganism("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
            {id:"colonies",label:"My Colonies",icon:"jar",href:signedIn?"/keeper/collection":"/account/login"},
            {id:"guide",label:"Care Guides",icon:"book",href:"/field-guide"},
            {id:"request",label:"Request Species",icon:"note",...(signedIn?{onClick:()=>setRequestLaunch(value=>value+1)}:{href:"/account/login"})},
