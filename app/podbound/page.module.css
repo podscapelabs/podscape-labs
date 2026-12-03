@@ -38,3 +38,5 @@
  .heading{align-items:flex-start}
  .heading>span{max-width:45%}
 }
+
+.heroCopy h2{font:550 clamp(1.5rem,4vw,2.4rem)/1.12 var(--ps-font-display,serif);margin:0 0 10px}.hero{border-radius:var(--ps-widget-radius);min-height:0}.heroCopy{min-width:0}
