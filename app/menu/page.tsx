@@ -8,7 +8,7 @@ export default async function MenuPage(){
  return <PlatformShell><main className={styles.menuPage}>
   <div className="v2-container">
    <h1>Menu</h1>
-   <p>Explore PodScape. Pin your favourite destinations for quicker access.</p>
+   <p>Explore dedicated portals and tools. Pin your favourite destinations for quicker access.</p>
    <MenuPinnedDirectory isOwner={isOwner}/>
   </div>
  </main></PlatformShell>;
