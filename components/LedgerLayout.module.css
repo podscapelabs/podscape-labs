@@ -214,3 +214,5 @@
   .legend summary { font-size: .59rem; }
   .metaActions { gap: 9px; }
 }
+
+.catalogueViews{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.catalogueViews button{min-height:44px;padding:6px 9px;border-radius:9px;border:1px solid var(--border);color:var(--text-secondary);background:transparent;font:650 .72rem/1.2 var(--sans);cursor:pointer}.catalogueViews button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent,var(--paper));border-color:var(--accent)}.catalogueViews button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}

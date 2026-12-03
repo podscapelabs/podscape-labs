@@ -15,7 +15,7 @@ export const navigationChoices:NavChoice[]=[
   {id:"shop",label:"Shop",href:"/shop",icon:"shop",tone:"sand",group:"Discover",description:"Browse the PodScape shop"},
   {id:"ledger",label:"Index",href:"/ledger",icon:"leaf",tone:"sage",group:"Discover",description:"Explore species in the Index"},
   {id:"guides",label:"Guides",href:"/field-guide",icon:"book",tone:"sage",group:"Discover",description:"Husbandry guides and resources"},
-  {id:"collection",label:"My Collection",href:"/keeper/collection",icon:"jar",tone:"sage",group:"Keeper tools",description:"Your species, bins and colonies"},
+  {id:"collection",label:"My Colonies",href:"/keeper/collection?view=active",icon:"jar",tone:"sage",group:"Keeper tools",description:"Manage your active enclosures and colony records"},
   {id:"index-collection",label:"Species Collection",href:"/ledger?view=collection",icon:"bookmark",tone:"sage",group:"Discover",description:"Species you have collected in the Index"},
   {id:"wishlist",label:"Wishlist",href:"/ledger?view=wishlist",icon:"heart",tone:"rose",group:"Discover",description:"Species you would like to collect"},
   {id:"add-bin",label:"Add bin",href:"/keeper/new",icon:"bin",tone:"sage",group:"Keeper tools",description:"Create a new enclosure"},

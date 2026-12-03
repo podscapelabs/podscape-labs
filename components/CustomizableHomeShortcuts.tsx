@@ -14,7 +14,7 @@ export function CustomizableHomeShortcuts({isOwner=false}:{isOwner?:boolean}){
   const {ids,change,reset}=useNavigationPreferences("home",isOwner);
   const canvasEditing=useHomeCanvasEditing();
   const {editing,setEditing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change,canvasEditing);
-  const accessibleChoices=availableNavigationChoices(isOwner);
+  const accessibleChoices=availableNavigationChoices(isOwner).filter(item=>!item.planned||ids.includes(item.id));
   const choices=ids.map(id=>choiceById.get(id)).filter((x):x is NonNullable<typeof x>=>Boolean(x));
   const current=choices[selected]||choices[0];
   return <section aria-label="Your Podscape shortcuts">
@@ -50,7 +50,7 @@ export function CustomizableHomeShortcuts({isOwner=false}:{isOwner?:boolean}){
       {choices.map((item,index)=><button type="button" data-shortcut-index={index}
         className={`${styles.shortcut} ${styles[item.tone]} ${editing?styles.jiggling:""} ${editing&&selected===index?styles.shortcutSelected:""}`}
         aria-label={editing?`Choose or drag ${item.label}`:`${item.label}${isPortalChoice(item.id)?" portal":" shortcut"}`}
-        key={item.id} style={editing?{animationDelay:`${index*-75}ms`}:undefined} {...handlers(index)} onClick={event=>{handlers(index).onClick(event);if(!event.defaultPrevented)router.push(item.href)}}>
+        key={item.id} style={editing?{animationDelay:`${index*-75}ms`}:undefined} {...handlers(index)} onKeyDown={e=>{if(e.key==="F2"&&!canvasEditing){e.preventDefault();setSelected(index);setEditing(true)}}} onClick={event=>{handlers(index).onClick(event);if(!event.defaultPrevented)router.push(item.href)}}>
         <span className={styles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span title={item.label}>{shortcutDisplayLabel(item.label)}</span>
       </button>)}
     </nav>

@@ -62,6 +62,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     if(requestedView==="wishlist"||requestedView==="collection"){
       setCollectionOnly(signedIn&&requestedView==="collection");setWishlistOnly(signedIn&&requestedView==="wishlist");
       setQuery("");setGenus("all");setCare("all");setOrganism("all");pendingScrollRef.current=null;
+      const url=new URL(window.location.href);url.searchParams.delete("view");window.history.replaceState(null,"",url.pathname+url.search+url.hash);
     }else if(requestedQuery!==null){
       setQuery(requestedQuery.slice(0,120));
       setCollectionOnly(false);
@@ -156,8 +157,14 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     setSort(mode === "collection" ? "recent" : "catalogue");
   }
 
-  const filtersActive = Boolean(wishlistOnly || query || organism !== "all" || genus !== "all" || care !== "all" || sort !== (mode === "collection" ? "recent" : "catalogue"));
+  const filtersActive = Boolean(query || organism !== "all" || genus !== "all" || care !== "all" || sort !== (mode === "collection" ? "recent" : "catalogue"));
 
+  function selectCatalogueView(view:"all"|"collection"|"wishlist",scroll=false){
+    clear();setCollectionOnly(view==="collection");setWishlistOnly(view==="wishlist");
+    const url=new URL(window.location.href);url.searchParams.delete("q");url.searchParams.delete("view");
+    window.history.replaceState(null,"",url.pathname+url.search+url.hash);
+    if(scroll)document.getElementById("ledger-directory")?.scrollIntoView({block:"start"});
+  }
   const catalogueToolbar = <div className={spotlight.catalogueToolbar}>
        <div className={spotlight.organismTabs} role="group" aria-label="Browse organisms">
          {([["all","All organisms"],["isopod","Isopods"],["springtail","Springtails"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={organism===key} onClick={()=>{setOrganism(key);setGenus("all")}}>{label}</button>)}
@@ -194,9 +201,9 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
           </>} shortcuts={<PortalShortcutDock portal="leaf-ledger" label="Index shortcuts"
           defaults={["discover","collection","colonies","guide","request","add-photo"]}
           features={[
-           {id:"discover",label:"Discover",icon:"leaf",onClick:()=>{setWishlistOnly(false);setCollectionOnly(false);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}},
-           {id:"collection",label:"My Collection",icon:"bookmark",...(signedIn?{onClick:()=>{setWishlistOnly(false);setCollectionOnly(true);setQuery("");setGenus("all");setCare("all");setOrganism("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
-           {id:"wishlist",label:"Wishlist",icon:"heart",...(signedIn?{onClick:()=>{setCollectionOnly(false);setWishlistOnly(true);setQuery("");setGenus("all");setCare("all");setOrganism("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
+           {id:"discover",label:"Discover",icon:"leaf",onClick:()=>selectCatalogueView("all",true)},
+           {id:"collection",label:"My Collection",icon:"bookmark",...(signedIn?{onClick:()=>selectCatalogueView("collection",true)}:{href:"/account/login"})},
+           {id:"wishlist",label:"Wishlist",icon:"heart",...(signedIn?{onClick:()=>selectCatalogueView("wishlist",true)}:{href:"/account/login"})},
            {id:"colonies",label:"My Colonies",icon:"jar",href:signedIn?"/keeper/collection":"/account/login"},
            {id:"guide",label:"Care Guides",icon:"book",href:"/field-guide"},
            {id:"request",label:"Request Species",icon:"note",...(signedIn?{onClick:()=>setRequestLaunch(value=>value+1)}:{href:"/account/login"})},
@@ -206,7 +213,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
             {id:"springtails",label:"Springtails",icon:"leaf",onClick:()=>{setOrganism("springtail");setGenus("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"})}},
             {id:"search",label:"Search species",icon:"search",onClick:()=>{const field=document.getElementById("ledger-hero-search") as HTMLInputElement|null;field?.scrollIntoView({behavior:"smooth",block:"center"});field?.focus({preventScroll:true});}},
             {id:"manager",label:"Manager",icon:"manager",href:signedIn?"/keeper":"/account/login"},
-            {id:"collections",label:"Saved Species",icon:"bookmark",...(signedIn?{onClick:()=>{setWishlistOnly(false);setCollectionOnly(true);document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"});}}:{href:"/account/login"})},
+            {id:"collections",label:"Saved Species",icon:"bookmark",...(signedIn?{onClick:()=>selectCatalogueView("collection",true)}:{href:"/account/login"})},
             {id:"progress",label:"My Progress",icon:"achievement",href:signedIn?"/account/progress":"/account/login"}
           ]}/>}/></div> : null}
     {heroMode&&mode==="catalogue"?<div className={spotlight.shortcutStrip}>{catalogueToolbar}<div className={`v2-filter-bar ${styles.filterBar}`}>{filterOptions}</div></div>:null}
@@ -233,8 +240,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
       <span id="ledger-directory-title" role="status" aria-live="polite" aria-atomic="true">{mode==="catalogue"&&collectionOnly?"My Collection · ":wishlistOnly?"Wishlist · ":""}{results.length} {results.length === 1 ? "record" : "records"}</span>
       <div className={styles.metaActions}>
         {mode==="catalogue"&&signedIn&&!heroMode?<SpeciesRequestButton/>:null}
-        {mode==="catalogue"&&signedIn?<button type="button" aria-pressed={wishlistOnly} onClick={()=>{setCollectionOnly(false);setWishlistOnly(value=>!value)}}>{wishlistOnly?"Show all species":"Wishlist"}</button>:null}
-        {mode==="catalogue"&&collectionOnly?<button type="button" onClick={()=>setCollectionOnly(false)}>Show all species</button>:null}
+        {mode==="catalogue"&&signedIn?<div className={styles.catalogueViews} role="group" aria-label="Species collection view">{([{id:"all",label:"Discover"},{id:"collection",label:"Collection"},{id:"wishlist",label:"Wishlist"}] as const).map(view=><button key={view.id} type="button" aria-pressed={view.id==="wishlist"?wishlistOnly:view.id==="collection"?collectionOnly:!wishlistOnly&&!collectionOnly} onClick={()=>selectCatalogueView(view.id)}>{view.label}</button>)}</div>:null}
         {filtersActive ? <button type="button" onClick={clear}>Clear filters</button> : null}
         {mode === "catalogue" ? <details className={styles.legend}>
           <summary>Collection status</summary>
@@ -259,6 +265,6 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
         {featured.image ? <img className={spotlight.featurePhoto} src={featured.image} alt="" loading="lazy" decoding="async" /> : null}
         <div className={spotlight.featureCopy}><small>Featured species</small><h2>{featured.name}</h2><p>{featured.summary || "Explore this species in the Index."}</p><a href={`/ledger/${featured.slug}`}>View species →</a></div>
       </aside> : null}</div>
-    ) : (mode==="catalogue"&&wishlistOnly?<div className="v2-empty-state"><h2>No wishlist matches.</h2><p>Tap the status badge on a species and select Wishlist.</p><button type="button" onClick={()=>setWishlistOnly(false)}>Explore Index</button></div>:mode==="catalogue"&&collectionOnly&&!filtersActive?<div className="v2-empty-state"><PodscapeLineIcon name="bookmark"/><h2>No collected species yet.</h2><p>Add a species from the Index to see it here. Your collection is separate from your managed bins.</p><button type="button" onClick={()=>setCollectionOnly(false)}>Discover species</button></div>:mode==="collection"&&!filtersActive&&records.length===0?<FirstActionEmptyState icon="leaf" eyebrow="INDEX" title="Start your species collection." description="Discover a species and add it to your collection to see it here. Your saved species will stay connected to their care profiles." primary={{href:"/ledger",label:"Explore the Index"}} secondary={{href:"/keeper/collection",label:"My colonies"}}/>:<div className="v2-empty-state"><PodscapeLineIcon name="search"/><h2>{organism==="springtail"&&!query&&genus==="all"&&care==="all"?"Springtail profiles are being curated.":"No species match these filters."}</h2><p>{organism==="springtail"&&!query&&genus==="all"&&care==="all"?"Collembola records will appear here as they are reviewed and published.":"Try a different name, genus, or care level."}</p><button type="button" onClick={clear}>Reset filters</button></div>)}
+    ) : (mode==="catalogue"&&wishlistOnly?<div className="v2-empty-state"><h2>No wishlist matches.</h2><p>Tap the status badge on a species and select Wishlist.</p><button type="button" onClick={()=>selectCatalogueView("all")}>Explore Index</button></div>:mode==="catalogue"&&collectionOnly&&!filtersActive?<div className="v2-empty-state"><PodscapeLineIcon name="bookmark"/><h2>No collected species yet.</h2><p>Add a species from the Index to see it here. Your collection is separate from your managed bins.</p><button type="button" onClick={()=>selectCatalogueView("all")}>Discover species</button></div>:mode==="collection"&&!filtersActive&&records.length===0?<FirstActionEmptyState icon="leaf" eyebrow="INDEX" title="Start your species collection." description="Discover a species and add it to your collection to see it here. Your saved species will stay connected to their care profiles." primary={{href:"/ledger",label:"Explore the Index"}} secondary={{href:"/keeper/collection",label:"My colonies"}}/>:<div className="v2-empty-state"><PodscapeLineIcon name="search"/><h2>{organism==="springtail"&&!query&&genus==="all"&&care==="all"?"Springtail profiles are being curated.":"No species match these filters."}</h2><p>{organism==="springtail"&&!query&&genus==="all"&&care==="all"?"Collembola records will appear here as they are reviewed and published.":"Try a different name, genus, or care level."}</p><button type="button" onClick={clear}>Reset filters</button></div>)}
   </section></div></div></>;
 }

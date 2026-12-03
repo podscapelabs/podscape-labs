@@ -37,9 +37,9 @@ export function OwnerDeskDirectory({shortcuts,actions}:{shortcuts?:ReactNode;act
   (group==="all"||groupByHref[d.href]===group)&&
   (!term||[d.title,d.label,d.description].join(" ").toLowerCase().includes(term))
  );
- const search=<form className={shellStyles.searchField} role="search" aria-label="Search studio desks" onSubmit={e=>{e.preventDefault();document.getElementById("owner-desks")?.scrollIntoView({block:"start"});}}><PodscapeLineIcon name="search"/><input id="owner-desk-search" type="search" aria-label="Find a desk" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Find a desk…" autoComplete="off"/><button type="submit" aria-label="Show matching desks"><PodscapeLineIcon name="arrow-right"/></button></form>;
+ const search=<form className={shellStyles.searchField} role="search" aria-label="Search studio desks" onSubmit={e=>{e.preventDefault();document.getElementById("owner-desks")?.scrollIntoView({block:"start"});}}><PodscapeLineIcon name="search"/><input id="owner-desk-search" type="search" aria-label="Find a desk" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim())setGroup("all");}} placeholder="Find a desk…" autoComplete="off"/><button type="submit" aria-label="Show matching desks"><PodscapeLineIcon name="arrow-right"/></button></form>;
  return <>{shortcuts?<PortalShell title="Owner Studio" icon="grid" description="Manage content, feedback and operations." search={search} shortcuts={shortcuts} actions={actions}/>:null}<section id="owner-desks" className={styles.directory} aria-labelledby="owner-directory-title">
-  <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>YOUR WORKSPACE</p><h2 id="owner-directory-title">Studio desks</h2></div><span className={styles.sectionHint}>{desks.length} of {ownerDesks.length}</span></div>
+  <div className={styles.sectionHeading}><div><h2 id="owner-directory-title">Studio desks</h2></div><span className={styles.sectionHint}>{desks.length} of {ownerDesks.length}</span></div>
   <div className={styles.directoryTools}>
    {!shortcuts?search:null}
    <div className={styles.filters} role="group" aria-label="Filter desks by workstream">
