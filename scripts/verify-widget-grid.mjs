@@ -77,4 +77,11 @@ assert.match(read("app/field-guide/page.tsx"),/guide.status === "published"/);
 assert.deepEqual(model.supportedSizes("colony","population"),["small","medium","large"]);
 assert.equal(model.defaultWidgetSize("colony","care"),"medium");
 assert.match(read("app/keeper/[id]/ColonyWorkspace.tsx"),/portal="colony"/);
-assert.match(read("app/keeper/[id]/ColonyWorkspace.tsx"),/legacyStorageKey=\{"podscape-colony-dashboard-v1:"\+scopeKey\}/);
+assert.match(read("app/keeper/[id]/ColonyWorkspace.tsx"),/legacyStorageKey=\{"podscape-colony-dashboard-v1:"\+legacyScope\}/);
+
+const colonyPortal=read("app/keeper/[id]/ColonyWorkspace.tsx");
+assert.match(colonyPortal,/<PortalWidgetWorkspace portal="colony" title="Colony" scope=\{scope\}/);
+assert.match(colonyPortal,/<PortalShortcutDock portal="colony" scope=\{scope\}/);
+assert.match(colonyPortal,/\{id:"photos",title:"Species photos"/);
+assert.match(colonyPortal,/\{id:"switcher",title:"Switch Colony"/);
+assert.match(colonyPortal,/disabled:colony.archived/);

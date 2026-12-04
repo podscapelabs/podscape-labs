@@ -9,7 +9,7 @@ import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import styles from "./PortalShortcutDock.module.css";
 import homeStyles from "./PodscapeHome.module.css";
 
-export type PortalShortcut={id:string;label:string;icon:PodscapeIconName;href?:string;onClick?:()=>void;description?:string;legacy?:boolean};
+export type PortalShortcut={id:string;label:string;icon:PodscapeIconName;href?:string;onClick?:()=>void;description?:string;legacy?:boolean;disabled?:boolean};
 const limit=6;
 function normalized(value:unknown,available:string[],defaults:string[]):string[]{
  const seen=new Set<string>();
@@ -70,11 +70,11 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="device
    {ids.map((id,index)=>{
     const item=features.find(entry=>entry.id===id);if(!item)return null;
     const gesture=handlers(index);
-    return <button type="button" key={id} data-shortcut-index={index} data-shortcut-selected={editing&&selected===index?"true":undefined} aria-pressed={editing?selected===index:undefined} className={[homeStyles.shortcut,styles.shortcut,editing?styles.jiggling:"",editing&&selected===index?styles.selected:""].filter(Boolean).join(" ")}
+    return <button type="button" key={id} data-shortcut-index={index} data-shortcut-selected={editing&&selected===index?"true":undefined} aria-pressed={editing?selected===index:undefined} aria-disabled={!editing&&item.disabled?true:undefined} className={[homeStyles.shortcut,styles.shortcut,editing?styles.jiggling:"",editing&&selected===index?styles.selected:""].filter(Boolean).join(" ")}
      aria-label={editing?"Choose or drag "+item.label:item.label}
      aria-description="Press and hold to rearrange or replace. Keyboard: F2."
      {...gesture} onKeyDown={e=>{if(e.key==="F2"){e.preventDefault();setSelected(index);setEditing(true)}}}
-     onClick={e=>{gesture.onClick(e);if(!e.defaultPrevented&&!editing){if(item.onClick)item.onClick();else if(item.href?.startsWith("#")){const target=document.getElementById(item.href.slice(1));if(target){target.scrollIntoView({block:"start"});if(target.matches('form[role="search"]'))target.querySelector<HTMLInputElement>('input[type="search"]')?.focus({preventScroll:true});history.replaceState(null,"",location.pathname+location.search+item.href)}else router.push(item.href)}else if(item.href)router.push(item.href)}}}>
+     onClick={e=>{gesture.onClick(e);if(!e.defaultPrevented&&!editing&&!item.disabled){if(item.onClick)item.onClick();else if(item.href?.startsWith("#")){const target=document.getElementById(item.href.slice(1));if(target){target.scrollIntoView({block:"start"});if(target.matches('form[role="search"]'))target.querySelector<HTMLInputElement>('input[type="search"]')?.focus({preventScroll:true});history.replaceState(null,"",location.pathname+location.search+item.href)}else router.push(item.href)}else if(item.href)router.push(item.href)}}}>
      <span className={homeStyles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span className={styles.shortcutLabel} title={item.label}>{shortcutDisplayLabel(item.label)}</span>
     </button>
    })}

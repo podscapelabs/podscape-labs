@@ -10,7 +10,7 @@ export function confirmWorkspaceReset(
  const messages:Record<typeof area,string>={
   index:"Reset Index widgets? Your species collection and wishlist stay unchanged.",
   "field-guide":"Reset Guides widgets? Your shortcuts and guide content stay unchanged.",
-  colony:"Reset this colony layout and widget sizes? Care records, notes and other colony layouts will stay unchanged.",
+  colony:"Reset the shared layout and widget sizes for all colonies on this device? Care records and notes will stay unchanged.",
   podbound:"Reset PodBound widgets? Cards, published artwork and shortcuts stay unchanged.",
   community:"Reset Community widgets to their default layout? Your shortcuts and account data stay unchanged.",
   "owner-studio":"Reset Owner Studio widgets? No administrative data or settings will change.",
