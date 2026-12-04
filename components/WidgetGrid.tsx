@@ -1,0 +1,30 @@
+"use client";
+import {useEffect,useState,type ReactNode} from "react";
+import Link from "next/link";
+import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
+import {defaultWidgetSize,normalizeWidgetSizes,supportedSizes,type GridPortal,type WidgetSize} from "./widget-grid-model";
+import styles from "./WidgetGrid.module.css";
+export type {WidgetSize} from "./widget-grid-model";
+export function useWidgetSizes(portal:GridPortal,scope:string){
+ const key="podscape-widget-sizes-v1:"+portal+":"+scope;
+ const [saved,setSaved]=useState<{key:string;values:Record<string,WidgetSize>}>({key,values:{}});
+ const [notice,setNotice]=useState("");
+ const values=saved.key===key?saved.values:{};
+ useEffect(()=>{
+  const load=()=>{try{setSaved({key,values:normalizeWidgetSizes(portal,JSON.parse(localStorage.getItem(key)||"null"))})}catch{setSaved({key,values:{}})}};
+  load();setNotice("");const sync=(event:StorageEvent)=>{if(event.key===key)load()};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
+ },[key,portal]);
+ function save(next:Record<string,WidgetSize>){setSaved({key,values:next});try{localStorage.setItem(key,JSON.stringify(next));setNotice("")}catch{setNotice("Widget sizes changed for this session but could not be saved.")}}
+ const sizeFor=(id:string)=>values[id]??defaultWidgetSize(portal,id);
+ const resize=(id:string,size:WidgetSize)=>{if(supportedSizes(portal,id).includes(size))save({...values,[id]:size})};
+ return {sizeFor,resize,reset:()=>save({}),supported:(id:string)=>supportedSizes(portal,id),notice};
+}
+export function WidgetSizePicker({label,value,options,onChange}:{label:string;value:WidgetSize;options:readonly WidgetSize[];onChange:(size:WidgetSize)=>void}){
+ return <label className={styles.sizePicker}><span>Size</span><select aria-label={label+" widget size"} value={value} onChange={event=>onChange(event.target.value as WidgetSize)}>{options.map(size=><option value={size} key={size}>{size==="small"?"Small · 1 × 1":size==="medium"?"Medium · 2 × 1":"Large · full width"}</option>)}</select></label>
+}
+export function WidgetGrid({children}:{children:ReactNode}){return <div className={styles.grid} data-widget-grid>{children}</div>}
+export function WidgetMetric({title,icon,metrics,href,action,onAction,note}:{title:string;icon:PodscapeIconName;metrics:{label:string;value:string|number}[];href?:string;action?:string;onAction?:()=>void;note?:string}){
+ return <section className={styles.metric} aria-label={title}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>
+ <div className={styles.metrics}>{metrics.map(item=><div key={item.label}><strong>{typeof item.value==="number"?item.value.toLocaleString("en-CA"):item.value}</strong><small>{item.label}</small></div>)}</div>
+ {note?<p>{note}</p>:null}{onAction?<button type="button" onClick={onAction}>{action||"Open"} →</button>:href?<Link href={href}>{action||"Open"} →</Link>:null}</section>
+}

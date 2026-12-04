@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState,type PointerEvent,type MouseEvent,type ReactNode} from "react";
 import styles from "./PodscapeHome.module.css";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
+import {WidgetSizePicker,type WidgetSize} from "./WidgetGrid";
 import {EDIT_HOLD_MS,EDIT_MOVE_CANCEL_PX,EDIT_CLICK_SUPPRESS_MS} from "./workspace-edit-standards";
 
 /** Animate layout changes without moving or replacing the real interactive widgets. */
@@ -136,8 +137,8 @@ export function WorkspaceEditToolbar({title,description,onAdd,onReset,onDone}:{t
   <button type="button" onClick={onDone}><PodscapeLineIcon name="check"/> Done</button>
  </div>;
 }
-export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count,editing,dragging,required,onMove,onRemove,begin,move,stop,onLongPress,interactiveChildren=false,children}:{
- id:T;scope:string;label:string;index:number;count:number;editing:boolean;dragging:boolean;required:boolean;
+export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count,editing,dragging,required,onMove,onRemove,begin,move,stop,onLongPress,interactiveChildren=false,children,size,allowedSizes,onResize,anchorId}:{
+ id:T;scope:string;label:string;index:number;count:number;editing:boolean;dragging:boolean;required:boolean;size?:WidgetSize;allowedSizes?:readonly WidgetSize[];onResize?:(size:WidgetSize)=>void;anchorId?:string;
  onMove:(id:T,dir:number)=>void;onRemove?:(id:T)=>void;
  begin:(id:T,event:PointerEvent<HTMLDivElement>)=>void;move:(event:PointerEvent<HTMLDivElement>)=>void;stop:()=>void;onLongPress?:()=>void;interactiveChildren?:boolean;children:ReactNode;
 }){
@@ -193,7 +194,7 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
   blockClicks.current=false;
   if(clickReset.current!==null){clearTimeout(clickReset.current);clickReset.current=null}
  };
- return <div data-workspace-scope={scope} data-workspace-block={id} className={`${styles.homeCanvasBlock} ${editing?styles.homeCanvasBlockActive:""} ${dragging?styles.homeCanvasDragging:""}`}
+ return <div id={anchorId} data-widget-size={size} data-workspace-scope={scope} data-workspace-block={id} className={`${styles.homeCanvasBlock} ${editing?styles.homeCanvasBlockActive:""} ${dragging?styles.homeCanvasDragging:""}`}
   onPointerDown={onPressStart} onPointerMove={onPressMove} onPointerUp={endPress} onPointerCancel={endPress} onPointerLeave={cancelPress} onClickCapture={suppressClick}
   onContextMenuCapture={event=>{
    // On iOS a link preview may appear before the hold timer fires. Editable
@@ -201,12 +202,13 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
    if(onLongPress && !(event.target as HTMLElement).closest("input,textarea,select,button,[role='button'],[contenteditable='true']"))event.preventDefault();
   }}
   onDragStartCapture={event=>{if(onLongPress)event.preventDefault()}}>
-  {editing?<div className={styles.homeCanvasBlockBar}>
+  {editing?<div className={styles.homeCanvasBlockBar} data-widget-edit-bar>
     <button type="button" data-drag-handle="true" className={styles.homeCanvasHandle} aria-label={`Drag ${label} to reorder`}><PodscapeLineIcon name="grip"/> {label}</button>
     <div><button type="button" aria-label={`Move ${label} up`} disabled={index===0} onClick={()=>animatedReorder(scope,()=>onMove(id,-1))}><PodscapeLineIcon name="arrow-up"/></button>
     <button type="button" aria-label={`Move ${label} down`} disabled={index===count-1} onClick={()=>animatedReorder(scope,()=>onMove(id,1))}><PodscapeLineIcon name="arrow-down"/></button>
     {!required&&onRemove?<button type="button" aria-label={`Remove ${label}`} onClick={()=>onRemove(id)}><PodscapeLineIcon name="close"/></button>:null}</div>
   </div>:null}
-  <div className={editing&&!interactiveChildren?styles.homeCanvasContentLocked:undefined}>{children}</div>
+  {editing&&size&&allowedSizes&&allowedSizes.length>1&&onResize?<WidgetSizePicker label={label} value={size} options={allowedSizes} onChange={onResize}/>:null}
+  <div data-widget-content className={editing&&!interactiveChildren?styles.homeCanvasContentLocked:undefined}>{children}</div>
  </div>;
 }

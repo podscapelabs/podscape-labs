@@ -5,6 +5,7 @@ import {managerWidgetNames} from "./workspace-widget-labels";
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
+import {WidgetMetric,type WidgetSize} from "./WidgetGrid";
 import {CARE_SCHEDULE_CHANGED,parseCareReminder,careDaysUntil,type CareReminder} from "@/lib/care-schedule-date";
 import styles from "@/app/keeper/page.module.css";
 
@@ -18,7 +19,7 @@ function careDue(bin:ManagerBin,reminder:Reminder|undefined,now:Date):DueBin{
 function dueLabel(days:number|null){return days===null?"Set schedule":days<0?`${Math.abs(days)}d overdue`:days===0?"Due today":`In ${days}d`;}
 function displayDate(iso:string){const date=new Date(iso);return Number.isNaN(date.getTime())?"Date unavailable":date.toLocaleDateString(undefined,{month:"short",day:"numeric"});}
 
-export function ManagerCareOverview({bins,onCare,onSchedule}:{bins:ManagerBin[];onCare:(id:string)=>void;onSchedule:()=>void}){
+export function ManagerCareOverview({bins,onCare,onSchedule,size="large"}:{size?:WidgetSize;bins:ManagerBin[];onCare:(id:string)=>void;onSchedule:()=>void}){
  const [reminders,setReminders]=useState<Record<string,Reminder>>({});
  const [loaded,setLoaded]=useState(false);
  useEffect(()=>{
@@ -36,6 +37,7 @@ export function ManagerCareOverview({bins,onCare,onSchedule}:{bins:ManagerBin[];
  const due=scheduled.filter(bin=>bin.days!==null&&bin.days<=0).sort((a,b)=>(a.days??0)-(b.days??0));
  const unconfigured=scheduled.filter(bin=>bin.intervalDays===null||bin.days===null);
  const configured=scheduled.length-unconfigured.length;
+ if(size!=="large")return <WidgetMetric title="Care Schedule" icon="calendar" metrics={!loaded?[{label:"Loading",value:"—"}]:size==="small"?[{label:"Bins need attention",value:due.length}]:[{label:"Due today",value:due.filter(bin=>bin.days===0).length},{label:"Overdue",value:due.filter(bin=>(bin.days??0)<0).length},{label:"Not dated",value:unconfigured.length}]} onAction={onSchedule} action="Schedule"/>;
  return <section className={styles.managerModule} aria-label={managerWidgetNames.care}>
   <header><div><h2>{managerWidgetNames.care}</h2></div><button type="button" className={styles.managerTextButton} onClick={onSchedule}>Schedule →</button></header>
   {!bins.length?<div className={styles.managerAttentionEmpty}><p>Add a colony to start organizing care.</p><Link href="/keeper/new">Add first bin →</Link></div>
@@ -51,20 +53,21 @@ export function ManagerCareOverview({bins,onCare,onSchedule}:{bins:ManagerBin[];
  </section>;
 }
 
-export function ManagerActivityFeed({events,available=true}:{events:ManagerEvent[];available?:boolean}){
+export function ManagerActivityFeed({events,available=true,size="large"}:{events:ManagerEvent[];available?:boolean;size?:WidgetSize}){
  return <section className={styles.managerModule} aria-label={managerWidgetNames.activity}>
   <header><div><h2>{managerWidgetNames.activity}</h2></div><Link href="/keeper/activity">View activity →</Link></header>
   {!available?<p className={styles.managerModuleEmpty}>Recent activity is not available right now. Your existing logs are unchanged.</p>
-   :events.length?<div className={styles.managerModuleList}>{events.slice(0,5).map(event=><Link key={event.id} href={"/keeper/"+event.enclosureId+"/history"}><span><strong>{event.kind.replaceAll("-"," ")}</strong><small>{event.enclosureName}{event.note?" · "+event.note:""}</small></span><em>{displayDate(event.createdAt)}</em></Link>)}</div>
+   :events.length?<div className={styles.managerModuleList}>{events.slice(0,size==="medium"?2:5).map(event=><Link key={event.id} href={"/keeper/"+event.enclosureId+"/history"}><span><strong>{event.kind.replaceAll("-"," ")}</strong><small>{event.enclosureName}{event.note?" · "+event.note:""}</small></span><em>{displayDate(event.createdAt)}</em></Link>)}</div>
    :<p className={styles.managerModuleEmpty}>No care logs yet. Scan a bin or open an enclosure to record your first activity.</p>}
  </section>;
 }
 
-export function ManagerInsights({bins,events,available=true}:{bins:ManagerBin[];events:ManagerEvent[];available?:boolean}){
+export function ManagerInsights({bins,events,available=true,size="large"}:{bins:ManagerBin[];events:ManagerEvent[];available?:boolean;size?:WidgetSize}){
  const breeding=bins.filter(bin=>bin.breeding&&bin.breeding!=="unknown"&&bin.breeding!=="none"&&bin.breeding!=="not-observed").length;
  const records=events.filter(event=>event.quantityChange!==null&&event.quantityChange!==0).length;
  const knownBreeding=bins.filter(bin=>bin.breeding&&bin.breeding!=="unknown").length;
  const zeroCount=bins.filter(bin=>bin.quantity===0).length;
+ if(size!=="large")return <WidgetMetric title="Colony Insights" icon="leaf" metrics={[{label:"Breeding reported",value:breeding},...(size==="medium"?[{label:"Population changes",value:available?records:"—"},{label:"Zero recorded",value:zeroCount}]:[])]} href="/keeper/collection" action="Colonies"/>;
  return <section className={styles.managerModule} aria-label={managerWidgetNames.insights}>
   <header><div><h2>{managerWidgetNames.insights}</h2></div><Link href="/keeper/collection">Explore bins →</Link></header>
   <div className={styles.managerInsightGrid}>

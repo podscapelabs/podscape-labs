@@ -3,6 +3,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "@/components/WorkspaceEditCanvas";
+import {WidgetGrid,WidgetSizePicker,useWidgetSizes,type WidgetSize} from "@/components/WidgetGrid";
 import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibraryChrome";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "@/components/WidgetLibraryFilter";
 import {useWorkspaceEditorDialog} from "@/components/useWorkspaceEditorDialog";
@@ -27,9 +28,10 @@ function readLayout(key:string):Layout{
   return {order:[...saved,...order.filter(id=>!saved.includes(id))],visible:uniqueAllowed(value.visible,order)};
  }catch{return initial()}
 }
-export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopWidgetId,ReactNode>}){
+export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopWidgetId,Record<WidgetSize,ReactNode>>}){
  const router=useRouter();
  const storageKey="podscape-shop-widgets-v1:"+scope;
+ const sizes=useWidgetSizes("shop",scope);
  const [layout,setLayout]=useState<Layout>(initial);
  const [ready,setReady]=useState(false);
  const [editing,setEditing]=useState(false);
@@ -59,7 +61,7 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
  const remove=(id:ShopWidgetId)=>save({...layout,visible:layout.visible.filter(item=>item!==id)});
  const add=(id:ShopWidgetId)=>{if(widgetAllowed("shop",id)&&!layout.visible.includes(id))save({...layout,visible:[...layout.visible,id]})};
  const move=(id:ShopWidgetId,dir:number)=>save({...layout,order:moveBlock(layout.order,layout.visible,id,dir)});
- const reset=()=>{if(confirmWorkspaceReset("shop")){stop();save(initial())}};
+ const reset=()=>{if(confirmWorkspaceReset("shop")){stop();sizes.reset();save(initial())}};
  const enterCanvas=(id?:ShopWidgetId)=>{
   const node=id?Array.from(document.querySelectorAll<HTMLElement>('[data-workspace-scope="shop"]')).find(el=>el.dataset.workspaceBlock===id):undefined;
   anchor.current=id&&node?{id,top:node.getBoundingClientRect().top}:null;
@@ -75,7 +77,8 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
  const openLibrary=()=>{setLibraryView(active.length===order.length?"added":"available");setLibraryOpen(true)};
  return <div className={styles.shopWorkspace} data-workspace-root="shop" onPointerMove={event=>{if(editing)dragMove(event)}} onPointerUp={()=>{if(editing)stop()}} onPointerCancel={()=>{if(editing)stop()}}>
   {editing?<WorkspaceEditToolbar title="Arrange Shop" description="Move widgets using the handles or arrows." onAdd={()=>{finishCanvas();openLibrary()}} onReset={reset} onDone={finishCanvas}/>:null}
-  <div className={styles.shopWidgets}>{active.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="shop" label={shopWidgetNames[id]} index={index} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={begin} move={dragMove} stop={stop} onLongPress={()=>enterCanvas(id)}>{widgets[id]}</WorkspaceEditBlock>)}</div>
+  <WidgetGrid>{active.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="shop" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={shopWidgetNames[id]} index={index} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={begin} move={dragMove} stop={stop} onLongPress={()=>enterCanvas(id)}>{widgets[id][sizes.sizeFor(id)]}</WorkspaceEditBlock>)}</WidgetGrid>
+  {sizes.notice?<p role="status" className={styles.previewNotice}>{sizes.notice}</p>:null}
   {notice?<p role="status" className={styles.previewNotice}>{notice}</p>:null}
   {ready&&!editing?<div className={home.addWidgetFooter}><button type="button" className={home.addWidgetButton} onClick={openLibrary}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   {libraryOpen?<div className={home.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}><div className={`${home.widgetEditor} ${home.widgetLibrary}`} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="shop-widget-title">
@@ -88,7 +91,7 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
     const entries=order.filter(id=>widgetGroup("shop",id)===group&&widgetMatchesView(layout.visible.includes(id),libraryView));
     return entries.length?<section key={group}><h3>{group}</h3><div className={home.widgetGallery}>{entries.map(id=>{
      const added=layout.visible.includes(id);
-     return <article key={id} className={home.widgetGalleryCard}><div className={home.widgetPreview}><span><PodscapeLineIcon name={icons[id]}/></span><div><strong>{shopWidgetNames[id]}</strong><small>{widgetPurpose("shop",id)}</small></div></div><div className={home.widgetGalleryCopy}><strong>{shopWidgetNames[id]}</strong><button type="button" aria-pressed={added} className={added?home.widgetRemove:home.widgetAdd} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button></div></article>
+     return <article key={id} className={home.widgetGalleryCard}><div className={home.widgetPreview}><span><PodscapeLineIcon name={icons[id]}/></span><div><strong>{shopWidgetNames[id]}</strong><small>{widgetPurpose("shop",id)}</small></div></div><div className={home.widgetGalleryCopy}><WidgetSizePicker label={shopWidgetNames[id]} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/><strong>{shopWidgetNames[id]}</strong><button type="button" aria-pressed={added} className={added?home.widgetRemove:home.widgetAdd} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button></div></article>
     })}</div></section>:null;
    })}</div>
    <div className={home.widgetLibraryFooter}><small>{active.length} widgets · Saved on this device</small><button type="button" onClick={reset}>Reset layout</button></div>

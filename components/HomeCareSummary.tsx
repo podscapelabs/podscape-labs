@@ -4,8 +4,9 @@ import Link from "next/link";
 import {CARE_SCHEDULE_CHANGED,parseCareReminder,careDaysUntil} from "@/lib/care-schedule-date";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import styles from "./PodscapeHome.module.css";
+import {WidgetMetric,type WidgetSize} from "./WidgetGrid";
 type Counts={due:number;overdue:number;upcoming:number;unscheduled:number;awaiting:number};
-export function HomeCareSummary({binIds,userId}:{binIds:string[]|null;userId:string|null}){
+export function HomeCareSummary({binIds,userId,size="large"}:{binIds:string[]|null;userId:string|null;size?:WidgetSize}){
  const [counts,setCounts]=useState<Counts|null>(null);
  useEffect(()=>{
   if(!binIds){setCounts(null);return;}
@@ -25,6 +26,7 @@ export function HomeCareSummary({binIds,userId}:{binIds:string[]|null;userId:str
   const interval=window.setInterval(refresh,60000);
   return ()=>{window.removeEventListener("focus",refresh);window.removeEventListener("storage",refresh);window.removeEventListener(CARE_SCHEDULE_CHANGED,refresh);window.clearInterval(interval);};
  },[binIds]);
+ if(size!=="large")return <WidgetMetric title="Care Schedule" icon="calendar" metrics={!userId||!counts?[{label:!userId?"Sign in":"Loading or unavailable",value:"—"}]:size==="small"?[{label:"Bins need attention",value:counts.due+counts.overdue}]:[{label:"Due today",value:counts.due},{label:"Overdue",value:counts.overdue},{label:"Upcoming",value:counts.upcoming}]} href={userId?"/keeper?workflow=schedule":"/account/login"} action={userId?"Schedule":"Sign in"}/>;
  return <section className={styles.summaryWidget} aria-label="Care Schedule">
   <div className={styles.summaryWidgetHeading}><h2>Care Schedule</h2><PodscapeLineIcon name="calendar"/></div>
   {!userId?<p><Link href="/account/login">Sign in</Link> to see your colony care.</p>:binIds===null?<p>Colony records are unavailable. <Link href="/keeper">Open Manager →</Link></p>:!counts?<p>Loading saved schedules…</p>:!binIds.length?<p><Link href="/keeper/new">Add your first bin →</Link></p>:<>

@@ -8,6 +8,7 @@ import {pinKey,readHomePins,writeHomePins,type HomePin,type PinOption} from "./h
 import styles from "./PodscapeHome.module.css";
 import {moveBlock,dropBlock,visibleBlocks,uniqueAllowed} from "./workspace-layout";
 import {WorkspaceEditToolbar,WorkspaceEditBlock,useWorkspaceDrag} from "./WorkspaceEditCanvas";
+import {WidgetGrid,WidgetMetric,WidgetSizePicker,useWidgetSizes} from "./WidgetGrid";
 import {HomeCanvasEditContext} from "./HomeCanvasEditContext";
 import {recordExperienceAction} from "./experience-achievements";
 import {confirmWorkspaceReset} from "./workspace-edit-standards";
@@ -70,6 +71,7 @@ function readLayout():Layout{
 
 export function HomeWidgets({recentGroups,colony,progress,collectionSummary,careBinIds,latestVendor,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestVendor?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
   const [layout,setLayout]=useState<Layout>({order:defaultOrder,visible:defaultVisible});
+  const sizes=useWidgetSizes("home",userId||"guest");
   const [editing,setEditing]=useState(false);
   const [libraryView,setLibraryView]=useState<WidgetLibraryView>("available");
   const [canvasEditing,setCanvasEditing]=useState(false);
@@ -163,6 +165,7 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
                       <i>{widget.size==="wide"?"Featured / wide":"Compact"}</i>
                     </div>
                     <div className={styles.widgetGalleryCopy}>
+                      {sizes.supported(id).length>1?<WidgetSizePicker label={widget.name} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/>:null}
                       <strong>{widget.name}</strong><p>{widgetPurpose("home",id)}</p>
                       <button type="button" className={added?styles.widgetRemove:styles.widgetAdd} onClick={()=>added?remove(id):add(id)} aria-label={added?`Remove ${widget.name} from Home`:`Add ${widget.name} to Home`}>{added?"Remove":"+ Add"}</button>
                     </div>
@@ -178,8 +181,12 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
       </div>
     </div>}
     <PortalShell title="Home" icon="home" destination={greeting} search={search} shortcuts={shortcuts}/>
-    {visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
+    <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
       {(()=>{
+      const size=sizes.sizeFor(id);
+      if(id==="collectionSummary"&&size!=="large")return <WidgetMetric title="My Collection" icon="jar" metrics={collectionSummary?(size==="small"?[{label:"Recorded pods",value:collectionSummary.population}]:[{label:"Recorded pods",value:collectionSummary.population},{label:"Bins",value:collectionSummary.bins},{label:"Species",value:collectionSummary.species}]):[{label:"Unavailable",value:"—"}]} href="/keeper" action="Manager"/>;
+      if(id==="progress"&&size!=="large")return <WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Level",value:progress?.level??"—"},...(size==="medium"?[{label:"Lifetime EXP",value:progress?.exp??"—"}]:[])]} href="/account/progress" action="Progress"/>;
+      if(id==="colony"&&size==="small")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={[{label:colony?"Recorded pods":"No colony yet",value:colony?.quantity??"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
       if(id==="hero")return <div key={id} className={styles.homeBlock}>{hero}</div>;
       if(id==="spotlight")return spotlight ? <div key={id} className={styles.homeBlock}>{spotlight}</div> : <section className={styles.section}><div className={styles.heading}><h2>PodScape Spotlight</h2></div><p className={styles.widgetLibraryEmpty}>New highlights will appear here when published.</p></section>;
       if(id==="pins")return <section className={styles.section} key={id} aria-label={definitions.pins.name}>
@@ -202,11 +209,12 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
       if(id==="marketNews")return <HomeMarketNews/>;
       if(id==="games")return <section className={styles.summaryWidget} aria-label={definitions.games.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.games.name}</h2><Link href="/fun-zone">All games →</Link></div><div className={styles.widgetMiniList}>{ARCADE_GAMES.filter(game=>game.category!=="Simulations").slice(0,3).map(game=><Link href={game.href} key={game.key}><PodscapeLineIcon name={game.icon}/><span><strong>{game.title}</strong><small>{game.category}</small></span><PodscapeLineIcon name="arrow-right"/></Link>)}</div></section>;
       if(id==="progress")return compact(id,"achievement",definitions.progress.name.toUpperCase(),progress?`Level ${progress.level} Keeper`:"Your keeper journey",progress?`${progress.exp.toLocaleString("en-CA")} EXP earned so far.`:"Sign in to start tracking milestones.",progress?"/account/progress":"/account","View progress");
-      if(id==="schedule")return <HomeCareSummary binIds={careBinIds??null} userId={userId}/>;
+      if(id==="schedule")return <HomeCareSummary binIds={careBinIds??null} userId={userId} size={size}/>;
       if(id==="guides")return compact(id,"book",definitions.guides.name.toUpperCase(),guide?.title||"Explore field guides",guide?.description||"Care, husbandry and habitat resources.",guide?.href||"/field-guide",guide?"Read guide":"Browse guides");
       return <section className={styles.summaryWidget} aria-label={definitions.community.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.community.name}</h2><Link href="/community">Community →</Link></div>{latestVendor?<div className={styles.widgetMiniList}><Link href={latestVendor.href}><PodscapeLineIcon name="vendor"/><span><strong>{latestVendor.title}</strong><small>{latestVendor.description}</small></span><PodscapeLineIcon name="arrow-right"/></Link></div>:<p>No vendor highlight available. <Link href="/shop/vendors">Browse the directory →</Link></p>}</section>;
     })()}
-    </WorkspaceEditBlock>)}
+    </WorkspaceEditBlock>)}</WidgetGrid>
+    {sizes.notice?<p role="status">{sizes.notice}</p>:null}
     {hydrated&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   </section></HomeCanvasEditContext.Provider>;
 }
