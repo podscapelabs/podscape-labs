@@ -15,7 +15,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  "owner-studio":{community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},
  "field-guide":{featured:compact,latest:large,topics:wide,discover:wide,overview:compact,substrate:large},
  podbound:{overview:all,artwork:wide,latest:compact,categories:wide,species:wide,product:compact,game:large,studio:compact},
- colony:{shortcuts:large,care:all,population:all,environment:all,observations:all,activity:all,substrate:large,photos:compact},
+ colony:{switcher:large,shortcuts:large,care:all,population:all,environment:all,observations:all,activity:all,substrate:large,photos:compact},
  community:{vendors:compact,index:compact,guides:compact,games:compact,lab:compact,facebook:compact,instagram:compact,tiktok:compact,discord:compact,welcome:large,roadmap:large}
 };
 export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:portal==="owner-studio"&&id.startsWith("desk:")?compact:widgetSizePolicy[portal][id]??large}

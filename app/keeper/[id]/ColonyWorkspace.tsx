@@ -13,9 +13,10 @@ import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {logKeeperEvent,undoKeeperEvent} from "@/app/keeper/actions";
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
-import {type SwitchableBin} from "@/components/BinSwitcher";
+import {BinSwitcher,type SwitchableBin} from "@/components/BinSwitcher";
 import {useUnsavedBinChanges} from "@/components/useUnsavedBinChanges";
 import {binCardIdentity} from "@/lib/bin-identity";
+import {ManagerInlineCare} from "@/components/ManagerInlineCare";
 import {BinLifecycleControls} from "@/components/BinLifecycleControls";
 import styles from "./ColonyWorkspace.module.css";
 
@@ -148,6 +149,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
  {id:"observations",title:"Colony notes",icon:"note",render:size=>size==="large"?richWidgets.observations:<WidgetBulletin title="Colony notes" icon="note" headline={latestObservation?.note||"No observations recorded"} label={size==="medium"&&latestObservation?dayLabel(latestObservation.createdAt):undefined} href={historyUrl} action="Notes"/>},
  {id:"activity",title:"Recent care",icon:"calendar",render:size=>size==="large"?richWidgets.activity:<WidgetBulletin title="Recent care" icon="calendar" headline={events[0]?.note||events[0]?.kind||"No activity recorded"} label={size==="medium"&&events[0]?dayLabel(events[0].createdAt):undefined} href={historyUrl} action="History"/>},
  {id:"shortcuts",title:"Colony tools",icon:"grid",render:()=>richWidgets.shortcuts},
+ ...(navigationBins.some(bin=>bin.id===colony.id)&&navigationBins.length>1?[{id:"switcher",title:"Switch Colony",icon:"jar" as const,render:()=> <BinSwitcher bins={navigationBins} currentId={colony.id} disabled={pending||undoing} onSelect={nextId=>navigate("/keeper/"+nextId)}/>}]:[]),
  {id:"substrate",title:"Substrate Calculator",icon:"jar",render:()=> <SubstrateCalculatorWidget/>},
  ...(photoGallery?[{id:"photos",title:"Species photos",icon:"camera" as const,render:()=> <WidgetMetric title="Species photos" icon="camera" metrics={[{label:"Photo gallery",value:colony.species}]} onAction={openPhotos} action="View"/>}]:[])
  ];
@@ -157,7 +159,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
   shortcuts={<PortalShortcutDock portal="colony" scope={scopeKey+(colony.archived?":archived":"")} label="Colony shortcuts" features={features} defaults={["care","note","schedule","details","history","species","qr","manager","colonies","guides"]}/>}/>
   {query.trim()?<section className={shell.results} aria-label="Matching colonies"><p>{matchingBins.length} matching colonies</p>{matchingBins.map(bin=><button className={styles.colonyResult} type="button" key={bin.id} onClick={()=>navigate("/keeper/"+bin.id)}>{binDisplayName(bin,bin.species)}</button>)}{!matchingBins.length?<p>No matching active colonies.</p>:null}</section>:null}
   {created?<p className={styles.notice} role="status">Bin created. You’re ready to record care.</p>:null}
-  <div className={styles.portalTools}><Link href="/keeper">← Manager</Link><details className={styles.manageMenu}><summary><PodscapeLineIcon name="menu"/> Manage bin</summary><div className={styles.managePanel}><p>Archiving keeps your records. Deleting permanently removes this bin and its care history.</p><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></div></details></div>
+  <div className={styles.portalTools}><Link href="/keeper">← Manager</Link><details className={styles.manageMenu}><summary><PodscapeLineIcon name="menu"/> Manage bin</summary><div className={styles.managePanel}><nav className={styles.manageActions} aria-label="Essential colony actions">{!colony.archived?<><ManagerInlineCare binId={colony.id} binName={colony.species}/><button type="button" onClick={openNote}>Add observation</button></>:null}<Link href={detailsUrl}>Edit details</Link><Link href={historyUrl}>Full history</Link><Link href={scheduleUrl}>Care schedule</Link>{!colony.archived?<Link href={"/keeper/qr?bin="+id}>QR label</Link>:null}</nav><p>Archiving keeps your records. Deleting permanently removes this bin and its care history.</p><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></div></details></div>
   {notesOpen&&!colony.archived?<section className={styles.quickObservation} id="colony-note-panel" aria-label="Quick colony observation">
     <div><strong>New observation · {colony.species}</strong><button type="button" onClick={()=>setNotesOpen(false)} aria-label="Close observation editor">×</button></div>
     <form className={styles.noteForm} id="colony-note-editor" onSubmit={recordObservation}>
