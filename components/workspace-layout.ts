@@ -15,8 +15,9 @@ export function moveBlock<T extends string>(order:readonly T[], visible:readonly
 export function dropBlock<T extends string>(order:readonly T[],source:T,target:T):T[]{
   if(source===target||!order.includes(source)||!order.includes(target))return [...order];
   const result=[...order];
+  const targetIndex=result.indexOf(target);
   result.splice(result.indexOf(source),1);
-  result.splice(result.indexOf(target),0,source);
+  result.splice(targetIndex,0,source);
   return result;
 }
 export function uniqueAllowed<T extends string>(ids:readonly unknown[],allowed:readonly T[]):T[]{

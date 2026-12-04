@@ -30,7 +30,8 @@
     "test:onboarding-personalization": "node scripts/verify-onboarding-personalization.mjs",
     "test:fun-zone-learning": "node scripts/verify-fun-zone-learning.mjs",
     "test:portal-refinement": "node scripts/verify-portal-refinement.mjs",
-    "test:maintenance-contract": "node scripts/verify-maintenance-contract.mjs"
+    "test:maintenance-contract": "node scripts/verify-maintenance-contract.mjs",
+    "test:widget-grid": "node scripts/verify-widget-grid.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

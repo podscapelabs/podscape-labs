@@ -164,7 +164,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
     defaults={["categories","favourites","rankings","exchange","picture","progress"]}
     features={[
      {id:"categories",label:"Categories",icon:"grid",...(active.includes("categories")?{href:"#arcade-games"}:{onClick:()=>setShortcutPanel(value=>value==="categories"?null:"categories")})},
-     {id:"favourites",label:"My games",icon:"bookmark",...(active.includes("favourites")?{href:"#arcade-favourites"}:{onClick:()=>setShortcutPanel(value=>value==="favourites"?null:"favourites")})},
+     {id:"favourites",label:"My games",icon:"bookmark",...(active.includes("favourites")&&sizes.sizeFor("favourites")==="large"?{href:"#arcade-favourites"}:{onClick:()=>setShortcutPanel(value=>value==="favourites"?null:"favourites")})},
      {id:"rankings",label:"Rankings",icon:"trophy",href:"/fun-zone/leaderboard"},
      {id:"exchange",label:"Pod Exchange",icon:"gamepad",href:"/fun-zone/pod-exchange"},
      {id:"picture",label:"Picture puzzles",icon:"grid",href:"/fun-zone/picture-puzzles"},

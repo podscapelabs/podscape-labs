@@ -5,7 +5,7 @@ const wide=["medium","large"] as const;
 const large=["large"] as const;
 /** Explicit capabilities: complex content remains large until a compact renderer exists. */
 export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSize[]>>={
- home:{hero:large,spotlight:large,recent:large,pins:large,collectionSummary:all,colony:all,progress:all,schedule:all,guides:wide,games:large,marketNews:large,community:wide},
+ home:{hero:large,spotlight:large,recent:large,pins:large,collectionSummary:all,colony:["small","medium"],progress:all,schedule:all,guides:["medium"],games:large,marketNews:large,community:["medium"]},
  manager:{stats:all,care:all,enclosures:large,activity:wide,insights:all},
  "fun-zone":{progress:all,favourites:all,featured:large,categories:large,rankings:large,exchange:large},
  shop:{featured:all,categories:all,recent:all,availability:all,vendors:all}

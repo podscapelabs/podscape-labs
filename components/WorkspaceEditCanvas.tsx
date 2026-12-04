@@ -58,6 +58,12 @@ export function useWorkspaceDrag<T extends string>(
   const currentIndex=orderBefore.indexOf(drag.id);
   const nodes=workspaceNodes(scope);
   const moving=nodes.find(node=>node.dataset.workspaceBlock===drag.id);
+  // In a grid, target the card under the pointer, not just the adjacent vertical item.
+  if(moving?.closest("[data-widget-grid]")&&Math.hypot(horizontalDistance,distance)>=24&&performance.now()-drag.lastSwapAt>=180){
+   const target=nodes.find(node=>{if(node===moving)return false;const rect=node.getBoundingClientRect();return drag.lastClientX>=rect.left+5&&drag.lastClientX<=rect.right-5&&drag.lastClientY>=rect.top+5&&drag.lastClientY<=rect.bottom-5;});
+   const targetId=target?.dataset.workspaceBlock as T|undefined;
+   if(targetId&&orderBefore.includes(targetId)){clearDropPreview(scope);target?.setAttribute("data-workspace-drop-preview",orderBefore.indexOf(targetId)>currentIndex?"after":"before");drag.swapAnchorY=position;drag.swapAnchorX=drag.lastClientX;drag.lastSwapAt=performance.now();animatedReorder(scope,()=>reorderRef.current(drag.id,targetId));return;}
+  }
   const neighbor=nodes.find(node=>node.dataset.workspaceBlock===orderBefore[currentIndex+(horizontalDistance>0?1:-1)]);
   const sameRow=Boolean(moving&&neighbor&&Math.abs(moving.getBoundingClientRect().top-neighbor.getBoundingClientRect().top)<20);
   const horizontal=sameRow&&Math.abs(horizontalDistance)>Math.abs(distance)*1.2;

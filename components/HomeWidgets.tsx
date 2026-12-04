@@ -119,7 +119,7 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
   },[]);
   const close=()=>setEditing(false);
   const finishCanvas=()=>{stopDrag();editAnchor.current=null;setCanvasEditing(false)};
-  const resetToDefault=()=>{if(!confirmWorkspaceReset("home"))return false;stopDrag();update({order:[...defaultOrder],visible:[...defaultVisible]});return true};
+  const resetToDefault=()=>{if(!confirmWorkspaceReset("home"))return false;stopDrag();sizes.reset();update({order:[...defaultOrder],visible:[...defaultVisible]});return true};
   const update=(next:Layout)=>{
     setLayout(next);
     try{localStorage.setItem(storageKey,JSON.stringify(next));window.dispatchEvent(new Event("podscape-home-widgets-changed"))}catch{}
