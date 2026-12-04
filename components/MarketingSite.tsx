@@ -15,6 +15,7 @@ import { InstallPodscape } from "./InstallPodscape";
 import { ShortcutWelcomeTip } from "./ShortcutWelcomeTip";
 import { getSpeciesRecords } from "@/lib/species-store";
 import { getProductRecords } from "@/lib/product-store";
+import {formatProductPrice,productAvailabilityLabel} from "@/data/products";
 import { getGuideRecords } from "@/lib/guide-store";
 import { isSpeciesRecordActive, speciesDisplayName } from "@/data/species";
 import { customerSupabase } from "@/lib/customer-auth/server";
@@ -70,22 +71,22 @@ export async function MarketingSite(){
   ...ownedPins,
   ...ARCADE_GAMES.map(game=>({kind:"game" as const,id:game.key,title:game.title,description:game.description,href:game.href}))
  ];
- const featured:Tile[]=spotlights.map(item=>({title:item.title,label:item.label,description:item.description,href:item.href,image:item.image,alt:item.alt}));
+ const featured:Tile[]=spotlights.map(item=>({title:item.title,label:item.label,description:item.description,href:item.href,image:item.image,alt:item.alt})).sort((a,b)=>Number(Boolean(b.image))-Number(Boolean(a.image)));
  // Automatic catalogue activity stays separate from manually curated platform announcements.
  // All updates must be published before they are eligible for the Home feed.
  const admin=getSupabaseAdmin();
  const [announcements,vendorResult]=await Promise.all([
   getPublishedUpdates(),
-  admin?admin.from("vendor_profiles").select("id,business_name,tagline,reviewed_at").eq("status","approved").order("reviewed_at",{ascending:false}).limit(20):Promise.resolve({data:null,error:null})
+  admin?admin.from("vendor_profiles").select("id,business_name,tagline,reviewed_at,location_label,logo_path").eq("status","approved").order("reviewed_at",{ascending:false}).limit(20):Promise.resolve({data:null,error:null})
  ]);
- type Entry={category:RecentGroup["category"];title:string;description:string;href:string;updatedAt:string;details?:string[]};
+ type Entry={category:RecentGroup["category"];title:string;description:string;href:string;updatedAt:string;details?:string[];image?:string|null};
  const recentEntries:Entry[]=[
   ...records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r))
-   .map(r=>({category:"leaf_ledger" as const,title:speciesDisplayName(r),description:r.summary||"Explore this species in the Index.",href:"/ledger/"+r.slug,updatedAt:r.updatedAt})),
+   .map(r=>({category:"leaf_ledger" as const,title:speciesDisplayName(r),description:r.summary||"Explore this species in the Index.",href:"/ledger/"+r.slug,updatedAt:r.updatedAt,image:r.image})),
   ...guides.filter(g=>!g.archivedAt&&g.status==="published")
    .map(g=>({category:"field_guide" as const,title:g.title,description:g.summary||"Read this PodScape Field Guide article.",href:"/field-guide/"+g.slug,updatedAt:g.updatedAt})),
   ...products.filter(p=>!p.archivedAt&&p.status==="published")
-   .map(p=>({category:"shop_vendors" as const,title:p.title,description:p.summary||"See this product in the Shop.",href:"/shop/"+p.slug,updatedAt:p.updatedAt})),
+   .map(p=>({category:"shop_vendors" as const,title:p.title,description:p.summary||"See this product in the Shop.",href:"/shop/"+p.slug,updatedAt:p.updatedAt,image:p.image})),
   ...(vendorResult.data||[]).filter(v=>v.reviewed_at).map(v=>({
    category:"shop_vendors" as const,title:v.business_name+" joined the directory",
    description:v.tagline||"Meet this independent vendor in the PodScape directory.",
@@ -105,11 +106,11 @@ export async function MarketingSite(){
   const newestAt=items[0].updatedAt;
   // Batch related edits within 48 hours without letting any category take more than one card.
   const batch=items.filter(item=>Date.parse(newestAt)-Date.parse(item.updatedAt)<=48*60*60*1000).slice(0,12);
-  return [{category,newestAt,items:batch.map(({title,description,href,details})=>({title,description,href,...(details!==undefined?{details}:{})}))}];
+  return [{category,newestAt,items:batch.map(({title,description,href,details,image})=>({title,description,href,image,...(details!==undefined?{details}:{})}))}];
  }).sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt));
  const latestVendor=recentEntries.filter(entry=>entry.category==="shop_vendors"&&entry.href==="/shop/vendors"&&Number.isFinite(Date.parse(entry.updatedAt))).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt))[0]||null;
  return <div className={styles.site}><a className="skip-link" href="#platform-main">Skip to content</a><Header/><main id="platform-main" className={styles.main}>
- <HomeWidgets shopProducts={products.filter(p=>p.status==="published"&&!p.archivedAt).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,8).map(p=>({title:p.title,description:p.category,href:"/shop/"+p.slug}))} newestVendors={(vendorResult.data||[]).filter(v=>v.reviewed_at).map(v=>({title:v.business_name,description:v.tagline||"Approved vendor",href:"/shop/vendors"}))} recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} latestVendor={latestVendor?{title:latestVendor.title,description:latestVendor.description,href:latestVendor.href}:null} pinOptions={pinOptions} userId={user?.id||null}
+ <HomeWidgets shopProducts={products.filter(p=>p.status==="published"&&!p.archivedAt).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,8).map(p=>({title:p.title,description:p.category,href:"/shop/"+p.slug,image:p.image,label:formatProductPrice(p),meta:productAvailabilityLabel(p.availability)}))} newestVendors={(vendorResult.data||[]).filter(v=>v.reviewed_at).map(v=>({title:v.business_name,description:v.tagline||"Approved vendor",href:"/shop/vendors",image:v.logo_path&&admin?admin.storage.from("vendor-logos").getPublicUrl(v.logo_path).data.publicUrl:null,imageFit:"contain" as const,label:v.location_label||"Approved vendor"}))} recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} latestVendor={latestVendor?{title:latestVendor.title,description:latestVendor.description,href:latestVendor.href}:null} pinOptions={pinOptions} userId={user?.id||null}
   greeting={<Link href="/account"><HomeGreeting name={name}/></Link>} search={<HomeSearch/>}
   shortcuts={<CustomizableHomeShortcuts isOwner={isOwner}/>}
   spotlight={featured.length ? <section className={styles.section} aria-label="PodScape Spotlight"><div className={styles.heading}><h2>PodScape Spotlight</h2><span className={styles.spotlightHint}>Swipe to explore <span aria-hidden="true">↔</span></span></div><div className={styles.spotlightRail} role="region" aria-roledescription="carousel" aria-label="Curated PodScape highlights" tabIndex={0}>{featured.map(item=><TileCard item={item} key={item.href}/>)}</div></section> : null}

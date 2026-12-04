@@ -17,6 +17,7 @@ import {useWorkspaceEditorDialog} from "./useWorkspaceEditorDialog";
 import {FirstActionEmptyState} from "./FirstActionEmptyState";
 import {ARCADE_GAMES} from "@/lib/fun-zone-arcade";
 import {RecentCategoryCards,type RecentGroup,type RecentItem} from "./RecentCategoryCards";
+import {updateCategoryById} from "@/data/update-categories";
 import {homeWidgetNames} from "./workspace-widget-labels";
 import {PortalShell} from "./PortalShell";
 import {RotatingUpdateWidget} from "./RotatingUpdateWidget";
@@ -61,8 +62,8 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary","todayPlan","podbound","shopRecent","newVendors"];
-const defaultVisible:WidgetId[]=["spotlight","recent"];
+const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound"];
+const defaultVisible:WidgetId[]=["spotlight","recent","progress","collectionSummary","shopRecent","newVendors"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
 function readLayout():Layout{
@@ -156,11 +157,11 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
       if(id==="podbound"){const item=recentGroups.flatMap(group=>group.items).find(item=>item.href==="/podbound"||item.href.startsWith("/podbound/"));return <WidgetBulletin title="PodBound News" icon="podbound" headline={item?.title||"Explore the card catalogue"} label={size==="medium"?"PodBound":undefined} href={item?.href||"/podbound/cards"} action="Explore"/>;}
       if(id==="todayPlan")return <TodayPlanWidget key={userId||"guest"} scope={userId||"guest"} size={size}/>;
       if(id==="collectionSummary"&&size!=="large")return <WidgetMetric title="My Collection" icon="jar" metrics={collectionSummary?(size==="small"?[{label:"Recorded pods",value:collectionSummary.population}]:[{label:"Recorded pods",value:collectionSummary.population},{label:"Bins",value:collectionSummary.bins},{label:"Species",value:collectionSummary.species}]):[{label:"Unavailable",value:"—"}]} href="/keeper" action="Manager"/>;
-      if(id==="progress"&&size!=="large")return <WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Level",value:progress?.level??"—"},...(progress? [{label:"Lifetime EXP",value:progress.exp}]:[])]} href="/account/progress" action="Progress"/>;
+      if(id==="progress"&&size!=="large")return <WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Level",value:progress?.level??"—"},...(progress? [{label:"Lifetime EXP",value:progress.exp}]:[])]} href="/account/progress" action="Progress" progress={progress?{value:progress.exp-100*(progress.level-1)**2,max:100*progress.level**2-100*(progress.level-1)**2,label:`${Math.max(0,100*progress.level**2-progress.exp).toLocaleString("en-CA")} EXP to level ${progress.level+1}`}:undefined}/>;
       if(id==="colony"&&size==="small")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={[{label:colony?"Recorded pods":"No colony yet",value:colony?.quantity??"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
       if(id==="shopRecent"||id==="newVendors"){const items=id==="shopRecent"?shopProducts:newestVendors;const title=definitions[id].name;const href=id==="shopRecent"?"/shop?view=recent":"/shop/vendors";return size==="large"?<LatestReadingWidget title={title} icon={definitions[id].icon} entries={items.map((item,i)=>({id:String(i),title:item.title,detail:item.description,href:item.href}))} allHref={href} empty="No published entries yet."/>:<RotatingUpdateWidget title={title} icon={definitions[id].icon} items={items} href={href} empty="No published entries yet."/>}
       if(id==="recent"&&size!=="large"){
-        const items=[...recentGroups].sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt)).flatMap(group=>group.items);
+        const items=[...recentGroups].sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt)).flatMap(group=>group.items.map(item=>({...item,label:group.category==="leaf_ledger"?"Index":updateCategoryById[group.category].label})));
         return <RotatingUpdateWidget title="Recently Updated" icon="news" items={items} href="/updates" empty="No recent updates"/>;
       }
       if(id==="pins"&&size!=="large")return <WidgetMetric title="Favorites" icon="bookmark" metrics={[{label:"Pinned items",value:activePins.length},...(size==="medium"&&activePins[0]?[{label:"First favorite",value:activePins[0].title}]:[])]} href={activePins[0]?.href||"/menu"} action={activePins[0]?"Open favorite":"Explore"}/>;

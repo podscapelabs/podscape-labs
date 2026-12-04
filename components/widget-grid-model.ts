@@ -1,5 +1,5 @@
 export type WidgetSize="small"|"medium"|"large";
-export type GridPortal="home"|"manager"|"fun-zone"|"shop"|"species"|"index"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony";
+export type GridPortal="home"|"manager"|"fun-zone"|"shop"|"species"|"index"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
 const all=["small","medium","large"] as const;
 const wide=["medium","large"] as const;
 const large=["large"] as const;
@@ -15,6 +15,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  "owner-studio":{community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},
  "field-guide":{featured:compact,latest:large,topics:wide,discover:wide,overview:compact,substrate:all},
  podbound:{overview:all,artwork:wide,latest:compact,categories:wide,species:wide,product:compact,game:large,studio:compact},
+ colonies:{overview:all,recent:large,population:all,saved:compact,archived:compact,substrate:all},
  colony:{switcher:large,shortcuts:large,care:all,population:all,environment:all,observations:all,activity:all,substrate:all,photos:compact},
  community:{vendors:compact,index:compact,guides:compact,games:compact,lab:compact,facebook:compact,instagram:compact,tiktok:compact,discord:compact,welcome:large,roadmap:large}
 };
@@ -23,7 +24,7 @@ export function defaultWidgetSize(portal:GridPortal,id:string):WidgetSize{
  // Keep existing rich content by default. Compact sizes are deliberate user choices.
  if(portal==="owner-studio"&&id.startsWith("desk:"))return "medium";
  if((portal==="colony"||portal==="community"||portal==="field-guide"||portal==="podbound")&&supportedSizes(portal,id).includes("medium"))return "medium";
- if(id==="substrate")return "large";
+ if(id==="substrate"||(portal==="home"&&id==="collectionSummary")||(portal==="colonies"&&id==="overview"))return "large";
  const options=supportedSizes(portal,id);
  return options.includes("small")?"small":options.includes("medium")?"medium":"large";
 }

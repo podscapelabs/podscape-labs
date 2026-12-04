@@ -14,7 +14,7 @@ import { speciesDisplayName, speciesScientificName, type SpeciesRecord } from "@
 import type { Enclosure } from "@/lib/keeper";
 import styles from "./ManagerColonies.module.css";
 
-export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, archivedView=false, savedView=false,scope="guest",explicitView=false }: {
+export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",explicitView=false }: {
   scope?:string;
   explicitView?:boolean;
   records: SpeciesRecord[];
@@ -22,12 +22,13 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
   collectedIds: string[];
   intent?: "notes";
   initialSpecies?:string;
+  initialQuery?:string;
   archivedView?:boolean;
   savedView?:boolean;
   allBins?:{speciesId:string;isArchived:boolean}[];
 }) {
   const [tab, setTab] = useState<"species" | "bins">(savedView||Boolean(initialSpecies)?"species":"bins");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [expanded,setExpanded]=useState<string|null>(initialSpecies||null);
   const binHref=(id:string)=>"/keeper/"+id+(intent==="notes"?"?panel=observation#observation":"");
   const [genus, setGenus] = useState("all");
@@ -49,7 +50,8 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
         // Otherwise a previous query can make the requested colony appear to be missing.
         setTab("species");setExpanded(initialSpecies);
         setQuery("");setGenus("all");setCare("all");setSort("recent");
-      }else if(saved&&typeof saved==="object"){
+      }else if(initialQuery){setTab(savedView?"species":"bins");setQuery(initialQuery);setGenus("all");setCare("all");setSort("recent");setExpanded(null);}
+      else if(saved&&typeof saved==="object"){
         if(typeof saved.query==="string")setQuery(saved.query.slice(0,200));
         if(!explicitView&&!savedView&&["species","bins"].includes(saved.tab))setTab(saved.tab);
         if(typeof saved.genus==="string")setGenus(saved.genus);
@@ -58,7 +60,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
         if(typeof saved.expanded==="string")setExpanded(saved.expanded);
         if(Number.isFinite(saved.scrollY))requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,saved.scrollY)));
       }
-      if(!initialSpecies&&savedPreferences&&typeof savedPreferences==="object"){
+      if(!initialSpecies&&!initialQuery&&savedPreferences&&typeof savedPreferences==="object"){
         if(savedPreferences.tab==="species"||savedPreferences.tab==="bins"){if(!savedView)setTab(savedPreferences.tab);}
         if(typeof savedPreferences.genus==="string")setGenus(savedPreferences.genus);
         if(typeof savedPreferences.care==="string")setCare(savedPreferences.care);
@@ -67,7 +69,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
       }
     }catch{/* Browser memory is optional. */}
     setMemoryReady(true);
-  },[storageKey,preferencesKey,scope,view,explicitView,initialSpecies,intent,savedView]);
+  },[storageKey,preferencesKey,scope,view,explicitView,initialSpecies,initialQuery,intent,savedView]);
   useEffect(()=>{
     if(!memoryReady)return;
     let position=window.scrollY;
@@ -80,10 +82,10 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
   // Persist the keeper's personal filter/sort preferences across routes and app sessions.
   // Never overwrite them when following a one-off species deep link.
   useEffect(()=>{
-    if(!memoryReady||initialSpecies)return;
+    if(!memoryReady||initialSpecies||initialQuery)return;
     try{localStorage.setItem(preferencesKey,JSON.stringify({tab,genus,care,sort,filtersOpen}));}
     catch{/* Private browsing may disable storage. */}
-  },[memoryReady,preferencesKey,initialSpecies,tab,genus,care,sort,filtersOpen]);
+  },[memoryReady,preferencesKey,initialSpecies,initialQuery,tab,genus,care,sort,filtersOpen]);
   const binsBySpecies=new Map<string,Enclosure[]>();
   for(const bin of bins){const group=binsBySpecies.get(bin.speciesId)||[];group.push(bin);binsBySpecies.set(bin.speciesId,group);}
   const speciesTotals=new Map([...binsBySpecies].map(([id,group])=>[id,group.reduce((total,bin)=>total+bin.quantity,0)]));

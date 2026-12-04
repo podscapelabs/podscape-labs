@@ -10,7 +10,7 @@ import detailStyles from "./UpdateDetailDialog.module.css";
 import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
 
 export type RecentCategory=UpdateCategory;
-export type RecentItem={title:string;description:string;href:string;details?:string[]};
+export type RecentItem={title:string;description:string;href:string;details?:string[];image?:string|null;label?:string;meta?:string;imageFit?:"cover"|"contain"};
 export type RecentGroup={
  category:RecentCategory;
  newestAt:string;
