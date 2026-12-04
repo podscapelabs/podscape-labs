@@ -51,3 +51,7 @@ assert.equal(search.widgetMatchesSearch("missing","Care Schedule"),false);
 assert.equal(search.widgetMatchesSearch("  ","Care Schedule"),true);
 assert.equal(search.widgetMatchesSearch("care impossible","Care Schedule"),false);
 for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){const source=read(path);assert.match(source,/widgetMatchesSearch\(widgetQuery/);assert.match(source,/matchCount=\{widgetMatchCount\}/);assert.match(source,/widgetMatchCount===0\?<WidgetLibraryEmptyState/);}
+
+for(const [portal,id] of [["home","podbound"],["manager","watch"],["index","photoShowcase"],["fun-zone","gameCoverage"],["owner-studio","registrations"]]){assert.ok(model.widgetSizePolicy[portal][id]);}
+for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){assert.match(read(path),/<VisualWidgetGallery entries=/);}
+assert.match(read("components/SpeciesDashboardWorkspace.tsx"),/total=\{libraryIds.length\} query=/);

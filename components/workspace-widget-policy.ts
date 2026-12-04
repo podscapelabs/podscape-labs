@@ -63,7 +63,7 @@ export const widgetPlacement={
   vendors:{group:"Community",purpose:"Approved vendor directory highlights and listing count",placement:"optional"}
  },
  "fun-zone":{
-  gameCoverage:{group:"My Arcade",purpose:"Track distinct games with recorded completions and discover uncompleted games",placement:"optional"},
+  gameCoverage:{group:"My Arcade",purpose:"Track distinct games with recorded completions and how many remain",placement:"optional"},
   surprise:{group:"Discover Games",purpose:"Shuffle through playable games and choose a category in Large",placement:"optional"},
   rankings:{group:"My Arcade",purpose:"Swipe through Arcade, Lifetime EXP and three market leaderboards at a glance",placement:"optional"},
   featured:{group:"Discover Games",purpose:"Featured games and quick launches",placement:"optional"},
