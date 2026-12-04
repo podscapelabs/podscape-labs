@@ -91,7 +91,9 @@ assert.deepEqual(model.supportedSizes("home","todayPlan"),["small","medium","lar
 assert.ok(!("hero" in model.widgetSizePolicy.home));
 assert.ok(model.widgetSizePolicy.home.shopRecent&&model.widgetSizePolicy.home.newVendors);
 assert.ok(model.widgetSizePolicy.shop.history);
-assert.match(read("components/RotatingUpdateWidget.tsx"),/7000/);
+assert.match(read("components/RotatingUpdateWidget.tsx"),/5000/);
+assert.match(read("components/SpotlightCarousel.tsx"),/6000/);
+assert.match(read("components/SpotlightCarousel.tsx"),/prefers-reduced-motion/);
 assert.match(read("app/explore/page.tsx"),/permanentRedirect\("\/community"\)/);
 assert.doesNotMatch(read("app/shop/page.tsx"),/id:"search",label:"Search"/);
 assert.match(read("app/shop/page.tsx"),/id:"cart",label:"Cart"/);
