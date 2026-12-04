@@ -6,6 +6,7 @@ import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "@/compon
 import {WidgetGrid,WidgetSizePicker,useWidgetSizes,type WidgetSize} from "@/components/WidgetGrid";
 import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibraryChrome";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "@/components/WidgetLibraryFilter";
+import {widgetMatchesSearch} from "@/components/widget-library-search";
 import {useWorkspaceEditorDialog} from "@/components/useWorkspaceEditorDialog";
 import {confirmWorkspaceReset} from "@/components/workspace-edit-standards";
 import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "@/components/workspace-layout";
@@ -37,6 +38,7 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
  const [editing,setEditing]=useState(false);
  const [libraryOpen,setLibraryOpen]=useState(false);
  const [libraryView,setLibraryView]=useState<WidgetLibraryView>("available");
+ const [widgetQuery,setWidgetQuery]=useState("");
  const [notice,setNotice]=useState("");
  const dialogRef=useWorkspaceEditorDialog(libraryOpen,()=>setLibraryOpen(false));
  const anchor=useRef<{id:ShopWidgetId;top:number}|null>(null);
@@ -74,7 +76,10 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
   if(node){const delta=node.getBoundingClientRect().top-top;if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:"instant"})}
  },[editing]);
  const finishCanvas=()=>{stop();anchor.current=null;setEditing(false)};
- const openLibrary=()=>{setLibraryView("all");setLibraryOpen(true)};
+ const openLibrary=()=>{setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)};
+ const matchesWidget=(id:ShopWidgetId)=>widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,shopWidgetNames[id],widgetGroup("shop",id),widgetPurpose("shop",id));
+ const widgetMatchCount=(order).filter(id=>matchesWidget(id)).length;
+
  return <div className={styles.shopWorkspace} data-workspace-root="shop" onPointerMove={event=>{if(editing)dragMove(event)}} onPointerUp={()=>{if(editing)stop()}} onPointerCancel={()=>{if(editing)stop()}}>
   {editing?<WorkspaceEditToolbar title="Arrange Shop" description="Move widgets using the handles or arrows." onAdd={()=>{finishCanvas();openLibrary()}} onReset={reset} onDone={finishCanvas}/>:null}
   <WidgetGrid>{active.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="shop" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={shopWidgetNames[id]} index={index} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={begin} move={dragMove} stop={stop} onLongPress={()=>enterCanvas(id)}>{widgets[id][sizes.sizeFor(id)]}</WorkspaceEditBlock>)}</WidgetGrid>
@@ -85,10 +90,10 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
    <WidgetLibraryHeading eyebrow="YOUR SHOP, YOUR WAY" titleId="shop-widget-title" onDone={()=>setLibraryOpen(false)}/>
    <p>Choose the information you want on your Shop dashboard. Your full catalogue and vendor directory stay accessible through shortcuts.</p>
    <WidgetLibrarySummary added={active.length} total={order.length} arrangeLabel="Arrange Shop" onArrange={()=>enterCanvas()}/>
-   <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={active.length} total={order.length}/>
-   {!order.some(id=>widgetMatchesView(layout.visible.includes(id),libraryView))?<WidgetLibraryEmptyState view={libraryView}/>:null}
+   <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={active.length} total={order.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
+   {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
    <div className={home.widgetLibraryGroups}>{portalWidgetGroups.shop.map(group=>{
-    const entries=order.filter(id=>widgetGroup("shop",id)===group&&widgetMatchesView(layout.visible.includes(id),libraryView));
+    const entries=order.filter(id=>widgetGroup("shop",id)===group&&matchesWidget(id));
     return entries.length?<section key={group}><h3>{group}</h3><div className={home.widgetGallery}>{entries.map(id=>{
      const added=layout.visible.includes(id);
      return <article key={id} className={home.widgetGalleryCard}><div className={home.widgetPreview}><span><PodscapeLineIcon name={icons[id]}/></span><div><strong>{shopWidgetNames[id]}</strong><small>{widgetPurpose("shop",id)}</small></div></div><div className={home.widgetGalleryCopy}><WidgetSizePicker label={shopWidgetNames[id]} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/><strong>{shopWidgetNames[id]}</strong><button type="button" aria-pressed={added} className={added?home.widgetRemove:home.widgetAdd} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button></div></article>

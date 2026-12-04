@@ -21,6 +21,7 @@ import {PortalShell} from "./PortalShell";
 import {HomeCareSummary} from "./HomeCareSummary";
 import {HomeMarketNews} from "./HomeMarketNews";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
+import {widgetMatchesSearch} from "./widget-library-search";
 import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose} from "./workspace-widget-policy";
 
 export type HomeColony={id:string;name:string;quantity:number;speciesName:string}|null;
@@ -74,6 +75,7 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
   const sizes=useWidgetSizes("home",userId||"guest");
   const [editing,setEditing]=useState(false);
   const [libraryView,setLibraryView]=useState<WidgetLibraryView>("available");
+ const [widgetQuery,setWidgetQuery]=useState("");
   const [canvasEditing,setCanvasEditing]=useState(false);
   const [pins,setPins]=useState<HomePin[]>([]);
   const [hydrated,setHydrated]=useState(false);
@@ -142,21 +144,24 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
       <span className={styles.widgetActionArrow} aria-hidden="true"><PodscapeLineIcon name="arrow-right"/></span>
     </Link>
   );
+ const matchesWidget=(id:WidgetId)=>widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,definitions[id].name,definitions[id].description,definitions[id].preview,widgetGroup("home",id),widgetPurpose("home",id));
+ const widgetMatchCount=(available).filter(id=>matchesWidget(id)).length;
+
   return <HomeCanvasEditContext.Provider value={canvasEditing}><section className={`${styles.widgetArea} ${canvasEditing?styles.homeCanvasEditing:""}`} aria-label="Your customizable homepage" data-workspace-root="home" onPointerMove={event=>{if(canvasEditing)moveDrag(event)}} onPointerUp={()=>{if(canvasEditing)stopDrag()}} onPointerCancel={()=>{if(canvasEditing)stopDrag()}}>
 {!canvasEditing&&<button type="button" className={styles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Home dashboard"><PodscapeLineIcon name="edit"/> Edit Home</button>}
-    {canvasEditing?<WorkspaceEditToolbar title="Arrange Home" description="Arrange widgets below your fixed portal header." onAdd={()=>{finishCanvas();returnFocus.current=document.activeElement as HTMLElement;setLibraryView("all");setEditing(true)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
+    {canvasEditing?<WorkspaceEditToolbar title="Arrange Home" description="Arrange widgets below your fixed portal header." onAdd={()=>{finishCanvas();returnFocus.current=document.activeElement as HTMLElement;setWidgetQuery("");setLibraryView("all");setEditing(true)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
     {editing&&<div className={styles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)close()}}>
       <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="widget-library-title">
         <WidgetLibraryHeading eyebrow="YOUR LITTLE WORLD, YOUR WAY" titleId="widget-library-title" onDone={close}/>
         <p>Choose what appears on Home. Welcome and Shortcuts stay available; everything else is optional.</p>
         <WidgetLibrarySummary added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} arrangeLabel="Arrange Home" onArrange={()=>{close();setCanvasEditing(true)}}/>
-        <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>layout.visible.includes(id)).length} total={available.length}/>
-          {!available.some(id=>widgetMatchesView(layout.visible.includes(id),libraryView))?<WidgetLibraryEmptyState view={libraryView}/>:null}
+        <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
+          {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
           <div className={styles.widgetLibraryGroups}>
-            {groups.filter(group=>available.some(id=>widgetGroup("home",id)===group&&widgetMatchesView(layout.visible.includes(id),libraryView))).map(group=><section key={group}>
+            {groups.filter(group=>available.some(id=>widgetGroup("home",id)===group&&matchesWidget(id))).map(group=><section key={group}>
               <h3>{group}</h3>
               <div className={styles.widgetGallery}>
-                {available.filter(id=>widgetGroup("home",id)===group&&widgetMatchesView(layout.visible.includes(id),libraryView)).map(id=>{
+                {available.filter(id=>widgetGroup("home",id)===group&&matchesWidget(id)).map(id=>{
                   const widget=definitions[id],added=layout.visible.includes(id);
                   return <article key={id} className={styles.widgetGalleryCard}>
                     <div className={styles.widgetPreview}>
@@ -227,6 +232,6 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
     })()}
     </WorkspaceEditBlock>)}</WidgetGrid>
     {sizes.notice?<p role="status">{sizes.notice}</p>:null}
-    {hydrated&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setLibraryView("all");setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
+    {hydrated&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setWidgetQuery("");setLibraryView("all");setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   </section></HomeCanvasEditContext.Provider>;
 }

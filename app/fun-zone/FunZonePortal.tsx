@@ -12,6 +12,7 @@ import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "@/components/work
 import {useWorkspaceEditorDialog} from "@/components/useWorkspaceEditorDialog";
 import {confirmWorkspaceReset} from "@/components/workspace-edit-standards";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "@/components/WidgetLibraryFilter";
+import {widgetMatchesSearch} from "@/components/widget-library-search";
 import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose} from "@/components/workspace-widget-policy";
 import {ARCADE_CATEGORIES,ARCADE_GAMES,ARCADE_GAME_KEYS,ARCADE_LAYOUT_KEY,GAME_FAVOURITES_KEY,categoryCounts,normaliseFavourites,type ArcadeCategory,type ArcadeGame} from "@/lib/fun-zone-arcade";
 import {FunZoneCarousel} from "./FunZoneCarousel";
@@ -73,6 +74,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
  const [libraryOpen,setLibraryOpen]=useState(false);
  const [shortcutPanel,setShortcutPanel]=useState<"categories"|"favourites"|null>(null);
  const [libraryView,setLibraryView]=useState<WidgetLibraryView>("available");
+ const [widgetQuery,setWidgetQuery]=useState("");
  const dialogRef=useWorkspaceEditorDialog(libraryOpen,()=>setLibraryOpen(false));
  const editAnchor=useRef<{id:WidgetKey;top:number}|null>(null);
  const enterCanvas=(id?:WidgetKey)=>{
@@ -160,6 +162,9 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
   }
   return null;
  };
+ const matchesWidget=(id:WidgetKey)=>widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,label(id),widgetGroup("fun-zone",id),widgetPurpose("fun-zone",id),ARCADE_GAMES.find(game=>id===`game:${game.key}`)?.description,ARCADE_GAMES.find(game=>id===`game:${game.key}`)?.category);
+ const widgetMatchCount=(defaultOrder).filter(id=>matchesWidget(id)).length;
+
  return <div className={`${styles.portal} ${editing?homeEditStyles.homeCanvasEditing:""}`} data-workspace-root="fun-zone" onPointerMove={e=>{if(editing)moveDrag(e)}} onPointerUp={()=>{if(editing)stopDrag()}} onPointerCancel={()=>{if(editing)stopDrag()}}>
   <PortalShell title="Fun Zone" icon="gamepad" description="Games, puzzles and challenges." search={<div role="search" aria-label="Search games"><form className={shellStyles.searchField} onSubmit={e=>{e.preventDefault();if(gameQuery.trim())document.getElementById("portal-game-results")?.focus();else if(active.includes("categories")&&sizes.sizeFor("categories")==="large")document.getElementById("arcade-games")?.scrollIntoView({block:"start"});else setShortcutPanel("categories");}}><PodscapeLineIcon name="search"/><input type="search" aria-label="Find a game" placeholder="Find a game…" value={gameQuery} onChange={e=>setGameQuery(e.target.value)}/><button type="submit" aria-label="Show matching games"><PodscapeLineIcon name="arrow-right"/></button></form>{gameQuery.trim()?<div id="portal-game-results" tabIndex={-1} className={shellStyles.results} aria-live="polite">{ARCADE_GAMES.filter(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase())).map(game=><Link key={game.key} href={game.href}>{game.title} →</Link>)}{!ARCADE_GAMES.some(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase()))?<p>No matching games.</p>:null}</div>:null}</div>} shortcuts={<PortalShortcutDock portal="fun-zone" label="Fun Zone shortcuts" scope={scopeKey}
     defaults={["categories","favourites","rankings","exchange","picture","progress"]}
@@ -179,20 +184,20 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
     <button type="button" className={styles.shortcutClose} onClick={()=>setShortcutPanel(null)} aria-label="Close shortcut details">Close <PodscapeLineIcon name="close"/></button>
     {renderWidget(shortcutPanel,"large")}
    </div>:null}
-  {editing?<WorkspaceEditToolbar title="Arrange Fun Zone" description="Drag the handles or use arrows to reorder games and widgets." onAdd={()=>{finishCanvas();setLibraryView("all");setLibraryOpen(true)}} onReset={reset} onDone={finishCanvas}/>:null}
+  {editing?<WorkspaceEditToolbar title="Arrange Fun Zone" description="Drag the handles or use arrows to reorder games and widgets." onAdd={()=>{finishCanvas();setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)}} onReset={reset} onDone={finishCanvas}/>:null}
   <WidgetGrid>{active.map((id,i)=><WorkspaceEditBlock key={id} anchorId={id==="rankings"?"rankings-spotlight":id==="categories"?"arcade-games":id==="favourites"?"arcade-favourites":undefined} id={id} scope="fun-zone" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={label(id)} index={i} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={beginDrag} move={moveDrag} stop={stopDrag} onLongPress={()=>enterCanvas(id)}>{renderWidget(id)}</WorkspaceEditBlock>)}</WidgetGrid>
   {sizes.notice?<p role="status">{sizes.notice}</p>:null}
-  {hydrated&&!editing?<div className={homeEditStyles.addWidgetFooter}><button type="button" className={homeEditStyles.addWidgetButton} onClick={()=>{setLibraryView("all");setLibraryOpen(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
+  {hydrated&&!editing?<div className={homeEditStyles.addWidgetFooter}><button type="button" className={homeEditStyles.addWidgetButton} onClick={()=>{setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   {libraryOpen?<div className={homeEditStyles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}>
    <div className={`${homeEditStyles.widgetEditor} ${homeEditStyles.widgetLibrary}`} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="arcade-widget-title">
     <WidgetLibraryHeading eyebrow="YOUR ARCADE, YOUR WAY" titleId="arcade-widget-title" onDone={()=>setLibraryOpen(false)}/>
     <p>Choose what belongs in your arcade. Your arrangement stays saved on this device.</p>
     <WidgetLibrarySummary added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} arrangeLabel="Arrange Fun Zone" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
-    <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length}/>
-    {!defaultOrder.some(id=>widgetMatchesView(layout.visible.includes(id),libraryView))?<WidgetLibraryEmptyState view={libraryView}/>:null}
+    <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
+    {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
           <div className={homeEditStyles.widgetLibraryGroups}>
-     {portalWidgetGroups["fun-zone"].filter(group=>(["rankings","featured","categories","favourites","progress","exchange"] as CoreWidget[]).some(id=>widgetGroup("fun-zone",id)===group&&widgetMatchesView(layout.visible.includes(id),libraryView))).map(group=><section key={group}><h3>{group}</h3><div className={homeEditStyles.widgetGallery}>
-      {(["rankings","featured","categories","favourites","progress","exchange"] as CoreWidget[]).filter(id=>widgetGroup("fun-zone",id)===group&&widgetMatchesView(layout.visible.includes(id),libraryView)).map(id=>{
+     {portalWidgetGroups["fun-zone"].filter(group=>(["rankings","featured","categories","favourites","progress","exchange"] as CoreWidget[]).some(id=>widgetGroup("fun-zone",id)===group&&matchesWidget(id))).map(group=><section key={group}><h3>{group}</h3><div className={homeEditStyles.widgetGallery}>
+      {(["rankings","featured","categories","favourites","progress","exchange"] as CoreWidget[]).filter(id=>widgetGroup("fun-zone",id)===group&&matchesWidget(id)).map(id=>{
        const added=layout.visible.includes(id);
        return <article className={homeEditStyles.widgetGalleryCard} key={id}>
         <div className={homeEditStyles.widgetPreview} aria-hidden="true">
@@ -204,8 +209,8 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
        </article>;
       })}
      </div></section>)}
-     {ARCADE_GAMES.some(game=>widgetMatchesView(layout.visible.includes(`game:${game.key}` as WidgetKey),libraryView))?<section><h3>Pin a game</h3><div className={homeEditStyles.widgetGallery}>
-      {ARCADE_GAMES.filter(game=>widgetMatchesView(layout.visible.includes(`game:${game.key}` as WidgetKey),libraryView)).map(game=>{const id=`game:${game.key}` as WidgetKey;const added=layout.visible.includes(id);
+     {ARCADE_GAMES.some(game=>matchesWidget(`game:${game.key}` as WidgetKey))?<section><h3>Pin a game</h3><div className={homeEditStyles.widgetGallery}>
+      {ARCADE_GAMES.filter(game=>matchesWidget(`game:${game.key}` as WidgetKey)).map(game=>{const id=`game:${game.key}` as WidgetKey;const added=layout.visible.includes(id);
        return <article key={id} className={homeEditStyles.widgetGalleryCard}>
         <div className={homeEditStyles.widgetPreview} aria-hidden="true"><span><PodscapeLineIcon name={game.icon}/></span><div><strong>{game.title}</strong><small>{game.category}</small></div><i>Compact</i></div>
         <div className={homeEditStyles.widgetGalleryCopy}><WidgetSizePicker label={game.title} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/><strong>{game.title}</strong><p>{game.description}</p>

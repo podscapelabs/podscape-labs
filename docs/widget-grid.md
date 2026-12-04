@@ -13,3 +13,5 @@ Small is a shallow horizontal strip (~100px high); Medium is a square-like singl
 
 ## Editor and library contract
 Arrange mode keeps the same content footprints and uses icon-only controls in Medium cards, with a separate segmented size picker. The card content is inert while arranging. Full-width cards use a compact Move handle. The common library shows a full-width title/description followed by a dedicated size and Add/Remove row. All libraries open on All, preserving access to both added and available widgets. Manager widget reset preserves shortcuts. Species cards identify unavailable research without removing global preferences.
+
+All seven libraries share a local, case-insensitive search across titles, descriptions, groups and game metadata. Search intersects with All/Available/Added and reports matching results; empty groups are hidden. Search resets on opening and does not change saved preferences.

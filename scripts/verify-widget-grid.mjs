@@ -41,3 +41,13 @@ assert.match(read("components/WorkspaceEditCanvas.tsx"),/inert=\{editing&&!inter
 assert.match(css,/data-widget-size="medium"\]\[data-widget-editing="true"\]/);
 assert.match(read("components/WidgetGrid.tsx"),/className=\{styles.canvasSizes\}/);
 assert.match(read("components/PodscapeHome.module.css"),/grid-template-columns:minmax\(0,1fr\) minmax\(76px,92px\)/);
+
+const search=await load("components/widget-library-search.ts");
+assert.equal(search.widgetMatchesSearch("care schedule","Care Schedule","Due misting"),true);
+assert.equal(search.widgetMatchesSearch("misting","Care Schedule","Due misting"),true);
+assert.equal(search.widgetMatchesSearch("FEED nutrition","Feeding & Nutrition"),true);
+assert.equal(search.widgetMatchesSearch("cafe","Café"),true);
+assert.equal(search.widgetMatchesSearch("missing","Care Schedule"),false);
+assert.equal(search.widgetMatchesSearch("  ","Care Schedule"),true);
+assert.equal(search.widgetMatchesSearch("care impossible","Care Schedule"),false);
+for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){const source=read(path);assert.match(source,/widgetMatchesSearch\(widgetQuery/);assert.match(source,/matchCount=\{widgetMatchCount\}/);assert.match(source,/widgetMatchCount===0\?<WidgetLibraryEmptyState/);}
