@@ -15,9 +15,9 @@ The six categories below define the **primary role of a control**, not six new p
 | Shared utilities | Menu / Account / Community | Destinations, pins, settings | Account progress and relevant content where available | Theme, preferences, status and filters | Feedback, personalization, onboarding | Account settings, community resources, published updates |
 
 ## Maintenance rules
-- Default Manager puts due care ahead of recent bins and totals. Custom layouts remain valid.
+- Default Manager puts due care ahead of recent bins and totals. Custom layouts remain valid. Add Widget is the sole dashboard widget-library entry point; all Manager tools remain in Customize.
 - Generic care requires choosing a bin; row-launched care names the bin before writing.
-- Use one Manager workflow for shortcut, directory, due-widget and recent-bin care.
+- Use one Manager workflow for shortcut, due-widget and recent-bin care.
 - Multi-care confirms every multi-bin write, shows hidden selected bins, and can replace selection with current matches.
 - Preserve saved shortcut IDs, while hiding redundant choices from new selections. Six equal tiles, one row.
 - Widget data must originate in recorded values or published content; no fabricated counts or false empty states.
