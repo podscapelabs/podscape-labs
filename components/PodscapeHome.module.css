@@ -952,3 +952,5 @@
 
 /* Widget titles and capabilities live in the preview once, not twice. */
 .widgetGalleryCopy>strong:first-child,.widgetGalleryCopy>strong:not(:only-child){display:none}.widgetGalleryCopy:has(select){min-width:0}.widgetGalleryCard .widgetGalleryCopy{gap:6px}.widgetGalleryCopy>p{line-height:1.35}
+
+.portalWidgetWorkspace{display:grid;gap:12px;min-width:0;margin:12px 0}.portalWidgetWorkspace .addWidgetFooter{margin:0}.portalWidgetWorkspace [data-widget-grid]{width:100%}

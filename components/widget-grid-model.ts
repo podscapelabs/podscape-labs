@@ -11,7 +11,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  shop:{featured:all,categories:all,recent:all,availability:all,vendors:all},
  species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large},
  index:{catalogue:all,collection:all,wishlist:all,featured:wide},
- "owner-studio":{desks:all,operations:all}
+ "owner-studio":{community:all,activity:all,collection:all}
 };
 export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:widgetSizePolicy[portal][id]??large}
 export function defaultWidgetSize(portal:GridPortal,id:string):WidgetSize{

@@ -15,3 +15,8 @@ for(const [portal,path] of [["home","components/HomeWidgets.tsx"],["manager","co
  const source=read(path);assert.ok(source.includes('useWidgetSizes("'+portal+'"'));assert.match(source,/<WidgetGrid>/);assert.match(source,/sizes\.reset\(\)/);assert.match(source,/onResize=\{size=>sizes\.resize\(id,size\)\}/);
 }
 console.log("Widget grid model and integration checks passed.");
+
+for(const portal of ["index","owner-studio"]){assert.ok(model.widgetSizePolicy[portal]);assert.ok(read("components/PortalWidgetWorkspace.tsx").includes("useWidgetSizes(portal,scope)"));}
+assert.match(read("components/LedgerExplorer.tsx"),/portal="index"/);
+assert.match(read("components/OwnerDeskDirectory.tsx"),/portal="owner-studio"/);
+assert.match(read("components/WidgetGrid.tsx"),/options.length===1/);

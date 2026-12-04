@@ -2,7 +2,7 @@
  * A widget is an interactive or glanceable unit, not a route shortcut.
  * Keep existing saved IDs stable. Groups organize libraries, not storage.
  */
-export type WidgetPortal="home"|"manager"|"species"|"fun-zone"|"shop";
+export type WidgetPortal="home"|"manager"|"species"|"fun-zone"|"shop"|"index"|"owner-studio";
 type Placement={group:string;purpose:string;placement:"required"|"optional"};
 export const widgetPlacement={
  home:{
@@ -46,6 +46,8 @@ export const widgetPlacement={
   personal:{group:"My Species",purpose:"Collection and pinning tools",placement:"optional"},
   navigation:{group:"My Species",purpose:"Continue exploring the catalogue",placement:"optional"}
  },
+ index:{catalogue:{group:"Discover",purpose:"Published profiles and organism groups",placement:"optional"},collection:{group:"My Species",purpose:"Your collected species and catalogue coverage",placement:"optional"},wishlist:{group:"My Species",purpose:"Species on your wishlist",placement:"optional"},featured:{group:"Discover",purpose:"Featured profile and genuine species photography",placement:"optional"}},
+ "owner-studio":{community:{group:"Analytics",purpose:"Recorded populations, active bins and keeper accounts",placement:"optional"},activity:{group:"Analytics",purpose:"Registrations and keeper log entries",placement:"optional"},collection:{group:"Analytics",purpose:"Community collection and wishlist entries",placement:"optional"}},
  shop:{
   featured:{group:"Discover",purpose:"Featured published products, with artwork and prices",placement:"optional"},
   categories:{group:"Discover",purpose:"Browse catalogue categories and published listing counts",placement:"optional"},
@@ -66,6 +68,8 @@ export const portalWidgetGroups={
  home:["Discover","Keep","Personal","Play"],
  manager:["Essentials","Your Colonies","Care & Activity"],
  species:["Essentials","Identification","Care & Biology","Explore Further","My Species"],
+ index:["Discover","My Species"],
+ "owner-studio":["Analytics"],
  shop:["Discover","Catalogue","Community"],
  "fun-zone":["Discover Games","My Arcade","Pod Exchange"]
 } as const;

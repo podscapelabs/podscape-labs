@@ -22,6 +22,6 @@ export default async function LedgerPage() {
   // Only showcase genuine, existing species photos; no placeholder or AI-generated media.
   const featured = records.find(record => record.kind === "species" && record.status === "published" && !!record.image && (record.image.startsWith("/") || record.image.startsWith("https://")));
   return <PlatformShell><main className={styles.page}>
-    <LedgerExplorer heroMode records={records} approvedPhotosById={approvedPhotosById} collectedIds={member.ids} wishlistIds={wishlistIds} signedIn={member.signedIn} featured={featured ? {slug:featured.slug,name:speciesDisplayName(featured),summary:featured.summary,image:featured.image}:undefined} />
+    <LedgerExplorer heroMode records={records} approvedPhotosById={approvedPhotosById} collectedIds={member.ids} wishlistIds={wishlistIds} signedIn={member.signedIn} userId={member.userId} featured={featured ? {slug:featured.slug,name:speciesDisplayName(featured),summary:featured.summary,image:featured.image}:undefined} />
   </main></PlatformShell>;
 }

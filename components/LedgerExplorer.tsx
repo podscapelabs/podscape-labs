@@ -12,6 +12,8 @@ import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {PortalShell} from "./PortalShell";
 import shellStyles from "./PortalShell.module.css";
 import {PortalShortcutDock} from "./PortalShortcutDock";
+import {PortalWidgetWorkspace,type PortalGridWidget} from "./PortalWidgetWorkspace";
+import {WidgetMetric,type WidgetSize} from "./WidgetGrid";
 import {FirstActionEmptyState} from "./FirstActionEmptyState";
 import {SpeciesRequestButton} from "./SpeciesRequestForm";
 import {MemberPhotoGallery} from "./MemberPhotoGallery";
@@ -22,7 +24,7 @@ import { speciesDisplayName, speciesScientificName, speciesOrganismGroup, type S
 
 type SortMode = "catalogue" | "common" | "scientific" | "recent";
 
-export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], approvedPhotosById = {}, signedIn = false, mode = "catalogue", addedAtById = {}, collectionDetailsById = {}, featured, heroMode = false }: {
+export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], approvedPhotosById = {}, signedIn = false, mode = "catalogue", addedAtById = {}, collectionDetailsById = {}, featured, heroMode = false, userId = null }: {
   records: SpeciesRecord[];
   collectedIds?: string[];
   wishlistIds?: string[];
@@ -33,6 +35,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   collectionDetailsById?: Record<string, { quantity: number; colonyStatus: ColonyStatus; binCount?: number }>;
   featured?: { slug: string; name: string; summary: string; image: string | null };
   heroMode?: boolean;
+  userId?:string|null;
 }) {
   const urlParams=useSearchParams();
   const requestedView=urlParams.get("view");
@@ -219,6 +222,12 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
             {id:"collections",label:"Saved Species",icon:"bookmark",legacy:true,...(signedIn?{onClick:()=>selectCatalogueView("collection",true)}:{href:"/account/login"})},
             {id:"progress",label:"My Progress",icon:"achievement",href:signedIn?"/account/progress":"/account/login"}
           ]}/>}/></div> : null}
+    {heroMode&&mode==="catalogue"&&!collectionOnly&&!wishlistOnly&&!filtersActive?<div className={spotlight.shortcutStrip}><PortalWidgetWorkspace portal="index" title="Index" scope={userId||"guest"} defaults={[]} widgets={[
+    {id:"catalogue",title:"Catalogue Overview",icon:"leaf",render:size=><WidgetMetric title="Catalogue Overview" icon="leaf" metrics={[{label:"Published profiles",value:records.length},...(size!=="small"?[{label:"Isopods",value:records.filter(r=>speciesOrganismGroup(r)==="isopod").length},{label:"Springtails",value:records.filter(r=>speciesOrganismGroup(r)==="springtail").length}]:[]),...(size==="large"?[{label:"With photos",value:records.filter(r=>!!r.image).length}]:[])]} onAction={()=>document.getElementById("ledger-directory")?.scrollIntoView({block:"start"})} action="Browse"/>},
+    {id:"collection",title:"My Collection",icon:"bookmark",render:size=><WidgetMetric title="My Collection" icon="bookmark" metrics={[{label:"Collected profiles",value:signedIn?records.filter(r=>saved.has(r.id)).length:"—"},...(size!=="small"?[{label:"Isopods",value:signedIn?records.filter(r=>saved.has(r.id)&&speciesOrganismGroup(r)==="isopod").length:"—"},{label:"Springtails",value:signedIn?records.filter(r=>saved.has(r.id)&&speciesOrganismGroup(r)==="springtail").length:"—"}]:[]),...(size==="large"?[{label:"Catalogue coverage",value:signedIn&&records.length?Math.round(100*records.filter(r=>saved.has(r.id)).length/records.length)+"%":"—"}]:[])]} {...(signedIn?{onAction:()=>selectCatalogueView("collection",true)}:{href:"/account/login"})} action={signedIn?"Collection":"Sign in"}/>},
+    {id:"wishlist",title:"Wishlist",icon:"heart",render:size=><WidgetMetric title="Wishlist" icon="heart" metrics={[{label:"Saved profiles",value:signedIn?records.filter(r=>wished.has(r.id)&&!saved.has(r.id)).length:"—"},...(size!=="small"?[{label:"Isopods",value:signedIn?records.filter(r=>wished.has(r.id)&&!saved.has(r.id)&&speciesOrganismGroup(r)==="isopod").length:"—"},{label:"Springtails",value:signedIn?records.filter(r=>wished.has(r.id)&&!saved.has(r.id)&&speciesOrganismGroup(r)==="springtail").length:"—"}]:[]),...(size==="large"?[{label:"With photos",value:signedIn?records.filter(r=>wished.has(r.id)&&!saved.has(r.id)&&!!r.image).length:"—"}]:[])]} {...(signedIn?{onAction:()=>selectCatalogueView("wishlist",true)}:{href:"/account/login"})} action={signedIn?"Wishlist":"Sign in"}/>},
+    ...(featured?[{id:"featured",title:"Featured Species",icon:"leaf" as const,render:(size:WidgetSize)=>size==="medium"?<WidgetMetric title="Featured Species" icon="leaf" metrics={[{label:"Featured profile",value:featured.name}]} href={"/ledger/"+featured.slug} action="View species"/>:<aside className={spotlight.feature}>{featured.image?<img className={spotlight.featurePhoto} src={featured.image} alt="" loading="lazy"/>:null}<div className={spotlight.featureCopy}><h2>{featured.name}</h2><p>{featured.summary}</p><Link href={"/ledger/"+featured.slug}>View species →</Link></div></aside>}]:[])
+    ] satisfies PortalGridWidget[]}/></div>:null}
     {heroMode&&mode==="catalogue"?<div className={spotlight.shortcutStrip}>{catalogueToolbar}<div className={`v2-filter-bar ${styles.filterBar}`}>{filterOptions}</div></div>:null}
     {heroMode&&mode==="catalogue"&&signedIn?<SpeciesRequestButton launchSignal={requestLaunch} onLaunchConsumed={()=>setRequestLaunch(0)} hideTrigger/>:null}
      {heroMode&&mode==="catalogue"&&signedIn?<div><MemberPhotoGallery launcherOnly compact species={records.map(record=>({id:record.id,name:speciesDisplayName(record),scientific:speciesScientificName(record)}))} launchSignal={photoLaunch}/></div>:null}
@@ -259,12 +268,12 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     {results.length ? (mode === "collection"
       ? <div className={collectionStyles.grid}>{results.map((record) => <CollectionSpeciesRow record={record} details={collectionDetailsById[record.id]} key={record.id} />)}</div>
       : <div className="v2-species-grid" onClickCapture={event=>{if((event.target as HTMLElement).closest("a[href^=\"/ledger/\"]"))saveBrowseContext()}}>{results.map((record, index) => <LedgerSpeciesCard record={record} key={record.id} nativeNavigation={mode==="catalogue"} approvedPhotos={approvedPhotosById[record.id]||[]} showCollectionAction collected={saved.has(record.id)} wished={wished.has(record.id)} signedIn={signedIn} collectionDetails={collectionDetailsById[record.id]} />).flatMap((card, index) => {
-        const insertSpotlight = index === 3 && !!featured && !filtersActive && !collectionOnly && !wishlistOnly;
+        const insertSpotlight = !heroMode && index === 3 && !!featured && !filtersActive && !collectionOnly && !wishlistOnly;
         return insertSpotlight ? [card, <aside key="species-spotlight" className={spotlight.feature} aria-label="Featured species">
           {featured!.image ? <img className={spotlight.featurePhoto} src={featured!.image} alt="" loading="lazy" decoding="async" /> : <span className={spotlight.featureFallback} aria-hidden="true"><PodscapeLineIcon name="leaf"/></span>}
           <div className={spotlight.featureCopy}><small>Featured species</small><h2>{featured!.name}</h2><p>{featured!.summary || "Explore this species in the Index."}</p><a href={`/ledger/${featured!.slug}`}>View species →</a></div>
         </aside>] : [card];
-      })}{results.length < 4 && featured && !filtersActive && !collectionOnly && !wishlistOnly ? <aside className={spotlight.feature} aria-label="Featured species">
+      })}{!heroMode && results.length < 4 && featured && !filtersActive && !collectionOnly && !wishlistOnly ? <aside className={spotlight.feature} aria-label="Featured species">
         {featured.image ? <img className={spotlight.featurePhoto} src={featured.image} alt="" loading="lazy" decoding="async" /> : null}
         <div className={spotlight.featureCopy}><small>Featured species</small><h2>{featured.name}</h2><p>{featured.summary || "Explore this species in the Index."}</p><a href={`/ledger/${featured.slug}`}>View species →</a></div>
       </aside> : null}</div>
