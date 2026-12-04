@@ -1,4 +1,5 @@
 "use client";
+import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {shortcutDisplayLabel} from "./shortcut-display";
 import {useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
@@ -81,7 +82,7 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="guest"
      aria-label={editing?"Choose or drag "+item.label:item.label}
      aria-description="Press and hold to rearrange or replace. Keyboard: F2."
      {...gesture} onKeyDown={e=>{if(e.key==="F2"){e.preventDefault();setSelected(index);setEditing(true)}}}
-     onClick={e=>{gesture.onClick(e);if(!e.defaultPrevented&&!editing&&!item.disabled){if(item.onClick)item.onClick();else if(item.href?.startsWith("#")){const target=document.getElementById(item.href.slice(1));if(target){target.scrollIntoView({block:"start"});if(target.matches('form[role="search"]'))target.querySelector<HTMLInputElement>('input[type="search"]')?.focus({preventScroll:true});history.replaceState(null,"",location.pathname+location.search+item.href)}else router.push(item.href)}else if(item.href)router.push(item.href)}}}>
+     onClick={e=>{gesture.onClick(e);if(!e.defaultPrevented&&!editing&&!item.disabled){if(item.onClick)item.onClick();else if(item.href?.startsWith("#")){const target=document.getElementById(item.href.slice(1));if(target){target.scrollIntoView({block:"start"});if(target.matches('form[role="search"]'))target.querySelector<HTMLInputElement>('input[type="search"]')?.focus({preventScroll:true});history.replaceState(null,"",location.pathname+location.search+item.href)}else router.push(item.href)}else if(item.href&&canLeaveInlineWorkflow())router.push(item.href)}}}>
      <span className={homeStyles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span className={styles.shortcutLabel} title={item.label}>{shortcutDisplayLabel(item.label)}</span>
     </button>
    })}

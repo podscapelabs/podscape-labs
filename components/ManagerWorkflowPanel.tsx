@@ -54,7 +54,7 @@ export function ManagerWorkflowPanel({bins,mode,onClose,initialBinId,speciesOpti
  }
  function saveNote(){if(!bin||!note.trim()||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await logKeeperEvent({id:bin.id,kind:"observation",note:note.trim()});if(!result.success){setError(result.error||"Save failed.");return}setNote("");setMessage("Observation saved.");setError("");router.refresh()}catch{setError("Connection interrupted. Check observations before retrying.")}finally{saving.current=false}})}
  function saveCount(){if(!bin||!/^\d+$/.test(count)||Number(count)>99999||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await updateEnclosureEssentials({id:bin.id,quantity:Number(count),breeding});if(!result.success){setError(result.error||"Save failed.");return}setSavedPopulation({id:bin.id,count,breeding});setMessage("Colony details updated.");setError("");router.refresh()}catch{setError("Save interrupted. Check the bin before retrying.")}finally{saving.current=false}})}
- return <section className={styles.panel} data-ps-inline-panel aria-label={title}>
+ return <section className={styles.panel} data-ps-inline-panel data-dirty={dirty?"true":undefined} data-saving={pending?"true":undefined} aria-label={title}>
  <header className={styles.header}><div><h2>{title}</h2></div><button data-ps-action="icon" type="button" onClick={close} disabled={pending} aria-label="Close workflow"><PodscapeLineIcon name="close"/></button></header>
  {mode==="schedule"?<KeeperCareSchedule bins={bins.map(bin=>({id:bin.id,name:bin.binDetail||bin.name,species:bin.displayName,label:bin.label}))} embedded/>
  :mode==="history"?<ManagerActivityHistory events={events} unavailable={!activityAvailable} embedded/>

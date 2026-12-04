@@ -1,4 +1,5 @@
 "use client";
+import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {isStandaloneAccessRoute} from "@/lib/interface-route-policy";
 import {usePathname,useRouter} from "next/navigation";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
@@ -56,7 +57,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
          : <button type="button" data-shortcut-index={index} key={item.id} style={editing?{animationDelay:`${index*-70}ms`}:undefined}
              aria-current={!editing&&activeFor(item.href)?"page":undefined}
              aria-label={title} className={classes}
-             {...gesture} onClick={event=>{gesture.onClick(event);if(!event.defaultPrevented)router.push(item.href);}}>
+             {...gesture} onClick={event=>{gesture.onClick(event);if(!event.defaultPrevented&&canLeaveInlineWorkflow())router.push(item.href);}}>
              {contents}
            </button>;
       })}

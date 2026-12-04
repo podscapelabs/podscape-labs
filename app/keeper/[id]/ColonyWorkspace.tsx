@@ -1,4 +1,5 @@
 "use client";
+import {canLeaveInlineWorkflow} from "@/components/inline-workflow-guard";
 
 import {useEffect,useState,useTransition,type FormEvent,type ReactNode} from "react";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "@/components/PortalWidgetWorkspace";
@@ -119,12 +120,12 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
    </section>
  };
  const legacyScope=scope+":"+colony.id;
- const navigate=(href:string)=>{if(pending||undoing)return;if(observation.trim()&&!window.confirm("Leave this bin without saving your observation?"))return;router.push(href)};
+ const navigate=(href:string)=>{if(pending||undoing||!canLeaveInlineWorkflow())return;if(observation.trim()&&!window.confirm("Leave this bin without saving your observation?"))return;router.push(href)};
  const openNote=()=>{setNotesOpen(true);requestAnimationFrame(()=>document.getElementById("colony-note-panel")?.scrollIntoView({block:"center"}))};
  const openPhotos=()=>{setPhotosOpen(true);requestAnimationFrame(()=>document.getElementById("colony-photos")?.scrollIntoView({block:"start"}))};
  const inlineBin:ManagerBin={id:colony.id,name:colony.name,label:colony.label,species:colony.species,displayName:colony.species,scientificName:colony.scientificName,binDetail:colony.name,quantity:colony.quantity,status:colony.status,breeding:colony.breeding,createdAt:"",updatedAt:""};
  const inlineEvents=events.map(e=>({...e,enclosureId:colony.id,enclosureName:colony.name}));
- const openInline=(mode:ManagerWorkflow)=>{if(!colony.archived||mode==="history"){setInlineWorkflow(mode);requestAnimationFrame(()=>document.getElementById("colony-inline-workflow")?.scrollIntoView({block:"nearest"}))}};
+ const openInline=(mode:ManagerWorkflow)=>{if(inlineWorkflow===mode||!canLeaveInlineWorkflow())return;if(!colony.archived||mode==="history"){setInlineWorkflow(mode);requestAnimationFrame(()=>document.getElementById("colony-inline-workflow")?.scrollIntoView({block:"nearest"}))}};
  const features:PortalShortcut[]=[
  {id:"care",label:"Care",icon:"droplet",disabled:colony.archived,onClick:()=>openInline("care")},
  {id:"note",label:"Note",icon:"note",disabled:colony.archived,onClick:openNote},
@@ -158,7 +159,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
   {created?<p className={styles.notice} role="status">Bin created. You’re ready to record care.</p>:null}
   <div className={styles.portalTools}><Link href="/keeper">← Manager</Link><details className={styles.manageMenu}><summary><PodscapeLineIcon name="menu"/> Manage bin</summary><div className={styles.managePanel}><nav className={styles.manageActions} aria-label="Essential colony actions">{!colony.archived?<><ManagerInlineCare binId={colony.id} binName={colony.species}/><button type="button" onClick={openNote}>Add observation</button></>:null}<Link href={detailsUrl}>Edit details</Link><Link href={historyUrl}>Full history</Link><Link href={scheduleUrl}>Care schedule</Link>{!colony.archived?<Link href={"/keeper/qr?bin="+id}>QR label</Link>:null}</nav><p>Archiving keeps your records. Deleting permanently removes this bin and its care history.</p><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></div></details></div>
   {notesOpen&&!colony.archived?<section className={styles.quickObservation} id="colony-note-panel" aria-label="Quick colony observation">
-    <div><strong>New observation · {colony.species}</strong><button data-ps-action="icon" type="button" onClick={()=>setNotesOpen(false)} aria-label="Close observation editor"><PodscapeLineIcon name="close"/></button></div>
+    <div><strong>New observation · {colony.species}</strong><button data-ps-action="icon" type="button" onClick={()=>{if(pending||undoing)return;if(observation.trim()&&!window.confirm("Discard your unsaved observation?"))return;setObservation("");setNotesOpen(false)}} aria-label="Close observation editor"><PodscapeLineIcon name="close"/></button></div>
     <form className={styles.noteForm} id="colony-note-editor" onSubmit={recordObservation}>
      <label htmlFor="colony-observation">What did you notice?</label>
      <textarea id="colony-observation" rows={3} maxLength={1500} placeholder="New mancae, changes in activity, feeding observations…" value={observation} onChange={e=>setObservation(e.target.value)} required/>

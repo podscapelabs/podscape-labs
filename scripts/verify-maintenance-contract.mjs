@@ -13,7 +13,7 @@ assert.match(workflow,/disabled=\{pending\|\|!!confirm/);
 assert.match(page,/Promise\.allSettled/);
 assert.match(read("components/PortalShortcutDock.tsx"),/!item\.legacy\|\|ids\.includes\(item\.id\)/);
 assert.match(read("components/HomeWidgets.tsx"),/ARCADE_GAMES\.filter/);
-assert.match(read("components/HomeWidgets.tsx"),/latestVendor\?/, "Community widget should surface published content");
+assert.match(read("components/HomeWidgets.tsx"),/latestCommunity\?/, "Community widget should surface published content");
 assert.match(read("components/MarketingSite.tsx"),/r\.status==="published"&&isSpeciesRecordActive\(r\)&&r\.image/);
 assert.match(read("components/onboarding-presets.ts"),/"index-collection","wishlist"/);
 console.log("Maintenance contract source checks passed.");

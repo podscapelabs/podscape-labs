@@ -1,4 +1,5 @@
 "use client";
+import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {WidgetLibraryHeading} from "@/components/WidgetLibraryChrome";
 
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
@@ -119,7 +120,7 @@ function ManagerQuickShortcuts({ids,change,primaryHref,canvasEditing,onWorkflow}
     {ids.map((id,index)=>{const tool=library.find(item=>item.id===id);if(!tool)return null;const dragHandlers=handlers(index);
       return <button type="button" key={id} data-shortcut-index={index} className={`${homeStyles.shortcut} ${index%3===0?homeStyles.sand:index%3===1?homeStyles.sage:homeStyles.rose} ${editing?homeStyles.jiggling:""} ${editing&&selected===index?homeStyles.shortcutSelected:""}`}
        aria-label={editing?`Choose or drag ${tool.label}`:tool.label} aria-description="Press and hold to rearrange or replace. Keyboard: F2." aria-pressed={editing?selected===index:undefined} data-shortcut-selected={editing&&selected===index?"true":undefined} style={editing?{animationDelay:`${index*-75}ms`}:undefined}
-       {...dragHandlers} onKeyDown={event=>{if(event.key==="F2"&&!canvasEditing){event.preventDefault();setSelected(index);setEditing(true)}}} onClick={event=>{dragHandlers.onClick(event);if(!event.defaultPrevented&&!editing&&!canvasEditing){const mode=managerWorkflow(tool.id);if(mode)onWorkflow(mode);else router.push(destination(tool))}}}>
+       {...dragHandlers} onKeyDown={event=>{if(event.key==="F2"&&!canvasEditing){event.preventDefault();setSelected(index);setEditing(true)}}} onClick={event=>{dragHandlers.onClick(event);if(!event.defaultPrevented&&!editing&&!canvasEditing){const mode=managerWorkflow(tool.id);if(mode)onWorkflow(mode);else if(canLeaveInlineWorkflow())router.push(destination(tool))}}}>
        <span className={homeStyles.shortcutIcon}><PodscapeLineIcon name={tool.icon}/></span><span title={tool.label}>{shortcutDisplayLabel(tool.label)}</span>
       </button>;
     })}
@@ -149,12 +150,12 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
  const [activeWorkflow,setActiveWorkflow]=useState<ManagerWorkflow|null>(requestedWorkflow??null);
  const [workflowBin,setWorkflowBin]=useState<string|null>(null);
  useEffect(()=>{if(activeWorkflow)document.getElementById("manager-quick-workflow")?.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",block:"nearest"})},[activeWorkflow,workflowBin]);
- const openWorkflow=(mode:ManagerWorkflow,id?:string)=>{setWorkflowBin(id||null);setActiveWorkflow(mode)};
+ const openWorkflow=(mode:ManagerWorkflow,id?:string)=>{if(!canLeaveInlineWorkflow())return;setWorkflowBin(id||null);setActiveWorkflow(mode)};
  useEffect(()=>{if(requestedWorkflow){setActiveWorkflow(requestedWorkflow);setWorkflowBin(null);const url=new URL(window.location.href);url.searchParams.delete("workflow");window.history.replaceState(null,"",url.pathname+url.search+url.hash)}},[requestedWorkflow]);
  useEffect(()=>{const launch=(event:Event)=>{const id=(event as CustomEvent<{id:string}>).detail?.id;if(id&&bins.some(bin=>bin.id===id))openWorkflow("care",id)};window.addEventListener("podscape-manager-care",launch);return ()=>window.removeEventListener("podscape-manager-care",launch)},[bins]);
  // Preserve the position of the section the user held while editor controls mount above it.
  const editAnchor=useRef<{id:Section;top:number}|null>(null);
- const enterCanvas=(id?:Section)=>{
+ const enterCanvas=(id?:Section)=>{if(!canLeaveInlineWorkflow())return;setActiveWorkflow(null);
   if(id){
    const block=Array.from(document.querySelectorAll<HTMLElement>('[data-workspace-scope="manager"]')).find(node=>node.dataset.workspaceBlock===id);
    editAnchor.current=block?{id,top:block.getBoundingClientRect().top}:null;

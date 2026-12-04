@@ -1,4 +1,5 @@
 "use client";
+import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 
 import {useEffect,useRef} from "react";
 import {usePathname,useRouter} from "next/navigation";
@@ -94,6 +95,7 @@ export function AppSwipeBack(){
    const dx=touch.clientX-from.x,dy=touch.clientY-from.y;
    if(dx<DISTANCE||Math.abs(dx)<Math.abs(dy)*1.7||Date.now()-from.at>MAX_DURATION)return;
    if(historyRef.current.length<2)return;
+   if(!canLeaveInlineWorkflow())return;
    navigating.current=true;
    router.back();
   };

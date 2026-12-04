@@ -238,9 +238,9 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
    </div>
   </div>
   <div className={styles.actions}>
-   {mode==="offline"?<button type="button" onClick={()=>void retry()} disabled={busy}>Try again</button>:<>
-    <button type="button" className={styles.primary} disabled={busy} onClick={()=>void keepDevice()}>{busy?"Saving…":"Use this device & sync"}</button>
-    {mode==="conflict"?<button type="button" disabled={busy} onClick={useAccount}>Use account layout</button>:null}
+   {mode==="offline"?<button data-ps-action="secondary" type="button" onClick={()=>void retry()} disabled={busy}>Try again</button>:<>
+    <button data-ps-action="primary" type="button" className={styles.primary} disabled={busy} onClick={()=>void keepDevice()}>{busy?"Saving…":"Use this device & sync"}</button>
+    {mode==="conflict"?<button data-ps-action="secondary" type="button" disabled={busy} onClick={useAccount}>Use account layout</button>:null}
    </>}
   </div>
  </aside>;

@@ -32,7 +32,7 @@
     "test:portal-refinement": "node scripts/verify-portal-refinement.mjs",
     "test:maintenance-contract": "node scripts/verify-maintenance-contract.mjs",
     "test:widget-grid": "node scripts/verify-widget-grid.mjs",
-    "check:release": "pnpm typecheck && pnpm check:theme-system && pnpm test:widget-grid && pnpm test:portal-refinement && pnpm test:maintenance-contract && pnpm build"
+    "check:release": "pnpm typecheck && pnpm check:theme-system && pnpm test:widget-grid && pnpm test:onboarding-personalization && pnpm test:portal-refinement && pnpm test:maintenance-contract && pnpm build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

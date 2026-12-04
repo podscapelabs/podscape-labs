@@ -1,4 +1,5 @@
 "use client";
+import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import Link from "next/link";
 import {useState} from "react";
 import {ManagerWorkflowPanel,type ManagerWorkflow} from "./ManagerWorkflowPanel";
@@ -27,7 +28,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds}:{scope:string;b
  const allHref="/keeper/collection?view=active";
  const managerBins:ManagerBin[]=active.map(b=>{const r=byId.get(b.speciesId),identity=binCardIdentity(b,r);return {...b,species:r?speciesDisplayName(r):"Species",displayName:identity.title,scientificName:identity.scientific,binDetail:identity.binName}});
  const speciesOptions=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)).map(r=>({id:r.id,name:speciesDisplayName(r),scientific:speciesScientificName(r),existingNames:bins.filter(b=>b.speciesId===r.id).map(b=>b.name)})).sort((a,b)=>a.name.localeCompare(b.name));
- const open=(mode:ManagerWorkflow)=>setWorkflow(mode);
+ const open=(mode:ManagerWorkflow)=>{if(workflow===mode||!canLeaveInlineWorkflow())return;setWorkflow(mode)};
  const acquired=[...active].sort((a,b)=>Date.parse(b.acquiredOn||b.createdAt)-Date.parse(a.acquiredOn||a.createdAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:b.acquiredOn||"Added "+b.createdAt.slice(0,10),href:"/keeper/"+b.id}));
  const widgets:PortalGridWidget[]=[
   {id:"overview",title:"Collection Overview",icon:"jar",render:size=><WidgetMetric title="Collection Overview" icon="jar" metrics={[{label:"Active bins",value:active.length},{label:"Recorded pods",value:population},...(size==="small"?[]:[{label:"Collected species",value:collectedIds.length},{label:"Archived",value:archived.length}])]} href={allHref} action="Browse colonies"/>},
