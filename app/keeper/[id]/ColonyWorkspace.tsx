@@ -1,17 +1,22 @@
 "use client";
 
-import {useState,useTransition,type FormEvent,type ReactNode} from "react";
-import {ColonyDashboardLayout,type ColonyWidgetId} from "@/components/ColonyDashboardLayout";
+import {useEffect,useState,useTransition,type FormEvent,type ReactNode} from "react";
+import {PortalWidgetWorkspace,type PortalGridWidget} from "@/components/PortalWidgetWorkspace";
+import {PortalShell} from "@/components/PortalShell";
+import {PortalShortcutDock,type PortalShortcut} from "@/components/PortalShortcutDock";
+import {WidgetMetric,WidgetBulletin} from "@/components/WidgetGrid";
+import {SubstrateCalculatorWidget} from "@/components/InteractiveWidgets";
+import {widgetMatchesSearch} from "@/components/widget-library-search";
+import {binDisplayName} from "@/lib/bin-identity";
+import shell from "@/components/PortalShell.module.css";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import {logKeeperEvent,undoKeeperEvent} from "@/app/keeper/actions";
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
-import {BinSwitcher,type SwitchableBin} from "@/components/BinSwitcher";
+import {type SwitchableBin} from "@/components/BinSwitcher";
 import {useUnsavedBinChanges} from "@/components/useUnsavedBinChanges";
 import {binCardIdentity} from "@/lib/bin-identity";
 import {BinLifecycleControls} from "@/components/BinLifecycleControls";
-import {ManagerInlineCare} from "@/components/ManagerInlineCare";
 import styles from "./ColonyWorkspace.module.css";
 
 type CareEvent={id:string;kind:string;note:string;createdAt:string;quantityChange:number|null};
@@ -20,11 +25,14 @@ function dayLabel(timestamp:string){
  const d=new Date(timestamp);
  return Number.isNaN(d.getTime())?"Date unavailable":d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 }
-export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,referenceUrl,scope,navigationBins=[],created=false}:{
- colony:Colony;initialEvents:CareEvent[];careDates:Record<string,string>;initialPanel?:string;referenceUrl?:string;scope:string;navigationBins?:SwitchableBin[];created?:boolean
+export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,referenceUrl,scope,navigationBins=[],created=false,photoGallery}:{
+ colony:Colony;initialEvents:CareEvent[];careDates:Record<string,string>;initialPanel?:string;referenceUrl?:string;scope:string;navigationBins?:SwitchableBin[];created?:boolean;photoGallery?:ReactNode
 }){
  const router=useRouter();
  const [events,setEvents]=useState(initialEvents);
+ useEffect(()=>setEvents(initialEvents),[initialEvents]);
+ const [query,setQuery]=useState("");
+ const [photosOpen,setPhotosOpen]=useState(false);
  const [pending,start]=useTransition();
  const [observation,setObservation]=useState("");
  const [error,setError]=useState("");
@@ -70,7 +78,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
   {title:"Care Schedule",detail:"Set routines for this enclosure",href:"/keeper/"+id+"/details?panel=care#care-reminders",icon:"calendar" as const},
   {title:"QR Label",detail:"Print, scan & identify",href:"/keeper/qr?bin="+id,icon:"qr" as const,requiresActive:true}
  ];
- const widgets:Record<ColonyWidgetId,ReactNode>={
+ const richWidgets={
   shortcuts:<section className={styles.tools} aria-label="Colony tools">
    <div className={styles.sectionTitle}><div><p>AT A GLANCE</p><h2>Colony shortcuts</h2></div></div>
    <div className={styles.toolGrid}>{tiles.filter(tile=>!colony.archived||!tile.requiresActive).map(tile=><Link key={tile.title} className={tile.featured?styles.featuredTool:undefined} href={tile.href}>
@@ -114,31 +122,42 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
     {events.length?<div className={styles.historyList}>{events.slice(0,3).map(event=><div key={event.id}><span><strong>{event.note||event.kind.replaceAll("-"," ")}</strong><small>{event.kind.replaceAll("-"," ")}</small></span><time dateTime={event.createdAt}>{dayLabel(event.createdAt)}</time></div>)}</div>:<p className={styles.empty}>No entries yet. Record care to start your colony history.</p>}
    </section>
  };
+ const detailsUrl="/keeper/"+id+"/details";
+ const historyUrl="/keeper/"+id+"/history";
+ const scheduleUrl=detailsUrl+"?panel=care#care-reminders";
+ const scopeKey=scope+":"+colony.id;
+ const navigate=(href:string)=>{if(pending||undoing)return;if(observation.trim()&&!window.confirm("Leave this bin without saving your observation?"))return;router.push(href)};
+ const openNote=()=>{setNotesOpen(true);requestAnimationFrame(()=>document.getElementById("colony-note-panel")?.scrollIntoView({block:"center"}))};
+ const openPhotos=()=>{setPhotosOpen(true);requestAnimationFrame(()=>document.getElementById("colony-photos")?.scrollIntoView({block:"start"}))};
+ const features:PortalShortcut[]=[
+ ...(!colony.archived?[{id:"care",label:"Care",icon:"droplet" as const,onClick:()=>navigate(careUrl)},{id:"note",label:"Note",icon:"note" as const,onClick:openNote},{id:"qr",label:"QR Label",icon:"qr" as const,onClick:()=>navigate("/keeper/qr?bin="+id)}]:[]),
+ {id:"schedule",label:"Schedule",icon:"calendar",onClick:()=>navigate(scheduleUrl)},
+ {id:"details",label:"Details",icon:"edit",onClick:()=>navigate(detailsUrl+"?panel=bin#bin-details")},
+ {id:"history",label:"History",icon:"calendar",onClick:()=>navigate(historyUrl)},
+ ...(referenceUrl?[{id:"species",label:"Species",icon:"leaf" as const,onClick:()=>navigate(referenceUrl)}]:[]),
+ ...(photoGallery?[{id:"photos",label:"Photos",icon:"camera" as const,onClick:openPhotos}]:[]),
+ {id:"manager",label:"Manager",icon:"jar",onClick:()=>navigate("/keeper")},
+ {id:"colonies",label:"Colonies",icon:"grid",onClick:()=>navigate("/keeper/collection")},
+ {id:"guides",label:"Guides",icon:"book",onClick:()=>navigate("/field-guide")}
+ ];
+ const matchingBins=navigationBins.filter(bin=>widgetMatchesSearch(query,bin.name,bin.species,bin.label));
+ const widgets:PortalGridWidget[]=[
+ {id:"care",title:"Care at a glance",icon:"droplet",render:size=>size==="large"?richWidgets.care:<WidgetMetric title="Care at a glance" icon="droplet" metrics={size==="small"?[{label:"Last misted",value:lastMisted?dayLabel(lastMisted):"Not logged"}]:[{label:"Last misted",value:lastMisted?dayLabel(lastMisted):"Not logged"},{label:"Last fed",value:lastFed?dayLabel(lastFed):"Not logged"}]} href={colony.archived?historyUrl:careUrl} action={colony.archived?"History":"Care"}/>},
+ {id:"population",title:"Population & breeding",icon:"jar",render:size=>size==="large"?richWidgets.population:<WidgetMetric title="Population & breeding" icon="jar" metrics={[{label:"Recorded population",value:"~"+colony.quantity.toLocaleString("en-CA")},...(size==="medium"?[{label:"Breeding",value:colony.breeding.replaceAll("-"," ")}]:[])]} href={detailsUrl} action="Details"/>},
+ {id:"environment",title:"Enclosure & environment",icon:"leaf",render:size=>size==="large"?richWidgets.environment:<WidgetMetric title="Enclosure & environment" icon="leaf" metrics={[{label:"Enclosure",value:colony.enclosureType||"Not recorded"},...(size==="medium"?[{label:"Location",value:colony.label||"Not assigned"}]:[])]} href={detailsUrl} action="Details"/>},
+ {id:"observations",title:"Colony notes",icon:"note",render:size=>size==="large"?richWidgets.observations:<WidgetBulletin title="Colony notes" icon="note" headline={latestObservation?.note||"No observations recorded"} label={size==="medium"&&latestObservation?dayLabel(latestObservation.createdAt):undefined} href={historyUrl} action="Notes"/>},
+ {id:"activity",title:"Recent care",icon:"calendar",render:size=>size==="large"?richWidgets.activity:<WidgetBulletin title="Recent care" icon="calendar" headline={events[0]?.note||events[0]?.kind||"No activity recorded"} label={size==="medium"&&events[0]?dayLabel(events[0].createdAt):undefined} href={historyUrl} action="History"/>},
+ {id:"shortcuts",title:"Colony tools",icon:"grid",render:()=>richWidgets.shortcuts},
+ {id:"substrate",title:"Substrate Calculator",icon:"jar",render:()=> <SubstrateCalculatorWidget/>},
+ ...(photoGallery?[{id:"photos",title:"Species photos",icon:"camera" as const,render:()=> <WidgetMetric title="Species photos" icon="camera" metrics={[{label:"Photo gallery",value:colony.species}]} onAction={openPhotos} action="View"/>}]:[])
+ ];
  return <div className={styles.root}>
-  <nav className={styles.breadcrumb} aria-label="Colony navigation"><Link href="/keeper">Manager</Link><span>/</span><Link href={"/keeper/collection?species="+encodeURIComponent(colony.speciesId)+"#colonies"}>My Colonies</Link><span>/</span><span>{colony.species}</span></nav>
-  <header className={styles.hero}>
-   <div className={styles.heroImage}>{colony.image?<Image src={colony.image} alt="" fill sizes="(max-width:720px) 70px,96px" style={{objectFit:"cover"}}/>:<PodscapeLineIcon name="jar"/>}</div>
-   <div className={styles.heroText}>
-    <p>MANAGER / YOUR COLONY</p><h1>{colony.species}</h1><strong>{colony.scientificName}</strong>
-    <span>{[binCardIdentity({name:colony.name,label:colony.label},{commonName:colony.species,scientificName:colony.scientificName}).binName,colony.label||"Location not set",colony.status.replaceAll("-"," "),colony.archived?"Archived":""].filter(Boolean).join(" · ")}</span>
-   </div>
-   <div className={styles.heroMetrics} aria-label="Colony overview"><span><b>{colony.quantity.toLocaleString()}</b> Population</span><span><b>{colony.breeding.replaceAll("-"," ")}</b> Breeding</span></div>
-  </header>
+  <PortalShell title={colony.species} icon="jar" description={[colony.scientificName,binCardIdentity({name:colony.name,label:colony.label},{commonName:colony.species,scientificName:colony.scientificName}).binName,colony.label,colony.archived?"Archived":colony.status.replaceAll("-"," ")].filter(Boolean).join(" · ")}
+  search={<form role="search" className={shell.searchField} onSubmit={e=>{e.preventDefault();if(query.trim()&&matchingBins.length===1)navigate("/keeper/"+matchingBins[0].id)}}><PodscapeLineIcon name="search"/><input aria-label="Find a colony" placeholder="Find a colony…" type="search" value={query} onChange={e=>setQuery(e.target.value)}/><button type="submit" aria-label="Find colony"><PodscapeLineIcon name="arrow-right"/></button></form>}
+  shortcuts={<PortalShortcutDock portal="colony" scope={scopeKey+(colony.archived?":archived":"")} label="Colony shortcuts" features={features} defaults={["care","note","schedule","details","history","species","qr","manager","colonies","guides"]}/>}/>
+  {query.trim()?<section className={shell.results} aria-label="Matching colonies"><p>{matchingBins.length} matching colonies</p>{matchingBins.map(bin=><button className={styles.colonyResult} type="button" key={bin.id} onClick={()=>navigate("/keeper/"+bin.id)}>{binDisplayName(bin,bin.species)}</button>)}{!matchingBins.length?<p>No matching active colonies.</p>:null}</section>:null}
   {created?<p className={styles.notice} role="status">Bin created. You’re ready to record care.</p>:null}
-  <div className={styles.binToolbar}>
-   <nav aria-label="Colony shortcuts">
-    {!colony.archived?<ManagerInlineCare binId={colony.id} binName={colony.species}/>:null}
-    {!colony.archived?<button type="button" className={styles.addNoteShortcut} aria-expanded={notesOpen} aria-controls="colony-note-panel" onClick={()=>setNotesOpen(v=>!v)}><PodscapeLineIcon name="note"/> {notesOpen?"Close note":"Add note"}</button>:null}
-    <Link href={"/keeper/"+id+"/details?panel=bin#bin-details"}><PodscapeLineIcon name="edit"/> Edit bin name & details</Link>
-    <Link href={"/keeper/"+id+"/history"}><PodscapeLineIcon name="calendar"/> History</Link>
-    {referenceUrl?<Link className={styles.referenceShortcut} href={referenceUrl}><PodscapeLineIcon name="leaf"/> Species guide</Link>:null}
-   </nav>
-   <details className={styles.manageMenu}><summary><PodscapeLineIcon name="menu"/> Manage bin</summary>
-    <div className={styles.managePanel}><p>Archiving keeps your records. Deleting permanently removes this bin and its care history.</p>
-     <BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/>
-    </div>
-   </details>
-  </div>
+  <div className={styles.portalTools}><Link href="/keeper">← Manager</Link><details className={styles.manageMenu}><summary><PodscapeLineIcon name="menu"/> Manage bin</summary><div className={styles.managePanel}><p>Archiving keeps your records. Deleting permanently removes this bin and its care history.</p><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></div></details></div>
   {notesOpen&&!colony.archived?<section className={styles.quickObservation} id="colony-note-panel" aria-label="Quick colony observation">
     <div><strong>New observation · {colony.species}</strong><button type="button" onClick={()=>setNotesOpen(false)} aria-label="Close observation editor">×</button></div>
     <form className={styles.noteForm} id="colony-note-editor" onSubmit={recordObservation}>
@@ -149,11 +168,8 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
    </section>:null}
    {error?<p className={styles.warning} role="alert">{error}</p>:null}
    {message?<div className={styles.notice} role="status"><span>{message}</span>{lastSaved?<button type="button" onClick={undo} disabled={undoing||pending}>{undoing?"Undoing…":"Undo"}</button>:null}</div>:null}
-  <BinSwitcher bins={navigationBins} currentId={colony.id} disabled={pending||undoing} onSelect={nextId=>{
-   if(observation.trim()&&!window.confirm("Leave this bin without saving your observation?"))return;
-   router.push("/keeper/"+nextId);
-  }}/>
   {colony.archived?<div className={styles.archivedNotice} role="status"><strong>Archived colony</strong><span>Your records are available to review. Restore this colony from Settings before recording new care.</span><Link href={"/keeper/"+id+"/details"}>Open settings →</Link></div>:null}
-  <ColonyDashboardLayout scope={scope} colonyId={colony.id} widgets={widgets} forceVisible={initialPanel==="observation"?"observations":undefined}/>
+  <PortalWidgetWorkspace portal="colony" title="Colony" scope={scopeKey} widgets={widgets} defaults={["care","population","observations","activity"]} legacyStorageKey={"podscape-colony-dashboard-v1:"+scopeKey}/>
+  {photoGallery?<section id="colony-photos" className={styles.photoSection}><button type="button" aria-expanded={photosOpen} onClick={()=>setPhotosOpen(v=>!v)}>{photosOpen?"Hide species photos":"Species photos & contributions"}</button>{photosOpen?photoGallery:null}</section>:null}
  </div>;
 }

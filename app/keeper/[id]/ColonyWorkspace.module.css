@@ -341,3 +341,6 @@
  .heroMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .binToolbar nav{min-width:0}
 }
+
+/* Colony portal shares the dashboard grid and keeps tools outside it. */
+.root{width:min(1100px,calc(100% - 28px));max-width:none;gap:8px}.root>header[data-portal-shell]{margin-bottom:0}.portalTools{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}.portalTools>a,.photoSection>button,.colonyResult{color:var(--accent);font:700 .78rem/1.3 var(--ps-font-ui,system-ui,sans-serif);text-decoration:none;min-height:40px;display:flex;align-items:center}.colonyResult,.photoSection>button{width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);text-align:left;cursor:pointer}.photoSection{display:grid;gap:8px;scroll-margin-top:10px}.root .widgetPanel,.root .tools{min-width:0;box-sizing:border-box;margin:0;overflow:hidden}.root .latestNote p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.root .historyList strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

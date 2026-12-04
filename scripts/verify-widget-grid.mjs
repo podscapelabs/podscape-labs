@@ -73,3 +73,8 @@ assert.match(read("app/field-guide/GuideWorkspace.tsx"),/portal="field-guide"/);
 assert.match(read("app/podbound/PodBoundWorkspace.tsx"),/portal="podbound"/);
 assert.match(read("app/podbound/page.tsx"),/filter\(c=>c.status==="published"\)/);
 assert.match(read("app/field-guide/page.tsx"),/guide.status === "published"/);
+
+assert.deepEqual(model.supportedSizes("colony","population"),["small","medium","large"]);
+assert.equal(model.defaultWidgetSize("colony","care"),"medium");
+assert.match(read("app/keeper/[id]/ColonyWorkspace.tsx"),/portal="colony"/);
+assert.match(read("app/keeper/[id]/ColonyWorkspace.tsx"),/legacyStorageKey=\{"podscape-colony-dashboard-v1:"\+scopeKey\}/);

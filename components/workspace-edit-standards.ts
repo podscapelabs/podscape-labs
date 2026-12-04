@@ -5,11 +5,12 @@ export const EDIT_CLICK_SUPPRESS_MS = 450;
 
 /** Confirmation text uses consistent, user-friendly boundaries and never implies data deletion. */
 export function confirmWorkspaceReset(
- area:"home"|"index"|"community"|"field-guide"|"podbound"|"owner-studio"|"shop"|"fun-zone"|"manager"|"species"|"home-shortcuts"|"manager-shortcuts"|"bottom-navigation"|"portal-shortcuts"
+ area:"home"|"index"|"community"|"field-guide"|"podbound"|"colony"|"owner-studio"|"shop"|"fun-zone"|"manager"|"species"|"home-shortcuts"|"manager-shortcuts"|"bottom-navigation"|"portal-shortcuts"
 ):boolean {
  const messages:Record<typeof area,string>={
   index:"Reset Index widgets? Your species collection and wishlist stay unchanged.",
   "field-guide":"Reset Guides widgets? Your shortcuts and guide content stay unchanged.",
+  colony:"Reset this colony layout and widget sizes? Care records, notes and other colony layouts will stay unchanged.",
   podbound:"Reset PodBound widgets? Cards, published artwork and shortcuts stay unchanged.",
   community:"Reset Community widgets to their default layout? Your shortcuts and account data stay unchanged.",
   "owner-studio":"Reset Owner Studio widgets? No administrative data or settings will change.",

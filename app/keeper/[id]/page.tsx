@@ -40,7 +40,8 @@ export default async function EnclosurePage({params,searchParams}:{params:Promis
    careDates={careDates}
    initialPanel={panel}
    referenceUrl={record?"/ledger/"+record.slug:undefined}
+   photoGallery={record?<MemberPhotoGallery species={[{id:record.id,name:organismDisplayName(record)}]} initialPhotos={gallery} signedIn enclosureId={enclosure.id}/>:undefined}
   />
-  {record?<div className="v2-container"><MemberPhotoGallery species={[{id:record.id,name:organismDisplayName(record)}]} initialPhotos={gallery} signedIn enclosureId={enclosure.id}/></div>:null}
+
  </main><KeeperMobileNav active="keeper"/></PlatformShell>;
 }
