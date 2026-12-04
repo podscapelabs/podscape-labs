@@ -215,6 +215,6 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
     {!required&&onRemove?<button type="button" aria-label={`Remove ${label}`} onClick={()=>onRemove(id)}><PodscapeLineIcon name="close"/></button>:null}</div>
   </div>:null}
   {editing&&size&&allowedSizes&&allowedSizes.length>1&&onResize?<WidgetSizePicker label={label} value={size} options={allowedSizes} onChange={onResize}/>:null}
-  <div data-widget-content className={editing&&!interactiveChildren?styles.homeCanvasContentLocked:undefined}>{children}</div>
+  <div data-widget-content tabIndex={!editing&&size==="large"?0:undefined} aria-label={!editing&&size==="large"?label+" widget content":undefined} className={editing&&!interactiveChildren?styles.homeCanvasContentLocked:undefined}>{children}</div>
  </div>;
 }

@@ -4,6 +4,7 @@ import {useRef,useState,type ReactNode} from "react";
 import {PodscapeInfoDialog} from "@/components/PodscapeInfoDialog";
 import type {SpeciesRecord} from "@/data/species";
 import type {WidgetSize} from "./WidgetGrid";
+import {SpeciesCompactWidget} from "./SpeciesCompactWidget";
 import styles from "@/components/SpeciesProfile.module.css";
 
 function has(record:SpeciesRecord,keys:(keyof SpeciesRecord)[]){return keys.some(k=>typeof record[k]==="string"&&Boolean((record[k] as string).trim()));}
@@ -31,6 +32,7 @@ function previewFact(label:string,value:string){
 function Details({title,rows,note,size="large"}:{title:string;rows:{label:string;value:string|undefined}[];note?:string;size?:WidgetSize}){
  const active=rows.filter((r):r is {label:string;value:string}=>Boolean(r.value?.trim()));
  if(!active.length)return null;
+ if(size!=="large")return <SpeciesCompactWidget title={title} icon="book" facts={active.slice(0,size==="small"?1:2).map(row=>({label:row.label,value:previewFact(row.label,row.value)}))}><dl className={styles.researchFullFacts}>{active.map(row=><div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>{note?<p>{note}</p>:null}</SpeciesCompactWidget>;
  return <ResearchDialog title={title} preview={<div className={styles.speciesInfoCard+" "+styles.researchOverview}>
   <h2>{title}</h2>
   <dl className={styles.researchSnapshot}>

@@ -4,3 +4,6 @@ Sizes are independently saved per portal/account/device in podscape-widget-sizes
 Rollout: Home, Manager, Fun Zone, Shop, species dashboards, Index and Owner Studio. Index catalogue browsing and Owner Studio desks remain permanently available outside the optional grid. Fixed-size widgets explicitly show their size in the library; research compact previews keep full details accessible. Index featured species is optional instead of inserted into browse results. Browser/device visual and gesture testing required.
 
 Mixed-width drag targeting uses the card under the pointer, with ordered reflow. It does not use dense placement because that would make the visual and keyboard order differ. Rows may grow for readable content.
+
+## Contained footprints (v2)
+Small = one approximately square cell, medium = two cells wide with identical height, large = full width and two cells tall. Compact cards use shared metric or bulletin renderers; long text is bounded, and full details remain reachable. All content surfaces have a fixed height independent of neighbouring content; large rich widgets can scroll inside their allocated area. Edit controls sit outside the content height. Stored size IDs are unchanged. Market News is one linked bulletin surface, not nested cards.

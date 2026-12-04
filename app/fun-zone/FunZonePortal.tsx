@@ -122,7 +122,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
  const renderWidget=(id:WidgetKey,override?: "large")=>{
   const size=override||sizes.sizeFor(id);
   if(id==="progress"&&size!=="large")return <WidgetMetric title="My Play Progress" icon="achievement" metrics={[{label:"Lifetime EXP",value:userId?exp:"—"},...(size==="medium"?[{label:"Completed",value:trackingAvailable?done:"—"}]:[])]} href="/account/progress" action="Progress"/>;
-  if(id==="favourites"&&size==="small")return <WidgetMetric title="My Games" icon="bookmark" metrics={[{label:"Saved games",value:favouriteGames.length}]} onAction={()=>setShortcutPanel("favourites")} action="View games"/>;
+  if(id==="favourites"&&size!=="large")return <WidgetMetric title="My Games" icon="bookmark" metrics={[{label:"Saved games",value:favouriteGames.length},...(size==="medium"&&favouriteGames[0]?[{label:"First favorite",value:favouriteGames[0].title}]:[])]} onAction={()=>setShortcutPanel("favourites")} action="View games"/>;
   if(id==="rankings")return <FunZoneRankingsSpotlight size={size}/>;
   if(id==="featured")return <FunZoneCarousel/>;
   if(id==="categories"&&size!=="large")return <WidgetMetric title="Game Categories" icon="grid" metrics={[{label:"Playable games",value:ARCADE_GAMES.length},...(size==="medium"?[{label:"Categories",value:ARCADE_CATEGORIES.length}]:[])]} onAction={()=>setShortcutPanel("categories")} action="Browse games"/>;

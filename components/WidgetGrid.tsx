@@ -21,11 +21,16 @@ export function useWidgetSizes(portal:GridPortal,scope:string){
 }
 export function WidgetSizePicker({label,value,options,onChange}:{label:string;value:WidgetSize;options:readonly WidgetSize[];onChange:(size:WidgetSize)=>void}){
  if(options.length===1)return <p className={styles.sizeFixed} aria-label={label+" available size"}>{options[0]==="large"?"Large only":options[0]==="medium"?"Medium only":"Small only"} · designed for this size</p>;
- return <label className={styles.sizePicker}><span>Size</span><select aria-label={label+" widget size"} value={value} onChange={event=>onChange(event.target.value as WidgetSize)}>{options.map(size=><option value={size} key={size}>{size==="small"?"Small · half row on mobile":size==="medium"?"Medium · one row on mobile":"Large · full width"}</option>)}</select></label>
+ return <label className={styles.sizePicker}><span>Size</span><select aria-label={label+" widget size"} value={value} onChange={event=>onChange(event.target.value as WidgetSize)}>{options.map(size=><option value={size} key={size}>{size==="small"?"Small · square":size==="medium"?"Medium · wide":"Large · two rows"}</option>)}</select></label>
 }
 export function WidgetGrid({children}:{children:ReactNode}){return <div className={styles.grid} data-widget-grid>{children}</div>}
 export function WidgetMetric({title,icon,metrics,href,action,onAction,note}:{title:string;icon:PodscapeIconName;metrics:{label:string;value:string|number}[];href?:string;action?:string;onAction?:()=>void;note?:string}){
  return <section className={styles.metric} aria-label={title}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>
- <div className={styles.metrics}>{metrics.map(item=><div key={item.label}><strong>{typeof item.value==="number"?item.value.toLocaleString("en-CA"):item.value}</strong><small>{item.label}</small></div>)}</div>
+ <div className={styles.metrics}>{metrics.map(item=><div key={item.label}><strong data-text-value={typeof item.value==="string"&&!/^[#\d.,+%\-–— ]+$/.test(item.value)?true:undefined} title={String(item.value)}>{typeof item.value==="number"?item.value.toLocaleString("en-CA"):item.value}</strong><small>{item.label}</small></div>)}</div>
  {note?<p>{note}</p>:null}{onAction?<button type="button" onClick={onAction}>{action||"Open"} →</button>:href?<Link href={href}>{action||"Open"} →</Link>:null}</section>
+}
+
+/** Compact news/reading card: the headline is the surface, not a nested card. */
+export function WidgetBulletin({title,icon,label,headline,description,detail,href,action="Read more"}:{title:string;icon:PodscapeIconName;label?:string;headline:string;description?:string;detail?:string;href:string;action?:string}){
+ return <Link href={href} className={styles.bulletin} aria-label={title+": "+headline}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header><div className={styles.bulletinBody}>{label?<small className={styles.eyebrow}>{label}</small>:null}<strong className={styles.headline}>{headline}</strong>{description?<p>{description}</p>:null}{detail?<small>{detail}</small>:null}</div><span className={styles.action}>{action} →</span></Link>
 }
