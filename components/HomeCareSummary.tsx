@@ -26,7 +26,10 @@ export function HomeCareSummary({binIds,userId,size="large"}:{binIds:string[]|nu
   const interval=window.setInterval(refresh,60000);
   return ()=>{window.removeEventListener("focus",refresh);window.removeEventListener("storage",refresh);window.removeEventListener(CARE_SCHEDULE_CHANGED,refresh);window.clearInterval(interval);};
  },[binIds]);
- if(size!=="large")return <WidgetMetric title="Care Schedule" icon="calendar" metrics={!userId||!counts?[{label:!userId?"Sign in":"Loading or unavailable",value:"—"}]:size==="small"?[{label:"Bins need attention",value:counts.due+counts.overdue}]:[{label:"Due today",value:counts.due},{label:"Overdue",value:counts.overdue},{label:"Upcoming",value:counts.upcoming}]} href={userId?"/keeper?workflow=schedule":"/account/login"} action={userId?"Schedule":"Sign in"}/>;
+ const dated=counts?counts.due+counts.overdue+counts.upcoming:0;
+ const needsCare=counts?counts.due+counts.overdue:0;
+ const undated=counts?counts.unscheduled+counts.awaiting:0;
+ if(size!=="large")return <WidgetMetric title="Care Schedule" icon="calendar" tone={needsCare>0?"attention":"neutral"} metrics={!userId||!counts?[{label:!userId?"Sign in":binIds===null?"Unavailable":"Loading",value:"—"}]:!binIds?.length?[{label:"Active bins",value:0}]:!dated?[{label:"Bins without dated care",value:undated}]:size==="small"?[{label:"Scheduled bins need care",value:needsCare}]:[{label:"Due today",value:counts.due},{label:"Overdue",value:counts.overdue},undated?{label:"Not dated",value:undated}:{label:"Upcoming",value:counts.upcoming}]} href={userId?"/keeper?workflow=schedule":"/account/login"} action={userId?!dated&&counts&&binIds?.length?"Set up":"Schedule":"Sign in"}/>;
  return <section className={styles.summaryWidget} aria-label="Care Schedule">
   <div className={styles.summaryWidgetHeading}><h2>Care Schedule</h2><PodscapeLineIcon name="calendar"/></div>
   {!userId?<p><Link href="/account/login">Sign in</Link> to see your colony care.</p>:binIds===null?<p>Colony records are unavailable. <Link href="/keeper">Open Manager →</Link></p>:!counts?<p>Loading saved schedules…</p>:!binIds.length?<p><Link href="/keeper/new">Add your first bin →</Link></p>:<>

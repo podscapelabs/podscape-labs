@@ -51,3 +51,10 @@
 
 /* Headerless shortcut rail, same six columns and existing hit targets. */
 .shell .shortcuts{border-top:0;padding-top:0}.shell .shortcuts :global([data-portal-shortcuts]){margin-top:0}.shell .shortcuts :global(nav[aria-label]){margin-block:0}
+
+/* Quiet portal chrome. Keep the established size and six visible slots. */
+.shell .mark{background:color-mix(in srgb,var(--theme-accent,var(--ps-accent)) 13%,var(--theme-surface,var(--ps-surface)))}
+.shell .search :global([data-portal-search-field]),.shell .search .searchField{background:color-mix(in srgb,var(--theme-accent,var(--ps-accent)) 6%,var(--theme-surface,var(--ps-surface)))}
+.shell .shortcuts :global(button[data-shortcut-index]):not([data-shortcut-selected="true"]){background:color-mix(in srgb,var(--theme-surface,var(--ps-surface)) 96%,var(--theme-accent,var(--ps-accent)))}
+@media(hover:hover){.shell .shortcuts :global(button[data-shortcut-index]):hover{border-color:var(--theme-accent,var(--ps-accent))}}
+.shell .shortcuts :global(button[data-shortcut-index]):active{background:var(--theme-surface-secondary,var(--ps-surface-muted))}

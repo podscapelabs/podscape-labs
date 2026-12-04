@@ -26,3 +26,6 @@ New optional Home PodBound News, Manager Colony Watch, Index Species Photo Showc
 
 ## Compact visual library sheet
 All seven libraries use a nearly full-height mobile sheet, one compact header with Arrange/Done, search and availability filters, and a single scrollable gallery. Reset remains in Arrange mode. Manager presets are collapsed by default. Uniform two-column tiles fit the entire native widget preview using measured scaling, with no tall-card cropping or layout shifts from lazy loading. Detail retains size swipes and the Add/Apply control. Dashboard sizes are unchanged.
+
+## Visual and UX refinement
+Keep approved grid footprints and saved size IDs. Small glance widgets use an icon-led horizontal composition, clear focal values or headlines and a separate action. Medium metric cards distinguish primary and secondary information; rich tools retain appropriate larger layouts. Care counts distinguish no dated schedules from zero due. Gallery uses the saved size for added widgets, returns to the prior scroll position and hides navigation for fixed-size variants. Theme tokens drive colors; no database or layout migration. Shared portal and arrangement chrome is quieter, with unchanged shortcut geometry.

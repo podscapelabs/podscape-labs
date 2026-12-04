@@ -9,3 +9,14 @@
 .detail{gap:10px;min-height:100%;box-sizing:border-box}.detailTitle{gap:5px}.detailTitle h3{font-size:1.2rem}.detailTitle p{max-width:290px}.stage{flex:1;min-height:190px}.detailActions{position:sticky;bottom:0;padding:8px 0 2px;background:var(--ps-surface,var(--paper));z-index:1}.detailActions .primary{color:var(--ps-accent-text,var(--paper));border-radius:999px}.detailActions .remove{border:0;min-height:40px}.detailActions button{min-height:48px}.notice{font-size:.65rem}
 @media(min-width:721px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.preview[data-gallery-preview="thumbnail"]{height:145px}}
 @media(max-width:360px){.tiles{gap:11px 7px}.preview[data-gallery-preview="thumbnail"]{height:128px}.tileCaption strong{font-size:.72rem}}
+
+/* Let the preview be the artwork, rather than a card inside another card. */
+.preview[data-gallery-preview="thumbnail"]{background:transparent;border-color:transparent}
+.tileCaption{gap:3px}.tileCaption strong{font-size:.8rem}.tileCaption small{letter-spacing:.04em}
+.tile:has(.openTile:focus-visible) .preview{outline:2px solid var(--ps-focus,var(--forest));outline-offset:1px}
+.openTile:focus-visible{outline:none}
+.detailTitle h3{letter-spacing:-.025em}.detailTitle p{line-height:1.45}
+.detailActions{padding-bottom:max(3px,env(safe-area-inset-bottom,0px))}.detailActions .primary{min-height:48px;color:var(--ps-accent-text,var(--theme-accent-contrast,var(--paper)))}
+.variantNav>button,.dots button{min-height:44px}.variantNav>button{width:44px}
+.stage{padding-block:12px}
+@media(prefers-reduced-motion:no-preference){.openTile{transition:background .15s ease}.openTile:active{background:color-mix(in srgb,var(--ps-accent,var(--forest)) 8%,transparent)}}

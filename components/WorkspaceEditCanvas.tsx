@@ -137,7 +137,7 @@ export function useWorkspaceDrag<T extends string>(
 }
 export function WorkspaceEditToolbar({title,description,onAdd,onReset,onDone}:{title:string;description:string;onAdd:()=>void;onReset:()=>void;onDone:()=>void}){
  return <div className={styles.homeCanvasToolbar} role="toolbar" aria-label={title}>
-  <div><strong>{title}</strong><small>{description}</small></div>
+  <div><strong>{title}</strong><small className={styles.canvasToolbarHint}>{description}</small></div>
   <button type="button" onClick={onAdd}><PodscapeLineIcon name="grid"/> Add Widgets</button>
   <button type="button" onClick={onReset}>Reset</button>
   <button type="button" onClick={onDone}><PodscapeLineIcon name="check"/> Done</button>
