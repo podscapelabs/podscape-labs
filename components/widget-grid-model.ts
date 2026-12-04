@@ -6,13 +6,13 @@ const large=["large"] as const;
 const compact=["small","medium"] as const;
 /** Explicit capabilities: complex content remains large until a compact renderer exists. */
 export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSize[]>>={
- home:{hero:large,spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact},
- manager:{stats:all,care:all,enclosures:all,activity:all,insights:all},
- "fun-zone":{progress:all,favourites:all,featured:large,categories:all,rankings:all,exchange:all},
- shop:{featured:all,categories:all,recent:all,availability:all,vendors:all},
- species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large},
- index:{catalogue:all,collection:all,wishlist:all,featured:wide},
- "owner-studio":{community:all,activity:all,collection:all}
+ home:{hero:large,spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact,todayPlan:wide},
+ manager:{stats:all,care:all,enclosures:all,activity:all,insights:all,quickBin:wide,substrate:large},
+ "fun-zone":{progress:all,favourites:all,featured:large,categories:all,rankings:all,exchange:all,surprise:wide},
+ shop:{featured:all,categories:all,recent:all,availability:all,vendors:all,budget:wide},
+ species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:large},
+ index:{catalogue:all,collection:all,wishlist:all,featured:wide,discover:wide},
+ "owner-studio":{community:all,activity:all,collection:all,milestone:wide}
 };
 export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:widgetSizePolicy[portal][id]??large}
 export function defaultWidgetSize(portal:GridPortal,id:string):WidgetSize{

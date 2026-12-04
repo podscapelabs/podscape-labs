@@ -7,6 +7,7 @@ import {useEffect,useLayoutEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "@/components/WorkspaceEditCanvas";
+import {DiscoveryWidget} from "@/components/InteractiveWidgets";
 import {WidgetGrid,WidgetMetric,WidgetSizePicker,useWidgetSizes} from "@/components/WidgetGrid";
 import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "@/components/workspace-layout";
 import {useWorkspaceEditorDialog} from "@/components/useWorkspaceEditorDialog";
@@ -21,13 +22,13 @@ import {FunZoneRankingsSpotlight} from "./FunZoneRankingsSpotlight";
 import styles from "./fun-zone-portal.module.css";
 import homeEditStyles from "@/components/PodscapeHome.module.css";
 
-type CoreWidget="rankings"|"featured"|"categories"|"favourites"|"progress"|"exchange";
+type CoreWidget="rankings"|"featured"|"categories"|"favourites"|"progress"|"exchange"|"surprise";
 type WidgetKey=CoreWidget|`game:${string}`;
 type SavedLayout={order:WidgetKey[];visible:WidgetKey[]};
-const defaultOrder:WidgetKey[]=["featured","categories","rankings","exchange","favourites","progress",...ARCADE_GAME_KEYS.map(key=>`game:${key}` as const)];
+const defaultOrder:WidgetKey[]=["featured","categories","rankings","exchange","favourites","progress","surprise",...ARCADE_GAME_KEYS.map(key=>`game:${key}` as const)];
 const defaultVisible:WidgetKey[]=["featured","categories","rankings","exchange"];
-const widgetNames:Record<CoreWidget,string>={rankings:"Rankings Spotlight",featured:"Featured Games",categories:"Game Categories",favourites:"My Favourite Games",progress:"My Play Progress",exchange:"Duck Bucks Watchlist"};
-const widgetIcons:Record<CoreWidget,PodscapeIconName>={rankings:"trophy",featured:"gamepad",categories:"grid",favourites:"bookmark",progress:"achievement",exchange:"gamepad"};
+const widgetNames:Record<CoreWidget,string>={rankings:"Rankings Spotlight",featured:"Featured Games",categories:"Game Categories",favourites:"My Favourite Games",progress:"My Play Progress",exchange:"Duck Bucks Watchlist",surprise:"Surprise Me"};
+const widgetIcons:Record<CoreWidget,PodscapeIconName>={rankings:"trophy",featured:"gamepad",categories:"grid",favourites:"bookmark",progress:"achievement",exchange:"gamepad",surprise:"gamepad"};
 function label(id:WidgetKey):string{return id.startsWith("game:")?ARCADE_GAMES.find(game=>game.key===id.slice(5))?.title||id:widgetNames[id as CoreWidget];}
 function icon(id:WidgetKey):PodscapeIconName{return id.startsWith("game:")?ARCADE_GAMES.find(game=>game.key===id.slice(5))?.icon||"gamepad":widgetIcons[id as CoreWidget];}
 function readStored<T>(key:string,fallback:T):T{
@@ -125,6 +126,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
   const size=override||sizes.sizeFor(id);
   if(id==="progress"&&size!=="large")return <WidgetMetric title="My Play Progress" icon="achievement" metrics={[{label:"Lifetime EXP",value:userId?exp:"—"},...(size==="medium"?[{label:"Completed",value:trackingAvailable?done:"—"}]:[])]} href="/account/progress" action="Progress"/>;
   if(id==="favourites"&&size!=="large")return <WidgetMetric title="My Games" icon="bookmark" metrics={[{label:"Saved games",value:favouriteGames.length},...(size==="medium"&&favouriteGames[0]?[{label:"First favorite",value:favouriteGames[0].title}]:[])]} onAction={()=>setShortcutPanel("favourites")} action="View games"/>;
+  if(id==="surprise")return <DiscoveryWidget title="Surprise Me" icon="gamepad" size={size} choices={ARCADE_GAMES.map(game=>({id:game.key,title:game.title,href:game.href,group:game.category,detail:game.category}))} action="Play"/>;
   if(id==="rankings")return <FunZoneRankingsSpotlight size={size}/>;
   if(id==="featured")return <FunZoneCarousel/>;
   if(id==="categories"&&size!=="large")return <WidgetMetric title="Game Categories" icon="grid" metrics={[{label:"Playable games",value:ARCADE_GAMES.length},...(size==="medium"?[{label:"Categories",value:ARCADE_CATEGORIES.length}]:[])]} onAction={()=>setShortcutPanel("categories")} action="Browse games"/>;
@@ -196,12 +198,12 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
           <div className={homeEditStyles.widgetLibraryGroups}>
-     {portalWidgetGroups["fun-zone"].filter(group=>(["rankings","featured","categories","favourites","progress","exchange"] as CoreWidget[]).some(id=>widgetGroup("fun-zone",id)===group&&matchesWidget(id))).map(group=><section key={group}><h3>{group}</h3><div className={homeEditStyles.widgetGallery}>
-      {(["rankings","featured","categories","favourites","progress","exchange"] as CoreWidget[]).filter(id=>widgetGroup("fun-zone",id)===group&&matchesWidget(id)).map(id=>{
+     {portalWidgetGroups["fun-zone"].filter(group=>(["rankings","featured","categories","favourites","progress","exchange","surprise"] as CoreWidget[]).some(id=>widgetGroup("fun-zone",id)===group&&matchesWidget(id))).map(group=><section key={group}><h3>{group}</h3><div className={homeEditStyles.widgetGallery}>
+      {(["rankings","featured","categories","favourites","progress","exchange","surprise"] as CoreWidget[]).filter(id=>widgetGroup("fun-zone",id)===group&&matchesWidget(id)).map(id=>{
        const added=layout.visible.includes(id);
        return <article className={homeEditStyles.widgetGalleryCard} key={id}>
         <div className={homeEditStyles.widgetPreview} aria-hidden="true">
-         <span><PodscapeLineIcon name={icon(id)}/></span><div><strong>{label(id)}</strong><small>{id==="rankings"?"Top keepers & market leaders":id==="featured"?"Highlights & play now":id==="categories"?"Browse the game library":id==="favourites"?"Your saved games":id==="progress"?"EXP & milestones":"Duck Bucks & market prices"}</small></div><i>Wide</i>
+         <span><PodscapeLineIcon name={icon(id)}/></span><div><strong>{label(id)}</strong><small>{id==="rankings"?"Top keepers & market leaders":id==="featured"?"Highlights & play now":id==="categories"?"Browse the game library":id==="favourites"?"Your saved games":id==="progress"?"EXP & milestones":id==="surprise"?"Shuffle and play a game":"Duck Bucks & market prices"}</small></div><i>Wide</i>
         </div>
         <div className={homeEditStyles.widgetGalleryCopy}><WidgetSizePicker label={label(id)} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/><strong>{label(id)}</strong><p>{widgetPurpose("fun-zone",id)}</p>
          <button type="button" className={added?homeEditStyles.widgetRemove:homeEditStyles.widgetAdd} aria-pressed={added} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button>

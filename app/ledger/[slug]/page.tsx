@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import {SubstrateCalculatorWidget} from "@/components/InteractiveWidgets";
 import { SpeciesCompactWidget } from "@/components/SpeciesCompactWidget";
 import { SpeciesDashboardWorkspace } from "@/components/SpeciesDashboardWorkspace";
 import {SpeciesCollectionHub} from "@/components/SpeciesCollectionHub";
@@ -153,6 +154,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
             behaviour:Object.fromEntries((["small","medium"] as const).map(size=>[size,<BehaviourEcologyWidget key={size} record={record} size={size}/>])),
             habitatAdvanced:Object.fromEntries((["small","medium"] as const).map(size=>[size,<HabitatSetupWidget key={size} record={record} size={size}/>]))
           }} widgets={{
+            substrate:<SubstrateCalculatorWidget/>,
             collection:record.kind==="species"&&record.status==="published"?<SpeciesCollectionHub key={record.id+":"+Boolean(collectionEntry)} speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/>:null,
             photos:record.kind==="species"&&record.status==="published"?<MemberPhotoGallery species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos}/>:null,
             search:<SpeciesProfileSearch/>,

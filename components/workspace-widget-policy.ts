@@ -6,6 +6,7 @@ export type WidgetPortal="home"|"manager"|"species"|"fun-zone"|"shop"|"index"|"o
 type Placement={group:string;purpose:string;placement:"required"|"optional"};
 export const widgetPlacement={
  home:{
+  todayPlan:{group:"Personal",purpose:"Interactive personal to-do list with completed tasks, saved on this device",placement:"optional"},
   collectionSummary:{group:"Keep",purpose:"Recorded population, managed bins, collected species and wishlist totals with direct links",placement:"optional"},
   hero:{group:"Discover",purpose:"Optional photographic discovery banner",placement:"optional"},
   spotlight:{group:"Discover",purpose:"Curated PodScape highlights and photography",placement:"optional"},
@@ -20,6 +21,8 @@ export const widgetPlacement={
   community:{group:"Discover",purpose:"Most recent published vendor highlight and community access",placement:"optional"},
  },
  manager:{
+  quickBin:{group:"Care & Activity",purpose:"Choose a colony, then open its care, note or population workflow",placement:"optional"},
+  substrate:{group:"Your Colonies",purpose:"Calculate substrate volume in litres from internal dimensions",placement:"optional"},
   hero:{group:"Essentials",purpose:"Manager context and colony search",placement:"required"},
   tools:{group:"Essentials",purpose:"Always-available customizable shortcuts in the Manager portal header",placement:"required"},
   enclosures:{group:"Your Colonies",purpose:"Recently updated enclosure list",placement:"optional"},
@@ -29,6 +32,7 @@ export const widgetPlacement={
   activity:{group:"Care & Activity",purpose:"Recent care history",placement:"optional"},
  },
  species:{
+  substrate:{group:"Care & Biology",purpose:"Interactive substrate volume calculator using your own enclosure dimensions",placement:"optional"},
   collection:{group:"My Species",purpose:"Collection status, adding bins and managing colonies",placement:"optional"},
   photos:{group:"My Species",purpose:"Your submitted and approved community photos",placement:"optional"},
   search:{group:"Explore Further",purpose:"Find species, genus or morph in the Index",placement:"optional"},
@@ -46,9 +50,10 @@ export const widgetPlacement={
   personal:{group:"My Species",purpose:"Collection and pinning tools",placement:"optional"},
   navigation:{group:"My Species",purpose:"Continue exploring the catalogue",placement:"optional"}
  },
- index:{catalogue:{group:"Discover",purpose:"Published profiles and organism groups",placement:"optional"},collection:{group:"My Species",purpose:"Your collected species and catalogue coverage",placement:"optional"},wishlist:{group:"My Species",purpose:"Species on your wishlist",placement:"optional"},featured:{group:"Discover",purpose:"Featured profile and genuine species photography",placement:"optional"}},
- "owner-studio":{community:{group:"Analytics",purpose:"Recorded populations, active bins and keeper accounts",placement:"optional"},activity:{group:"Analytics",purpose:"Registrations and keeper log entries",placement:"optional"},collection:{group:"Analytics",purpose:"Community collection and wishlist entries",placement:"optional"}},
+ index:{discover:{group:"Discover",purpose:"Shuffle through published species you have not collected",placement:"optional"},catalogue:{group:"Discover",purpose:"Published profiles and organism groups",placement:"optional"},collection:{group:"My Species",purpose:"Your collected species and catalogue coverage",placement:"optional"},wishlist:{group:"My Species",purpose:"Species on your wishlist",placement:"optional"},featured:{group:"Discover",purpose:"Featured profile and genuine species photography",placement:"optional"}},
+ "owner-studio":{milestone:{group:"Analytics",purpose:"Copy a shareable aggregate organism and bin milestone",placement:"optional"},community:{group:"Analytics",purpose:"Recorded populations, active bins and keeper accounts",placement:"optional"},activity:{group:"Analytics",purpose:"Registrations and keeper log entries",placement:"optional"},collection:{group:"Analytics",purpose:"Community collection and wishlist entries",placement:"optional"}},
  shop:{
+  budget:{group:"Catalogue",purpose:"Find published products within a chosen Canadian dollar budget",placement:"optional"},
   featured:{group:"Discover",purpose:"Featured published products, with artwork and prices",placement:"optional"},
   categories:{group:"Discover",purpose:"Browse catalogue categories and published listing counts",placement:"optional"},
   recent:{group:"Discover",purpose:"Most recently updated published products",placement:"optional"},
@@ -56,6 +61,7 @@ export const widgetPlacement={
   vendors:{group:"Community",purpose:"Approved vendor directory highlights and listing count",placement:"optional"}
  },
  "fun-zone":{
+  surprise:{group:"Discover Games",purpose:"Shuffle through playable games and choose a category in Large",placement:"optional"},
   rankings:{group:"My Arcade",purpose:"Swipe through Arcade, Lifetime EXP and three market leaderboards at a glance",placement:"optional"},
   featured:{group:"Discover Games",purpose:"Featured games and quick launches",placement:"optional"},
   categories:{group:"Discover Games",purpose:"Browse available games by type",placement:"optional"},

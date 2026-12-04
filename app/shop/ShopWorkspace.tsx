@@ -17,9 +17,9 @@ import styles from "./shop-home.module.css";
 
 export type ShopWidgetId=keyof typeof shopWidgetNames;
 type Layout={order:ShopWidgetId[];visible:ShopWidgetId[]};
-const order:ShopWidgetId[]=["featured","categories","recent","vendors","availability"];
+const order:ShopWidgetId[]=["featured","categories","recent","vendors","availability","budget"];
 const defaults:ShopWidgetId[]=["featured","categories","recent","vendors"];
-const icons:Record<ShopWidgetId,PodscapeIconName>={featured:"creative",categories:"grid",recent:"news",vendors:"vendor",availability:"shop"};
+const icons:Record<ShopWidgetId,PodscapeIconName>={featured:"creative",categories:"grid",recent:"news",vendors:"vendor",availability:"shop",budget:"shop"};
 const initial=():Layout=>({order:[...order],visible:[...defaults]});
 function readLayout(key:string):Layout{
  try{

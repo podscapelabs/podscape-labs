@@ -18,6 +18,7 @@ import {ARCADE_GAMES} from "@/lib/fun-zone-arcade";
 import {RecentCategoryCards,type RecentGroup,type RecentItem} from "./RecentCategoryCards";
 import {homeWidgetNames} from "./workspace-widget-labels";
 import {PortalShell} from "./PortalShell";
+import {TodayPlanWidget} from "./InteractiveWidgets";
 import {HomeCareSummary} from "./HomeCareSummary";
 import {HomeMarketNews} from "./HomeMarketNews";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
@@ -32,10 +33,11 @@ type BlockId=CoreId|WidgetId;
 const coreIds:CoreId[]=["greeting","shortcuts"];
 const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Shortcuts"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="collectionSummary"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews";
+type WidgetId="collectionSummary"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
+ todayPlan:{name:"My To-do List",description:"Personal reminders, not care logs.",icon:"note",group:"My Keeper Tools",preview:"Add and check off personal tasks",size:"compact"},
   collectionSummary:{name:homeWidgetNames.collectionSummary,description:"Your recorded bins, population, species and wishlist.",icon:"jar",group:"My Keeper Tools",preview:"Bins · Population · Collection · Wishlist",size:"wide"},
   hero:{name:"Featured Discovery",description:"A photographic introduction to PodScape.",icon:"leaf",group:"Discovery",preview:"Featured species photography",size:"wide"},
   spotlight:{name:"PodScape Spotlight",description:"Curated highlights from across PodScape.",icon:"leaf",group:"Discovery",preview:"Photography · Featured content",size:"wide"},
@@ -54,7 +56,7 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary"];
+const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary","todayPlan"];
 const defaultVisible:WidgetId[]=["hero","spotlight","recent"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
@@ -189,6 +191,7 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
     <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
       {(()=>{
       const size=sizes.sizeFor(id);
+      if(id==="todayPlan")return <TodayPlanWidget key={userId||"guest"} scope={userId||"guest"} size={size}/>;
       if(id==="collectionSummary"&&size!=="large")return <WidgetMetric title="My Collection" icon="jar" metrics={collectionSummary?(size==="small"?[{label:"Recorded pods",value:collectionSummary.population}]:[{label:"Recorded pods",value:collectionSummary.population},{label:"Bins",value:collectionSummary.bins},{label:"Species",value:collectionSummary.species}]):[{label:"Unavailable",value:"—"}]} href="/keeper" action="Manager"/>;
       if(id==="progress"&&size!=="large")return <WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Level",value:progress?.level??"—"},...(size==="medium"?[{label:"Lifetime EXP",value:progress?.exp??"—"}]:[])]} href="/account/progress" action="Progress"/>;
       if(id==="colony"&&size==="small")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={[{label:colony?"Recorded pods":"No colony yet",value:colony?.quantity??"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
