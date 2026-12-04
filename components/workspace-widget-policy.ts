@@ -60,6 +60,7 @@ export const widgetPlacement={
  community:{vendors:{group:"Explore",purpose:"Find independent breeders and hobby businesses",placement:"optional"},index:{group:"Explore",purpose:"Explore published species profiles",placement:"optional"},guides:{group:"Explore",purpose:"Read care and husbandry resources",placement:"optional"},games:{group:"Explore",purpose:"Open puzzles and games",placement:"optional"},lab:{group:"Studio",purpose:"Follow published studio projects and updates",placement:"optional"},facebook:{group:"Social",purpose:"Announcements and community news on Facebook",placement:"optional"},instagram:{group:"Social",purpose:"Photography and creative projects on Instagram",placement:"optional"},tiktok:{group:"Social",purpose:"PodScape short videos on TikTok",placement:"optional"},discord:{group:"Social",purpose:"Chat with fellow keepers on Discord",placement:"optional"},welcome:{group:"Studio",purpose:"About the PodScape community",placement:"optional"},roadmap:{group:"Studio",purpose:"Planned community spaces, not yet open",placement:"optional"}},
  "owner-studio":{themeQA:{group:"QA tools",purpose:"Show the floating theme tester",placement:"optional"},achievementQA:{group:"QA tools",purpose:"Preview achievement banners without awarding EXP",placement:"optional"},registrations:{group:"Analytics",purpose:"Seven-day registration trend with actual daily counts",placement:"optional"},milestone:{group:"Analytics",purpose:"Copy a shareable aggregate organism and bin milestone",placement:"optional"},community:{group:"Analytics",purpose:"Recorded populations, active bins and keeper accounts",placement:"optional"},activity:{group:"Analytics",purpose:"Registrations and keeper log entries",placement:"optional"},collection:{group:"Analytics",purpose:"Community collection and wishlist entries",placement:"optional"}},
  shop:{
+  history:{group:"Account",purpose:"Recent purchases when checkout and order history are connected",placement:"optional"},
   budget:{group:"Catalogue",purpose:"Find published products within a chosen Canadian dollar budget",placement:"optional"},
   featured:{group:"Discover",purpose:"Featured published products, with artwork and prices",placement:"optional"},
   categories:{group:"Discover",purpose:"Browse catalogue categories and published listing counts",placement:"optional"},
@@ -88,7 +89,7 @@ export const portalWidgetGroups={
  community:["Explore","Social","Studio"],
  "field-guide":["Reading","Explore","Keeper tools"],
  podbound:["Card catalogue","Artwork","Real species","Shop","The game"],
- shop:["Discover","Catalogue","Community"],
+ shop:["Discover","Catalogue","Community","Account"],
  "fun-zone":["Discover Games","My Arcade","Pod Exchange"]
 } as const;
 export function widgetAllowed(portal:WidgetPortal,id:string):boolean{

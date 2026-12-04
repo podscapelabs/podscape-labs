@@ -9,7 +9,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  home:{spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact,todayPlan:all,podbound:compact,shopRecent:all,newVendors:all},
  manager:{stats:all,care:all,enclosures:all,activity:all,insights:all,quickBin:wide,substrate:all,watch:wide},
  "fun-zone":{progress:all,favourites:all,featured:large,categories:all,rankings:all,exchange:all,surprise:wide,gameCoverage:all},
- shop:{featured:all,categories:all,recent:all,availability:all,vendors:all,budget:wide},
+ shop:{featured:all,categories:all,recent:all,availability:all,vendors:all,budget:wide,history:all},
  species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:all},
  index:{catalogue:all,collection:all,wishlist:all,featured:wide,discover:wide,photoShowcase:wide},
  "owner-studio":{community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},

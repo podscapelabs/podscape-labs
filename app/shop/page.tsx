@@ -61,7 +61,9 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  const visible=(view==="featured"?featured:view==="recent"?recent:products).filter(product=>(maxPrice===null||priceOf(product)<=maxPrice*100)&&(!category||product.category===category)&&(!availability||product.availability===availability)&&(!query||[product.title,product.category,product.summary,product.description,...product.tags].some(value=>typeof value==="string"&&value.toLocaleLowerCase().includes(query.toLocaleLowerCase()))));
  const href=(options:Record<string,string>)=>"/shop?"+new URLSearchParams(options).toString();
  const categoryGrid=<nav className={styles.categories} aria-label="Shop categories">{productCategories.map((item,index)=><Link key={item} className={styles.category} href={href({view:"products",category:item})} aria-current={category===item?"page":undefined}><span aria-hidden="true"><PodscapeLineIcon name={categoryIcons[index]}/></span><strong>{item}</strong><small>{categoryCounts.get(item)||0} products</small></Link>)}</nav>;
+ const purchaseHistory=<WidgetMetric title="Purchase History" icon="note" metrics={[{label:"Order history",value:"Not connected"}]} href="/shop/history" action="History"/>;
  const fullWidgets:Record<ShopWidgetId,ReactNode>={
+  history:purchaseHistory,
   budget:<BudgetFinderWidget products={budgetProducts} size="large"/>,
   featured:<ShopPanel title={shopWidgetNames.featured} action={<Link href="/shop?view=featured">View all →</Link>}><ProductGrid products={featured.slice(0,4)} empty="Featured products will appear as they are published."/></ShopPanel>,
   categories:<ShopPanel title={shopWidgetNames.categories}>{categoryGrid}</ShopPanel>,
@@ -70,6 +72,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
   vendors:<ShopPanel title={shopWidgetNames.vendors} action={<Link href="/shop/vendors">Directory →</Link>}>{vendors?<><p className={styles.widgetNote}>{vendors.count} approved {vendors.count===1?"vendor":"vendors"} in the directory.</p>{vendors.rows.length?<div className={styles.vendorRows}>{vendors.rows.map(vendor=><Link href="/shop/vendors" key={vendor.id}><PodscapeLineIcon name="vendor"/><span><strong>{vendor.business_name}</strong>{vendor.location_label?<small>{vendor.location_label}</small>:null}</span><PodscapeLineIcon name="arrow-right"/></Link>)}</div>:<p className={styles.widgetEmpty}>Approved vendors will appear here.</p>}</>:<p className={styles.widgetEmpty}>Vendor highlights are temporarily unavailable.</p>}<Link className={styles.panelLink} href="/shop/vendors/apply">List your business →</Link></ShopPanel>
  };
  const widgets:Record<ShopWidgetId,Record<WidgetSize,ReactNode>>={
+  history:{small:purchaseHistory,medium:purchaseHistory,large:purchaseHistory},
   budget:{large:fullWidgets.budget,medium:<BudgetFinderWidget products={budgetProducts} size="medium"/>,small:<BudgetFinderWidget products={budgetProducts} size="medium"/>},
   featured:{large:fullWidgets.featured,small:<WidgetMetric title="Featured Products" icon="creative" metrics={[{label:"Featured listings",value:featured.length}]} href="/shop?view=featured" action="Browse"/>,medium:<WidgetBulletin title="Featured Products" icon="creative" headline={featured[0]?.title||"No featured listings"} label={featured[0]?formatProductPrice(featured[0]):undefined} href="/shop?view=featured" action="Browse"/>},
   recent:{large:fullWidgets.recent,small:<WidgetMetric title="Recently Updated" icon="news" metrics={[{label:"Published listings",value:recent.length}]} href="/shop?view=recent" action="Browse"/>,medium:<WidgetBulletin title="Recently Updated" icon="news" headline={recent[0]?.title||"No published products"} label={recent[0]?formatProductPrice(recent[0]):undefined} href="/shop?view=recent" action="Browse"/>},
@@ -79,14 +82,15 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  };
  const search=<form id="shop-search" data-portal-search-field className={styles.search} action="/shop" method="get" role="search" aria-label="Search Shop products"><PodscapeLineIcon name="search"/><input type="hidden" name="view" value="products"/><input name="q" type="search" aria-label="Search Shop products" placeholder="Search products…" defaultValue={query} maxLength={100} autoComplete="off"/><button type="submit" aria-label="Search products"><PodscapeLineIcon name="arrow-right"/></button></form>;
  return <PlatformShell><main className={styles.page}><div className={styles.wrap}>
- <PortalShell title="Shop" icon="shop" description="Curated goods, supplies and creative finds." search={search} shortcuts={<PortalShortcutDock portal="shop" label="Shop shortcuts" defaults={["products","categories","featured","vendors","recent","search"]} features={[
+ <PortalShell title="Shop" icon="shop" description="Curated goods, supplies and creative finds." search={search} shortcuts={<PortalShortcutDock portal="shop" label="Shop shortcuts" defaults={["products","categories","vendors","recent","history","cart"]} features={[
  {id:"products",label:"Products",icon:"shop",href:"/shop?view=products"},
  {id:"categories",label:"Categories",icon:"grid",href:"/shop?view=categories"},
  {id:"featured",label:"Featured",icon:"creative",href:"/shop?view=featured"},
  {id:"vendors",label:"Vendors",icon:"vendor",href:"/shop/vendors"},
  {id:"recent",label:"Recent products",icon:"news",href:"/shop?view=recent"},
  {id:"community",label:"Makers",icon:"community",href:"/shop/vendors",legacy:true},
- {id:"search",label:"Search",icon:"search",href:"#shop-search"},
+ {id:"history",label:"History",icon:"note",href:"/shop/history"},
+ {id:"cart",label:"Cart",icon:"shop",href:"/shop/cart"},
  {id:"apply",label:"Vendor Application",icon:"vendor",href:"/shop/vendors/apply"},
  {id:"availability",label:"In stock",icon:"shop",href:"/shop?view=products&availability=in-stock"},
  {id:"dashboard",label:"Shop dashboard",icon:"home",href:"/shop"},

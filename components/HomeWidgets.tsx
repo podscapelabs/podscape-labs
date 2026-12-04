@@ -19,6 +19,8 @@ import {ARCADE_GAMES} from "@/lib/fun-zone-arcade";
 import {RecentCategoryCards,type RecentGroup,type RecentItem} from "./RecentCategoryCards";
 import {homeWidgetNames} from "./workspace-widget-labels";
 import {PortalShell} from "./PortalShell";
+import {RotatingUpdateWidget} from "./RotatingUpdateWidget";
+import {LatestReadingWidget} from "./ReadingPortalWidgets";
 import {TodayPlanWidget} from "./InteractiveWidgets";
 import {HomeCareSummary} from "./HomeCareSummary";
 import {HomeMarketNews} from "./HomeMarketNews";
@@ -76,7 +78,7 @@ function readLayout():Layout{
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
 
-export function HomeWidgets({recentGroups,colony,progress,collectionSummary,careBinIds,latestVendor,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestVendor?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
+export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colony,progress,collectionSummary,careBinIds,latestVendor,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{shopProducts?:RecentItem[];newestVendors?:RecentItem[];recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestVendor?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
   const [layout,setLayout]=useState<Layout>({order:defaultOrder,visible:defaultVisible});
   const sizes=useWidgetSizes("home",userId||"guest");
   const [editing,setEditing]=useState(false);
@@ -157,10 +159,10 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
       if(id==="collectionSummary"&&size!=="large")return <WidgetMetric title="My Collection" icon="jar" metrics={collectionSummary?(size==="small"?[{label:"Recorded pods",value:collectionSummary.population}]:[{label:"Recorded pods",value:collectionSummary.population},{label:"Bins",value:collectionSummary.bins},{label:"Species",value:collectionSummary.species}]):[{label:"Unavailable",value:"—"}]} href="/keeper" action="Manager"/>;
       if(id==="progress"&&size!=="large")return <WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Level",value:progress?.level??"—"},...(progress? [{label:"Lifetime EXP",value:progress.exp}]:[])]} href="/account/progress" action="Progress"/>;
       if(id==="colony"&&size==="small")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={[{label:colony?"Recorded pods":"No colony yet",value:colony?.quantity??"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
+      if(id==="shopRecent"||id==="newVendors"){const items=id==="shopRecent"?shopProducts:newestVendors;const title=definitions[id].name;const href=id==="shopRecent"?"/shop?view=recent":"/shop/vendors";return size==="large"?<LatestReadingWidget title={title} icon={definitions[id].icon} entries={items.map((item,i)=>({id:String(i),title:item.title,detail:item.description,href:item.href}))} allHref={href} empty="No published entries yet."/>:<RotatingUpdateWidget title={title} icon={definitions[id].icon} items={items} href={href} empty="No published entries yet."/>}
       if(id==="recent"&&size!=="large"){
-        const items=[...recentGroups].sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt)).flatMap(group=>group.items.slice(0,1));
-        const latest=items[0];
-        return <WidgetBulletin title="Recently Updated" icon="news" headline={latest?.title||"No recent updates"} label={size==="medium"&&items.length?items.length+" updated categories":undefined} href={latest?.href||"/updates"} action="Explore"/>;
+        const items=[...recentGroups].sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt)).flatMap(group=>group.items);
+        return <RotatingUpdateWidget title="Recently Updated" icon="news" items={items} href="/updates" empty="No recent updates"/>;
       }
       if(id==="pins"&&size!=="large")return <WidgetMetric title="Favorites" icon="bookmark" metrics={[{label:"Pinned items",value:activePins.length},...(size==="medium"&&activePins[0]?[{label:"First favorite",value:activePins[0].title}]:[])]} href={activePins[0]?.href||"/menu"} action={activePins[0]?"Open favorite":"Explore"}/>;
       if(id==="colony"&&size==="medium")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={colony?[{label:"Recorded pods",value:colony.quantity},{label:"Species",value:colony.speciesName}]:[{label:"No colony yet",value:"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
