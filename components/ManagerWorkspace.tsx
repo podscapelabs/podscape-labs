@@ -115,11 +115,11 @@ function ManagerQuickShortcuts({ids,change,primaryHref,canvasEditing,onWorkflow}
     </div>
     <button type="button" onClick={()=>{if(confirmWorkspaceReset("manager-shortcuts")){change([...initial.tools]);setSelected(0)}}}>Reset shortcuts</button>
    </div>:null}
-   <div className={homeStyles.shortcutHeading}><strong>Shortcuts</strong>{!canvasEditing&&!editing?<button type="button" onClick={()=>setEditing(true)}>Customize</button>:null}</div>
+   {!editing&&!canvasEditing?<button className={homeStyles.shortcutKeyboardEdit} type="button" onClick={()=>setEditing(true)}>Edit shortcuts</button>:null}
    <nav className={`${homeStyles.shortcuts} ${styles.managerHomeShortcuts} ${editing?homeStyles.shortcutEditing:""}`} aria-label="Manager shortcuts">
     {ids.map((id,index)=>{const tool=library.find(item=>item.id===id);if(!tool)return null;const dragHandlers=handlers(index);
       return <button type="button" key={id} data-shortcut-index={index} className={`${homeStyles.shortcut} ${index%3===0?homeStyles.sand:index%3===1?homeStyles.sage:homeStyles.rose} ${editing?homeStyles.jiggling:""} ${editing&&selected===index?homeStyles.shortcutSelected:""}`}
-       aria-label={editing?`Choose or drag ${tool.label}`:tool.label} aria-pressed={editing?selected===index:undefined} data-shortcut-selected={editing&&selected===index?"true":undefined} style={editing?{animationDelay:`${index*-75}ms`}:undefined}
+       aria-label={editing?`Choose or drag ${tool.label}`:tool.label} aria-description="Press and hold to rearrange or replace. Keyboard: F2." aria-pressed={editing?selected===index:undefined} data-shortcut-selected={editing&&selected===index?"true":undefined} style={editing?{animationDelay:`${index*-75}ms`}:undefined}
        {...dragHandlers} onKeyDown={event=>{if(event.key==="F2"&&!canvasEditing){event.preventDefault();setSelected(index);setEditing(true)}}} onClick={event=>{dragHandlers.onClick(event);if(!event.defaultPrevented&&!editing&&!canvasEditing){const mode=managerWorkflow(tool.id);if(mode)onWorkflow(mode);else router.push(destination(tool))}}}>
        <span className={homeStyles.shortcutIcon}><PodscapeLineIcon name={tool.icon}/></span><span title={tool.label}>{shortcutDisplayLabel(tool.label)}</span>
       </button>;

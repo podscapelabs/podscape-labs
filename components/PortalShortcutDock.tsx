@@ -51,9 +51,9 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="device
   update(next);
  };
  return <section className={[styles.dock,className].filter(Boolean).join(" ")} aria-label={label} data-portal-shortcuts={portal} data-ready={ready}>
-  <div className={homeStyles.shortcutHeading}><strong>Shortcuts</strong><button type="button" onClick={()=>editing?done():setEditing(true)}>{editing?"Done":"Customize"}</button></div>
+  {!editing?<button className={homeStyles.shortcutKeyboardEdit} type="button" onClick={()=>setEditing(true)}>Edit shortcuts</button>:null}
   {editing?<div className={styles.editor} role="region" aria-label={"Customize "+label}>
-   <div className={styles.editorHead}><strong>Arrange your shortcuts</strong></div>
+   <div className={styles.editorHead}><strong>Arrange your shortcuts</strong><button type="button" className={homeStyles.jiggleDone} onClick={done}>Done</button></div>
    <p>Hold and drag to reorder. Tap a shortcut to choose a different action from the library. Six slots stay visible.</p>
    <label>Replace {current?.label||"shortcut"}
     <select value={current?.id||""} onChange={e=>replace(e.target.value)}>

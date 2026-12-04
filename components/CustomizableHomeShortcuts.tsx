@@ -45,12 +45,12 @@ export function CustomizableHomeShortcuts({isOwner=false}:{isOwner?:boolean}){
       </div>
       <button type="button" onClick={()=>{if(confirmWorkspaceReset("home-shortcuts")){reset();setSelected(0)}}}>Reset shortcuts</button>
     </div>}
-    <div className={styles.shortcutHeading}><strong>Shortcuts</strong>{!canvasEditing&&!editing?<button type="button" onClick={()=>setEditing(true)}>Customize</button>:null}</div>
+    {!editing&&!canvasEditing?<button className={styles.shortcutKeyboardEdit} type="button" onClick={()=>setEditing(true)}>Edit shortcuts</button>:null}
     <nav className={`${styles.shortcuts} ${editing?styles.shortcutEditing:""}`} aria-label="Explore Podscape">
       {choices.map((item,index)=><button type="button" data-shortcut-index={index} data-shortcut-selected={editing&&selected===index?"true":undefined} aria-pressed={editing?selected===index:undefined}
         className={`${styles.shortcut} ${styles[item.tone]} ${editing?styles.jiggling:""} ${editing&&selected===index?styles.shortcutSelected:""}`}
         aria-label={editing?`Choose or drag ${item.label}`:`${item.label}${isPortalChoice(item.id)?" portal":" shortcut"}`}
-        key={item.id} style={editing?{animationDelay:`${index*-75}ms`}:undefined} {...handlers(index)} onKeyDown={e=>{if(e.key==="F2"&&!canvasEditing){e.preventDefault();setSelected(index);setEditing(true)}}} onClick={event=>{handlers(index).onClick(event);if(!event.defaultPrevented&&!editing&&!canvasEditing)router.push(item.href)}}>
+        aria-description="Press and hold to rearrange or replace. Keyboard: F2." key={item.id} style={editing?{animationDelay:`${index*-75}ms`}:undefined} {...handlers(index)} onKeyDown={e=>{if(e.key==="F2"&&!canvasEditing){e.preventDefault();setSelected(index);setEditing(true)}}} onClick={event=>{handlers(index).onClick(event);if(!event.defaultPrevented&&!editing&&!canvasEditing)router.push(item.href)}}>
         <span className={styles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span title={item.label}>{shortcutDisplayLabel(item.label)}</span>
       </button>)}
     </nav>

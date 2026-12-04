@@ -26,3 +26,5 @@ The six categories below define the **primary role of a control**, not six new p
 
 ## Verification
 Run `npm run test:portal-refinement` and `npm run test:maintenance-contract`, then the production build. Source checks do not replace authenticated mobile/desktop browser tests or five-theme review. This is a source-level inventory of the audited entry points, not proof every secondary route has been exercised.
+
+- Default portal headers show the six shortcut tiles directly below search, without a Shortcuts/Customize heading or divider. Press-and-hold, context menu and keyboard F2 (or focus-only Edit shortcuts) open the existing editor. Done, replacement, reorder and reset remain available in edit mode.

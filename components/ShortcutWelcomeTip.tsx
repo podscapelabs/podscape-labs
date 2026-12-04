@@ -12,7 +12,7 @@ import styles from "./ShortcutWelcomeTip.module.css";
 const steps:{icon:PodscapeIconName;eyebrow:string;title:string;body:string}[]=[
  {icon:"creative",eyebrow:"WELCOME TO YOUR LITTLE WORLD",title:"Your hobby. Your space.",body:"Pick a theme for your personal PodScape. You can change it anytime."},
  {icon:"search",eyebrow:"DISCOVER THE PORTALS",title:"Everything has its place.",body:"Portals are dedicated spaces within PodScape. Each has its own purpose, content and tools."},
- {icon:"edit",eyebrow:"MAKE IT YOURS",title:"Choose your six shortcuts.",body:"Shortcuts take you directly to a portal or individual tool. Hold an icon on Home to change or rearrange it later."},
+ {icon:"edit",eyebrow:"MAKE IT YOURS",title:"Choose your six shortcuts.",body:"Shortcuts take you directly to a portal or individual tool. Press and hold any portal shortcut to change or rearrange it later."},
  {icon:"grid",eyebrow:"YOUR SPACE, YOUR PRIORITIES",title:"Choose your starting dashboard.",body:"What brings you here? Pick a starting point, or keep your current layout. Every portal stays available and you can rearrange things anytime."},
  {icon:"menu",eyebrow:"ALWAYS WITHIN REACH",title:"Choose your navigation.",body:"Five navigation slots follow you throughout PodScape. Choose the places you visit most."},
  {icon:"check",eyebrow:"READY TO EXPLORE",title:"Welcome to your PodScape.",body:"Your portals, shortcuts, widgets and navigation work together. Make changes whenever your hobby evolves."}

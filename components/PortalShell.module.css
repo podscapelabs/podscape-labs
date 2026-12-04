@@ -48,3 +48,6 @@
 
 /* Shared selected state takes precedence over base tile surface in every portal. */
 .shell .shortcuts :global(button[data-shortcut-selected="true"]){outline:2px solid var(--theme-accent,var(--ps-accent));outline-offset:1px;background:var(--theme-surface-secondary,var(--ps-surface-muted))}.shell .shortcuts :global(button[data-shortcut-selected="true"]):focus-visible{outline-offset:3px}.shell .shortcuts :global(button[data-shortcut-index]){touch-action:manipulation}.shell .shortcuts :global(button[data-shortcut-selected="true"]){touch-action:none}@media(prefers-reduced-motion:reduce){.shell .shortcuts :global(button[data-shortcut-index]){animation:none!important;transition:none!important}}
+
+/* Headerless shortcut rail, same six columns and existing hit targets. */
+.shell .shortcuts{border-top:0;padding-top:0}.shell .shortcuts :global([data-portal-shortcuts]){margin-top:0}.shell .shortcuts :global(nav[aria-label]){margin-block:0}
