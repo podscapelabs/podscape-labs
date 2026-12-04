@@ -67,3 +67,9 @@ assert.match(read("components/PortalWidgetWorkspace.tsx"),/raw.version===2\?visi
 for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){assert.match(read(path),/<dialog data-widget-library-modal/);}
 assert.match(read("components/useWorkspaceEditorDialog.ts"),/modal.showModal\(\)/);
 assert.match(read("components/VisualWidgetGallery.tsx"),/className=\{styles.detailFooter\}/);
+
+for(const [portal,widget] of [["field-guide","topics"],["field-guide","substrate"],["podbound","artwork"],["podbound","overview"]])assert.ok(model.widgetSizePolicy[portal][widget]);
+assert.match(read("app/field-guide/GuideWorkspace.tsx"),/portal="field-guide"/);
+assert.match(read("app/podbound/PodBoundWorkspace.tsx"),/portal="podbound"/);
+assert.match(read("app/podbound/page.tsx"),/filter\(c=>c.status==="published"\)/);
+assert.match(read("app/field-guide/page.tsx"),/guide.status === "published"/);

@@ -35,3 +35,6 @@ Index catalogue is no longer a widget workspace. Its search, collection/wishlist
 
 ## Modal visibility fix
 Widget libraries open in a native modal dialog top layer, above bottom navigation and floating owner controls. The preview detail has a scrollable upper area and a non-scrolling footer with size selection, Add/Apply and Remove. Safe-area bottom padding remains. Existing widget sizes and layout persistence are unchanged.
+
+## Guides and PodBound portals
+Guides and PodBound now use the shared Canvas workspace and native modal gallery; guide browsing, individual articles and the card catalogue remain independent of widget visibility. Guides has six widgets (Featured Guide, Browse Topics, Latest Guides, Discover a Guide, Guide Library and Substrate Calculator). PodBound has eight (Card Artwork, Card Catalogue, Latest Card Update, Card Categories, Real Species, PodBound Shop, Meet the Game, From the Studio). Card data is filtered to published records before serialization; artwork uses existing signed URLs for up to 16 published core artworks and retains credited artist names. No generated artwork or new gameplay. Widget layouts are account/device scoped, existing shortcut IDs and device storage scopes are retained. No database changes.
