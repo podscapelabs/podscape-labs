@@ -5,10 +5,11 @@ export const EDIT_CLICK_SUPPRESS_MS = 450;
 
 /** Confirmation text uses consistent, user-friendly boundaries and never implies data deletion. */
 export function confirmWorkspaceReset(
- area:"home"|"index"|"owner-studio"|"shop"|"fun-zone"|"manager"|"species"|"home-shortcuts"|"manager-shortcuts"|"bottom-navigation"|"portal-shortcuts"
+ area:"home"|"index"|"community"|"owner-studio"|"shop"|"fun-zone"|"manager"|"species"|"home-shortcuts"|"manager-shortcuts"|"bottom-navigation"|"portal-shortcuts"
 ):boolean {
  const messages:Record<typeof area,string>={
   index:"Reset Index widgets? Your species collection and wishlist stay unchanged.",
+  community:"Reset Community widgets to their default layout? Your shortcuts and account data stay unchanged.",
   "owner-studio":"Reset Owner Studio widgets? No administrative data or settings will change.",
   shop:"Reset Shop to its default dashboard? Only the widget selection and arrangement will change.",
   home:"Reset Home to its default layout? Optional widgets and their arrangement will change. Your colonies, favorites and account data stay safe.",

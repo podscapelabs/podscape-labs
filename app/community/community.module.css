@@ -43,3 +43,6 @@
 .heroMotif>span{border-radius:17px;transform:none}
 .close>span svg{width:29px;height:29px}
 @media(max-width:700px){.heroMotif{right:-4%;opacity:.35}.close>span svg{width:23px;height:23px}}
+
+/* Compact portal, using the same header and Canvas as the other workspaces. */
+.portal{width:min(1100px,calc(100% - 28px));margin:auto;padding:16px 0 130px;min-height:75svh;color:var(--ps-text,var(--ink))}.portalResults{display:grid;gap:8px;margin-top:12px}.portalResults header{display:flex;align-items:center;justify-content:space-between;font-size:.8rem}.portalResults header button{min-height:44px;border:0;background:none;color:var(--ps-accent,var(--forest));font:inherit;cursor:pointer}.portalResults>a{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--ps-border,var(--line));border-radius:var(--ps-widget-radius,14px);background:var(--ps-surface,var(--paper));text-decoration:none;color:inherit;min-height:60px}.portalResults>a>svg{flex:none;width:22px;height:22px;color:var(--ps-accent,var(--forest))}.portalResults>a>span{flex:1;min-width:0;display:grid;gap:3px}.portalResults>a small{color:var(--ps-text-secondary,var(--muted));font-size:.75rem}.roadmapTitle{display:block;font-size:.82rem;margin:3px 0}

@@ -16,8 +16,9 @@ for(const [portal,path] of [["home","components/HomeWidgets.tsx"],["manager","co
 }
 console.log("Widget grid model and integration checks passed.");
 
-for(const portal of ["index","owner-studio"]){assert.ok(model.widgetSizePolicy[portal]);assert.ok(read("components/PortalWidgetWorkspace.tsx").includes("useWidgetSizes(portal,scope)"));}
-assert.match(read("components/LedgerExplorer.tsx"),/portal="index"/);
+for(const portal of ["community","owner-studio"]){assert.ok(model.widgetSizePolicy[portal]);assert.ok(read("components/PortalWidgetWorkspace.tsx").includes("useWidgetSizes(portal,scope)"));}
+assert.doesNotMatch(read("components/LedgerExplorer.tsx"),/<PortalWidgetWorkspace/);
+assert.match(read("app/community/CommunityPortal.tsx"),/portal="community"/);
 assert.match(read("components/OwnerDeskDirectory.tsx"),/portal="owner-studio"/);
 assert.match(read("components/WidgetGrid.tsx"),/options.length===1/);
 
@@ -52,6 +53,13 @@ assert.equal(search.widgetMatchesSearch("  ","Care Schedule"),true);
 assert.equal(search.widgetMatchesSearch("care impossible","Care Schedule"),false);
 for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){const source=read(path);assert.match(source,/widgetMatchesSearch\(widgetQuery/);assert.match(source,/matchCount=\{widgetMatchCount\}/);assert.match(source,/widgetMatchCount===0\?<WidgetLibraryEmptyState/);}
 
-for(const [portal,id] of [["home","podbound"],["manager","watch"],["index","photoShowcase"],["fun-zone","gameCoverage"],["owner-studio","registrations"]]){assert.ok(model.widgetSizePolicy[portal][id]);}
+for(const [portal,id] of [["home","podbound"],["manager","watch"],["community","discord"],["fun-zone","gameCoverage"],["owner-studio","registrations"]]){assert.ok(model.widgetSizePolicy[portal][id]);}
 for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){assert.match(read(path),/<VisualWidgetGallery entries=/);}
 assert.match(read("components/SpeciesDashboardWorkspace.tsx"),/total=\{libraryIds.length\} query=/);
+
+assert.deepEqual(model.supportedSizes("owner-studio","desk:/admin/species"),["small","medium"]);
+assert.equal(model.defaultWidgetSize("owner-studio","desk:/admin/species"),"medium");
+assert.equal(model.normalizeWidgetSizes("owner-studio",{"desk:/admin/species":"small"})["desk:/admin/species"],"small");
+assert.match(read("components/OwnerDeskDirectory.tsx"),/introducedDefaults=\{defaults\}/);
+assert.match(read("components/OwnerDeskDirectory.tsx"),/id:"desk:"\+d.href/);
+assert.match(read("components/PortalWidgetWorkspace.tsx"),/raw.version===2\?visible/);

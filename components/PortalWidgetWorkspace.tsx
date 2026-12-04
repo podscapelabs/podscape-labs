@@ -12,10 +12,10 @@ import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "./workspace-layou
 import {widgetGroup,widgetPurpose,portalWidgetGroups} from "./workspace-widget-policy";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import home from "./PodscapeHome.module.css";
-type Portal="index"|"owner-studio";
-export type PortalGridWidget={id:string;title:string;icon:PodscapeIconName;render:(size:WidgetSize)=>ReactNode};
+type Portal="owner-studio"|"community";
+export type PortalGridWidget={id:string;title:string;icon:PodscapeIconName;description?:string;group?:string;render:(size:WidgetSize)=>ReactNode};
 type Layout={order:string[];visible:string[]};
-export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults}:{portal:Portal;title:string;scope:string;widgets:PortalGridWidget[];defaults:string[]}){
+export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,introducedDefaults=[]}:{portal:Portal;title:string;scope:string;widgets:PortalGridWidget[];defaults:string[];introducedDefaults?:string[]}){
  const ids=widgets.map(w=>w.id);
  const initial=():Layout=>({order:ids,visible:defaults.filter(id=>ids.includes(id))});
  const key="podscape-portal-widgets-v1:"+portal+":"+scope;
@@ -28,16 +28,16 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults}:{por
  const dialog=useWorkspaceEditorDialog(libraryOpen,()=>setLibraryOpen(false));
  const signature=ids.join("|");
  useEffect(()=>{
-  const load=()=>{try{const raw=JSON.parse(localStorage.getItem(key)||"null");if(raw&&Array.isArray(raw.order)&&Array.isArray(raw.visible)){const saved=uniqueAllowed(raw.order,ids);setLayout({order:[...saved,...ids.filter(id=>!saved.includes(id))],visible:uniqueAllowed(raw.visible,ids)});return}}catch{}setLayout(initial())};
+  const load=()=>{try{const raw=JSON.parse(localStorage.getItem(key)||"null");if(raw&&Array.isArray(raw.order)&&Array.isArray(raw.visible)){const saved=uniqueAllowed(raw.order,ids);const visible=uniqueAllowed(raw.visible,ids);const migrated={order:[...saved,...ids.filter(id=>!saved.includes(id))],visible:raw.version===2?visible:uniqueAllowed([...visible,...introducedDefaults],ids)};setLayout(migrated);if(raw.version!==2&&introducedDefaults.length){try{localStorage.setItem(key,JSON.stringify({...migrated,version:2}))}catch{}}return}}catch{}setLayout(initial())};
   load();setReady(true);setNotice("");const sync=(event:StorageEvent)=>{if(event.key===key)load()};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
  },[key,signature]);
- const save=(next:Layout)=>{setLayout(next);try{localStorage.setItem(key,JSON.stringify(next));setNotice("")}catch{setNotice("Layout could not be saved on this device.")}};
+ const save=(next:Layout)=>{setLayout(next);try{localStorage.setItem(key,JSON.stringify({...next,version:2}));setNotice("")}catch{setNotice("Layout could not be saved on this device.")}};
  const active=visibleBlocks(layout.order,layout.visible).filter(id=>ids.includes(id));
  const {dragging,begin,move:dragMove,stop}=useWorkspaceDrag<string>(portal,active,(from,to)=>save({...layout,order:dropBlock(layout.order,from,to)}));
  const finish=()=>{stop();setEditing(false)};
  const reset=()=>{if(confirmWorkspaceReset(portal)){stop();sizes.reset();save(initial())}};
  const toggle=(id:string)=>save({...layout,visible:layout.visible.includes(id)?layout.visible.filter(item=>item!==id):[...layout.visible,id]});
- const matchesWidget=(id:string)=>widgetMatchesView(layout.visible.includes(id),view)&&widgetMatchesSearch(widgetQuery,widgets.find(w=>w.id===id)?.title,widgetGroup(portal,id),widgetPurpose(portal,id));
+ const matchesWidget=(id:string)=>widgetMatchesView(layout.visible.includes(id),view)&&widgetMatchesSearch(widgetQuery,widgets.find(w=>w.id===id)?.title,widgets.find(w=>w.id===id)?.description,widgets.find(w=>w.id===id)?.group,widgetGroup(portal,id),widgetPurpose(portal,id));
  const widgetMatchCount=(widgets.map(w=>w.id)).filter(id=>matchesWidget(id)).length;
 
  return <section aria-label={title+" widgets"} className={home.portalWidgetWorkspace} data-workspace-root={portal} onPointerMove={e=>{if(editing)dragMove(e)}} onPointerUp={()=>{if(editing)stop()}} onPointerCancel={()=>{if(editing)stop()}}>
@@ -50,7 +50,7 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults}:{por
    
    <WidgetLibraryFilter view={view} onChange={setView} added={active.length} total={widgets.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={view} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={widgets.filter(w=>matchesWidget(w.id)).map(w=>({id:w.id,title:w.title,description:widgetPurpose(portal,w.id),icon:w.icon,group:widgetGroup(portal,w.id)||"Other",added:layout.visible.includes(w.id),size:sizes.sizeFor(w.id),options:sizes.supported(w.id),render:w.render,onSize:size=>sizes.resize(w.id,size),onToggle:()=>toggle(w.id)}))}/></div>
+   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={widgets.filter(w=>matchesWidget(w.id)).map(w=>({id:w.id,title:w.title,description:w.description||widgetPurpose(portal,w.id),icon:w.icon,group:w.group||widgetGroup(portal,w.id)||"Other",added:layout.visible.includes(w.id),size:sizes.sizeFor(w.id),options:sizes.supported(w.id),render:w.render,onSize:size=>sizes.resize(w.id,size),onToggle:()=>toggle(w.id)}))}/></div>
    
   </div></div>:null}
  </section>

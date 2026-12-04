@@ -1,5 +1,5 @@
 export type WidgetSize="small"|"medium"|"large";
-export type GridPortal="home"|"manager"|"fun-zone"|"shop"|"species"|"index"|"owner-studio";
+export type GridPortal="home"|"manager"|"fun-zone"|"shop"|"species"|"index"|"owner-studio"|"community";
 const all=["small","medium","large"] as const;
 const wide=["medium","large"] as const;
 const large=["large"] as const;
@@ -12,11 +12,14 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  shop:{featured:all,categories:all,recent:all,availability:all,vendors:all,budget:wide},
  species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:large},
  index:{catalogue:all,collection:all,wishlist:all,featured:wide,discover:wide,photoShowcase:wide},
- "owner-studio":{community:all,activity:all,collection:all,milestone:wide,registrations:wide}
+ "owner-studio":{community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},
+ community:{vendors:compact,index:compact,guides:compact,games:compact,lab:compact,facebook:compact,instagram:compact,tiktok:compact,discord:compact,welcome:large,roadmap:large}
 };
-export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:widgetSizePolicy[portal][id]??large}
+export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:portal==="owner-studio"&&id.startsWith("desk:")?compact:widgetSizePolicy[portal][id]??large}
 export function defaultWidgetSize(portal:GridPortal,id:string):WidgetSize{
  // Keep existing rich content by default. Compact sizes are deliberate user choices.
+ if(portal==="owner-studio"&&id.startsWith("desk:"))return "medium";
+ if(portal==="community"&&supportedSizes(portal,id).includes("medium"))return "medium";
  const options=supportedSizes(portal,id);
  return options.includes("small")?"small":options.includes("medium")?"medium":"large";
 }
@@ -24,7 +27,7 @@ export function normalizeWidgetSizes(portal:GridPortal,value:unknown):Record<str
  if(!value||typeof value!=="object"||Array.isArray(value))return {};
  const result:Record<string,WidgetSize>={};
  for(const [id,size] of Object.entries(value)){
-  if(!(Object.prototype.hasOwnProperty.call(widgetSizePolicy[portal],id)||(portal==="fun-zone"&&id.startsWith("game:"))))continue;
+  if(!(Object.prototype.hasOwnProperty.call(widgetSizePolicy[portal],id)||(portal==="fun-zone"&&id.startsWith("game:"))||(portal==="owner-studio"&&id.startsWith("desk:"))))continue;
   if(supportedSizes(portal,id).includes(size as WidgetSize))result[id]=size as WidgetSize;
   else if(size==="large"&&supportedSizes(portal,id).includes("small"))result[id]="small";
  }

@@ -2,7 +2,7 @@
  * A widget is an interactive or glanceable unit, not a route shortcut.
  * Keep existing saved IDs stable. Groups organize libraries, not storage.
  */
-export type WidgetPortal="home"|"manager"|"species"|"fun-zone"|"shop"|"index"|"owner-studio";
+export type WidgetPortal="home"|"manager"|"species"|"fun-zone"|"shop"|"index"|"owner-studio"|"community";
 type Placement={group:string;purpose:string;placement:"required"|"optional"};
 export const widgetPlacement={
  home:{
@@ -53,7 +53,8 @@ export const widgetPlacement={
   navigation:{group:"My Species",purpose:"Legacy navigation links; use portal shortcuts",placement:"optional"}
  },
  index:{photoShowcase:{group:"Discover",purpose:"Browse real published species photography",placement:"optional"},discover:{group:"Discover",purpose:"Shuffle through published species you have not collected",placement:"optional"},catalogue:{group:"Discover",purpose:"Published profiles and organism groups",placement:"optional"},collection:{group:"My Species",purpose:"Your collected species and catalogue coverage",placement:"optional"},wishlist:{group:"My Species",purpose:"Species on your wishlist",placement:"optional"},featured:{group:"Discover",purpose:"Featured profile and genuine species photography",placement:"optional"}},
- "owner-studio":{registrations:{group:"Analytics",purpose:"Seven-day registration trend with actual daily counts",placement:"optional"},milestone:{group:"Analytics",purpose:"Copy a shareable aggregate organism and bin milestone",placement:"optional"},community:{group:"Analytics",purpose:"Recorded populations, active bins and keeper accounts",placement:"optional"},activity:{group:"Analytics",purpose:"Registrations and keeper log entries",placement:"optional"},collection:{group:"Analytics",purpose:"Community collection and wishlist entries",placement:"optional"}},
+ community:{vendors:{group:"Explore",purpose:"Find independent breeders and hobby businesses",placement:"optional"},index:{group:"Explore",purpose:"Explore published species profiles",placement:"optional"},guides:{group:"Explore",purpose:"Read care and husbandry resources",placement:"optional"},games:{group:"Explore",purpose:"Open puzzles and games",placement:"optional"},lab:{group:"Studio",purpose:"Follow published studio projects and updates",placement:"optional"},facebook:{group:"Social",purpose:"Announcements and community news on Facebook",placement:"optional"},instagram:{group:"Social",purpose:"Photography and creative projects on Instagram",placement:"optional"},tiktok:{group:"Social",purpose:"PodScape short videos on TikTok",placement:"optional"},discord:{group:"Social",purpose:"Chat with fellow keepers on Discord",placement:"optional"},welcome:{group:"Studio",purpose:"About the PodScape community",placement:"optional"},roadmap:{group:"Studio",purpose:"Planned community spaces, not yet open",placement:"optional"}},
+ "owner-studio":{themeQA:{group:"QA tools",purpose:"Show the floating theme tester",placement:"optional"},achievementQA:{group:"QA tools",purpose:"Preview achievement banners without awarding EXP",placement:"optional"},registrations:{group:"Analytics",purpose:"Seven-day registration trend with actual daily counts",placement:"optional"},milestone:{group:"Analytics",purpose:"Copy a shareable aggregate organism and bin milestone",placement:"optional"},community:{group:"Analytics",purpose:"Recorded populations, active bins and keeper accounts",placement:"optional"},activity:{group:"Analytics",purpose:"Registrations and keeper log entries",placement:"optional"},collection:{group:"Analytics",purpose:"Community collection and wishlist entries",placement:"optional"}},
  shop:{
   budget:{group:"Catalogue",purpose:"Find published products within a chosen Canadian dollar budget",placement:"optional"},
   featured:{group:"Discover",purpose:"Featured published products, with artwork and prices",placement:"optional"},
@@ -78,15 +79,17 @@ export const portalWidgetGroups={
  manager:["Essentials","Your Colonies","Care & Activity"],
  species:["Essentials","Identification","Care & Biology","Explore Further","My Species"],
  index:["Discover","My Species"],
- "owner-studio":["Analytics"],
+ "owner-studio":["Desks","Analytics","QA tools"],
+ community:["Explore","Social","Studio"],
  shop:["Discover","Catalogue","Community"],
  "fun-zone":["Discover Games","My Arcade","Pod Exchange"]
 } as const;
 export function widgetAllowed(portal:WidgetPortal,id:string):boolean{
- return id in widgetPlacement[portal]||(portal==="fun-zone"&&id.startsWith("game:"));
+ return id in widgetPlacement[portal]||(portal==="fun-zone"&&id.startsWith("game:"))||(portal==="owner-studio"&&id.startsWith("desk:"));
 }
 export function widgetGroup(portal:WidgetPortal,id:string):string|null{
  if(portal==="fun-zone"&&id.startsWith("game:"))return "Pin a Game";
+ if(portal==="owner-studio"&&id.startsWith("desk:"))return "Desks";
  const entries=widgetPlacement[portal] as Record<string,Placement>;
  return entries[id]?.group??null;
 }

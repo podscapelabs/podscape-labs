@@ -1,9 +1,12 @@
 "use client";
 import type {ReactNode} from "react";
 import {PortalShell} from "./PortalShell";
-import {PortalWidgetWorkspace} from "./PortalWidgetWorkspace";
+import {PortalWidgetWorkspace,type PortalGridWidget} from "./PortalWidgetWorkspace";
+import {OwnerThemeRestoreButton} from "./OwnerThemeRestoreButton";
+import {TestAchievementButton} from "./TestAchievementButton";
 import {MilestoneWidget,RegistrationTrendWidget} from "./InteractiveWidgets";
-import {WidgetMetric} from "./WidgetGrid";
+import {WidgetMetric,WidgetBulletin} from "./WidgetGrid";
+import toolStyles from "./InteractiveWidgets.module.css";
 import shellStyles from "./PortalShell.module.css";
 import {useState} from "react";
 import Link from "next/link";
@@ -40,18 +43,22 @@ export function OwnerDeskDirectory({shortcuts,actions,scope="owner",summary}:{sh
  const [group,setGroup]=useState<Group>("all");
  const term=query.trim().toLowerCase();
  const directory=[...ownerDesks,...ownerOperations.filter(item=>item.href!=="/keeper").map(item=>({...item,label:"Operations"}))];
+ const deskWidgets:PortalGridWidget[]=directory.map(d=>({id:"desk:"+d.href,title:d.title,description:d.description,group:groups.find(g=>g.id===(groupByHref[d.href]||"operations"))?.label||"Desks",icon:d.icon,render:size=><WidgetBulletin title={d.title} icon={d.icon} headline={d.description} label={size==="medium"?d.label:undefined} href={d.href} action="Open"/>}));
+ const qaWidgets:PortalGridWidget[]=[{id:"themeQA",title:"Theme Tester",icon:"creative",render:()=> <section className={toolStyles.panel}><header><h2>Theme Tester</h2><PodscapeLineIcon name="creative"/></header><small>Show the floating five-theme switcher.</small><OwnerThemeRestoreButton/></section>},{id:"achievementQA",title:"Achievement Preview",icon:"achievement",render:()=> <section className={toolStyles.panel}><header><h2>Achievement Preview</h2><PodscapeLineIcon name="achievement"/></header><small>Visual tests only; no EXP or achievements are awarded.</small><TestAchievementButton/></section>}];
+ const defaults=[...deskWidgets,...qaWidgets].map(w=>w.id);
  const desks=directory.filter(d=>
   (group==="all"||(groupByHref[d.href]||"operations")===group)&&
   (!term||[d.title,d.label,d.description].join(" ").toLowerCase().includes(term))
  );
  const search=<form className={shellStyles.searchField} role="search" aria-label="Search studio desks" onSubmit={e=>{e.preventDefault();document.getElementById("owner-desks")?.scrollIntoView({block:"start"});}}><PodscapeLineIcon name="search"/><input id="owner-desk-search" type="search" aria-label="Find a desk" value={query} onChange={e=>{setQuery(e.target.value);if(e.target.value.trim())setGroup("all");}} placeholder="Find a desk…" autoComplete="off"/><button type="submit" aria-label="Show matching desks"><PodscapeLineIcon name="arrow-right"/></button></form>;
- return <>{shortcuts?<PortalShell title="Owner Studio" icon="grid" description="Manage content, feedback and operations." search={search} shortcuts={shortcuts} actions={actions}/>:null}{shortcuts&&!term&&summary?<PortalWidgetWorkspace portal="owner-studio" title="Owner Studio" scope={scope} defaults={[]} widgets={[
+ return <>{shortcuts?<PortalShell title="Owner Studio" icon="grid" description="Manage content, feedback and operations." search={search} shortcuts={shortcuts} actions={actions}/>:null}{shortcuts&&!term&&summary?<PortalWidgetWorkspace portal="owner-studio" title="Owner Studio" scope={scope} defaults={defaults} introducedDefaults={defaults} widgets={[
+ ...deskWidgets,...qaWidgets,
  {id:"registrations",title:"Registration Trend",icon:"community",render:size=><RegistrationTrendWidget days={summary.registrations} total={summary.new7d} size={size}/>},
  {id:"milestone",title:"Share a Milestone",icon:"community",render:size=><MilestoneWidget summary={summary} size={size}/>},
  {id:"community",title:"Keeper Community",icon:"leaf",render:size=><WidgetMetric title="Keeper Community" icon="leaf" metrics={[{label:"Recorded isopods",value:summary.isopods??"—"},...(size!=="small"?[{label:"Springtails",value:summary.springtails??"—"},{label:"Active bins",value:summary.bins??"—"}]:[]),...(size==="large"?[{label:"Keeper accounts",value:summary.keepers??"—"}]:[])]} href="/account/owner-tools/analytics" action="Analytics" note={size==="large"?"Keeper-entered counts, including owner and test records.":undefined}/>},
  {id:"activity",title:"Community Activity",icon:"community",render:size=><WidgetMetric title="Community Activity" icon="community" metrics={[{label:"Registered accounts",value:summary.accounts??"—"},...(size!=="small"?[{label:"New in 7 days",value:summary.new7d??"—"},{label:"Keeper logs",value:summary.logs??"—"}]:[]),...(size==="large"?[{label:"Logs in 30 days",value:summary.recentLogs??"—"}]:[])]} href="/account/owner-tools/analytics" action="Analytics"/>},
  {id:"collection",title:"Community Collections",icon:"bookmark",render:size=><WidgetMetric title="Community Collections" icon="bookmark" metrics={[{label:"Collection entries",value:summary.collection??"—"},...(size!=="small"?[{label:"Wishlist entries",value:summary.wishlist??"—"}]:[]),...(size==="large"?[{label:"Total saved entries",value:summary.collection!==null&&summary.wishlist!==null?summary.collection+summary.wishlist:"—"}]:[])]} href="/account/owner-tools/analytics" action="Analytics" note={size==="large"?"Entries across all accounts, not unique species.":undefined}/>}
- ]}/>:null}<section id="owner-desks" className={styles.directory} aria-labelledby="owner-directory-title">
+ ]}/>:null}{(!shortcuts||term)?<section id="owner-desks" className={styles.directory} aria-labelledby="owner-directory-title">
   <div className={styles.sectionHeading}><div><h2 id="owner-directory-title">Studio desks</h2></div><span role="status" aria-live="polite" className={styles.sectionHint}>{desks.length} of {directory.length}</span></div>
   <div className={styles.directoryTools}>
    {!shortcuts?search:null}
@@ -67,5 +74,5 @@ export function OwnerDeskDirectory({shortcuts,actions,scope="owner",summary}:{sh
    </Link>)}
   </div>
   {!desks.length?<div className={styles.noResults}><strong>No matching desks</strong><p>Try another search or choose All desks.</p><button type="button" onClick={()=>{setQuery("");setGroup("all")}}>Show all desks</button></div>:null}
- </section></>;
+ </section>:null}</>;
 }
