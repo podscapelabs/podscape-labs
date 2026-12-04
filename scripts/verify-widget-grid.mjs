@@ -63,3 +63,7 @@ assert.equal(model.normalizeWidgetSizes("owner-studio",{"desk:/admin/species":"s
 assert.match(read("components/OwnerDeskDirectory.tsx"),/introducedDefaults=\{defaults\}/);
 assert.match(read("components/OwnerDeskDirectory.tsx"),/id:"desk:"\+d.href/);
 assert.match(read("components/PortalWidgetWorkspace.tsx"),/raw.version===2\?visible/);
+
+for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){assert.match(read(path),/<dialog data-widget-library-modal/);}
+assert.match(read("components/useWorkspaceEditorDialog.ts"),/modal.showModal\(\)/);
+assert.match(read("components/VisualWidgetGallery.tsx"),/className=\{styles.detailFooter\}/);

@@ -1028,3 +1028,13 @@
 .widgetLibrary>.homeEditorHead button:last-child{color:var(--ps-accent-text,var(--theme-accent-contrast,var(--paper)))}
 .widgetLibrary .widgetLibraryFilter button[aria-pressed=true]{border-color:var(--ps-accent,var(--forest))}
 .widgetLibrary .widgetLibraryGroups{scroll-padding-block:8px}
+
+/* Native modal top layer: never sit beneath fixed navigation or QA controls. */
+dialog.homeEditorOverlay[data-widget-library-modal]{position:fixed;inset:0;width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;box-sizing:border-box;overflow:hidden;background:transparent;backdrop-filter:none;color:inherit}
+dialog.homeEditorOverlay[data-widget-library-modal]:not([open]){display:none}
+dialog.homeEditorOverlay[data-widget-library-modal][open]{display:flex;justify-content:center;align-items:flex-end}
+dialog.homeEditorOverlay[data-widget-library-modal]::backdrop{background:color-mix(in srgb,var(--ps-bg,var(--background)) 78%,transparent);backdrop-filter:blur(7px)}
+dialog.homeEditorOverlay[data-widget-library-modal]>.widgetLibrary{display:flex;flex-direction:column;min-height:0;min-width:0;height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)));max-height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)));padding-bottom:max(12px,env(safe-area-inset-bottom,0px));overflow:hidden;box-sizing:border-box}
+.widgetLibrary:has([data-widget-gallery-detail])>.widgetLibraryGroups{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;padding:0}
+.widgetLibrary>.homeEditorHead{flex:none}
+@media(min-width:721px){dialog.homeEditorOverlay[data-widget-library-modal][open]{align-items:center}dialog.homeEditorOverlay[data-widget-library-modal]>.widgetLibrary{height:min(90dvh,850px);max-height:90dvh;padding-bottom:16px}}

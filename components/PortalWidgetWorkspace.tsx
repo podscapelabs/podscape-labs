@@ -45,13 +45,13 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,intro
   <WidgetGrid>{active.map((id,index)=>{const widget=widgets.find(w=>w.id===id)!;return <WorkspaceEditBlock key={id} id={id} scope={portal} label={widget.title} size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} index={index} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={(item,delta)=>save({...layout,order:moveBlock(layout.order,active,item,delta)})} onRemove={toggle} begin={begin} move={dragMove} stop={stop} onLongPress={()=>setEditing(true)}>{widget.render(sizes.sizeFor(id))}</WorkspaceEditBlock>})}</WidgetGrid>
   {notice||sizes.notice?<p role="status">{notice||sizes.notice}</p>:null}
   {ready&&!editing?<div className={home.addWidgetFooter}><button className={home.addWidgetButton} type="button" onClick={()=>{setWidgetQuery("");setView("all");setLibraryOpen(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
-  {libraryOpen?<div className={home.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget)setLibraryOpen(false)}}><div ref={dialog} className={home.widgetLibrary} role="dialog" aria-modal="true" aria-labelledby={portal+"-widgets-title"}>
+  {libraryOpen?<dialog data-widget-library-modal aria-labelledby={portal+"-widgets-title"} className={home.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget)setLibraryOpen(false)}}><div ref={dialog} className={home.widgetLibrary}>
    <WidgetLibraryHeading eyebrow={"YOUR "+title.toUpperCase()+", YOUR WAY"} titleId={portal+"-widgets-title"} onDone={()=>setLibraryOpen(false)} arrangeLabel={"Arrange "+title} onArrange={()=>{setLibraryOpen(false);setEditing(true)}}/>
    
    <WidgetLibraryFilter view={view} onChange={setView} added={active.length} total={widgets.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={view} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
    <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={widgets.filter(w=>matchesWidget(w.id)).map(w=>({id:w.id,title:w.title,description:w.description||widgetPurpose(portal,w.id),icon:w.icon,group:w.group||widgetGroup(portal,w.id)||"Other",added:layout.visible.includes(w.id),size:sizes.sizeFor(w.id),options:sizes.supported(w.id),render:w.render,onSize:size=>sizes.resize(w.id,size),onToggle:()=>toggle(w.id)}))}/></div>
    
-  </div></div>:null}
+  </div></dialog>:null}
  </section>
 }

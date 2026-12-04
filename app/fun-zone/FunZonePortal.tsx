@@ -192,8 +192,8 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
   <WidgetGrid>{active.map((id,i)=><WorkspaceEditBlock key={id} anchorId={id==="rankings"?"rankings-spotlight":id==="categories"?"arcade-games":id==="favourites"?"arcade-favourites":undefined} id={id} scope="fun-zone" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={label(id)} index={i} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={beginDrag} move={moveDrag} stop={stopDrag} onLongPress={()=>enterCanvas(id)}>{renderWidget(id)}</WorkspaceEditBlock>)}</WidgetGrid>
   {sizes.notice?<p role="status">{sizes.notice}</p>:null}
   {hydrated&&!editing?<div className={homeEditStyles.addWidgetFooter}><button type="button" className={homeEditStyles.addWidgetButton} onClick={()=>{setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
-  {libraryOpen?<div className={homeEditStyles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}>
-   <div className={`${homeEditStyles.widgetEditor} ${homeEditStyles.widgetLibrary}`} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="arcade-widget-title">
+  {libraryOpen?<dialog data-widget-library-modal aria-labelledby="arcade-widget-title" className={homeEditStyles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}>
+   <div className={`${homeEditStyles.widgetEditor} ${homeEditStyles.widgetLibrary}`} ref={dialogRef}>
     <WidgetLibraryHeading eyebrow="YOUR ARCADE, YOUR WAY" titleId="arcade-widget-title" onDone={()=>setLibraryOpen(false)} arrangeLabel="Arrange Fun Zone" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
     
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
@@ -201,6 +201,6 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
           <div className={homeEditStyles.widgetLibraryGroups}><VisualWidgetGallery entries={defaultOrder.filter(matchesWidget).map(id=>({id,title:label(id),description:widgetPurpose("fun-zone",id)||ARCADE_GAMES.find(game=>id===`game:${game.key}`)?.description||"Play a game",icon:icon(id),group:widgetGroup("fun-zone",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
     
    </div>
-  </div>:null}
+  </dialog>:null}
  </div>;
 }

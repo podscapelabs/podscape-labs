@@ -28,11 +28,14 @@ export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
  function goBack(){restoreId.current=selected;setSelected(null)}
  function step(delta:number){if(!entry)return;const index=entry.options.indexOf(activeSize);setDraft(entry.options[Math.max(0,Math.min(entry.options.length-1,index+delta))]||activeSize)}
  if(entry)return <div ref={root} className={styles.detail} data-widget-gallery-detail onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();goBack()}}}>
+  <div className={styles.detailScroll}>
   <button ref={backRef} className={styles.back} type="button" onClick={goBack}><PodscapeLineIcon name="arrow-right"/> Back to widgets</button>
   <div className={styles.detailTitle}><h3>{entry.title}</h3><p>{entry.description}</p></div>
   <div className={styles.stage} onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)}}>
    <Preview key={entry.id+":"+activeSize} entry={entry} size={activeSize} detail/>
   </div>
+  </div>
+  <div className={styles.detailFooter}>
   {entry.options.length>1?<div className={styles.variantNav} role="group" aria-label="Widget size previews" onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}}}>
    <button type="button" aria-label="Previous size" disabled={entry.options.indexOf(activeSize)<=0} onClick={()=>step(-1)}><PodscapeLineIcon name="arrow-right"/></button>
    <div className={styles.dots}>{entry.options.map(size=><button key={size} type="button" aria-pressed={size===activeSize} aria-label={sizeLabel[size]} onClick={()=>setDraft(size)}><span/></button>)}</div>
@@ -41,6 +44,7 @@ export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
   <p className={styles.sizeCaption} aria-live="polite">{sizeLabel[activeSize]}{entry.options.length===1?" · Only size":""}</p>
   {entry.unavailable?<p className={styles.notice}>This species does not have this information yet. Your choice applies to other species.</p>:null}
   <div className={styles.detailActions}><button type="button" className={styles.primary} disabled={entry.added&&entry.size===activeSize} onClick={()=>{entry.onSize(activeSize);if(!entry.added)entry.onToggle();goBack()}}>{entry.added?(entry.size===activeSize?"Added":"Apply size"):"＋ Add Widget"}</button>{entry.added?<button type="button" className={styles.remove} onClick={()=>{entry.onToggle();goBack()}}>Remove Widget</button>:null}</div>
+ </div>
  </div>;
  const groups=[...new Set(entries.map(item=>item.group))];
  const ordered=groups.flatMap(group=>entries.filter(item=>item.group===group));

@@ -32,3 +32,6 @@ Keep approved grid footprints and saved size IDs. Small glance widgets use an ic
 
 ## Portal scope update
 Index catalogue is no longer a widget workspace. Its search, collection/wishlist tabs, filters, requests and photos remain fixed; individual species dashboards are unchanged. Old Index layout records are not deleted. Owner Studio turns all 14 desk destinations and both visual QA tools into optional widgets; the existing five analytics widgets retain IDs, sizes and selection. Existing Studio layouts receive the desk/QA defaults once (version 2) and preserve prior analytics visibility; users can remove and reorder them thereafter. Search can still find every desk, even a hidden one. Owner access gate and sign-out remain fixed. Community replaces its marketing landing page with PortalShell, scoped shortcuts and shared Canvas, using only existing links and explicitly labeled future plans. No new social backend or data changes.
+
+## Modal visibility fix
+Widget libraries open in a native modal dialog top layer, above bottom navigation and floating owner controls. The preview detail has a scrollable upper area and a non-scrolling footer with size selection, Add/Apply and Remove. Safe-area bottom padding remains. Existing widget sizes and layout persistence are unchanged.

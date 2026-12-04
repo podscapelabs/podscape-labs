@@ -220,8 +220,8 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
  return <HomeCanvasEditContext.Provider value={canvasEditing}><div className={`${styles.managerWorkspace} ${canvasEditing?homeStyles.homeCanvasEditing:""}`} data-workspace-root="manager" onPointerMove={event=>{if(canvasEditing)dragMove(event)}} onPointerUp={()=>{if(canvasEditing)stop()}} onPointerCancel={()=>{if(canvasEditing)stop()}}>
 {!canvasEditing&&<button type="button" className={homeStyles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Manager dashboard"><PodscapeLineIcon name="edit"/> Edit Manager</button>}
   {canvasEditing?<WorkspaceEditToolbar title="Arrange Manager" description="Arrange widgets below your portal header." onAdd={()=>{finishCanvas();setWidgetQuery("");setLibraryView("all");setEditing(true);setSlot(null)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
-  {editing?<div className={homeStyles.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget){setEditing(false);setSlot(null)}}}>
-   <div className={`${homeStyles.widgetEditor} ${homeStyles.widgetLibrary}`} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manager-widget-title">
+  {editing?<dialog data-widget-library-modal aria-labelledby="manager-widget-title" className={homeStyles.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget){setEditing(false);setSlot(null)}}}>
+   <div className={`${homeStyles.widgetEditor} ${homeStyles.widgetLibrary}`} ref={dialogRef}>
     <WidgetLibraryHeading eyebrow="YOUR WORKSPACE, YOUR WAY" titleId="manager-widget-title" onDone={()=>{setEditing(false);setSlot(null)}} arrangeLabel="Arrange Manager" onArrange={()=>{setEditing(false);setSlot(null);setCanvasEditing(true)}}/>
     <details data-library-presets className={homeStyles.libraryPresets}><summary>Starting layouts</summary><div className={styles.managerPresets} role="group" aria-label="Dashboard starting layouts"><button type="button" onClick={()=>{applyPreset("compact");setLibraryView("all")}}>Everyday Manager <small>Your chosen shortcuts, bins and care in one workspace</small></button><button type="button" onClick={()=>{applyPreset("detailed");setLibraryView("all")}}>Detailed dashboard <small>All collection widgets</small></button></div></details>
     
@@ -231,7 +231,7 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
           <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={defaults.filter(id=>!required.includes(id)&&widgetAllowed("manager",id)&&matchesWidget(id)).map(id=>({id,title:labels[id],description:widgetPurpose("manager",id),icon:id==="care"?"droplet":id==="activity"?"note":id==="insights"?"community":"jar",group:widgetGroup("manager",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderSections({id,size})[id],onSize:size=>sizes.resize(id,size),onToggle:()=>update({...layout,visible:layout.visible.includes(id)?layout.visible.filter(v=>v!==id):[...layout.visible,id]})}))}/></div></>}
     
    </div>
-  </div>:null}
+  </dialog>:null}
   {sections.hero}{sections.tools}
   <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="manager" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={labels[id]} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={required.includes(id)} onMove={move} onRemove={id=>update({...layout,visible:layout.visible.filter(v=>v!==id)})} begin={begin} move={dragMove} stop={stop} interactiveChildren={id==="tools"} onLongPress={()=>enterCanvas(id)}>{sections[id]}</WorkspaceEditBlock>)}</WidgetGrid>
   {sizes.notice?<p role="status">{sizes.notice}</p>:null}

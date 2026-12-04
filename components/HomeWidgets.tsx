@@ -199,8 +199,8 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
   return <HomeCanvasEditContext.Provider value={canvasEditing}><section className={`${styles.widgetArea} ${canvasEditing?styles.homeCanvasEditing:""}`} aria-label="Your customizable homepage" data-workspace-root="home" onPointerMove={event=>{if(canvasEditing)moveDrag(event)}} onPointerUp={()=>{if(canvasEditing)stopDrag()}} onPointerCancel={()=>{if(canvasEditing)stopDrag()}}>
 {!canvasEditing&&<button type="button" className={styles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Home dashboard"><PodscapeLineIcon name="edit"/> Edit Home</button>}
     {canvasEditing?<WorkspaceEditToolbar title="Arrange Home" description="Arrange widgets below your fixed portal header." onAdd={()=>{finishCanvas();returnFocus.current=document.activeElement as HTMLElement;setWidgetQuery("");setLibraryView("all");setEditing(true)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
-    {editing&&<div className={styles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)close()}}>
-      <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="widget-library-title">
+    {editing&&<dialog data-widget-library-modal aria-labelledby="widget-library-title" className={styles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)close()}}>
+      <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef}>
         <WidgetLibraryHeading eyebrow="YOUR LITTLE WORLD, YOUR WAY" titleId="widget-library-title" onDone={close} arrangeLabel="Arrange Home" onArrange={()=>{close();setCanvasEditing(true)}}/>
         
         <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
@@ -208,7 +208,7 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
           <div className={styles.widgetLibraryGroups}><VisualWidgetGallery entries={available.filter(matchesWidget).map(id=>({id,title:definitions[id].name,description:widgetPurpose("home",id),icon:definitions[id].icon,group:widgetGroup("home",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
         
       </div>
-    </div>}
+    </dialog>}
     <PortalShell title="Home" icon="home" destination={greeting} search={search} shortcuts={shortcuts}/>
     <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
       {renderWidget(id as WidgetId,sizes.sizeFor(id))}

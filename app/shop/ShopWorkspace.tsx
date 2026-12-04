@@ -87,13 +87,13 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
   {sizes.notice?<p role="status" className={styles.previewNotice}>{sizes.notice}</p>:null}
   {notice?<p role="status" className={styles.previewNotice}>{notice}</p>:null}
   {ready&&!editing?<div className={home.addWidgetFooter}><button type="button" className={home.addWidgetButton} onClick={openLibrary}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
-  {libraryOpen?<div className={home.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}><div className={`${home.widgetEditor} ${home.widgetLibrary}`} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="shop-widget-title">
+  {libraryOpen?<dialog data-widget-library-modal aria-labelledby="shop-widget-title" className={home.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}><div className={`${home.widgetEditor} ${home.widgetLibrary}`} ref={dialogRef}>
    <WidgetLibraryHeading eyebrow="YOUR SHOP, YOUR WAY" titleId="shop-widget-title" onDone={()=>setLibraryOpen(false)} arrangeLabel="Arrange Shop" onArrange={()=>enterCanvas()}/>
    
    <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={active.length} total={order.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
    <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={order.filter(matchesWidget).map(id=>({id,title:shopWidgetNames[id],description:widgetPurpose("shop",id),icon:icons[id],group:widgetGroup("shop",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>widgets[id][size],onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
    
-  </div></div>:null}
+  </div></dialog>:null}
  </div>
 }

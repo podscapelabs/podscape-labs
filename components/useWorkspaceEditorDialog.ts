@@ -16,6 +16,10 @@ export function useWorkspaceEditorDialog(open:boolean,onClose:()=>void){
   const previousOverflow=document.body.style.overflow;
   returnFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
   document.body.style.overflow="hidden";
+  const modal=ref.current?.closest<HTMLDialogElement>("dialog[data-widget-library-modal]");
+  if(modal&&!modal.open){modal.showModal()}
+  const onCancel=(event:Event)=>{event.preventDefault();closeRef.current()};
+  modal?.addEventListener("cancel",onCancel);
   const frame=requestAnimationFrame(()=>{
    const first=ref.current?.querySelector<HTMLElement>(
     "button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])"
@@ -24,6 +28,7 @@ export function useWorkspaceEditorDialog(open:boolean,onClose:()=>void){
   });
   const onKey=(event:KeyboardEvent)=>{
    if(event.key==="Escape"){
+    if(event.defaultPrevented)return;
     event.preventDefault();
     closeRef.current();
     return;
@@ -41,6 +46,8 @@ export function useWorkspaceEditorDialog(open:boolean,onClose:()=>void){
   document.addEventListener("keydown",onKey);
   return ()=>{
    cancelAnimationFrame(frame);
+   modal?.removeEventListener("cancel",onCancel);
+   if(modal?.open)modal.close();
    document.body.style.overflow=previousOverflow;
    document.removeEventListener("keydown",onKey);
    requestAnimationFrame(()=>returnFocus.current?.isConnected&&returnFocus.current.focus());

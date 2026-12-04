@@ -20,3 +20,14 @@
 .variantNav>button,.dots button{min-height:44px}.variantNav>button{width:44px}
 .stage{padding-block:12px}
 @media(prefers-reduced-motion:no-preference){.openTile{transition:background .15s ease}.openTile:active{background:color-mix(in srgb,var(--ps-accent,var(--forest)) 8%,transparent)}}
+
+/* Footer is outside the preview scroll area and always has its own space. */
+.detail{height:100%;min-height:0;flex:1 1 0;display:flex;flex-direction:column;gap:6px;overflow:hidden;padding:0}
+.detailScroll{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px 0 6px}
+.detailScroll>.back,.detailScroll>.detailTitle{flex:none}
+.detailScroll>.stage{flex:1 0 auto;min-height:180px}
+.detailFooter{flex:none;display:flex;flex-direction:column;gap:6px;background:var(--ps-surface,var(--paper));padding:0 0 2px}
+.detailFooter .sizeCaption{margin:0}
+.detailFooter .detailActions{position:static;padding:4px 0 0}
+.detailFooter .variantNav>button,.detailFooter .dots button{height:44px}
+@media(max-height:580px){.detailScroll>.stage{min-height:160px}.detailFooter{gap:2px}.detailFooter .detailActions{padding-top:2px}}
