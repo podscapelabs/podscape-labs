@@ -85,3 +85,14 @@ assert.match(colonyPortal,/<PortalShortcutDock portal="colony" scope=\{scope\}/)
 assert.match(colonyPortal,/\{id:"photos",title:"Species photos"/);
 assert.match(colonyPortal,/\{id:"switcher",title:"Switch Colony"/);
 assert.match(colonyPortal,/disabled:colony.archived/);
+
+for(const portal of ["manager","species","field-guide","colony"]){assert.deepEqual(model.supportedSizes(portal,"substrate"),["small","medium","large"]);}
+assert.deepEqual(model.supportedSizes("home","todayPlan"),["small","medium","large"]);
+assert.ok(!("hero" in model.widgetSizePolicy.home));
+assert.ok(model.widgetSizePolicy.home.shopRecent&&model.widgetSizePolicy.home.newVendors);
+assert.ok(model.widgetSizePolicy.shop.history);
+assert.match(read("components/RotatingUpdateWidget.tsx"),/7000/);
+assert.match(read("app/explore/page.tsx"),/permanentRedirect\("\/community"\)/);
+assert.doesNotMatch(read("app/shop/page.tsx"),/id:"search",label:"Search"/);
+assert.match(read("app/shop/page.tsx"),/id:"cart",label:"Cart"/);
+assert.match(read("app/shop/page.tsx"),/id:"history",label:"History"/);

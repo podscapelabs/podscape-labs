@@ -36,7 +36,7 @@ type BlockId=CoreId|WidgetId;
 const coreIds:CoreId[]=["greeting","shortcuts"];
 const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Shortcuts"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="collectionSummary"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan"|"podbound"|"shopRecent"|"newVendors";
+type WidgetId="collectionSummary"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan"|"podbound"|"shopRecent"|"newVendors";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
@@ -45,7 +45,6 @@ const definitions:Record<WidgetId,WidgetDef>={
  podbound:{name:"PodBound News",description:"Latest published PodBound updates.",icon:"podbound",group:"Play & Community",preview:"Card game updates",size:"compact"},
  todayPlan:{name:"My To-do List",description:"Personal reminders, not care logs.",icon:"note",group:"My Keeper Tools",preview:"Add and check off personal tasks",size:"compact"},
   collectionSummary:{name:homeWidgetNames.collectionSummary,description:"Your recorded bins, population, species and wishlist.",icon:"jar",group:"My Keeper Tools",preview:"Bins · Population · Collection · Wishlist",size:"wide"},
-  hero:{name:"Featured Discovery",description:"A photographic introduction to PodScape.",icon:"leaf",group:"Discovery",preview:"Featured species photography",size:"wide"},
   spotlight:{name:"PodScape Spotlight",description:"Curated highlights from across PodScape.",icon:"leaf",group:"Discovery",preview:"Photography · Featured content",size:"wide"},
   recent:{name:homeWidgetNames.recent,description:"The latest content, features and improvements, grouped into six categories.",icon:"news",group:"Discovery",preview:"Species · Improvements · Features · More",size:"wide"},
   guides:{name:homeWidgetNames.guides,description:"Jump into a recent care guide.",icon:"book",group:"Discovery",preview:"Continue discovering husbandry",size:"compact"},
@@ -62,7 +61,7 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary","todayPlan","podbound","shopRecent","newVendors"];
+const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary","todayPlan","podbound","shopRecent","newVendors"];
 const defaultVisible:WidgetId[]=["spotlight","recent"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
@@ -72,13 +71,13 @@ function readLayout():Layout{
   const value=JSON.parse(saved||previous||legacy||"null");
   if(!value||!Array.isArray(value.order)||!Array.isArray(value.visible))throw Error("No saved layout");
   const oldOrder=uniqueAllowed(value.order as unknown[],defaultOrder);
-  const order=legacy?uniqueAllowed([...defaultOrder.filter(id=>id==="greeting"||id==="hero"||id==="shortcuts"||id==="spotlight"),...oldOrder,...defaultOrder],defaultOrder):[...oldOrder,...defaultOrder.filter(id=>!oldOrder.includes(id))];
-  const visible=uniqueAllowed(saved?value.visible:["hero","spotlight",...value.visible],available);
+  const order=legacy?uniqueAllowed([...defaultOrder.filter(id=>id==="greeting"||id==="shortcuts"||id==="spotlight"),...oldOrder,...defaultOrder],defaultOrder):[...oldOrder,...defaultOrder.filter(id=>!oldOrder.includes(id))];
+  const visible=uniqueAllowed(saved?value.visible:["spotlight",...value.visible],available);
   return {order,visible};
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
 
-export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colony,progress,collectionSummary,careBinIds,latestVendor,pinOptions,userId,greeting,search,hero,shortcuts,spotlight}:{shopProducts?:RecentItem[];newestVendors?:RecentItem[];recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestVendor?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;hero:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
+export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colony,progress,collectionSummary,careBinIds,latestVendor,pinOptions,userId,greeting,search,shortcuts,spotlight}:{shopProducts?:RecentItem[];newestVendors?:RecentItem[];recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestVendor?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
   const [layout,setLayout]=useState<Layout>({order:defaultOrder,visible:defaultVisible});
   const sizes=useWidgetSizes("home",userId||"guest");
   const [editing,setEditing]=useState(false);
@@ -172,7 +171,6 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
       if(id==="colony"&&size==="large")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={colony?[{label:"Recorded pods",value:colony.quantity},{label:"Species",value:colony.speciesName}]:[{label:"No colony yet",value:"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"} note="Most recently updated enclosure."/>; 
       if(id==="guides"&&size==="large")return <section className={styles.summaryWidget}><div className={styles.summaryWidgetHeading}><h2>Field Guide</h2><Link href="/field-guide">All guides →</Link></div><div className={styles.widgetMiniList}>{(recentGroups.find(group=>group.category==="field_guide")?.items||[]).slice(0,3).map((item,i)=><Link key={i} href={item.href}><span><strong>{item.title}</strong><small>{item.description}</small></span></Link>)}</div>{!guide?<p>No recent guide updates.</p>:null}</section>;
       if(id==="community"&&size==="large")return <section className={styles.summaryWidget}><div className={styles.summaryWidgetHeading}><h2>Community</h2><Link href="/community">Explore →</Link></div>{latestVendor?<div className={styles.widgetMiniList}><Link href={latestVendor.href}><span><strong>{latestVendor.title}</strong><small>{latestVendor.description}</small></span></Link></div>:<p>No vendor highlight available.</p>}<div className={styles.widgetMiniList}><Link href="/shop/vendors">Vendor directory →</Link><Link href="/community">Community resources →</Link></div></section>;
-      if(id==="hero")return <div key={id} className={styles.homeBlock}>{hero}</div>;
       if(id==="spotlight")return spotlight ? <div key={id} className={styles.homeBlock}>{spotlight}</div> : <section className={styles.section}><div className={styles.heading}><h2>PodScape Spotlight</h2></div><p className={styles.widgetLibraryEmpty}>New highlights will appear here when published.</p></section>;
       if(id==="pins")return <section className={styles.section} key={id} aria-label={definitions.pins.name}>
         <div className={styles.heading}><h2>{definitions.pins.name}</h2><Link href="/menu">Discover →</Link></div>

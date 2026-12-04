@@ -33,12 +33,13 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="device
  const router=useRouter();
  const available=features.map(item=>item.id);
  const storageKey="podscape-portal-shortcuts-v1:"+portal+":"+scope;
+ const normalizeSaved=(value:unknown)=>normalized(portal==="shop"&&Array.isArray(value)&&value.join("|")==="products|categories|featured|vendors|recent|search"?defaults:value,available,defaults);
  const [ids,setIds]=useState(()=>normalized(defaults,available,defaults));
  const [ready,setReady]=useState(false);
  useEffect(()=>{
-  try{const saved=localStorage.getItem(storageKey);setIds(normalized(saved?JSON.parse(saved):defaults,available,defaults))}catch{setIds(normalized(defaults,available,defaults))}
+  try{const saved=localStorage.getItem(storageKey);setIds(normalizeSaved(saved?JSON.parse(saved):defaults))}catch{setIds(normalized(defaults,available,defaults))}
   setReady(true);
- const sync=(event:StorageEvent)=>{if(event.key===storageKey){try{setIds(normalized(event.newValue?JSON.parse(event.newValue):defaults,available,defaults))}catch{setIds(normalized(defaults,available,defaults))}}};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
+ const sync=(event:StorageEvent)=>{if(event.key===storageKey){try{setIds(normalizeSaved(event.newValue?JSON.parse(event.newValue):defaults))}catch{setIds(normalized(defaults,available,defaults))}}};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
  // Storage scope changes must reload that portal's own choices, not another user's.
  },[storageKey]);
  const update=(next:string[])=>{const valid=normalized(next,available,defaults);setIds(valid);try{localStorage.setItem(storageKey,JSON.stringify(valid))}catch{}};
