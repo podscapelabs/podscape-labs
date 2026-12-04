@@ -1,5 +1,5 @@
 "use client";
-import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibraryChrome";
+import {WidgetLibraryHeading} from "@/components/WidgetLibraryChrome";
 
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
@@ -201,16 +201,12 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
     {canvasEditing?<WorkspaceEditToolbar title="Arrange Home" description="Arrange widgets below your fixed portal header." onAdd={()=>{finishCanvas();returnFocus.current=document.activeElement as HTMLElement;setWidgetQuery("");setLibraryView("all");setEditing(true)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
     {editing&&<div className={styles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)close()}}>
       <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="widget-library-title">
-        <WidgetLibraryHeading eyebrow="YOUR LITTLE WORLD, YOUR WAY" titleId="widget-library-title" onDone={close}/>
-        <p>Choose what appears on Home. Welcome and Shortcuts stay available; everything else is optional.</p>
-        <WidgetLibrarySummary added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} arrangeLabel="Arrange Home" onArrange={()=>{close();setCanvasEditing(true)}}/>
+        <WidgetLibraryHeading eyebrow="YOUR LITTLE WORLD, YOUR WAY" titleId="widget-library-title" onDone={close} arrangeLabel="Arrange Home" onArrange={()=>{close();setCanvasEditing(true)}}/>
+        
         <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
           {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
           <div className={styles.widgetLibraryGroups}><VisualWidgetGallery entries={available.filter(matchesWidget).map(id=>({id,title:definitions[id].name,description:widgetPurpose("home",id),icon:definitions[id].icon,group:widgetGroup("home",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
-        <div className={styles.widgetLibraryFooter}>
-          <small>{visible.length} widgets on your homepage · Portal header always included · Saved on this device</small>
-          <button type="button" onClick={()=>{resetToDefault()}}>Reset layout</button>
-        </div>
+        
       </div>
     </div>}
     <PortalShell title="Home" icon="home" destination={greeting} search={search} shortcuts={shortcuts}/>

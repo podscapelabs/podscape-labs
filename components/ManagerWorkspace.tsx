@@ -1,5 +1,5 @@
 "use client";
-import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibraryChrome";
+import {WidgetLibraryHeading} from "@/components/WidgetLibraryChrome";
 
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
@@ -222,15 +222,14 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
   {canvasEditing?<WorkspaceEditToolbar title="Arrange Manager" description="Arrange widgets below your portal header." onAdd={()=>{finishCanvas();setWidgetQuery("");setLibraryView("all");setEditing(true);setSlot(null)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
   {editing?<div className={homeStyles.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget){setEditing(false);setSlot(null)}}}>
    <div className={`${homeStyles.widgetEditor} ${homeStyles.widgetLibrary}`} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="manager-widget-title">
-    <WidgetLibraryHeading eyebrow="YOUR WORKSPACE, YOUR WAY" titleId="manager-widget-title" onDone={()=>{setEditing(false);setSlot(null)}}/>
-    <p>Choose which widgets you see. Shortcuts can be rearranged or replaced to match your routine.</p>
-    <div data-library-presets className={styles.managerPresets} role="group" aria-label="Dashboard starting layouts"><button type="button" onClick={()=>{applyPreset("compact");setLibraryView("all")}}>Everyday Manager <small>Your chosen shortcuts, bins and care in one workspace</small></button><button type="button" onClick={()=>{applyPreset("detailed");setLibraryView("all")}}>Detailed dashboard <small>All collection widgets</small></button></div>
-    <WidgetLibrarySummary added={visible.length} total={defaults.length-required.length} arrangeLabel="Arrange Manager" onArrange={()=>{setEditing(false);setSlot(null);setCanvasEditing(true)}}/>
+    <WidgetLibraryHeading eyebrow="YOUR WORKSPACE, YOUR WAY" titleId="manager-widget-title" onDone={()=>{setEditing(false);setSlot(null)}} arrangeLabel="Arrange Manager" onArrange={()=>{setEditing(false);setSlot(null);setCanvasEditing(true)}}/>
+    <details data-library-presets className={homeStyles.libraryPresets}><summary>Starting layouts</summary><div className={styles.managerPresets} role="group" aria-label="Dashboard starting layouts"><button type="button" onClick={()=>{applyPreset("compact");setLibraryView("all")}}>Everyday Manager <small>Your chosen shortcuts, bins and care in one workspace</small></button><button type="button" onClick={()=>{applyPreset("detailed");setLibraryView("all")}}>Detailed dashboard <small>All collection widgets</small></button></div></details>
+    
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={visible.length} total={defaults.length-required.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {slot!==null?<div className={styles.managerEditor}><div className={styles.managerPickerTitle}><h3>Replace Shortcut {slot+1}</h3><button type="button" onClick={()=>setSlot(null)} aria-label="Close tool picker">×</button></div><div className={styles.managerToolLibrary}>{library.filter(tool=>!["activity","photos"].includes(tool.id)||layout.tools.includes(tool.id)).map(tool=><button type="button" key={tool.id} onClick={()=>swap(tool.id)}><PodscapeLineIcon name={tool.icon}/><span>{tool.label}</span>{layout.tools[slot]===tool.id?" ✓":""}</button>)}</div></div>:<>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
           <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={defaults.filter(id=>!required.includes(id)&&widgetAllowed("manager",id)&&matchesWidget(id)).map(id=>({id,title:labels[id],description:widgetPurpose("manager",id),icon:id==="care"?"droplet":id==="activity"?"note":id==="insights"?"community":"jar",group:widgetGroup("manager",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderSections({id,size})[id],onSize:size=>sizes.resize(id,size),onToggle:()=>update({...layout,visible:layout.visible.includes(id)?layout.visible.filter(v=>v!==id):[...layout.visible,id]})}))}/></div></>}
-    <div className={homeStyles.widgetLibraryFooter}><small>{visible.length} widget{visible.length===1?"":"s"} on your Manager · Tools available in Customize · Saved on this device</small><button type="button" onClick={resetToDefault}>Reset layout</button></div>
+    
    </div>
   </div>:null}
   {sections.hero}{sections.tools}

@@ -1,5 +1,5 @@
 "use client";
-import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibraryChrome";
+import {WidgetLibraryHeading} from "@/components/WidgetLibraryChrome";
 
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "./WorkspaceEditCanvas";
@@ -120,13 +120,12 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
   {available.length===0&&<p className={styles.empty}>Species information is being prepared.</p>}
   {libraryOpen&&!preview&&<div className={homeStyles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}>
    <div className={homeStyles.widgetLibrary} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="species-widget-library">
-    <WidgetLibraryHeading eyebrow="YOUR HOBBY, YOUR SPACE" titleId="species-widget-library" onDone={()=>setLibraryOpen(false)}/>
-    <p>Pick the information you care about. Hold any dashboard block to rearrange or remove it. Your layout carries across all species; missing facts remain hidden until researched.</p>
-    <WidgetLibrarySummary added={speciesWidgetIds.filter(id=>layout.visible.includes(id)).length} total={libraryIds.length} arrangeLabel="Arrange Dashboard" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
+    <WidgetLibraryHeading eyebrow="YOUR HOBBY, YOUR SPACE" titleId="species-widget-library" onDone={()=>setLibraryOpen(false)} arrangeLabel="Arrange Dashboard" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
+    
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={speciesWidgetIds.filter(id=>layout.visible.includes(id)).length} total={libraryIds.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
           <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={speciesWidgetIds.filter(id=>widgetAllowed("species",id)&&matchesWidget(id)).map(id=>({id,title:speciesWidgetLabels[id],description:descriptions[id],icon:speciesWidgetIcons[id],group:widgetGroup("species",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>compactWidgets[id]?.[size]??widgets[id],onSize:size=>sizes.resize(id,size),onToggle:()=>toggle(id),unavailable:!available.includes(id)}))}/></div>
-    <div className={homeStyles.widgetLibraryFooter}><small>One layout for all species · Saved on this device</small><button type="button" onClick={reset}>Reset layout</button></div>
+    
    </div>
   </div>}
  </div>;

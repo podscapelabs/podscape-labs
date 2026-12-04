@@ -1,5 +1,5 @@
 "use client";
-import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibraryChrome";
+import {WidgetLibraryHeading} from "@/components/WidgetLibraryChrome";
 import {PortalShell} from "@/components/PortalShell";
 import shellStyles from "@/components/PortalShell.module.css";
 import {PortalShortcutDock,type PortalShortcut} from "@/components/PortalShortcutDock";
@@ -194,13 +194,12 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
   {hydrated&&!editing?<div className={homeEditStyles.addWidgetFooter}><button type="button" className={homeEditStyles.addWidgetButton} onClick={()=>{setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   {libraryOpen?<div className={homeEditStyles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}>
    <div className={`${homeEditStyles.widgetEditor} ${homeEditStyles.widgetLibrary}`} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="arcade-widget-title">
-    <WidgetLibraryHeading eyebrow="YOUR ARCADE, YOUR WAY" titleId="arcade-widget-title" onDone={()=>setLibraryOpen(false)}/>
-    <p>Choose what belongs in your arcade. Your arrangement stays saved on this device.</p>
-    <WidgetLibrarySummary added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} arrangeLabel="Arrange Fun Zone" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
+    <WidgetLibraryHeading eyebrow="YOUR ARCADE, YOUR WAY" titleId="arcade-widget-title" onDone={()=>setLibraryOpen(false)} arrangeLabel="Arrange Fun Zone" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
+    
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
           <div className={homeEditStyles.widgetLibraryGroups}><VisualWidgetGallery entries={defaultOrder.filter(matchesWidget).map(id=>({id,title:label(id),description:widgetPurpose("fun-zone",id)||ARCADE_GAMES.find(game=>id===`game:${game.key}`)?.description||"Play a game",icon:icon(id),group:widgetGroup("fun-zone",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
-    <div className={homeEditStyles.widgetLibraryFooter}><small>{active.length} blocks in your Fun Zone · Saved on this device</small><button type="button" onClick={reset}>Reset layout</button></div>
+    
    </div>
   </div>:null}
  </div>;

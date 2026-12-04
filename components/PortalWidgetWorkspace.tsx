@@ -3,7 +3,7 @@ import {useEffect,useState,type ReactNode} from "react";
 import {WidgetGrid,useWidgetSizes,type WidgetSize} from "./WidgetGrid";
 import {VisualWidgetGallery} from "./VisualWidgetGallery";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "./WorkspaceEditCanvas";
-import {WidgetLibraryHeading,WidgetLibrarySummary} from "./WidgetLibraryChrome";
+import {WidgetLibraryHeading} from "./WidgetLibraryChrome";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
 import {widgetMatchesSearch} from "./widget-library-search";
 import {useWorkspaceEditorDialog} from "./useWorkspaceEditorDialog";
@@ -46,13 +46,12 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults}:{por
   {notice||sizes.notice?<p role="status">{notice||sizes.notice}</p>:null}
   {ready&&!editing?<div className={home.addWidgetFooter}><button className={home.addWidgetButton} type="button" onClick={()=>{setWidgetQuery("");setView("all");setLibraryOpen(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   {libraryOpen?<div className={home.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget)setLibraryOpen(false)}}><div ref={dialog} className={home.widgetLibrary} role="dialog" aria-modal="true" aria-labelledby={portal+"-widgets-title"}>
-   <WidgetLibraryHeading eyebrow={"YOUR "+title.toUpperCase()+", YOUR WAY"} titleId={portal+"-widgets-title"} onDone={()=>setLibraryOpen(false)}/>
-   <p>Choose the information you want without changing the full directory or your records.</p>
-   <WidgetLibrarySummary added={active.length} total={widgets.length} arrangeLabel={"Arrange "+title} onArrange={()=>{setLibraryOpen(false);setEditing(true)}}/>
+   <WidgetLibraryHeading eyebrow={"YOUR "+title.toUpperCase()+", YOUR WAY"} titleId={portal+"-widgets-title"} onDone={()=>setLibraryOpen(false)} arrangeLabel={"Arrange "+title} onArrange={()=>{setLibraryOpen(false);setEditing(true)}}/>
+   
    <WidgetLibraryFilter view={view} onChange={setView} added={active.length} total={widgets.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={view} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
    <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={widgets.filter(w=>matchesWidget(w.id)).map(w=>({id:w.id,title:w.title,description:widgetPurpose(portal,w.id),icon:w.icon,group:widgetGroup(portal,w.id)||"Other",added:layout.visible.includes(w.id),size:sizes.sizeFor(w.id),options:sizes.supported(w.id),render:w.render,onSize:size=>sizes.resize(w.id,size),onToggle:()=>toggle(w.id)}))}/></div>
-   <div className={home.widgetLibraryFooter}><small>Saved on this device</small><button type="button" onClick={reset}>Reset layout</button></div>
+   
   </div></div>:null}
  </section>
 }

@@ -994,3 +994,25 @@
 .widgetLibraryEmpty button{margin-top:8px;min-height:40px;padding:6px 10px;border:1px solid var(--ps-border,var(--line));border-radius:9px;color:var(--ps-accent,var(--forest));background:var(--ps-surface,var(--paper));font:inherit;cursor:pointer}
 
 .widgetLibrary:has([data-widget-gallery-detail])>p,.widgetLibrary:has([data-widget-gallery-detail])>.widgetLibraryActions,.widgetLibrary:has([data-widget-gallery-detail])>.widgetLibraryControls,.widgetLibrary:has([data-widget-gallery-detail])>.widgetLibraryFooter,.widgetLibrary:has([data-widget-gallery-detail])>[data-library-presets]{display:none}.widgetLibrary:has([data-widget-gallery-detail]) .widgetLibraryGroups{flex:1;min-height:0;overflow-y:auto}.widgetLibraryGroups:has([data-widget-gallery-detail]){padding-top:0}
+
+/* Gallery sheet: one header, one search/filter bar, one scroll surface.
+   Keep other editor dialogs and dashboard footprints unchanged. */
+.homeEditorOverlay:has(>.widgetLibrary){padding:0;align-items:flex-end;z-index:160}
+.homeEditorOverlay>.widgetLibrary{width:min(100%,640px);height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)));max-height:calc(100dvh - max(12px,env(safe-area-inset-top,0px)));padding:12px 14px max(12px,env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;overflow:hidden;box-sizing:border-box;gap:8px}
+.widgetLibrary>.homeEditorHead{gap:8px;min-height:44px;margin:0;align-items:center}
+.widgetLibrary>.homeEditorHead h2{flex:1;min-width:0;margin:0;font:750 1.12rem/1.2 var(--ps-font-ui,system-ui,sans-serif)}
+.widgetLibrary>.homeEditorHead button{min-height:40px;padding:7px 12px;font-size:.74rem}
+.widgetLibrary>.homeEditorHead .libraryArrange{background:transparent;color:var(--ps-accent,var(--forest));border:0;padding:7px 4px}
+.widgetLibrary .widgetLibraryControls{gap:6px;margin:0;flex:none}
+.widgetLibrary .widgetLibrarySearch{min-height:44px;padding:0 10px;background:var(--paper-strong);border-radius:12px}
+.widgetLibrary .widgetLibrarySearch input{min-height:44px}
+.widgetLibrary .widgetLibraryFilter{padding:2px;gap:3px;border-radius:10px}
+.widgetLibrary .widgetLibraryFilter button{min-height:36px;font-size:.7rem;gap:4px;border-radius:8px}
+.widgetLibrary .widgetLibraryGroups{flex:1;min-height:0;overflow:auto;padding:2px 1px 12px;scrollbar-gutter:auto;overscroll-behavior:contain}
+.widgetLibrary .libraryPresets{flex:none;font-size:.72rem;color:var(--ps-text-secondary,var(--muted))}
+.widgetLibrary .libraryPresets>summary{cursor:pointer;min-height:30px;display:flex;align-items:center;gap:6px}
+.widgetLibrary .libraryPresets>summary::before{content:"›";font-size:1rem}.widgetLibrary .libraryPresets[open]>summary::before{transform:rotate(90deg)}
+.widgetLibrary:has([data-widget-gallery-detail])>.homeEditorHead .libraryArrange{display:none}
+.widgetLibrary:has([data-widget-gallery-detail]) .widgetLibraryGroups{padding-bottom:0}
+@media(min-width:721px){.homeEditorOverlay:has(>.widgetLibrary){align-items:center;padding:16px}.homeEditorOverlay>.widgetLibrary{height:min(90dvh,850px);max-height:90dvh;border-radius:22px;padding:16px 18px}}
+@media(max-width:360px){.homeEditorOverlay>.widgetLibrary{padding-inline:10px}.widgetLibrary>.homeEditorHead h2{font-size:1rem}.widgetLibrary>.homeEditorHead button{padding-inline:8px}}

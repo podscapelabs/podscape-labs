@@ -23,3 +23,6 @@ All seven workspaces use the same visual gallery with actual widget renderers, r
 
 ## Library inventory audit
 New optional Home PodBound News, Manager Colony Watch, Index Species Photo Showcase, Fun Zone Games Explored and Owner Studio Registration Trend use existing content and aggregate data. Shop Categories medium becomes interactive rather than duplicating listing totals. Species personal widget focuses on Pin to Home; legacy navigation is retained for existing visible layouts but omitted from new choices. Recent update preview orders by actual group timestamp. No changes to database, approved grid footprints or existing saved visibility. Gallery back label preserves active filter context; unique recent-category IDs prevent preview/live DOM collisions.
+
+## Compact visual library sheet
+All seven libraries use a nearly full-height mobile sheet, one compact header with Arrange/Done, search and availability filters, and a single scrollable gallery. Reset remains in Arrange mode. Manager presets are collapsed by default. Uniform two-column tiles fit the entire native widget preview using measured scaling, with no tall-card cropping or layout shifts from lazy loading. Detail retains size swipes and the Add/Apply control. Dashboard sizes are unchanged.
