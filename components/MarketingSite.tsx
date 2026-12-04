@@ -5,6 +5,7 @@ import { HomeGreeting } from "./HomeGreeting";
 import { HomeSearch } from "./HomeSearch";
 import { PodscapeLineIcon } from "./PodscapeLineIcon";
 import { CustomizableHomeShortcuts } from "./CustomizableHomeShortcuts";
+import { SpotlightCarousel } from "./SpotlightCarousel";
 import { HomeWidgets, type HomeColony, type HomeProgress, type HomeCollectionSummary } from "./HomeWidgets";
 import type { RecentGroup } from "./RecentCategoryCards";
 import {getPublishedUpdates} from "@/lib/podscape-updates";
@@ -24,7 +25,7 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import styles from "./PodscapeHome.module.css";
 
 type Tile={title:string;label:string;description:string;href:string;image?:string|null;alt?:string};
-function TileCard({item}:{item:Tile}){return <Link href={item.href} className={styles.tile}><div className={styles.tileVisual}>{item.image?<Image src={item.image} alt={item.alt||item.title} fill sizes="(max-width: 720px) 33vw, 300px"/>:<span className={styles.tilePlaceholder}><PodscapeLineIcon name={item.label==="GUIDE"?"book":item.label==="SHOP"?"shop":"podbound"}/></span>}<span className={styles.tileTag}>{item.label}</span></div><div className={styles.tileCopy}><strong>{item.title}</strong><small>{item.description}</small><span className={styles.tileArrow} aria-hidden="true">→</span></div></Link>}
+function TileCard({item}:{item:Tile}){return <Link href={item.href} className={styles.tile}><div className={styles.tileVisual}>{item.image?<Image src={item.image} alt={item.alt||item.title} fill sizes="(max-width: 720px) 100vw, 400px"/>:<span className={styles.tilePlaceholder}><PodscapeLineIcon name={item.label==="GUIDE"?"book":item.label==="SHOP"?"shop":"podbound"}/></span>}<span className={styles.tileTag}>{item.label}</span></div><div className={styles.tileCopy}><strong>{item.title}</strong><small>{item.description}</small><span className={styles.tileArrow} aria-hidden="true">→</span></div></Link>}
 export async function MarketingSite(){
  const [records,products,guides,spotlights,isOwner]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated()]);
  const recordsById=new Map(records.map(record=>[record.id,record]));
@@ -113,7 +114,7 @@ export async function MarketingSite(){
  <HomeWidgets shopProducts={products.filter(p=>p.status==="published"&&!p.archivedAt).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,8).map(p=>({title:p.title,description:p.category,href:"/shop/"+p.slug,image:p.image,label:formatProductPrice(p),meta:productAvailabilityLabel(p.availability)}))} newestVendors={(vendorResult.data||[]).filter(v=>v.reviewed_at).map(v=>({title:v.business_name,description:v.tagline||"Approved vendor",href:"/shop/vendors",image:v.logo_path&&admin?admin.storage.from("vendor-logos").getPublicUrl(v.logo_path).data.publicUrl:null,imageFit:"contain" as const,label:v.location_label||"Approved vendor"}))} recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} latestVendor={latestVendor?{title:latestVendor.title,description:latestVendor.description,href:latestVendor.href}:null} pinOptions={pinOptions} userId={user?.id||null}
   greeting={<Link href="/account"><HomeGreeting name={name}/></Link>} search={<HomeSearch/>}
   shortcuts={<CustomizableHomeShortcuts isOwner={isOwner}/>}
-  spotlight={featured.length ? <section className={styles.section} aria-label="PodScape Spotlight"><div className={styles.heading}><h2>PodScape Spotlight</h2><span className={styles.spotlightHint}>Swipe to explore <span aria-hidden="true">↔</span></span></div><div className={styles.spotlightRail} role="region" aria-roledescription="carousel" aria-label="Curated PodScape highlights" tabIndex={0}>{featured.map(item=><TileCard item={item} key={item.href}/>)}</div></section> : null}
+  spotlight={featured.length ? <SpotlightCarousel>{featured.map(item=><TileCard item={item} key={item.href}/>)}</SpotlightCarousel> : null}
  />
  <ShortcutWelcomeTip userId={user?.id||null} isOwner={isOwner}/><InstallPodscape/>
  </main></div>;

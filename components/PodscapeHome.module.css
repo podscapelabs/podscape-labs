@@ -1038,3 +1038,5 @@ dialog.homeEditorOverlay[data-widget-library-modal]>.widgetLibrary{display:flex;
 .widgetLibrary:has([data-widget-gallery-detail])>.widgetLibraryGroups{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden;padding:0}
 .widgetLibrary>.homeEditorHead{flex:none}
 @media(min-width:721px){dialog.homeEditorOverlay[data-widget-library-modal][open]{align-items:center}dialog.homeEditorOverlay[data-widget-library-modal]>.widgetLibrary{height:min(90dvh,850px);max-height:90dvh;padding-bottom:16px}}
+
+.spotlightControls{display:flex;align-items:center;gap:4px;flex:none}.spotlightControls button{min-height:30px;border:1px solid var(--ps-border,var(--line));border-radius:8px;padding:3px 7px;background:var(--ps-surface,var(--paper));color:var(--ps-accent,var(--forest));font:650 .7rem/1.2 var(--ps-font-ui,system-ui);cursor:pointer}.spotlightControls button:focus-visible{outline:2px solid var(--ps-focus,var(--forest))}
