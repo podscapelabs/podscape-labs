@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { siteContent } from "@/content/site";
 import "./globals.css";
 import { OwnerAwareMobileNav } from "@/components/OwnerAwareMobileNav";
+import {ConnectionStatus} from "@/components/ConnectionStatus";
 import { AchievementToast } from "@/components/AchievementToast";
 import { AppSwipeBack } from "@/components/AppSwipeBack";
 import { OnlinePresenceProvider } from "@/components/OnlinePresenceProvider";
@@ -55,7 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body><OnlinePresenceProvider>{children}<AppSwipeBack /><AchievementToast /><OwnerAwareMobileNav /></OnlinePresenceProvider></body>
+      <body><OnlinePresenceProvider>{children}<AppSwipeBack /><ConnectionStatus /><AchievementToast /><OwnerAwareMobileNav /></OnlinePresenceProvider></body>
     </html>
   );
 }

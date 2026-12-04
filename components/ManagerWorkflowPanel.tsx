@@ -1,6 +1,7 @@
 "use client";
 import {CARE_SCHEDULE_CHANGED} from "@/lib/care-schedule-date";
-import {useState,useTransition} from "react";
+import {useRef,useState,useTransition} from "react";
+import {useUnsavedBinChanges} from "./useUnsavedBinChanges";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {logKeeperEvent,logKeeperEventBatch,undoKeeperEvent,undoKeeperEventBatch,updateEnclosureEssentials} from "@/app/keeper/actions";
@@ -22,31 +23,39 @@ export function ManagerWorkflowPanel({bins,mode,onClose,initialBinId,speciesOpti
  const matched=matches.length>40&&selected&&!matches.slice(0,40).some(item=>item.id===selected)?[...matches.slice(0,39),...matches.filter(item=>item.id===selected)]:matches.slice(0,40);
  // Do not log against a previously selected, now-hidden bin while filtering.
  const bin=matches.find(item=>item.id===selected);
+ const selectedBin=bins.find(item=>item.id===selected);
+ const saving=useRef(false);
+ const [savedPopulation,setSavedPopulation]=useState<{id:string;count:string;breeding:string}|null>(null);
+ const baseline=savedPopulation?.id===selected?savedPopulation:null;
+ const dirty=mode==="notes"?Boolean(note.trim()):mode==="population"&&!!selectedBin&&(count!==(baseline?.count??String(selectedBin.quantity))||breeding!==(baseline?.breeding??(selectedBin.breeding||"unknown")));
+ useUnsavedBinChanges(dirty);
+ const canDiscard=()=>!dirty||window.confirm("Discard your unsaved changes?");
+ const close=()=>{if(!saving.current&&!pending&&canDiscard())onClose()};
  const selectedTargets=ids.filter(id=>bins.some(item=>item.id===id));
  const hiddenSelected=selectedTargets.filter(id=>!matches.some(item=>item.id===id)).length;
  const title=mode==="schedule"?"Care Schedule":mode==="history"?"Care History":mode==="colonies"?"All Colonies":mode==="add"?"Add a Bin":mode==="care"?"Quick Care":mode==="notes"?"Add an observation":mode==="population"?"Colony details":"Care for multiple bins";
  function saveCare(kind:string,label:string,targets:string[],confirmed=false){
-  if(!targets.length||pending)return;
+  if(!targets.length||pending||saving.current)return;
   const pendingTargets=targets.filter(id=>bins.some(bin=>bin.id===id)&&!logged.includes(label+":"+id));
   if(!pendingTargets.length){setMessage(label+" already recorded for the selected bins in this session.");return}
   if(!confirmed&&pendingTargets.length>1){setConfirm({kind,label,ids:pendingTargets});return}
   setConfirm(null);setError("");setMessage("");
-  start(async()=>{try{
+  saving.current=true;start(async()=>{try{
    let records:UndoRecord[]=[];
    if(pendingTargets.length===1){const result=await logKeeperEvent({id:pendingTargets[0],kind,note:label});if(!result.success||!result.id){setError(result.error||"Save failed.");return}records=[{id:result.id,binId:pendingTargets[0],label,previous:label==="Misted"?mistReminder(pendingTargets[0]):undefined}]}else{
     const result=await logKeeperEventBatch({ids:pendingTargets,kind,note:label});if(!result.success||!result.events){setError(result.error||"Bulk save failed.");return}records=result.events.map(item=>({id:item.id,binId:item.enclosureId,label,previous:label==="Misted"?mistReminder(item.enclosureId):undefined}));
    }
    setUndo(records);setLogged(old=>[...old,...records.map(item=>item.label+":"+item.binId)]);setMessage(label+" recorded for "+records.length+" "+(records.length===1?"bin":"bins")+".");router.refresh();
-  }catch{setError("Connection interrupted. Check your care history before retrying.")}});
+  }catch{setError("Connection interrupted. Check your care history before retrying.")}finally{saving.current=false}});
  }
  function undoCare(){
-  if(!undo?.length||pending)return;const records=undo;
-  start(async()=>{try{const result=records.length===1?await undoKeeperEvent({id:records[0].id,enclosureId:records[0].binId}):await undoKeeperEventBatch({eventIds:records.map(item=>item.id)});if(!result.success){setError(result.error||"Undo failed.");return}for(const item of records)restoreReminder(item.binId,item.previous);setLogged(old=>old.filter(key=>!records.some(item=>key===item.label+":"+item.binId)));setUndo(null);setError("");setMessage("Care action undone.");router.refresh()}catch{setError("Undo failed. Check your care history.")}});
+  if(!undo?.length||pending||saving.current)return;const records=undo;saving.current=true;
+  start(async()=>{try{const result=records.length===1?await undoKeeperEvent({id:records[0].id,enclosureId:records[0].binId}):await undoKeeperEventBatch({eventIds:records.map(item=>item.id)});if(!result.success){setError(result.error||"Undo failed.");return}for(const item of records)restoreReminder(item.binId,item.previous);setLogged(old=>old.filter(key=>!records.some(item=>key===item.label+":"+item.binId)));setUndo(null);setError("");setMessage("Care action undone.");router.refresh()}catch{setError("Undo failed. Check your care history.")}finally{saving.current=false}});
  }
- function saveNote(){if(!bin||!note.trim()||pending)return;start(async()=>{try{const result=await logKeeperEvent({id:bin.id,kind:"observation",note:note.trim()});if(!result.success){setError(result.error||"Save failed.");return}setNote("");setMessage("Observation saved.");setError("");router.refresh()}catch{setError("Connection interrupted. Check observations before retrying.")}})}
- function saveCount(){if(!bin||!/^\d+$/.test(count)||Number(count)>99999||pending)return;start(async()=>{try{const result=await updateEnclosureEssentials({id:bin.id,quantity:Number(count),breeding});if(!result.success){setError(result.error||"Save failed.");return}setMessage("Colony details updated.");setError("");router.refresh()}catch{setError("Save interrupted. Check the bin before retrying.")}})}
+ function saveNote(){if(!bin||!note.trim()||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await logKeeperEvent({id:bin.id,kind:"observation",note:note.trim()});if(!result.success){setError(result.error||"Save failed.");return}setNote("");setMessage("Observation saved.");setError("");router.refresh()}catch{setError("Connection interrupted. Check observations before retrying.")}finally{saving.current=false}})}
+ function saveCount(){if(!bin||!/^\d+$/.test(count)||Number(count)>99999||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await updateEnclosureEssentials({id:bin.id,quantity:Number(count),breeding});if(!result.success){setError(result.error||"Save failed.");return}setSavedPopulation({id:bin.id,count,breeding});setMessage("Colony details updated.");setError("");router.refresh()}catch{setError("Save interrupted. Check the bin before retrying.")}finally{saving.current=false}})}
  return <section className={styles.panel} data-ps-inline-panel aria-label={title}>
- <header className={styles.header}><div><h2>{title}</h2></div><button data-ps-action="icon" type="button" onClick={onClose} disabled={pending} aria-label="Close workflow"><PodscapeLineIcon name="close"/></button></header>
+ <header className={styles.header}><div><h2>{title}</h2></div><button data-ps-action="icon" type="button" onClick={close} disabled={pending} aria-label="Close workflow"><PodscapeLineIcon name="close"/></button></header>
  {mode==="schedule"?<KeeperCareSchedule bins={bins.map(bin=>({id:bin.id,name:bin.binDetail||bin.name,species:bin.displayName,label:bin.label}))} embedded/>
  :mode==="history"?<ManagerActivityHistory events={events} unavailable={!activityAvailable} embedded/>
  :mode==="colonies"?<div className={styles.colonyDirectory}>
@@ -64,7 +73,7 @@ export function ManagerWorkflowPanel({bins,mode,onClose,initialBinId,speciesOpti
  :null}
  {mode==="add"?<div className={styles.addBinContent}>{speciesOptions.length?<NewBinForm species={speciesOptions} embedded onCreated={()=>{onBinCreated?.();onClose();}}/>:<p>No published species are available right now. <Link href="/ledger">Explore Index →</Link></p>}</div>:mode==="schedule"||mode==="history"||mode==="colonies"?null:!bins.length?<p>No active bins. <Link href="/keeper/new">Create your first bin →</Link></p>:<>
  <label className={styles.search}>Find a bin<input type="search" value={query} disabled={pending} onChange={e=>{setQuery(e.target.value);setConfirm(null)}} placeholder="Species, name or location…"/></label>
- {mode==="bulk"?<><div className={styles.selectTools}><button type="button" disabled={pending} onClick={()=>{setConfirm(null);setIds(bins.slice(0,500).map(item=>item.id))}}>Select all bins</button><button type="button" disabled={pending} onClick={()=>{setConfirm(null);setIds([])}}>Clear</button><button type="button" disabled={pending} onClick={()=>{setConfirm(null);setIds(matches.slice(0,500).map(item=>item.id))}}>Select matching</button><span role="status">{selectedTargets.length} selected{hiddenSelected?` · ${hiddenSelected} outside current search`:""} · Max 500</span></div><div className={styles.binList} role="group" aria-label="Select bins">{matched.map(item=><label key={item.id} className={styles.checkBin}><input type="checkbox" checked={ids.includes(item.id)} disabled={pending} onChange={e=>{setConfirm(null);setIds(old=>e.target.checked?[...old,item.id].slice(0,500):old.filter(id=>id!==item.id))}}/><span><strong>{item.displayName}</strong><small>{[item.scientificName,item.binDetail].filter(Boolean).join(" · ")}</small></span></label>)}</div></>:<div className={styles.binList} role="group" aria-label="Choose bin">{matched.map(item=><button key={item.id} type="button" className={selected===item.id?styles.selectedBin:styles.binOption} disabled={pending} onClick={()=>{if(selected===item.id)return;setSelected(item.id);setCount(String(item.quantity));setBreeding(item.breeding||"unknown");setNote("");setMessage("");setError("")}} aria-pressed={selected===item.id}><span><strong>{item.displayName}</strong><small>{item.scientificName}</small><small>{[item.binDetail,item.label].filter(Boolean).join(" · ")}</small></span>{selected===item.id?<PodscapeLineIcon name="check"/>:null}</button>)}</div>}
+ {mode==="bulk"?<><div className={styles.selectTools}><button type="button" disabled={pending} onClick={()=>{setConfirm(null);setIds(bins.slice(0,500).map(item=>item.id))}}>Select all bins</button><button type="button" disabled={pending} onClick={()=>{setConfirm(null);setIds([])}}>Clear</button><button type="button" disabled={pending} onClick={()=>{setConfirm(null);setIds(matches.slice(0,500).map(item=>item.id))}}>Select matching</button><span role="status">{selectedTargets.length} selected{hiddenSelected?` · ${hiddenSelected} outside current search`:""} · Max 500</span></div><div className={styles.binList} role="group" aria-label="Select bins">{matched.map(item=><label key={item.id} className={styles.checkBin}><input type="checkbox" checked={ids.includes(item.id)} disabled={pending} onChange={e=>{setConfirm(null);setIds(old=>e.target.checked?[...old,item.id].slice(0,500):old.filter(id=>id!==item.id))}}/><span><strong>{item.displayName}</strong><small>{[item.scientificName,item.binDetail].filter(Boolean).join(" · ")}</small></span></label>)}</div></>:<div className={styles.binList} role="group" aria-label="Choose bin">{matched.map(item=><button key={item.id} type="button" className={selected===item.id?styles.selectedBin:styles.binOption} disabled={pending} onClick={()=>{if(selected===item.id||!canDiscard())return;setSavedPopulation(null);setSelected(item.id);setCount(String(item.quantity));setBreeding(item.breeding||"unknown");setNote("");setMessage("");setError("")}} aria-pressed={selected===item.id}><span><strong>{item.displayName}</strong><small>{item.scientificName}</small><small>{[item.binDetail,item.label].filter(Boolean).join(" · ")}</small></span>{selected===item.id?<PodscapeLineIcon name="check"/>:null}</button>)}</div>}
  {matched.length===0?<p className={styles.noMatches}>No bins match this search.</p>:matches.length>40?<p className={styles.noMatches} role="status">Showing 40 of {matches.length} bins. Search to narrow the list{mode==="bulk"?"; Select matching includes up to 500 bins.":"."}</p>:null}
  {mode!=="bulk"&&matches.length>0&&!bin?<p className={styles.noMatches} role="status">{selected?"Your selected bin is outside this search. Choose a matching bin.":"Choose a bin to begin."}</p>:null}
  {mode!=="bulk"&&bin?<div className={styles.selectedSummary}><PodscapeLineIcon name="check"/><span><strong>{bin.displayName}</strong><small>{[bin.binDetail,bin.label].filter(Boolean).join(" · ")} · {bin.quantity} recorded</small></span><Link href={"/keeper/"+bin.id}>Details →</Link></div>:null}

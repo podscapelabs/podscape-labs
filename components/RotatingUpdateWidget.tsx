@@ -1,20 +1,19 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useRef,useState} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import {UpdateDetailDialog,type RecentItem} from "./RecentCategoryCards";
 import {createPortal} from "react-dom";
 import styles from "./InteractiveWidgets.module.css";
-function UpdateThumbnail({item,icon}:{item:RecentItem;icon:PodscapeIconName}){
- const [failed,setFailed]=useState(false);
- return <span className={styles.rotationThumbnail} aria-hidden="true">{!failed&&item.image?<img src={item.image} alt="" loading="lazy" decoding="async" onError={()=>setFailed(true)} onLoad={e=>{const {naturalWidth:w,naturalHeight:h}=e.currentTarget;if(item.imageFit==="contain"&&h>0&&(w/h<.65||w/h>2.5))setFailed(true)}}/>:<PodscapeLineIcon name={icon}/>}</span>;
-}
+import {useAutoRotation} from "./useAutoRotation";
+import {PortalMedia} from "./PortalMedia";
+function UpdateThumbnail({item,icon}:{item:RecentItem;icon:PodscapeIconName}){return <span className={styles.rotationThumbnail} aria-hidden="true"><PortalMedia src={item.image} alt="" icon={icon} kind={item.imageFit==="contain"?"logo":"thumbnail"}/></span>}
 export function RotatingUpdateWidget({title,icon,items,href,empty}:{title:string;icon:PodscapeIconName;items:RecentItem[];href:string;empty:string}){
  const [index,setIndex]=useState(0),[paused,setPaused]=useState(false),[hover,setHover]=useState(false),[focused,setFocused]=useState(false),[touching,setTouching]=useState(false);
  const touch=useRef<{x:number;y:number}|null>(null),suppressClick=useRef(0);
  const [active,setActive]=useState<RecentItem|null>(null);
  const count=items.length;
- useEffect(()=>{if(count<2||active||paused||hover||focused||touching||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;const timer=window.setInterval(()=>{if(!document.hidden)setIndex(i=>(i+1)%count)},5000);return()=>clearInterval(timer)},[count,active,paused,hover,focused,touching,index]);
+ useAutoRotation({enabled:count>1&&!active&&!paused&&!hover&&!focused&&!touching,delay:5000,revision:index,onAdvance:()=>setIndex(i=>(i+1)%count)});
  const item=items[index%Math.max(count,1)];
  const step=(delta:number)=>{if(count>1)setIndex(i=>(i+delta+count)%count)};
  const content=<><span className={styles.rotationLead}>{item?.image?<UpdateThumbnail key={item.image} item={item} icon={icon}/>:null}<span className={styles.rotationCopy}>{item?.label?<small className={styles.rotationLabel}>{item.label}</small>:null}<strong className={styles.rotationHeadline}>{item?.title||empty}</strong>{item?.meta?<small>{item.meta}</small>:null}</span></span>{item?.description&&!item.meta?<small className={styles.rotationDescription}>{item.description}</small>:null}</>;

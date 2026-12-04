@@ -27,26 +27,27 @@ function normalized(value:unknown,available:string[],defaults:string[]):string[]
 /** Available features stay in the library; only chosen shortcuts occupy portal space.
  * All regular actions stay one click; press-and-hold enters the existing jiggle editor.
  */
-export function PortalShortcutDock({portal,label,features,defaults,scope="device",className=""}:{
+export function PortalShortcutDock({portal,label,features,defaults,scope="guest",className=""}:{
  portal:string;label:string;features:PortalShortcut[];defaults:string[];scope?:string;className?:string
 }){
  const router=useRouter();
  const available=features.map(item=>item.id);
  const storageKey="podscape-portal-shortcuts-v1:"+portal+":"+scope;
  const normalizeSaved=(value:unknown)=>{
-  const aliases:Record<string,Record<string,string>>={shop:{community:"vendors"},index:{collections:"collection",search:"discover"},podbound:{species:"ledger",fullshop:"shop"}};
+  const aliases:Record<string,Record<string,string>>={shop:{community:"vendors"},"leaf-ledger":{collections:"collection",search:"discover"},podbound:{species:"ledger",fullshop:"shop"}};
   if(portal==="shop"&&Array.isArray(value)&&["products|categories|featured|vendors|recent|search","products|categories|vendors|recent|history|cart"].includes(value.join("|")))return normalized(defaults,available,defaults);
   return normalized(Array.isArray(value)?value.map(id=>typeof id==="string"?(aliases[portal]?.[id]||id):id):value,available,defaults);
  };
  const [ids,setIds]=useState(()=>normalized(defaults,available,defaults));
  const [ready,setReady]=useState(false);
+ const [notice,setNotice]=useState("");
  useEffect(()=>{
   try{const saved=localStorage.getItem(storageKey);setIds(normalizeSaved(saved?JSON.parse(saved):defaults))}catch{setIds(normalized(defaults,available,defaults))}
-  setReady(true);
+  setReady(true);setNotice("");
  const sync=(event:StorageEvent)=>{if(event.key===storageKey){try{setIds(normalizeSaved(event.newValue?JSON.parse(event.newValue):defaults))}catch{setIds(normalized(defaults,available,defaults))}}};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
  // Storage scope changes must reload that portal's own choices, not another user's.
  },[storageKey]);
- const update=(next:string[])=>{const valid=normalized(next,available,defaults);setIds(valid);try{localStorage.setItem(storageKey,JSON.stringify(valid))}catch{}};
+ const update=(next:string[])=>{const valid=normalized(next,available,defaults);setIds(valid);try{localStorage.setItem(storageKey,JSON.stringify(valid));setNotice("")}catch{setNotice("Shortcuts could not be saved on this device.")}};
  const {editing,setEditing,selected,setSelected,handlers,done}=useShortcutEditor(ids,update);
  const current=features.find(item=>item.id===ids[selected])||features[0];
  const replace=(id:string)=>{
@@ -71,6 +72,7 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="device
     <button type="button" onClick={()=>{if(confirmWorkspaceReset("portal-shortcuts")){update(defaults);setSelected(0)}}}>Reset</button>
    </div>
   </div>:null}
+  {notice?<p role="status">{notice}</p>:null}
   <nav className={`${homeStyles.shortcuts} ${styles.grid}`} data-count={ids.length} aria-label={label}>
    {ids.map((id,index)=>{
     const item=features.find(entry=>entry.id===id);if(!item)return null;

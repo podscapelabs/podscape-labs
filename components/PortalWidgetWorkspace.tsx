@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useState,type ReactNode} from "react";
+import {PortalState} from "./PortalState";
 import {WidgetGrid,useWidgetSizes,type WidgetSize} from "./WidgetGrid";
 import {VisualWidgetGallery} from "./VisualWidgetGallery";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "./WorkspaceEditCanvas";
@@ -42,8 +43,9 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,intro
 
  return <section aria-label={title+" widgets"} className={home.portalWidgetWorkspace} data-workspace-root={portal} onPointerMove={e=>{if(editing)dragMove(e)}} onPointerUp={()=>{if(editing)stop()}} onPointerCancel={()=>{if(editing)stop()}}>
   {editing?<WorkspaceEditToolbar title={"Arrange "+title} description={portal==="colony"?"Changes apply to all colonies on this device.":"Drag widgets, move them with arrows or choose their size."} onAdd={()=>{finish();setWidgetQuery("");setView("all");setLibraryOpen(true)}} onReset={reset} onDone={finish}/>:null}
+  {ready&&!active.length?<PortalState kind="empty" title="Your space, your way" description="Add a widget to personalize this portal."/>:null}
   <WidgetGrid>{active.map((id,index)=>{const widget=widgets.find(w=>w.id===id)!;return <WorkspaceEditBlock key={id} id={id} scope={portal} label={widget.title} size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} index={index} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={(item,delta)=>save({...layout,order:moveBlock(layout.order,active,item,delta)})} onRemove={toggle} begin={begin} move={dragMove} stop={stop} onLongPress={()=>setEditing(true)}>{widget.render(sizes.sizeFor(id))}</WorkspaceEditBlock>})}</WidgetGrid>
-  {notice||sizes.notice?<p role="status">{notice||sizes.notice}</p>:null}
+  {notice||sizes.notice?<PortalState kind="error" title="Layout not saved" description={notice||sizes.notice}/>:null}
   {ready&&!editing?<div className={home.addWidgetFooter}><button className={home.addWidgetButton} type="button" onClick={()=>{setWidgetQuery("");setView("all");setLibraryOpen(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   {libraryOpen?<dialog data-widget-library-modal aria-labelledby={portal+"-widgets-title"} className={home.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget)setLibraryOpen(false)}}><div ref={dialog} className={home.widgetLibrary}>
    <WidgetLibraryHeading eyebrow={"YOUR "+title.toUpperCase()+", YOUR WAY"} titleId={portal+"-widgets-title"} onDone={()=>setLibraryOpen(false)} arrangeLabel={"Arrange "+title} onArrange={()=>{setLibraryOpen(false);setEditing(true)}}/>

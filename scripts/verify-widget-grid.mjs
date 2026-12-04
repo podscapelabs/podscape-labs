@@ -94,7 +94,7 @@ assert.ok(model.widgetSizePolicy.home.shopRecent&&model.widgetSizePolicy.home.ne
 assert.ok(model.widgetSizePolicy.shop.history);
 assert.match(read("components/RotatingUpdateWidget.tsx"),/5000/);
 assert.match(read("components/SpotlightCarousel.tsx"),/6000/);
-assert.match(read("components/SpotlightCarousel.tsx"),/prefers-reduced-motion/);
+assert.match(read("components/useAutoRotation.ts"),/prefers-reduced-motion/);
 assert.match(read("app/explore/page.tsx"),/permanentRedirect\("\/community"\)/);
 assert.doesNotMatch(read("app/shop/page.tsx"),/id:"search",label:"Search"/);
 assert.match(read("app/shop/page.tsx"),/id:"cart",label:"Cart"/);
@@ -107,3 +107,7 @@ for(const path of ["components/ManagerWorkflowPanel.tsx","components/ManagerInli
 assert.match(read("components/PortalShell.module.css"),/height:var\(--ps-shortcut-height\)/);
 assert.match(read("components/PortalShell.tsx"),/\{search\?<div/);
 assert.ok(colonyPortal.indexOf('const detailsUrl=')<colonyPortal.indexOf('const richWidgets='));
+
+for(const path of ["components/SpotlightCarousel.tsx","components/RotatingUpdateWidget.tsx"]){assert.match(read(path),/useAutoRotation/)}
+assert.match(read("components/ManagerWorkflowPanel.tsx"),/useUnsavedBinChanges\(dirty\)/);
+assert.match(read("components/PortalWidgetWorkspace.tsx"),/PortalState/);

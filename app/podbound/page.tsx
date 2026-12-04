@@ -37,7 +37,7 @@ export default async function PodBoundHome({searchParams}:{searchParams:Promise<
 
   return <PlatformShell><div className={styles.site}>
     <main className={styles.main}>
-      <PortalShell title="PodBound" icon="podbound" description="Strategy, species and original card artwork." search={<form data-portal-search-field action="/podbound/cards" method="get" role="search" aria-label="Search PodBound cards"><PodscapeLineIcon name="search"/><input type="search" name="q" aria-label="Search PodBound cards" placeholder="Search cards…" maxLength={100}/><button type="submit" aria-label="Search cards"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={<PortalShortcutDock portal="podbound" label="PodBound shortcuts" defaults={["game","cards","shop","ledger","arcade","puzzles"]} features={[
+      <PortalShell title="PodBound" icon="podbound" description="Strategy, species and original card artwork." search={<form data-portal-search-field action="/podbound/cards" method="get" role="search" aria-label="Search PodBound cards"><PodscapeLineIcon name="search"/><input type="search" name="q" aria-label="Search PodBound cards" placeholder="Search cards…" maxLength={100}/><button type="submit" aria-label="Search cards"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={<PortalShortcutDock portal="podbound" scope={user?.id||"guest"} label="PodBound shortcuts" defaults={["game","cards","shop","ledger","arcade","puzzles"]} features={[
           {id:"game",label:"The Game",icon:"podbound",href:"/podbound?view=game#the-game"},
           {id:"cards",label:"Card Gallery",icon:"book",href:"/podbound/cards"},
           {id:"shop",label:"PodBound Shop",icon:"shop",href:"/shop?view=products&q=podbound"},
