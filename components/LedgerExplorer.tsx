@@ -215,9 +215,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
             {id:"add-photo",label:"Add Photo",icon:"camera",...(signedIn?{onClick:()=>setPhotoLaunch(value=>value+1)}:{href:"/account/login"})},
             {id:"isopods",label:"Isopods",icon:"leaf",onClick:()=>{setOrganism("isopod");setGenus("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"})}},
             {id:"springtails",label:"Springtails",icon:"leaf",onClick:()=>{setOrganism("springtail");setGenus("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"})}},
-            {id:"search",label:"Search species",icon:"search",onClick:()=>{const field=document.getElementById("ledger-hero-search") as HTMLInputElement|null;field?.scrollIntoView({behavior:"smooth",block:"center"});field?.focus({preventScroll:true});}},
             {id:"manager",label:"Manager",icon:"manager",href:signedIn?"/keeper":"/account/login"},
-            {id:"collections",label:"Saved Species",icon:"bookmark",legacy:true,...(signedIn?{onClick:()=>selectCatalogueView("collection",true)}:{href:"/account/login"})},
             {id:"progress",label:"My Progress",icon:"achievement",href:signedIn?"/account/progress":"/account/login"}
           ]}/>}/></div> : null}
     

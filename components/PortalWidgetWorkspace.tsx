@@ -15,7 +15,7 @@ import home from "./PodscapeHome.module.css";
 type Portal="owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
 export type PortalGridWidget={id:string;title:string;icon:PodscapeIconName;description?:string;group?:string;render:(size:WidgetSize)=>ReactNode};
 type Layout={order:string[];visible:string[]};
-export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,introducedDefaults=[],legacyStorageKey}:{portal:Portal;title:string;scope:string;widgets:PortalGridWidget[];defaults:string[];introducedDefaults?:string[];legacyStorageKey?:string}){
+export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,introducedDefaults=[],legacyStorageKey,retiredWidgetAliases}:{portal:Portal;title:string;scope:string;widgets:PortalGridWidget[];defaults:string[];introducedDefaults?:string[];legacyStorageKey?:string;retiredWidgetAliases?:Record<string,string>}){
  const ids=widgets.map(w=>w.id);
  const initial=():Layout=>({order:ids,visible:defaults.filter(id=>ids.includes(id))});
  const key="podscape-portal-widgets-v1:"+portal+":"+scope;
@@ -28,7 +28,7 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,intro
  const dialog=useWorkspaceEditorDialog(libraryOpen,()=>setLibraryOpen(false));
  const signature=ids.join("|");
  useEffect(()=>{
-  const load=()=>{try{const savedLayout=localStorage.getItem(key);const legacy=(!savedLayout&&legacyStorageKey)?localStorage.getItem(legacyStorageKey):null;const raw=JSON.parse(savedLayout||legacy||"null");if(raw&&Array.isArray(raw.order)&&Array.isArray(raw.visible)){const saved=uniqueAllowed(raw.order,ids);const visible=uniqueAllowed(raw.visible,ids);const migrated={order:[...saved,...ids.filter(id=>!saved.includes(id))],visible:raw.version===2?visible:uniqueAllowed([...visible,...introducedDefaults],ids)};setLayout(migrated);if(legacy||(raw.version!==2&&introducedDefaults.length)){try{localStorage.setItem(key,JSON.stringify({...migrated,version:2}))}catch{}}return}}catch{}const defaultsLayout=initial();setLayout(defaultsLayout);if(legacyStorageKey){try{localStorage.setItem(key,JSON.stringify({...defaultsLayout,version:2}))}catch{}}};
+  const load=()=>{try{const savedLayout=localStorage.getItem(key);const legacy=(!savedLayout&&legacyStorageKey)?localStorage.getItem(legacyStorageKey):null;const raw=JSON.parse(savedLayout||legacy||"null");if(raw&&Array.isArray(raw.order)&&Array.isArray(raw.visible)){const migrate=(values:unknown[])=>values.map(id=>typeof id==="string"?(retiredWidgetAliases?.[id]||id):id);const saved=uniqueAllowed(migrate(raw.order),ids);const visible=uniqueAllowed(migrate(raw.visible),ids);const migrated={order:[...saved,...ids.filter(id=>!saved.includes(id))],visible:raw.version===2?visible:uniqueAllowed([...visible,...introducedDefaults],ids)};setLayout(migrated);if(legacy||(raw.version!==2&&introducedDefaults.length)){try{localStorage.setItem(key,JSON.stringify({...migrated,version:2}))}catch{}}return}}catch{}const defaultsLayout=initial();setLayout(defaultsLayout);if(legacyStorageKey){try{localStorage.setItem(key,JSON.stringify({...defaultsLayout,version:2}))}catch{}}};
   load();setReady(true);setNotice("");const sync=(event:StorageEvent)=>{if(event.key===key)load()};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
  },[key,signature]);
  const save=(next:Layout)=>{setLayout(next);try{localStorage.setItem(key,JSON.stringify({...next,version:2}));setNotice("")}catch{setNotice("Layout could not be saved on this device.")}};

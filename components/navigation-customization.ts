@@ -15,7 +15,7 @@ export const navigationChoices:NavChoice[]=[
   {id:"shop",label:"Shop",href:"/shop",icon:"shop",tone:"sand",group:"Discover",description:"Browse the PodScape shop"},
   {id:"ledger",label:"Index",href:"/ledger",icon:"leaf",tone:"sage",group:"Discover",description:"Explore species in the Index"},
   {id:"guides",label:"Guides",href:"/field-guide",icon:"book",tone:"sage",group:"Discover",description:"Husbandry guides and resources"},
-  {id:"collection",label:"My Colonies",href:"/keeper/collection?view=active",icon:"jar",tone:"sage",group:"Keeper tools",description:"Manage your active enclosures and colony records"},
+  {id:"collection",label:"My Colonies",href:"/keeper/collection",icon:"grid",tone:"sage",group:"Keeper tools",description:"Manage your active enclosures and colony records"},
   {id:"index-collection",label:"Species Collection",href:"/ledger?view=collection",icon:"bookmark",tone:"sage",group:"Discover",description:"Species you have collected in the Index"},
   {id:"wishlist",label:"Wishlist",href:"/ledger?view=wishlist",icon:"heart",tone:"rose",group:"Discover",description:"Species you would like to collect"},
   {id:"quick-care",label:"Quick Care",href:"/keeper?workflow=care",icon:"droplet",tone:"sage",group:"Keeper tools",description:"Choose a bin and record routine maintenance"},
@@ -59,7 +59,9 @@ export const choiceById=new Map(navigationChoices.map(item=>[item.id,item]));
 /** Portal entrances share the same canonical destinations as shortcuts and navigation. */
 export const portalDirectory=[
  {id:"ledger",purpose:"Discover species and care information."},
- {id:"manager",purpose:"Manage colonies and everyday care."},
+ {id:"manager",purpose:"Manage daily colony care."},
+ {id:"collection",purpose:"Browse and organize your colonies."},
+ {id:"community",purpose:"Connect with the hobby community."},
  {id:"fun-zone",purpose:"Play games and test your knowledge."},
  {id:"shop",purpose:"Browse products and supplies."},
  {id:"podbound",purpose:"Explore the original strategy card game."},

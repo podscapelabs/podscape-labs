@@ -82,13 +82,12 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  };
  const search=<form id="shop-search" data-portal-search-field className={styles.search} action="/shop" method="get" role="search" aria-label="Search Shop products"><PodscapeLineIcon name="search"/><input type="hidden" name="view" value="products"/><input name="q" type="search" aria-label="Search Shop products" placeholder="Search products…" defaultValue={query} maxLength={100} autoComplete="off"/><button type="submit" aria-label="Search products"><PodscapeLineIcon name="arrow-right"/></button></form>;
  return <PlatformShell><main className={styles.page}><div className={styles.wrap}>
- <PortalShell title="Shop" icon="shop" description="Curated goods, supplies and creative finds." search={search} shortcuts={<PortalShortcutDock portal="shop" label="Shop shortcuts" defaults={["products","categories","vendors","recent","history","cart"]} features={[
+ <PortalShell title="Shop" icon="shop" description="Curated goods, supplies and creative finds." search={search} shortcuts={<PortalShortcutDock portal="shop" label="Shop shortcuts" defaults={["products","categories","vendors","recent","featured","cart"]} features={[
  {id:"products",label:"Products",icon:"shop",href:"/shop?view=products"},
  {id:"categories",label:"Categories",icon:"grid",href:"/shop?view=categories"},
  {id:"featured",label:"Featured",icon:"creative",href:"/shop?view=featured"},
  {id:"vendors",label:"Vendors",icon:"vendor",href:"/shop/vendors"},
  {id:"recent",label:"Recent products",icon:"news",href:"/shop?view=recent"},
- {id:"community",label:"Makers",icon:"community",href:"/shop/vendors",legacy:true},
  {id:"history",label:"History",icon:"note",href:"/shop/history"},
  {id:"cart",label:"Cart",icon:"shop",href:"/shop/cart"},
  {id:"apply",label:"Vendor Application",icon:"vendor",href:"/shop/vendors/apply"},

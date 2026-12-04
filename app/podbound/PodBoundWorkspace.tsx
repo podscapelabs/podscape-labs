@@ -21,7 +21,7 @@ export function PodBoundWorkspace({scope,cards,artwork,species,product}:{scope:s
  {id:"species",title:"Real Species",icon:"leaf",render:size=><DiscoveryWidget title="Real Species" icon="leaf" choices={species} size={size} action="Meet"/>},
  {id:"product",title:"PodBound Shop",icon:"shop",render:size=><WidgetBulletin title="PodBound Shop" icon="shop" label={size==="medium"?product?.price:undefined} headline={product?product.title:"The collection is taking shape"} href={product?.href||"/shop?view=products&q=podbound"} action="Browse"/>},
  {id:"game",title:"Meet the Game",icon:"podbound",render:()=> <section className={tool.panel}><header><h2>Small creatures. Big decisions.</h2><PodscapeLineIcon name="podbound"/></header><p>Build your colony, navigate changing environments and discover a tabletop strategy game with real isopod biology at its heart.</p><Link href="/podbound?view=game#the-game">Meet PodBound →</Link><small>Original artwork and published card reveals are available in the card catalogue.</small></section>},
- {id:"studio",title:"From the Studio",icon:"note",render:()=> <WidgetBulletin title="From the Studio" icon="note" headline="Still growing, one card at a time." href="/from-the-lab" action="Updates"/>}
+ {id:"studio",title:"From the Studio",icon:"note",render:()=> <WidgetBulletin title="From the Studio" icon="note" headline="Still growing, one card at a time." href="/updates" action="Updates"/>}
  ];
- return <PortalWidgetWorkspace portal="podbound" title="PodBound" scope={scope} widgets={widgets} defaults={["artwork","overview","latest","game"]}/>;
+ return <PortalWidgetWorkspace portal="podbound" title="PodBound" scope={scope} widgets={widgets} defaults={["artwork","overview","latest","categories"]}/>;
 }

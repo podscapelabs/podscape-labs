@@ -38,7 +38,6 @@ export default async function KeeperIndex({ searchParams }: { searchParams: Prom
   const namesBySpecies=new Map<string,string[]>();for(const bin of enclosures){const names=namesBySpecies.get(bin.speciesId)||[];names.push(bin.name);namesBySpecies.set(bin.speciesId,names)}
   const speciesOptions=species.filter(record=>record.kind==="species"&&record.status==="published"&&isSpeciesRecordActive(record)).map(record=>({id:record.id,name:speciesDisplayName(record),scientific:speciesScientificName(record),existingNames:namesBySpecies.get(record.id)||[]})).sort((a,b)=>a.name.localeCompare(b.name));
   const active = enclosures.filter((enclosure) => !enclosure.isArchived);
-  const archived = enclosures.filter((enclosure) => enclosure.isArchived);
   const uniqueSpecies = new Set(active.map(enclosure => enclosure.speciesId)).size;
   const totalPopulation = active.reduce((total, enclosure) => total + enclosure.quantity, 0);
   const recent = [...active].sort((a,b) => Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,5);
@@ -80,7 +79,6 @@ export default async function KeeperIndex({ searchParams }: { searchParams: Prom
               </div>;
             })}</div> : <FirstActionEmptyState icon="jar" eyebrow="YOUR FIRST COLONY" title="Your first colony starts here." description="Add an enclosure to begin recording its population, care and observations. Your new colony will appear here automatically." primary={{href:"/keeper/new",label:"Add Your First Colony"}} secondary={{href:"/ledger",label:"Explore species"}} compact/>}
           </section>} />
-          {archived.length ? <details className={styles.archived}><summary>Archived bins ({archived.length})</summary><div>{archived.map((enclosure) => <Link href={`/keeper/${enclosure.id}`} key={enclosure.id}>{enclosure.name} →</Link>)}</div></details> : null}
           {selectedRecord ? <CreateEnclosure speciesId={selectedRecord.id} speciesName={`${speciesDisplayName(selectedRecord)} · ${speciesScientificName(selectedRecord)}`} /> : null}
         </>}
       </div>

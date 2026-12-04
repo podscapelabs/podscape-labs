@@ -53,7 +53,7 @@ assert.equal(search.widgetMatchesSearch("  ","Care Schedule"),true);
 assert.equal(search.widgetMatchesSearch("care impossible","Care Schedule"),false);
 for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){const source=read(path);assert.match(source,/widgetMatchesSearch\(widgetQuery/);assert.match(source,/matchCount=\{widgetMatchCount\}/);assert.match(source,/widgetMatchCount===0\?<WidgetLibraryEmptyState/);}
 
-for(const [portal,id] of [["home","podbound"],["manager","watch"],["community","discord"],["fun-zone","gameCoverage"],["owner-studio","registrations"]]){assert.ok(model.widgetSizePolicy[portal][id]);}
+for(const [portal,id] of [["home","podbound"],["manager","watch"],["community","socials"],["fun-zone","gameCoverage"],["owner-studio","registrations"]]){assert.ok(model.widgetSizePolicy[portal][id]);}
 for(const path of ["components/HomeWidgets.tsx","components/ManagerWorkspace.tsx","components/SpeciesDashboardWorkspace.tsx","app/fun-zone/FunZonePortal.tsx","app/shop/ShopWorkspace.tsx","components/PortalWidgetWorkspace.tsx"]){assert.match(read(path),/<VisualWidgetGallery entries=/);}
 assert.match(read("components/SpeciesDashboardWorkspace.tsx"),/total=\{libraryIds.length\} query=/);
 
@@ -83,7 +83,8 @@ const colonyPortal=read("app/keeper/[id]/ColonyWorkspace.tsx");
 assert.match(colonyPortal,/<PortalWidgetWorkspace portal="colony" title="Colony" scope=\{scope\}/);
 assert.match(colonyPortal,/<PortalShortcutDock portal="colony" scope=\{scope\}/);
 assert.match(colonyPortal,/\{id:"photos",title:"Species photos"/);
-assert.match(colonyPortal,/\{id:"switcher",title:"Switch Colony"/);
+assert.doesNotMatch(colonyPortal,/\{id:"switcher",title:"Switch Colony"/);
+assert.match(colonyPortal,/<ManagerWorkflowPanel/);
 assert.match(colonyPortal,/disabled:colony.archived/);
 
 for(const portal of ["manager","species","field-guide","colony"]){assert.deepEqual(model.supportedSizes(portal,"substrate"),["small","medium","large"]);}

@@ -37,14 +37,12 @@ export default async function PodBoundHome({searchParams}:{searchParams:Promise<
 
   return <PlatformShell><div className={styles.site}>
     <main className={styles.main}>
-      <PortalShell title="PodBound" icon="podbound" description="Strategy, species and original card artwork." search={<form data-portal-search-field action="/podbound/cards" method="get" role="search" aria-label="Search PodBound cards"><PodscapeLineIcon name="search"/><input type="search" name="q" aria-label="Search PodBound cards" placeholder="Search cards…" maxLength={100}/><button type="submit" aria-label="Search cards"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={<PortalShortcutDock portal="podbound" label="PodBound shortcuts" defaults={["game","cards","shop","ledger","arcade","fullshop"]} features={[
+      <PortalShell title="PodBound" icon="podbound" description="Strategy, species and original card artwork." search={<form data-portal-search-field action="/podbound/cards" method="get" role="search" aria-label="Search PodBound cards"><PodscapeLineIcon name="search"/><input type="search" name="q" aria-label="Search PodBound cards" placeholder="Search cards…" maxLength={100}/><button type="submit" aria-label="Search cards"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={<PortalShortcutDock portal="podbound" label="PodBound shortcuts" defaults={["game","cards","shop","ledger","arcade","puzzles"]} features={[
           {id:"game",label:"The Game",icon:"podbound",href:"/podbound?view=game#the-game"},
           {id:"cards",label:"Card Gallery",icon:"book",href:"/podbound/cards"},
           {id:"shop",label:"PodBound Shop",icon:"shop",href:"/shop?view=products&q=podbound"},
           {id:"ledger",label:"Real Species",icon:"leaf",href:"/ledger"},
           {id:"arcade",label:"Fun Zone",icon:"gamepad",href:"/fun-zone"},
-          {id:"fullshop",label:"Explore Shop",icon:"shop",href:"/shop"},
-          {id:"species",label:"Index",icon:"leaf",href:"/ledger"},
           {id:"puzzles",label:"Picture puzzles",icon:"grid",href:"/fun-zone/picture-puzzles"},
           {id:"progress",label:"My Progress",icon:"achievement",href:"/account/progress"},
           {id:"guides",label:"Care Guides",icon:"book",href:"/field-guide"}

@@ -34,7 +34,7 @@ const descriptions:Record<SpeciesWidgetId,string>={
  habitatAdvanced:"Ventilation, substrate, enclosure and natural microhabitat",sources:"Original references and research scope",personal:"Pin this species for quick access on Home",navigation:"Legacy guide and catalogue links",substrate:"Estimate litres from enclosure dimensions and chosen depth"
 };
 const defaultOrder:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate"];
-const defaultVisible:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","about","traits","personal","navigation"];
+const defaultVisible:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","about","traits"];
 type Layout={order:SpeciesWidgetId[];visible:SpeciesWidgetId[]};
 const defaultLayout=():Layout=>({order:[...defaultOrder],visible:[...defaultVisible]});
 function normalize(value:unknown):Layout{
@@ -51,7 +51,7 @@ function normalize(value:unknown):Layout{
  const combined=oldVisible.map(migrate);
  const migrated=combined.includes("behaviour")&&!combined.includes("care")?[...combined,"care"]:combined;
  // Legacy profiles had personal/navigation actions outside the customizable canvas.
- const migratedFooter=oldOrder.includes("personal")||oldOrder.includes("navigation")?migrated:[...migrated,"personal","navigation"];
+ const migratedFooter=migrated.filter(id=>id!=="navigation");
  const upgraded=oldOrder.includes("collection")?migratedFooter:[...migratedFooter,"collection"];
  const visible=uniqueAllowed(upgraded,defaultOrder);
  return {order,visible};
@@ -96,7 +96,7 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
   const node=Array.from(document.querySelectorAll<HTMLElement>('[data-workspace-scope="species"]')).find(el=>el.dataset.workspaceBlock===id);
   if(node){const delta=node.getBoundingClientRect().top-top;if(Math.abs(delta)>1)window.scrollBy({top:delta,behavior:"instant"})}
  },[canvasEditing]);
- const available=speciesWidgetIds.filter(id=>widgets[id]!=null);
+ const available=speciesWidgetIds.filter(id=>id!=="navigation"&&widgets[id]!=null);
  const visible=layout.order.filter(id=>layout.visible.includes(id)&&available.includes(id));
  const move=(id:SpeciesWidgetId,delta:number)=>update({...layout,order:moveBlock(layout.order,visible,id,delta)});
  const reorder=(from:SpeciesWidgetId,to:SpeciesWidgetId)=>update({...layout,order:dropBlock(layout.order,from,to)});
@@ -107,7 +107,7 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
   stop();sizes.reset();update(defaultLayout());
  };
  const toggle=(id:SpeciesWidgetId)=>update({...layout,visible:layout.visible.includes(id)?layout.visible.filter(v=>v!==id):[...layout.visible,id]});
- const libraryIds=speciesWidgetIds.filter(id=>id!=="navigation"||layout.visible.includes(id));
+ const libraryIds=speciesWidgetIds.filter(id=>id!=="navigation");
  const matchesWidget=(id:SpeciesWidgetId)=>libraryIds.includes(id)&&widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,speciesWidgetLabels[id],descriptions[id],widgetGroup("species",id));
  const widgetMatchCount=(speciesWidgetIds.filter(id=>widgetAllowed("species",id))).filter(id=>matchesWidget(id)).length;
 

@@ -45,7 +45,6 @@ const library:Tool[]=[
  {id:"notes",label:"Add note",href:"/keeper/collection?intent=notes",icon:"note"},
  {id:"colonies",label:"All colonies",href:"/keeper/collection",icon:"jar"},
  {id:"history",label:"Care history",href:"/keeper/activity",icon:"note"},
- {id:"activity",label:"Recent activity",href:"/keeper/activity",icon:"note"},
  {id:"archived",label:"Archived bins",href:"/keeper/collection?view=archived",icon:"bin"},
  {id:"saved",label:"Saved species",href:"/keeper/collection?view=saved",icon:"bookmark"},
  {id:"ledger",label:"Index",href:"/ledger",icon:"leaf"},
@@ -78,12 +77,12 @@ function normalize(value:unknown):Layout{
  // Existing layouts keep their custom selections, but gain the new care/activity widgets on upgrade.
  const legacy=Array.isArray(raw.order)&&!raw.order.some(v=>v==="care"||v==="activity"||v==="insights");
  const visible=Array.isArray(raw.visible)?(oldUntouched&&untouchedVisibility?initial.visible:defaults.filter(v=>required.includes(v)||raw.visible!.includes(v)||(legacy&&(v==="care"||v==="activity")))):initial.visible;
- const tools=Array.isArray(raw.tools)?(oldUntouched&&untouchedTools?initial.tools:raw.tools.filter(v=>library.some(t=>t.id===v)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,6)):initial.tools;
+ const tools=Array.isArray(raw.tools)?(oldUntouched&&untouchedTools?initial.tools:raw.tools.map(v=>v==="activity"?"history":v).filter(v=>library.some(t=>t.id===v)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,6)):initial.tools;
  return {order,visible,tools:[...tools,...initial.tools.filter(id=>!tools.includes(id))].slice(0,6)};
 }
 
 function managerWorkflow(id:string):ManagerWorkflow|null{
- return id==="add"?"add":id==="schedule"?"schedule":id==="history"||id==="activity"?"history":id==="colonies"?"colonies":id==="care"?"care":id==="notes"?"notes":id==="population"?"population":id==="bulkcare"?"bulk":null;
+ return id==="add"?"add":id==="schedule"?"schedule":id==="history"?"history":id==="colonies"?"colonies":id==="care"?"care":id==="notes"?"notes":id==="population"?"population":id==="bulkcare"?"bulk":null;
 }
 function ManagerQuickShortcuts({ids,change,primaryHref,canvasEditing,onWorkflow}:{ids:string[];change:(ids:string[])=>void;primaryHref:string;canvasEditing:boolean;onWorkflow:(mode:ManagerWorkflow)=>void}){
  const router=useRouter();

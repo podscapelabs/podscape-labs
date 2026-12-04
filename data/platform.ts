@@ -34,7 +34,7 @@ export const platformAreas: PlatformArea[] = [
     key: "creative",
     title: "Creative Network",
     description: "Find independent artists and creators working with the hobby.",
-    href: "/explore#creative-network",
+    href: "/community",
   },
   {
     key: "directory",
@@ -52,12 +52,12 @@ export const labBench = [
 ] as const;
 
 export const navigation = [
-  { label: "Explore", href: "/explore" },
+  { label: "Home", href: "/app" },
   { label: "Index", href: "/ledger" },
   { label: "My Collection", href: "/ledger?view=collection" },
   { label: "PodBound", href: "/podbound" },
   { label: "Field Guide", href: "/field-guide" },
   { label: "Fun Zone", href: "/fun-zone" },
-  { label: "Creative Network", href: "/explore#creative-network" },
+  { label: "Community", href: "/community" },
   { label: "Updates & Improvements", href: "/updates" },
 ] as const;

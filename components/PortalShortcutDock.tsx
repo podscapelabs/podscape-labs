@@ -33,7 +33,11 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="device
  const router=useRouter();
  const available=features.map(item=>item.id);
  const storageKey="podscape-portal-shortcuts-v1:"+portal+":"+scope;
- const normalizeSaved=(value:unknown)=>normalized(portal==="shop"&&Array.isArray(value)&&value.join("|")==="products|categories|featured|vendors|recent|search"?defaults:value,available,defaults);
+ const normalizeSaved=(value:unknown)=>{
+  const aliases:Record<string,Record<string,string>>={shop:{community:"vendors"},index:{collections:"collection",search:"discover"},podbound:{species:"ledger",fullshop:"shop"}};
+  if(portal==="shop"&&Array.isArray(value)&&["products|categories|featured|vendors|recent|search","products|categories|vendors|recent|history|cart"].includes(value.join("|")))return normalized(defaults,available,defaults);
+  return normalized(Array.isArray(value)?value.map(id=>typeof id==="string"?(aliases[portal]?.[id]||id):id):value,available,defaults);
+ };
  const [ids,setIds]=useState(()=>normalized(defaults,available,defaults));
  const [ready,setReady]=useState(false);
  useEffect(()=>{

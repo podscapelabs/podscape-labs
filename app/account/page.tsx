@@ -6,7 +6,6 @@ import {customerSupabase} from "@/lib/customer-auth/server";
 import {AppearancePreference} from "@/components/AppearancePreference";
 import {InstallPodscape} from "@/components/InstallPodscape";
 import {isAdminAuthenticated} from "@/lib/admin-auth";
-import {ownerDesks,ownerOperations} from "@/data/owner-desks";
 import styles from "./account-dashboard.module.css";
 import hub from "./my-podscape.module.css";
 import { PodscapeLineIcon } from "@/components/PodscapeLineIcon";
@@ -57,14 +56,6 @@ export default async function CustomerAccountPage({searchParams}:{searchParams:P
     <summary><span className={styles.accountOwnerMark} aria-hidden="true"><PodscapeLineIcon name="manager" /></span><span><strong>Owner Tools</strong><small>Your private PodScape workspace</small></span><span className={styles.chevron} aria-hidden="true">⌄</span></summary>
     <div className={styles.accountOwnerBody}>
      <Link href="/account/owner-tools" className={styles.ownerStudioLink}><PodscapeLineIcon name="grid"/> Open Owner Studio <PodscapeLineIcon name="arrow-right"/></Link>
-     <p className={styles.accountGroupLabel}>Content desks</p>
-     <nav className={styles.accountOwnerGrid} aria-label="Owner desks">
-      {ownerDesks.map(desk=><Link href={desk.href} key={desk.href}><span aria-hidden="true"><PodscapeLineIcon name={desk.icon} /></span><strong>{desk.title}</strong><small>{desk.label}</small></Link>)}
-     </nav>
-     <p className={styles.accountGroupLabel}>Operations</p>
-     <nav className={styles.accountOwnerOperations} aria-label="Owner operations">
-      {ownerOperations.map(item=><Link href={item.href} key={item.href}><span aria-hidden="true"><PodscapeLineIcon name={item.icon} /></span><strong>{item.title}</strong><span aria-hidden="true">↗</span></Link>)}
-     </nav>
     </div>
    </details>
   </section>:null}
