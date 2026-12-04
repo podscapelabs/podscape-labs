@@ -227,6 +227,6 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
     })()}
     </WorkspaceEditBlock>)}</WidgetGrid>
     {sizes.notice?<p role="status">{sizes.notice}</p>:null}
-    {hydrated&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
+    {hydrated&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setLibraryView("all");setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   </section></HomeCanvasEditContext.Provider>;
 }
