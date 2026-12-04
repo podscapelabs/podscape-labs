@@ -24,7 +24,7 @@ export function WidgetSizePicker({label,value,options,onChange,compact=false}:{l
  if(options.length===1)return <p className={styles.sizeFixed} aria-label={label+" available size"}>{options[0]==="large"?"Large only":options[0]==="medium"?"Medium only":"Small only"}</p>;
  return <label className={styles.sizePicker}><span>Size</span><select aria-label={label+" widget size"} value={value} onChange={event=>onChange(event.target.value as WidgetSize)}>{options.map(size=><option value={size} key={size}>{size==="small"?"Small · short strip":size==="medium"?"Medium · square":"Large · detailed panel"}</option>)}</select></label>
 }
-export function WidgetGrid({children}:{children:ReactNode}){return <div className={styles.grid} data-widget-grid>{children}</div>}
+export function WidgetGrid({children,preview}:{children:ReactNode;preview?:"thumbnail"|"detail"}){return <div className={styles.grid} data-widget-grid data-widget-preview-mode={preview}>{children}</div>}
 export function WidgetMetric({title,icon,metrics,href,action,onAction,note}:{title:string;icon:PodscapeIconName;metrics:{label:string;value:string|number}[];href?:string;action?:string;onAction?:()=>void;note?:string}){
  return <section className={styles.metric} aria-label={title}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>
  <div className={styles.metrics}>{metrics.map(item=><div key={item.label}><strong data-text-value={typeof item.value==="string"&&!/^[#\d.,+%\-–— ]+$/.test(item.value)?true:undefined} title={String(item.value)}>{typeof item.value==="number"?item.value.toLocaleString("en-CA"):item.value}</strong><small>{item.label}</small></div>)}</div>

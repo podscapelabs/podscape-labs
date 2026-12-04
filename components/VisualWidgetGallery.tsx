@@ -1,0 +1,45 @@
+"use client";
+import {useEffect,useRef,useState,type ReactNode} from "react";
+import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
+import {WidgetGrid,type WidgetSize} from "./WidgetGrid";
+import styles from "./VisualWidgetGallery.module.css";
+export type VisualWidgetEntry={id:string;title:string;description:string;icon:PodscapeIconName;group:string;added:boolean;size:WidgetSize;options:readonly WidgetSize[];render:(size:WidgetSize)=>ReactNode;onSize:(size:WidgetSize)=>void;onToggle:()=>void;unavailable?:boolean};
+const sizeLabel:Record<WidgetSize,string>={small:"Small · short strip",medium:"Medium · square",large:"Large · detailed panel"};
+function Preview({entry,size,detail=false}:{entry:VisualWidgetEntry;size:WidgetSize;detail?:boolean}){
+ const ref=useRef<HTMLDivElement>(null);
+ const [visible,setVisible]=useState(detail);
+ useEffect(()=>{if(detail){setVisible(true);return}const node=ref.current;if(!node)return;if(typeof IntersectionObserver==="undefined"){setVisible(true);return}const observer=new IntersectionObserver(([record])=>setVisible(record.isIntersecting),{rootMargin:"80px"});observer.observe(node);return()=>observer.disconnect()},[detail]);
+ return <div ref={ref} className={styles.preview} data-preview-footprint={size} aria-hidden="true" inert>
+  {visible&&!entry.unavailable?<WidgetGrid preview={detail?"detail":"thumbnail"}><div data-widget-size={size} data-workspace-block={entry.id}><div data-widget-content>{entry.render(size)}</div></div></WidgetGrid>:<div className={styles.placeholder}><PodscapeLineIcon name={entry.icon}/><strong>{entry.title}</strong>{entry.unavailable?<small>Not available for this species</small>:null}</div>}
+ </div>;
+}
+function preferredSize(entry:VisualWidgetEntry){return entry.options.includes("medium")?"medium":entry.options.includes("small")?"small":entry.options[0]||"large"}
+export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
+ const [selected,setSelected]=useState<string|null>(null),[draft,setDraft]=useState<WidgetSize>("medium");
+ const entry=entries.find(item=>item.id===selected);
+ const backRef=useRef<HTMLButtonElement>(null),lastTile=useRef<HTMLButtonElement|null>(null),restoreId=useRef<string|null>(null);
+ const root=useRef<HTMLDivElement>(null),touch=useRef<{x:number;y:number}|null>(null);
+ const activeSize=entry?.options.includes(draft)?draft:entry?.size||"medium";
+ useEffect(()=>{if(entry)backRef.current?.focus();else if(restoreId.current){const node=Array.from(root.current?.querySelectorAll<HTMLButtonElement>("[data-gallery-tile]")||[]).find(el=>el.dataset.galleryTile===restoreId.current);node?.focus();restoreId.current=null}},[selected,Boolean(entry)]);
+ function goBack(){restoreId.current=selected;setSelected(null)}
+ function step(delta:number){if(!entry)return;const index=entry.options.indexOf(activeSize);setDraft(entry.options[Math.max(0,Math.min(entry.options.length-1,index+delta))]||activeSize)}
+ if(entry)return <div ref={root} className={styles.detail} data-widget-gallery-detail onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();goBack()}}}>
+  <button ref={backRef} className={styles.back} type="button" onClick={goBack}><PodscapeLineIcon name="arrow-right"/> All widgets</button>
+  <div className={styles.detailTitle}><span><PodscapeLineIcon name={entry.icon}/></span><h3>{entry.title}</h3><p>{entry.description}</p></div>
+  <div className={styles.stage} onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)}}>
+   <Preview key={entry.id+":"+activeSize} entry={entry} size={activeSize} detail/>
+  </div>
+  <div className={styles.variantNav} role="group" aria-label="Widget size previews" onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}}}>
+   <button type="button" aria-label="Previous size" disabled={entry.options.indexOf(activeSize)<=0} onClick={()=>step(-1)}><PodscapeLineIcon name="arrow-right"/></button>
+   <div className={styles.dots}>{entry.options.map(size=><button key={size} type="button" aria-pressed={size===activeSize} aria-label={sizeLabel[size]} onClick={()=>setDraft(size)}><span/></button>)}</div>
+   <button type="button" aria-label="Next size" disabled={entry.options.indexOf(activeSize)>=entry.options.length-1} onClick={()=>step(1)}><PodscapeLineIcon name="arrow-right"/></button>
+  </div>
+  <p className={styles.sizeCaption} aria-live="polite">{sizeLabel[activeSize]}{entry.options.length===1?" · Only size":""}</p>
+  {entry.unavailable?<p className={styles.notice}>This species does not have this information yet. Your choice applies to other species.</p>:<p className={styles.notice}>Read-only preview · dashboard actions work after adding.</p>}
+  <div className={styles.detailActions}><button type="button" className={styles.primary} disabled={entry.added&&entry.size===activeSize} onClick={()=>{entry.onSize(activeSize);if(!entry.added)entry.onToggle();goBack()}}>{entry.added?(entry.size===activeSize?"Added":"Apply size"):"＋ Add Widget"}</button>{entry.added?<button type="button" className={styles.remove} onClick={()=>{entry.onToggle();goBack()}}>Remove Widget</button>:null}</div>
+ </div>;
+ const groups=[...new Set(entries.map(item=>item.group))];
+ return <div ref={root} className={styles.gallery}>{groups.map(group=><section key={group}><h3>{group}</h3><div className={styles.tiles}>{entries.filter(item=>item.group===group).map(item=>{const size=preferredSize(item);return <article key={item.id} className={styles.tile} data-gallery-size={size}>
+  <Preview entry={item} size={size}/><div className={styles.tileCaption}><strong>{item.title}</strong><small>{item.added?"Added · ":""}{item.options.length} {item.options.length===1?"size":"sizes"}</small></div><button type="button" data-gallery-tile={item.id} className={styles.openTile} aria-label={"Preview "+item.title+(item.added?", added":"")} onClick={e=>{lastTile.current=e.currentTarget;setDraft(item.options.includes(item.size)?item.size:size);setSelected(item.id)}}/>
+ </article>})}</div></section>)}</div>;
+}

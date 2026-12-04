@@ -3,7 +3,8 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "@/components/WorkspaceEditCanvas";
-import {WidgetGrid,WidgetSizePicker,useWidgetSizes,type WidgetSize} from "@/components/WidgetGrid";
+import {WidgetGrid,useWidgetSizes,type WidgetSize} from "@/components/WidgetGrid";
+import {VisualWidgetGallery} from "@/components/VisualWidgetGallery";
 import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibraryChrome";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "@/components/WidgetLibraryFilter";
 import {widgetMatchesSearch} from "@/components/widget-library-search";
@@ -92,13 +93,7 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
    <WidgetLibrarySummary added={active.length} total={order.length} arrangeLabel="Arrange Shop" onArrange={()=>enterCanvas()}/>
    <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={active.length} total={order.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-   <div className={home.widgetLibraryGroups}>{portalWidgetGroups.shop.map(group=>{
-    const entries=order.filter(id=>widgetGroup("shop",id)===group&&matchesWidget(id));
-    return entries.length?<section key={group}><h3>{group}</h3><div className={home.widgetGallery}>{entries.map(id=>{
-     const added=layout.visible.includes(id);
-     return <article key={id} className={home.widgetGalleryCard}><div className={home.widgetPreview}><span><PodscapeLineIcon name={icons[id]}/></span><div><strong>{shopWidgetNames[id]}</strong><small>{widgetPurpose("shop",id)}</small></div></div><div className={home.widgetGalleryCopy}><WidgetSizePicker label={shopWidgetNames[id]} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/><strong>{shopWidgetNames[id]}</strong><button type="button" aria-pressed={added} className={added?home.widgetRemove:home.widgetAdd} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button></div></article>
-    })}</div></section>:null;
-   })}</div>
+   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={order.filter(matchesWidget).map(id=>({id,title:shopWidgetNames[id],description:widgetPurpose("shop",id),icon:icons[id],group:widgetGroup("shop",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>widgets[id][size],onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
    <div className={home.widgetLibraryFooter}><small>{active.length} widgets · Saved on this device</small><button type="button" onClick={reset}>Reset layout</button></div>
   </div></div>:null}
  </div>

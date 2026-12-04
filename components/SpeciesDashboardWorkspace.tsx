@@ -3,7 +3,8 @@ import {WidgetLibraryHeading,WidgetLibrarySummary} from "@/components/WidgetLibr
 
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "./WorkspaceEditCanvas";
-import {WidgetGrid,WidgetSizePicker,useWidgetSizes,type WidgetSize} from "./WidgetGrid";
+import {WidgetGrid,useWidgetSizes,type WidgetSize} from "./WidgetGrid";
+import {VisualWidgetGallery} from "./VisualWidgetGallery";
 import {moveBlock,dropBlock,uniqueAllowed} from "./workspace-layout";
 import {recordExperienceAction} from "./experience-achievements";
 import {confirmWorkspaceReset} from "./workspace-edit-standards";
@@ -123,7 +124,7 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
     <WidgetLibrarySummary added={speciesWidgetIds.filter(id=>layout.visible.includes(id)).length} total={speciesWidgetIds.length} arrangeLabel="Arrange Dashboard" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={speciesWidgetIds.filter(id=>layout.visible.includes(id)).length} total={speciesWidgetIds.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-          <div className={homeStyles.widgetLibraryGroups}>{portalWidgetGroups.species.filter(group=>speciesWidgetIds.some(id=>widgetGroup("species",id)===group&&matchesWidget(id))).map(group=><section key={group}><h3>{group}</h3><div className={homeStyles.widgetGallery}>{speciesWidgetIds.filter(id=>widgetAllowed("species",id)&&widgetGroup("species",id)===group&&matchesWidget(id)).map(id=><article key={id} className={homeStyles.widgetGalleryCard}><div className={homeStyles.widgetPreview}><span aria-hidden="true"><PodscapeLineIcon name={speciesWidgetIcons[id]} /></span><div><strong>{speciesWidgetLabels[id]}</strong><small>{descriptions[id]}</small></div></div><div className={homeStyles.widgetGalleryCopy}><WidgetSizePicker label={speciesWidgetLabels[id]} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/>{!available.includes(id)?<p data-library-availability>Not available for this species yet. Your preference applies to other species.</p>:null}<button type="button" className={layout.visible.includes(id)?homeStyles.widgetRemove:homeStyles.widgetAdd} aria-pressed={layout.visible.includes(id)} onClick={()=>toggle(id)}>{layout.visible.includes(id)?"Remove":"+ Add"}</button></div></article>)}</div></section>)}</div>
+          <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={speciesWidgetIds.filter(id=>widgetAllowed("species",id)&&matchesWidget(id)).map(id=>({id,title:speciesWidgetLabels[id],description:descriptions[id],icon:speciesWidgetIcons[id],group:widgetGroup("species",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>compactWidgets[id]?.[size]??widgets[id],onSize:size=>sizes.resize(id,size),onToggle:()=>toggle(id),unavailable:!available.includes(id)}))}/></div>
     <div className={homeStyles.widgetLibraryFooter}><small>One layout for all species · Saved on this device</small><button type="button" onClick={reset}>Reset layout</button></div>
    </div>
   </div>}

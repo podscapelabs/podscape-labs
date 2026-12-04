@@ -992,3 +992,5 @@
 .widgetSearchCount{margin:0 2px;font:600 .7rem/1.3 var(--ps-font-ui,system-ui,sans-serif);color:var(--ps-text-secondary,var(--muted))}
 .widgetLibraryEmpty p{margin:0;overflow-wrap:anywhere}
 .widgetLibraryEmpty button{margin-top:8px;min-height:40px;padding:6px 10px;border:1px solid var(--ps-border,var(--line));border-radius:9px;color:var(--ps-accent,var(--forest));background:var(--ps-surface,var(--paper));font:inherit;cursor:pointer}
+
+.widgetLibrary:has([data-widget-gallery-detail])>p,.widgetLibrary:has([data-widget-gallery-detail])>.widgetLibraryActions,.widgetLibrary:has([data-widget-gallery-detail])>.widgetLibraryControls,.widgetLibrary:has([data-widget-gallery-detail])>.widgetLibraryFooter,.widgetLibrary:has([data-widget-gallery-detail])>[data-library-presets]{display:none}.widgetLibrary:has([data-widget-gallery-detail]) .widgetLibraryGroups{flex:1;min-height:0;overflow-y:auto}.widgetLibraryGroups:has([data-widget-gallery-detail]){padding-top:0}

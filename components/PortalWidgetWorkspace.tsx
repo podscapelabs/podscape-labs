@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState,type ReactNode} from "react";
-import {WidgetGrid,WidgetSizePicker,useWidgetSizes,type WidgetSize} from "./WidgetGrid";
+import {WidgetGrid,useWidgetSizes,type WidgetSize} from "./WidgetGrid";
+import {VisualWidgetGallery} from "./VisualWidgetGallery";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "./WorkspaceEditCanvas";
 import {WidgetLibraryHeading,WidgetLibrarySummary} from "./WidgetLibraryChrome";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
@@ -50,7 +51,7 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults}:{por
    <WidgetLibrarySummary added={active.length} total={widgets.length} arrangeLabel={"Arrange "+title} onArrange={()=>{setLibraryOpen(false);setEditing(true)}}/>
    <WidgetLibraryFilter view={view} onChange={setView} added={active.length} total={widgets.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={view} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-   <div className={home.widgetLibraryGroups}>{portalWidgetGroups[portal].map(group=>{const list=widgets.filter(w=>widgetGroup(portal,w.id)===group&&matchesWidget(w.id));return list.length?<section key={group}><h3>{group}</h3><div className={home.widgetGallery}>{list.map(w=><article className={home.widgetGalleryCard} key={w.id}><div className={home.widgetPreview}><span><PodscapeLineIcon name={w.icon}/></span><div><strong>{w.title}</strong><small>{widgetPurpose(portal,w.id)}</small></div></div><div className={home.widgetGalleryCopy}><WidgetSizePicker label={w.title} value={sizes.sizeFor(w.id)} options={sizes.supported(w.id)} onChange={size=>sizes.resize(w.id,size)}/><button type="button" aria-pressed={layout.visible.includes(w.id)} className={layout.visible.includes(w.id)?home.widgetRemove:home.widgetAdd} onClick={()=>toggle(w.id)}>{layout.visible.includes(w.id)?"Remove":"+ Add"}</button></div></article>)}</div></section>:null})}</div>
+   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={widgets.filter(w=>matchesWidget(w.id)).map(w=>({id:w.id,title:w.title,description:widgetPurpose(portal,w.id),icon:w.icon,group:widgetGroup(portal,w.id)||"Other",added:layout.visible.includes(w.id),size:sizes.sizeFor(w.id),options:sizes.supported(w.id),render:w.render,onSize:size=>sizes.resize(w.id,size),onToggle:()=>toggle(w.id)}))}/></div>
    <div className={home.widgetLibraryFooter}><small>Saved on this device</small><button type="button" onClick={reset}>Reset layout</button></div>
   </div></div>:null}
  </section>

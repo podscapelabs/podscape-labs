@@ -8,7 +8,8 @@ import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "@/components/WorkspaceEditCanvas";
 import {DiscoveryWidget} from "@/components/InteractiveWidgets";
-import {WidgetGrid,WidgetMetric,WidgetSizePicker,useWidgetSizes} from "@/components/WidgetGrid";
+import {WidgetGrid,WidgetMetric,useWidgetSizes,type WidgetSize} from "@/components/WidgetGrid";
+import {VisualWidgetGallery} from "@/components/VisualWidgetGallery";
 import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "@/components/workspace-layout";
 import {useWorkspaceEditorDialog} from "@/components/useWorkspaceEditorDialog";
 import {confirmWorkspaceReset} from "@/components/workspace-edit-standards";
@@ -122,7 +123,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
  const move=(id:WidgetKey,dir:number)=>saveLayout({...layout,order:moveBlock(layout.order,layout.visible,id,dir)});
  const favouriteGames=favourites.flatMap(key=>{const game=ARCADE_GAMES.find(g=>g.key===key);return game?[game]:[]});
  const done=Object.values(completedByGame).reduce((sum,n)=>sum+n,0);
- const renderWidget=(id:WidgetKey,override?: "large")=>{
+ const renderWidget=(id:WidgetKey,override?: WidgetSize)=>{
   const size=override||sizes.sizeFor(id);
   if(id==="progress"&&size!=="large")return <WidgetMetric title="My Play Progress" icon="achievement" metrics={[{label:"Lifetime EXP",value:userId?exp:"—"},...(size==="medium"?[{label:"Completed",value:trackingAvailable?done:"—"}]:[])]} href="/account/progress" action="Progress"/>;
   if(id==="favourites"&&size!=="large")return <WidgetMetric title="My Games" icon="bookmark" metrics={[{label:"Saved games",value:favouriteGames.length},...(size==="medium"&&favouriteGames[0]?[{label:"First favorite",value:favouriteGames[0].title}]:[])]} onAction={()=>setShortcutPanel("favourites")} action="View games"/>;
@@ -197,31 +198,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
     <WidgetLibrarySummary added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} arrangeLabel="Arrange Fun Zone" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-          <div className={homeEditStyles.widgetLibraryGroups}>
-     {portalWidgetGroups["fun-zone"].filter(group=>(["rankings","featured","categories","favourites","progress","exchange","surprise"] as CoreWidget[]).some(id=>widgetGroup("fun-zone",id)===group&&matchesWidget(id))).map(group=><section key={group}><h3>{group}</h3><div className={homeEditStyles.widgetGallery}>
-      {(["rankings","featured","categories","favourites","progress","exchange","surprise"] as CoreWidget[]).filter(id=>widgetGroup("fun-zone",id)===group&&matchesWidget(id)).map(id=>{
-       const added=layout.visible.includes(id);
-       return <article className={homeEditStyles.widgetGalleryCard} key={id}>
-        <div className={homeEditStyles.widgetPreview} aria-hidden="true">
-         <span><PodscapeLineIcon name={icon(id)}/></span><div><strong>{label(id)}</strong><small>{id==="rankings"?"Top keepers & market leaders":id==="featured"?"Highlights & play now":id==="categories"?"Browse the game library":id==="favourites"?"Your saved games":id==="progress"?"EXP & milestones":id==="surprise"?"Shuffle and play a game":"Duck Bucks & market prices"}</small></div><i>Wide</i>
-        </div>
-        <div className={homeEditStyles.widgetGalleryCopy}><WidgetSizePicker label={label(id)} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/><strong>{label(id)}</strong><p>{widgetPurpose("fun-zone",id)}</p>
-         <button type="button" className={added?homeEditStyles.widgetRemove:homeEditStyles.widgetAdd} aria-pressed={added} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button>
-        </div>
-       </article>;
-      })}
-     </div></section>)}
-     {ARCADE_GAMES.some(game=>matchesWidget(`game:${game.key}` as WidgetKey))?<section><h3>Pin a game</h3><div className={homeEditStyles.widgetGallery}>
-      {ARCADE_GAMES.filter(game=>matchesWidget(`game:${game.key}` as WidgetKey)).map(game=>{const id=`game:${game.key}` as WidgetKey;const added=layout.visible.includes(id);
-       return <article key={id} className={homeEditStyles.widgetGalleryCard}>
-        <div className={homeEditStyles.widgetPreview} aria-hidden="true"><span><PodscapeLineIcon name={game.icon}/></span><div><strong>{game.title}</strong><small>{game.category}</small></div><i>Compact</i></div>
-        <div className={homeEditStyles.widgetGalleryCopy}><WidgetSizePicker label={game.title} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/><strong>{game.title}</strong><p>{game.description}</p>
-         <button type="button" className={added?homeEditStyles.widgetRemove:homeEditStyles.widgetAdd} aria-pressed={added} onClick={()=>added?remove(id):add(id)}>{added?"Remove":"+ Add"}</button>
-        </div>
-       </article>;
-      })}
-     </div></section>:null}
-    </div>
+          <div className={homeEditStyles.widgetLibraryGroups}><VisualWidgetGallery entries={defaultOrder.filter(matchesWidget).map(id=>({id,title:label(id),description:widgetPurpose("fun-zone",id)||ARCADE_GAMES.find(game=>id===`game:${game.key}`)?.description||"Play a game",icon:icon(id),group:widgetGroup("fun-zone",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
     <div className={homeEditStyles.widgetLibraryFooter}><small>{active.length} blocks in your Fun Zone · Saved on this device</small><button type="button" onClick={reset}>Reset layout</button></div>
    </div>
   </div>:null}

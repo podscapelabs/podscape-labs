@@ -123,3 +123,6 @@
 .canvasSizes button[aria-pressed="true"]{background:var(--ps-accent,var(--forest));color:var(--paper);border-color:var(--ps-accent,var(--forest))}
 .canvasSizes button:focus-visible{outline:2px solid var(--ps-focus,var(--forest));outline-offset:-2px}
 @media(max-width:360px){.grid>[data-widget-editing="true"]{padding:4px}.grid>[data-widget-editing="true"]>[data-widget-edit-bar]>div{gap:2px}.grid>[data-widget-size="medium"][data-widget-editing="true"]>[data-widget-edit-bar]{gap:2px}}
+
+/* Library previews reuse the actual widget renderer without changing dashboard rules. */
+.grid[data-widget-preview-mode]{display:block;container-type:inline-size;min-width:0}.grid[data-widget-preview-mode]>[data-widget-size]{width:100%;max-width:100%}.grid[data-widget-preview-mode]>[data-widget-size="medium"]>[data-widget-content]{height:156px;max-height:156px}.grid[data-widget-preview-mode="detail"]>[data-widget-size="medium"]>[data-widget-content]{height:170px;max-height:170px}.grid[data-widget-preview-mode="thumbnail"]>[data-widget-size="large"]>[data-widget-content]{max-height:176px;overflow:hidden}.grid[data-widget-preview-mode] [data-widget-content]{overflow:hidden}.grid[data-widget-preview-mode] [data-widget-content] *{pointer-events:none}

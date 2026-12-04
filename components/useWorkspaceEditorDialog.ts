@@ -32,7 +32,7 @@ export function useWorkspaceEditorDialog(open:boolean,onClose:()=>void){
    if(!ref.current.contains(document.activeElement)){event.preventDefault();ref.current.querySelector<HTMLElement>("button:not([disabled]),select:not([disabled])")?.focus();return;}
    const fields=Array.from(ref.current.querySelectorAll<HTMLElement>(
     "button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])"
-   )).filter(node=>node.getClientRects().length>0);
+   )).filter(node=>node.getClientRects().length>0&&!node.closest("[inert]"));
    if(!fields.length){event.preventDefault();return}
    const first=fields[0],last=fields[fields.length-1];
    if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}
