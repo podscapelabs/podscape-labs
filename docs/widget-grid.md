@@ -7,3 +7,6 @@ Mixed-width drag targeting uses the card under the pointer, with ordered reflow.
 
 ## Contained footprints (v2)
 Small = one approximately square cell, medium = two cells wide with identical height, large = full width and two cells tall. Compact cards use shared metric or bulletin renderers; long text is bounded, and full details remain reachable. All content surfaces have a fixed height independent of neighbouring content; large rich widgets can scroll inside their allocated area. Edit controls sit outside the content height. Stored size IDs are unchanged. Market News is one linked bulletin surface, not nested cards.
+
+## Canvas v3 — corrected size vocabulary
+Small is a shallow horizontal strip (~100px high); Medium is a square-like single cell (~148–170px high), with two Medium cards per mobile row. Large is a rich full-width panel with a natural content height capped at 300px, not a forced double-height box. The photo hero has a 260px cap. Sparse Field Guide, Community, My Colony and Home Progress cards only support Small/Medium; old Large preferences for those cards fall back to Small. Existing widget visibility/order remain unchanged. On desktop four columns, Small/Large use two columns and Medium one.

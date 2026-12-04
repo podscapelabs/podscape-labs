@@ -28,3 +28,10 @@ assert.match(css,/data-widget-size="medium"\]\{grid-column:span 2\}/);
 assert.match(css,/height:calc\(var\(--widget-unit\)\*2 \+ var\(--widget-gap\)\)/);
 assert.match(read("components/HomeMarketNews.tsx"),/return <WidgetBulletin/);
 assert.doesNotMatch(read("components/HomeMarketNews.tsx"),/className=\{styles\.storyLink\}/);
+
+assert.match(css,/data-widget-size="small"\]\{grid-column:1\/-1\}/);
+assert.match(css,/data-widget-size="medium"\]\{grid-column:span 1\}/);
+assert.match(css,/height:var\(--widget-strip\);max-height:var\(--widget-strip\)/);
+assert.match(css,/height:var\(--widget-square\);max-height:var\(--widget-square\)/);
+assert.deepEqual(model.supportedSizes("home","guides"),["small","medium"]);
+assert.equal(model.normalizeWidgetSizes("home",{guides:"large"}).guides,"small");
