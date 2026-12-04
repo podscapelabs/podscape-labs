@@ -33,3 +33,5 @@
 .dock .grid>.shortcut>.shortcutLabel{display:block;width:100%;max-width:100%;padding:0;box-sizing:border-box;white-space:normal;word-break:normal;overflow-wrap:normal;hyphens:none;text-wrap:balance;line-height:1.18;font-size:clamp(.56rem,18cqi,.74rem);font-weight:600;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;-webkit-line-clamp:unset;line-clamp:unset;min-height:2.36em;align-content:center}
 
 .shortcut[aria-disabled="true"]{opacity:.48;cursor:not-allowed}
+
+.editor :is(button,select){font:650 .75rem/1.2 var(--ps-font-ui,inherit);min-height:var(--ps-min-control,44px);border-radius:var(--ps-action-radius)}

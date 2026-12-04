@@ -24,3 +24,5 @@
 .confirmDanger{border-color:var(--theme-danger,var(--ps-accent,var(--accent)))!important;background:var(--theme-danger,var(--ps-accent,var(--accent)));color:var(--theme-danger-contrast,var(--ps-accent-text,var(--accent-contrast)))}
 .confirmActions button:disabled{opacity:.55;cursor:progress}
 @media(max-width:600px){.confirmActions{flex-direction:column-reverse}.confirmActions button{width:100%}}
+
+.dialog{font-family:var(--ps-font-ui,inherit)}.confirmActions button{border-radius:var(--ps-action-radius);min-height:var(--ps-min-control,44px)}

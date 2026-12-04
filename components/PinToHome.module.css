@@ -2,3 +2,5 @@
 .button:hover,.button:focus-visible{border-color:var(--accent,var(--forest))}
 .button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent,var(--forest)) 10%,var(--surface,var(--paper)))}
 .button:disabled{opacity:.55}
+
+.button[aria-pressed="true"]{background:color-mix(in srgb,var(--ps-accent,var(--accent)) 12%,var(--ps-surface,var(--surface)))}

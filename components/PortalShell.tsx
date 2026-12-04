@@ -8,7 +8,7 @@ export function PortalShell({title,icon,description,destination,search,shortcuts
 }){
  return <header className={[styles.shell,className].filter(Boolean).join(" ")} aria-label={title+" portal"} data-portal-shell={title}>
   <div className={styles.destination}><span className={styles.mark} aria-hidden="true"><PodscapeLineIcon name={icon}/></span><div className={styles.copy}>{destination??<><h1>{title}</h1>{description?<p>{description}</p>:null}</>}</div>{actions?<div className={styles.actions}>{actions}</div>:null}</div>
-  <div className={styles.search}>{search}</div>
-  <div className={styles.shortcuts}>{shortcuts}</div>
+  {search?<div className={styles.search}>{search}</div>:null}
+  {shortcuts?<div className={styles.shortcuts}>{shortcuts}</div>:null}
  </header>;
 }

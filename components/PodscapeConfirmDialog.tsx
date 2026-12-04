@@ -41,8 +41,8 @@ export function PodscapeConfirmDialog({title,eyebrow="CONFIRM ACTION",children,c
     <h2>{title}</h2>
     <div className={styles.confirmBody}>{children}</div>
     <div className={styles.confirmActions}>
-     <button ref={cancelRef} type="button" disabled={pending} className={styles.confirmCancel} onClick={onCancel}>{cancelLabel}</button>
-     <button type="button" disabled={pending} className={danger?styles.confirmDanger:styles.confirmPrimary} onClick={onConfirm}>{pending?"Working…":confirmLabel}</button>
+     <button data-ps-action="secondary" ref={cancelRef} type="button" disabled={pending} className={styles.confirmCancel} onClick={onCancel}>{cancelLabel}</button>
+     <button data-ps-action={danger?"danger":"primary"} type="button" disabled={pending} className={danger?styles.confirmDanger:styles.confirmPrimary} onClick={onConfirm}>{pending?"Working…":confirmLabel}</button>
     </div>
    </div>
   </div>

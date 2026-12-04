@@ -13,7 +13,7 @@ export function PinToHome({pin,userId}:{pin:HomePin;userId:string|null}){
   window.addEventListener("podscape-home-pins-changed",refresh);
   return ()=>{window.removeEventListener("storage",refresh);window.removeEventListener("podscape-home-pins-changed",refresh)};
  },[pin.kind,pin.id,userId]);
- return <button type="button" className={styles.button} disabled={!ready} aria-pressed={added} onClick={()=>setAdded(toggleHomePin(userId,pin))}>
+ return <button data-ps-action="secondary" type="button" className={styles.button} disabled={!ready} aria-pressed={added} onClick={()=>setAdded(toggleHomePin(userId,pin))}>
    <span aria-hidden="true"><PodscapeLineIcon name={added?"check":"bookmark"} /></span>{added?"Added to Home · Remove":"Add to Home"}
  </button>;
 }

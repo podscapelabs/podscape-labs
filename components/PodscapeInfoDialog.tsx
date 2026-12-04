@@ -42,7 +42,7 @@ export function PodscapeInfoDialog({title,eyebrow,icon,description,onClose,child
   <div className={styles.content}>
    <div className={styles.header}>
     <span className={styles.eyebrow}>{icon?<PodscapeLineIcon name={icon}/>:null}{eyebrow}</span>
-    <button type="button" className={styles.close} aria-label="Close information" onClick={onClose}><PodscapeLineIcon name="close"/></button>
+    <button data-ps-action="icon" type="button" className={styles.close} aria-label="Close information" onClick={onClose}><PodscapeLineIcon name="close"/></button>
    </div>
    <div className={styles.body}>
     <h2>{title}</h2>

@@ -47,6 +47,9 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
  useUnsavedBinChanges(Boolean(observation.trim()));
  const id=encodeURIComponent(colony.id);
  const careUrl="/keeper/scan?bin="+id+"&mode=care";
+ const detailsUrl="/keeper/"+id+"/details";
+ const historyUrl="/keeper/"+id+"/history";
+ const scheduleUrl=detailsUrl+"?panel=care#care-reminders";
  const lastMisted=events.find(x=>x.note==="Misted")?.createdAt||careDates.Misted;
  const lastFed=events.find(x=>x.note==="Fed")?.createdAt||careDates.Fed;
  const latestObservation=events.find(x=>x.kind==="observation");
@@ -77,20 +80,9 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
   }catch{setError("Could not undo. Your record may still be saved.");}
   finally{setUndoing(false);}
  }
- const tiles:Array<{title:string;detail:string;href:string;icon:"droplet"|"jar"|"calendar"|"note"|"qr";featured?:boolean;requiresActive?:boolean}>=[
-  {title:"Quick Care",detail:"Misting, feeding & care logs",href:careUrl,icon:"droplet" as const,featured:true,requiresActive:true},
-  {title:"Care Schedule",detail:"Set routines for this enclosure",href:"/keeper/"+id+"/details?panel=care#care-reminders",icon:"calendar" as const},
-  {title:"QR Label",detail:"Print, scan & identify",href:"/keeper/qr?bin="+id,icon:"qr" as const,requiresActive:true}
- ];
  const richWidgets={
-  shortcuts:<section className={styles.tools} aria-label="Colony tools">
-   <div className={styles.sectionTitle}><div><p>AT A GLANCE</p><h2>Colony shortcuts</h2></div></div>
-   <div className={styles.toolGrid}>{tiles.filter(tile=>!colony.archived||!tile.requiresActive).map(tile=><Link key={tile.title} className={tile.featured?styles.featuredTool:undefined} href={tile.href}>
-     <PodscapeLineIcon name={tile.icon}/><strong>{tile.title}</strong><small>{tile.detail}</small><span className={styles.toolArrow} aria-hidden="true">↗</span>
-    </Link>)}</div>
-  </section>,
   care:<section className={styles.widgetPanel} aria-label="Care at a glance">
-    <div className={styles.sectionTitle}><div><p>CARE & ROUTINES</p><h2>Care at a glance</h2></div>{!colony.archived?<button type="button" onClick={()=>openInline("care")}>Log care →</button>:<span className={styles.readOnlyLabel}>Archived</span>}</div>
+    <div className={styles.sectionTitle}><div><p>CARE & ROUTINES</p><h2>Care at a glance</h2></div>{!colony.archived?<button data-ps-action="text" type="button" onClick={()=>openInline("care")}>Log care →</button>:<span className={styles.readOnlyLabel}>Archived</span>}</div>
     <div className={styles.miniMetrics}>
       <div><span>Last misted</span><strong>{lastMisted?dayLabel(lastMisted):"Not logged"}</strong></div>
       <div><span>Last fed</span><strong>{lastFed?dayLabel(lastFed):"Not logged"}</strong></div>
@@ -98,7 +90,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
     {!colony.archived?<Link className={styles.widgetLink} href={"/keeper/"+id+"/details?panel=care#care-reminders"}>Manage schedule →</Link>:<p className={styles.dataHint}>This archived colony is read-only for care logging.</p>}
    </section>,
   population:<section className={styles.widgetPanel} aria-label="Population and breeding">
-    <div className={styles.sectionTitle}><div><p>COLONY RECORDS</p><h2>Population & breeding</h2></div>{colony.archived?<Link href={detailsUrl}>Details →</Link>:<button type="button" onClick={()=>openInline("population")}>Update →</button>}</div>
+    <div className={styles.sectionTitle}><div><p>COLONY RECORDS</p><h2>Population & breeding</h2></div>{colony.archived?<Link href={detailsUrl}>Details →</Link>:<button data-ps-action="text" type="button" onClick={()=>openInline("population")}>Update →</button>}</div>
     <div className={styles.miniMetrics}>
       <div><span>Recorded population</span><strong>~{colony.quantity.toLocaleString()}</strong></div>
       <div><span>Breeding</span><strong>{colony.breeding.replaceAll("-"," ")}</strong></div>
@@ -126,9 +118,6 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
     {events.length?<div className={styles.historyList}>{events.slice(0,3).map(event=><div key={event.id}><span><strong>{event.note||event.kind.replaceAll("-"," ")}</strong><small>{event.kind.replaceAll("-"," ")}</small></span><time dateTime={event.createdAt}>{dayLabel(event.createdAt)}</time></div>)}</div>:<p className={styles.empty}>No entries yet. Record care to start your colony history.</p>}
    </section>
  };
- const detailsUrl="/keeper/"+id+"/details";
- const historyUrl="/keeper/"+id+"/history";
- const scheduleUrl=detailsUrl+"?panel=care#care-reminders";
  const legacyScope=scope+":"+colony.id;
  const navigate=(href:string)=>{if(pending||undoing)return;if(observation.trim()&&!window.confirm("Leave this bin without saving your observation?"))return;router.push(href)};
  const openNote=()=>{setNotesOpen(true);requestAnimationFrame(()=>document.getElementById("colony-note-panel")?.scrollIntoView({block:"center"}))};
@@ -169,11 +158,11 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
   {created?<p className={styles.notice} role="status">Bin created. You’re ready to record care.</p>:null}
   <div className={styles.portalTools}><Link href="/keeper">← Manager</Link><details className={styles.manageMenu}><summary><PodscapeLineIcon name="menu"/> Manage bin</summary><div className={styles.managePanel}><nav className={styles.manageActions} aria-label="Essential colony actions">{!colony.archived?<><ManagerInlineCare binId={colony.id} binName={colony.species}/><button type="button" onClick={openNote}>Add observation</button></>:null}<Link href={detailsUrl}>Edit details</Link><Link href={historyUrl}>Full history</Link><Link href={scheduleUrl}>Care schedule</Link>{!colony.archived?<Link href={"/keeper/qr?bin="+id}>QR label</Link>:null}</nav><p>Archiving keeps your records. Deleting permanently removes this bin and its care history.</p><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></div></details></div>
   {notesOpen&&!colony.archived?<section className={styles.quickObservation} id="colony-note-panel" aria-label="Quick colony observation">
-    <div><strong>New observation · {colony.species}</strong><button type="button" onClick={()=>setNotesOpen(false)} aria-label="Close observation editor">×</button></div>
+    <div><strong>New observation · {colony.species}</strong><button data-ps-action="icon" type="button" onClick={()=>setNotesOpen(false)} aria-label="Close observation editor"><PodscapeLineIcon name="close"/></button></div>
     <form className={styles.noteForm} id="colony-note-editor" onSubmit={recordObservation}>
      <label htmlFor="colony-observation">What did you notice?</label>
      <textarea id="colony-observation" rows={3} maxLength={1500} placeholder="New mancae, changes in activity, feeding observations…" value={observation} onChange={e=>setObservation(e.target.value)} required/>
-     <button type="submit" disabled={pending||undoing||!observation.trim()}>{pending?"Saving…":"Save observation"}</button>
+     <button data-ps-action="primary" type="submit" disabled={pending||undoing||!observation.trim()}>{pending?"Saving…":"Save observation"}</button>
     </form>
    </section>:null}
    {error?<p className={styles.warning} role="alert">{error}</p>:null}

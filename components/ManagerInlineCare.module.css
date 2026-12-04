@@ -42,3 +42,5 @@
 .headingTop strong{font-size:14px;min-width:0;overflow-wrap:anywhere}
 .close{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid var(--border-strong);border-radius:12px;background:var(--surface);color:var(--text-primary);cursor:pointer;touch-action:manipulation}
 .close svg{width:19px;height:19px}
+
+.panel{border-color:var(--ps-border,var(--border));border-radius:var(--ps-widget-radius);background:var(--ps-surface-raised,var(--surface-raised));font-family:var(--ps-font-ui,inherit)}.tiles button{min-height:var(--ps-min-control,44px);border-radius:var(--ps-action-radius);font:650 .75rem/1.2 var(--ps-font-ui,inherit)}.tiles button.recorded{border-color:var(--ps-accent,var(--accent));color:var(--ps-accent,var(--accent))}
