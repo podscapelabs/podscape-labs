@@ -3,6 +3,7 @@ import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import Link from "next/link";
 import { PlatformShell } from "@/components/PlatformShell";
 import { KeeperMobileNav } from "@/components/KeeperMobileNav";
+import {PortalState} from "@/components/PortalState";
 import { ColoniesPortal } from "@/components/ColoniesPortal";
 import { ManagerColonies } from "@/components/ManagerColonies";
 import { getMemberCollectionState } from "@/lib/member-collection";
@@ -43,8 +44,8 @@ export default async function MyColoniesPage({searchParams}:{searchParams:Promis
           <p>{savedView?"Species saved for later, separate from your active enclosures.":archivedView?"Your preserved bins and care records.":"Find a bin, record care, or manage your collection."}</p>
           <nav className={styles.views} aria-label="Collection views"><Link href="/keeper/collection">My Colonies portal</Link><Link href="/keeper/collection?view=active" aria-current={view==="active"?"page":undefined}>Active bins</Link><Link href="/keeper/collection?view=saved" aria-current={savedView?"page":undefined}>Saved species</Link><Link href="/keeper/collection?view=archived" aria-current={archivedView?"page":undefined}>Archived</Link></nav>
         </header>
-        {!member.signedIn ? <section className={styles.empty}><h2>Your colonies are private.</h2><p>Sign in to see and manage your records.</p><Link href="/account/login">Sign in →</Link></section>
-          : unavailable ? <section className={styles.empty} role="alert"><h2>Colony records are unavailable.</h2><p>Try again when the Keeper database is available.</p></section>
+        {!member.signedIn ? <PortalState kind="empty" title="Your colonies are private." description="Sign in to see and manage your records." icon="lock" action={<Link data-ps-action="primary" href="/account/login">Sign in →</Link>}/>
+          : unavailable ? <PortalState kind="error" title="Colony records are unavailable." description="Try again when the Keeper database is available." action={<Link data-ps-action="secondary" href="/keeper/collection">Try again</Link>}/>
           : <ManagerColonies key={(member.userId||"guest")+":"+view+":"+(options.species||"")+":"+query} scope={member.userId||"guest"} explicitView={Boolean(options.view||options.species||intent||query)} initialQuery={query} records={species} bins={active} allBins={bins.map(({speciesId,isArchived})=>({speciesId,isArchived}))} collectedIds={member.ids} intent={intent} initialSpecies={options.species} archivedView={archivedView} savedView={savedView} />}
       </div>
     </div>

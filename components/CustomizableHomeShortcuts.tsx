@@ -9,9 +9,9 @@ import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import {useHomeCanvasEditing} from "./HomeCanvasEditContext";
 import styles from "./PodscapeHome.module.css";
 
-export function CustomizableHomeShortcuts({isOwner=false}:{isOwner?:boolean}){
+export function CustomizableHomeShortcuts({isOwner=false,userId=null}:{isOwner?:boolean;userId?:string|null}){
   const router=useRouter();
-  const {ids,change,reset}=useNavigationPreferences("home",isOwner);
+  const {ids,change,reset}=useNavigationPreferences("home",isOwner,userId);
   const canvasEditing=useHomeCanvasEditing();
   const {editing,setEditing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change,canvasEditing);
   const accessibleChoices=availableNavigationChoices(isOwner).filter(item=>!item.planned||ids.includes(item.id));

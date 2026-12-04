@@ -1,19 +1,20 @@
-import {cleanPreference,initialBottom,initialHome,type PreferenceArea} from "@/components/navigation-customization";
+import {cleanPreference,initialBottom,initialHome,navigationStorageKey,readPreference,type PreferenceArea} from "@/components/navigation-customization";
 
 /** Persist only supported, non-sensitive UI settings. Never sync pins, user data, care logs or account details. */
-export const HOME_KEY = "podscape-home-widgets-v2";
+export const HOME_KEY = "podscape-home-widgets-v3";
+export const homeStorageKey=(id?:string|null)=>HOME_KEY+":"+(id||"guest");
 export const HOME_LEGACY_KEY = "podscape-home-widgets-v1";
-export const homeOrder = ["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins"] as const;
-const optionalWidgets = ["recent","colony","games","progress","schedule","guides","community","pins"] as const;
+export const homeOrder = ["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound"] as const;
+const optionalWidgets = ["spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound"] as const;
 type HomeId = (typeof homeOrder)[number];
 type WidgetId = (typeof optionalWidgets)[number];
-export const managerOrder = ["hero","tools","enclosures","care","activity","stats","insights"] as const;
-export const managerTools = ["scan","qr","bulkqr","add","care","schedule","notes","colonies","history","activity"] as const;
-export const speciesOrder = ["care","collection","photos","search","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","personal","navigation"] as const;
+export const managerOrder = ["hero","tools","care","enclosures","stats","activity","insights","quickBin","substrate","watch"] as const;
+export const managerTools = ["scan","qr","bulkqr","add","care","bulkcare","population","schedule","notes","colonies","history","archived","saved","ledger","guides","import","photos"] as const;
+export const speciesOrder = ["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate"] as const;
 export type ManagerLayout = {order:(typeof managerOrder)[number][];visible:(typeof managerOrder)[number][];tools:string[]};
 export type SpeciesLayout = {order:(typeof speciesOrder)[number][];visible:(typeof speciesOrder)[number][]};
-export const defaultManagerLayout=():ManagerLayout=>({order:[...managerOrder],visible:["hero","tools","enclosures","care"],tools:["scan","care","colonies","add","schedule","qr"]});
-export const defaultSpeciesLayout=():SpeciesLayout=>({order:[...speciesOrder],visible:["care","collection","moisture","behaviour","habitatAdvanced","about","traits","personal","navigation"]});
+export const defaultManagerLayout=():ManagerLayout=>({order:[...managerOrder],visible:["hero","tools","care","enclosures","stats"],tools:["care","bulkcare","population","notes","schedule","colonies"]});
+export const defaultSpeciesLayout=():SpeciesLayout=>({order:[...speciesOrder],visible:["care","collection","moisture","behaviour","habitatAdvanced","about","traits"]});
 export const managerStorageKey=(id:string)=>"podscape-manager-layout-v1:"+id;
 export const speciesStorageKey=(id:string)=>"podscape-species-dashboard-v1:"+id;
 function hasExactIds(value:unknown,valid:readonly string[]):value is string[]{
@@ -46,7 +47,7 @@ function normalizeManagerLegacy(raw:unknown):ManagerLayout{
  const untouched=oldUntouched&&[previousLaunch,previousCompact].some(ids=>ids.length===oldVisible.length&&ids.every(id=>oldVisible.includes(id)));
  const legacy=order.length>0&&!order.some(id=>["care","activity","insights"].includes(id));
  const visible=(untouched?defaultManagerLayout().visible:managerOrder.filter(id=>["hero","tools"].includes(id)||oldVisible.includes(id)||(legacy&&["care","activity"].includes(id)))) as ManagerLayout["visible"];
- const rawTools=uniqueStrings(v.tools)?v.tools.filter(id=>(managerTools as readonly string[]).includes(id)):[];
+ const rawTools=uniqueStrings(v.tools)?v.tools.map(id=>id==="activity"?"history":id).filter(id=>(managerTools as readonly string[]).includes(id)):[];
  const oldTools=oldUntouched&&rawTools.join("|")==="scan|qr|add|care|schedule|notes"?[]:rawTools;
  const tools=[...new Set([...oldTools,...defaultManagerLayout().tools])].slice(0,6);
  return {order:ordered,visible,tools};
@@ -60,7 +61,7 @@ function normalizeSpeciesLegacy(raw:unknown):SpeciesLayout{
  const order=[...new Set([...upgradedOrder.filter(id=>(speciesOrder as readonly string[]).includes(id)),...speciesOrder])] as SpeciesLayout["order"];
  const oldVisible=uniqueStrings(v.visible)?v.visible.map(migrate):defaultSpeciesLayout().visible;
  const withCare=oldVisible.includes("behaviour")&&!oldVisible.includes("care")?[...oldVisible,"care"]:oldVisible;
- const withFooter=orderIds.includes("personal")||orderIds.includes("navigation")?withCare:[...withCare,"personal","navigation"];
+ const withFooter=withCare.filter(id=>id!=="personal"&&id!=="navigation");
  const withCollection=orderIds.includes("collection")?withFooter:[...withFooter,"collection"];
  const visible=[...new Set(withCollection.filter(id=>(speciesOrder as readonly string[]).includes(id)))] as SpeciesLayout["visible"];
  return {order,visible};
@@ -77,7 +78,7 @@ export type UiPreferences = {
  species:SpeciesLayout;
 };
 export const defaultUiPreferences = ():UiPreferences => ({
- home:{order:[...homeOrder],visible:["recent"]},navHome:[...initialHome],navBottom:[...initialBottom],
+ home:{order:[...homeOrder],visible:["spotlight","recent","progress","collectionSummary","shopRecent","newVendors"]},navHome:[...initialHome],navBottom:[...initialBottom],
  manager:defaultManagerLayout(),species:defaultSpeciesLayout()
 });
 function uniqueStrings(data:unknown):data is string[]{
@@ -92,25 +93,25 @@ export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|nu
  if(!home||typeof home!=="object")return null;
  const layout=home as Record<string,unknown>;
  if(!uniqueStrings(layout.order)||!uniqueStrings(layout.visible))return null;
- const requestedOrder=layout.order;
- if(requestedOrder.length!==homeOrder.length||!homeOrder.every(id=>requestedOrder.includes(id)))return null;
- if(!layout.visible.every(id=>optionalWidgets.includes(id as WidgetId)))return null;
+ const requestedOrder=[...new Set([...layout.order.filter(id=>(homeOrder as readonly string[]).includes(id)),...homeOrder])] as HomeId[];
+ const requestedVisible=layout.visible.filter(id=>(optionalWidgets as readonly string[]).includes(id)) as WidgetId[];
+ if(layout.order.some(id=>!(homeOrder as readonly string[]).includes(id)&&id!=="hero"))return null;
  if(!validNavigation(data.navHome,"home",isOwner)||!validNavigation(data.navBottom,"bottom",isOwner))return null;
- const manager=data.manager===undefined?defaultManagerLayout():data.manager;
+ const manager=data.manager===undefined?defaultManagerLayout():validManager(data.manager)?data.manager:normalizeManagerLegacy(data.manager);
  const species=data.species===undefined?defaultSpeciesLayout():validSpecies(data.species)?data.species:normalizeSpeciesLegacy(data.species);
  if(!validManager(manager)||!validSpecies(species))return null;
  return {
-  home:{order:layout.order as HomeId[],visible:layout.visible as WidgetId[]},
+  home:{order:requestedOrder,visible:requestedVisible},
   navHome:[...data.navHome as string[]],navBottom:[...data.navBottom as string[]],
   manager:{order:[...manager.order],visible:[...manager.visible],tools:[...manager.tools]},
   species:{order:[...species.order],visible:[...species.visible]}
  };
 }
-function readLocalHome(){
+function readLocalHome(userId?:string|null){
  try{
-  const current=localStorage.getItem(HOME_KEY);
+  const current=localStorage.getItem(homeStorageKey(userId));
   const legacy=!current;
-  const value=JSON.parse(current||localStorage.getItem(HOME_LEGACY_KEY)||"null") as {order?:unknown;visible?:unknown}|null;
+  const value=JSON.parse(current||(!userId?localStorage.getItem(HOME_KEY)||localStorage.getItem(HOME_LEGACY_KEY):null)||"null") as {order?:unknown;visible?:unknown}|null;
   if(!value||!uniqueStrings(value.order)||!uniqueStrings(value.visible))return defaultUiPreferences().home;
   const oldOrder=value.order.filter(id=>(homeOrder as readonly string[]).includes(id));
   const order=(legacy
@@ -122,11 +123,8 @@ function readLocalHome(){
  }catch{return defaultUiPreferences().home}
 }
 export function readLocalUiPreferences(isOwner=false,userId?:string|null):UiPreferences {
- const parseNav=(area:PreferenceArea)=>{
-  try{return cleanPreference(JSON.parse(localStorage.getItem("podscape-nav-v1-"+area)||"null"),area,isOwner)}
-  catch{return cleanPreference(null,area,isOwner)}
- };
- return {home:readLocalHome(),navHome:parseNav("home"),navBottom:parseNav("bottom"),
+ const parseNav=(area:PreferenceArea)=>readPreference(area,isOwner,userId);
+ return {home:readLocalHome(userId),navHome:parseNav("home"),navBottom:parseNav("bottom"),
   manager:userId?readLocalWorkspace(managerStorageKey(userId),validManager,defaultManagerLayout,normalizeManagerLegacy):defaultManagerLayout(),
   species:userId?readLocalWorkspace(speciesStorageKey(userId),validSpecies,defaultSpeciesLayout,normalizeSpeciesLegacy):defaultSpeciesLayout()};
 }
@@ -143,11 +141,11 @@ export function writeLocalUiPreferences(pref:UiPreferences,isOwner=false,userId?
   const current=readLocalUiPreferences(isOwner,userId);
   if(!sameUiPreferences(current,value)){
    if(JSON.stringify(current.home)!==JSON.stringify(value.home)){
-    localStorage.setItem(HOME_KEY,JSON.stringify(value.home));
+    localStorage.setItem(homeStorageKey(userId),JSON.stringify(value.home));
     window.dispatchEvent(new Event("podscape-home-widgets-changed"));
    }
    if(JSON.stringify(current.navHome)!==JSON.stringify(value.navHome)){
-    localStorage.setItem("podscape-nav-v1-home",JSON.stringify(value.navHome));
+    localStorage.setItem(navigationStorageKey("home",userId),JSON.stringify(value.navHome));
     window.dispatchEvent(new CustomEvent("podscape-nav-updated",{detail:{area:"home"}}));
    }
    if(userId&&JSON.stringify(current.manager)!==JSON.stringify(value.manager)){
@@ -159,7 +157,7 @@ export function writeLocalUiPreferences(pref:UiPreferences,isOwner=false,userId?
     window.dispatchEvent(new CustomEvent("podscape-workspace-layout-changed",{detail:{area:"species",userId}}));
    }
    if(JSON.stringify(current.navBottom)!==JSON.stringify(value.navBottom)){
-    localStorage.setItem("podscape-nav-v1-bottom",JSON.stringify(value.navBottom));
+    localStorage.setItem(navigationStorageKey("bottom",userId),JSON.stringify(value.navBottom));
     window.dispatchEvent(new CustomEvent("podscape-nav-updated",{detail:{area:"bottom"}}));
    }
   }

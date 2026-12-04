@@ -66,9 +66,9 @@ const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","progr
 const defaultVisible:WidgetId[]=["spotlight","recent","progress","collectionSummary","shopRecent","newVendors"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
-function readLayout():Layout{
+function readLayout(userId?:string|null):Layout{
  try{
-  const saved=localStorage.getItem(storageKey),previous=saved?null:localStorage.getItem(previousKey),legacy=saved||previous?null:localStorage.getItem(legacyKey);
+  const saved=localStorage.getItem(storageKey+":"+(userId||"guest"))||(!userId?localStorage.getItem(storageKey):null),previous=saved||userId?null:localStorage.getItem(previousKey),legacy=saved||previous||userId?null:localStorage.getItem(legacyKey);
   const value=JSON.parse(saved||previous||legacy||"null");
   if(!value||!Array.isArray(value.order)||!Array.isArray(value.visible))throw Error("No saved layout");
   const oldOrder=uniqueAllowed(value.order as unknown[],defaultOrder);
@@ -117,11 +117,11 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
     return ()=>{window.removeEventListener("storage",refresh);window.removeEventListener("podscape-home-pins-changed",refresh)};
   },[userId]);
   useEffect(()=>{
-    const refresh=()=>setLayout(readLayout());
+    const refresh=()=>setLayout(readLayout(userId));
     refresh();setHydrated(true);
     window.addEventListener("podscape-home-widgets-changed",refresh);
     return ()=>window.removeEventListener("podscape-home-widgets-changed",refresh);
-  },[]);
+  },[userId]);
   useEffect(()=>{
     const open=()=>enterCanvas();
     window.addEventListener("podscape-edit-home",open);
@@ -132,7 +132,7 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
   const resetToDefault=()=>{if(!confirmWorkspaceReset("home"))return false;stopDrag();sizes.reset();update({order:[...defaultOrder],visible:[...defaultVisible]});return true};
   const update=(next:Layout)=>{
     setLayout(next);
-    try{localStorage.setItem(storageKey,JSON.stringify(next));window.dispatchEvent(new Event("podscape-home-widgets-changed"))}catch{}
+    try{localStorage.setItem(storageKey+":"+(userId||"guest"),JSON.stringify(next));window.dispatchEvent(new Event("podscape-home-widgets-changed"))}catch{}
     if(userId&&JSON.stringify(next)!==JSON.stringify(layout))void recordExperienceAction("home_personalized",{order:next.order,visible:next.visible});
   };
   const add=(id:WidgetId)=>update({...layout,order:layout.order.includes(id)?layout.order:[...layout.order,id],visible:[...layout.visible.filter(item=>item!==id),id]});

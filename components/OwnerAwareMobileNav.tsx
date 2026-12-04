@@ -10,5 +10,5 @@ export async function OwnerAwareMobileNav() {
   const isOwner = await isAdminAuthenticated();
   const auth = await customerSupabase();
   const {data:{user}} = auth ? await auth.auth.getUser() : {data:{user:null}};
-  return <><PreferenceSyncBridge userId={user?.email_confirmed_at ? user.id : null} isOwner={isOwner}/><GlobalMobileNav isOwner={isOwner}/><FloatingFeedback enabled={Boolean(user?.email_confirmed_at)}/>{isOwner?<OwnerThemeQuickSwitcher/>:null}</>;
+  return <><PreferenceSyncBridge key={user?.id||"guest"} userId={user?.email_confirmed_at ? user.id : null} isOwner={isOwner}/><GlobalMobileNav isOwner={isOwner} userId={user?.id||null}/><FloatingFeedback enabled={Boolean(user?.email_confirmed_at)}/>{isOwner?<OwnerThemeQuickSwitcher/>:null}</>;
 }

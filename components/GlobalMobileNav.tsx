@@ -8,10 +8,10 @@ import {useShortcutEditor} from "./useShortcutEditor";
 import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import styles from "./KeeperMobileNav.module.css";
 
-export function GlobalMobileNav({isOwner=false}:{isOwner?:boolean}){
+export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;userId?:string|null}){
   const pathname=usePathname();
   const router=useRouter();
-  const {ids,change,reset}=useNavigationPreferences("bottom",isOwner);
+  const {ids,change,reset}=useNavigationPreferences("bottom",isOwner,userId);
   const {editing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change);
   const excluded=isStandaloneAccessRoute(pathname);
   // On Ledger, prefer normal browser navigation so a stalled App Router transition

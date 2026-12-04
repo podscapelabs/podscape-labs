@@ -77,13 +77,14 @@ export function cleanPreference(value:unknown,area:PreferenceArea,isOwner=false)
   const valid=value.filter((id):id is string=>typeof id==="string"&&choiceById.has(id)&&(isOwner||!choiceById.get(id)?.ownerOnly));
   return [...new Set([...valid,...defaults])].slice(0,expected);
 }
-export function readPreference(area:PreferenceArea,isOwner=false):string[]{
-  try{return cleanPreference(JSON.parse(localStorage.getItem("podscape-nav-v1-"+area)||"null"),area,isOwner)}
+export const navigationStorageKey=(area:PreferenceArea,userId?:string|null)=>"podscape-nav-v1-"+area+":"+(userId||"guest");
+export function readPreference(area:PreferenceArea,isOwner=false,userId?:string|null):string[]{
+  try{return cleanPreference(JSON.parse(localStorage.getItem(navigationStorageKey(area,userId))||(!userId?localStorage.getItem("podscape-nav-v1-"+area):null)||"null"),area,isOwner)}
   catch{return area==="bottom"?[...initialBottom]:[...initialHome]}
 }
-export function writePreference(area:PreferenceArea,ids:string[],isOwner=false){
+export function writePreference(area:PreferenceArea,ids:string[],isOwner=false,userId?:string|null){
   const next=cleanPreference(ids,area,isOwner);
-  try{localStorage.setItem("podscape-nav-v1-"+area,JSON.stringify(next));window.dispatchEvent(new CustomEvent("podscape-nav-updated",{detail:{area}}))}catch{}
+  try{localStorage.setItem(navigationStorageKey(area,userId),JSON.stringify(next));window.dispatchEvent(new CustomEvent("podscape-nav-updated",{detail:{area}}))}catch{}
 }
 export function swapNavigationSlot(ids:string[],index:number,nextId:string){
   const previous=ids.indexOf(nextId);

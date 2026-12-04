@@ -113,7 +113,7 @@ export async function MarketingSite(){
  return <div className={styles.site}><a className="skip-link" href="#platform-main">Skip to content</a><Header/><main id="platform-main" className={styles.main}>
  <HomeWidgets shopProducts={products.filter(p=>p.status==="published"&&!p.archivedAt).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,8).map(p=>({title:p.title,description:p.category,href:"/shop/"+p.slug,image:p.image,label:formatProductPrice(p),meta:productAvailabilityLabel(p.availability)}))} newestVendors={(vendorResult.data||[]).filter(v=>v.reviewed_at).map(v=>({title:v.business_name,description:v.tagline||"Approved vendor",href:"/shop/vendors",image:v.logo_path&&admin?admin.storage.from("vendor-logos").getPublicUrl(v.logo_path).data.publicUrl:null,imageFit:"contain" as const,label:v.location_label||"Approved vendor"}))} recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} latestCommunity={latestCommunity?{title:latestCommunity.title,description:latestCommunity.description,href:latestCommunity.href}:null} pinOptions={pinOptions} userId={user?.id||null}
   greeting={<Link href="/account"><HomeGreeting name={name}/></Link>} search={<HomeSearch/>}
-  shortcuts={<CustomizableHomeShortcuts isOwner={isOwner}/>}
+  shortcuts={<CustomizableHomeShortcuts isOwner={isOwner} userId={user?.id||null}/>}
   spotlight={featured.length ? <SpotlightCarousel>{featured.map(item=><TileCard item={item} key={item.href}/>)}</SpotlightCarousel> : null}
  />
  <ShortcutWelcomeTip userId={user?.id||null} isOwner={isOwner}/><InstallPodscape/>

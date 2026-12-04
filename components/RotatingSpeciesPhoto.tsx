@@ -1,6 +1,7 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useState} from "react";
 import Image from "next/image";
+import {useAutoRotation} from "./useAutoRotation";
 import type {ApprovedSpeciesPhoto} from "@/lib/approved-species-photos";
 
 export function RotatingSpeciesPhoto({
@@ -12,14 +13,7 @@ export function RotatingSpeciesPhoto({
 }){
  const [index,setIndex]=useState(0);
  const available=approved.length+(official?1:0);
- useEffect(()=>{
-  if(available<2)return;
-  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-  if(reduced.matches)return;
-  const tick=()=>{if(document.visibilityState==="visible")setIndex(value=>(value+1)%available)};
-  const timer=window.setInterval(tick,9000);
-  return ()=>window.clearInterval(timer);
- },[available]);
+ useAutoRotation({enabled:available>1,delay:9000,onAdvance:()=>setIndex(value=>(value+1)%available)});
  const active=index%Math.max(available,1);
  const isOfficial=Boolean(official)&&active===0;
  const community=approved[official?active-1:active];

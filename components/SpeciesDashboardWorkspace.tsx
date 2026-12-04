@@ -70,7 +70,7 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
  const dialogRef=useWorkspaceEditorDialog(libraryOpen,()=>setLibraryOpen(false));
  const editAnchor=useRef<{id:SpeciesWidgetId;top:number}|null>(null);
  useEffect(()=>{
-  const load=()=>{try{const raw=localStorage.getItem(storageKey);if(raw)setLayout(normalize(JSON.parse(raw)))}catch{}};
+  const load=()=>{try{const raw=localStorage.getItem(storageKey);setLayout(raw?normalize(JSON.parse(raw)):defaultLayout())}catch{}};
   load();setHydrated(true);
   if(preview)return;
   const onWorkspace=(event:Event)=>{

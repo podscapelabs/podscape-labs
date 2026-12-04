@@ -179,7 +179,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
    timer.current=setTimeout(()=>void saveRef.current(),650);
   };
   const onStorage=(event:StorageEvent)=>{
-   if(event.key===null||event.key.startsWith("podscape-home-widgets-")||event.key.startsWith("podscape-nav-v1-")||event.key==="podscape-manager-layout-v1:"+userId||event.key==="podscape-species-dashboard-v1:"+userId)onChange();
+   if(event.key===null||event.key==="podscape-home-widgets-v3:"+userId||event.key==="podscape-nav-v1-home:"+userId||event.key==="podscape-nav-v1-bottom:"+userId||event.key==="podscape-manager-layout-v1:"+userId||event.key==="podscape-species-dashboard-v1:"+userId)onChange();
   };
   window.addEventListener("podscape-home-widgets-changed",onChange);
   window.addEventListener("podscape-nav-updated",onChange);
