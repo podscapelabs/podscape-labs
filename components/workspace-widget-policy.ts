@@ -20,7 +20,7 @@ export const widgetPlacement={
   progress:{group:"Personal",purpose:"See your keeper level and EXP",placement:"optional"},
   games:{group:"Play",purpose:"Three playable games from the live arcade catalogue",placement:"optional"},
   marketNews:{group:"Play",purpose:"Follow the latest fictional market headline",placement:"optional"},
-  community:{group:"Discover",purpose:"Most recent published vendor highlight and community access",placement:"optional"},
+  community:{group:"Discover",purpose:"Latest published community announcement and community access",placement:"optional"},
  },
  manager:{
   watch:{group:"Your Colonies",purpose:"Choose a specific colony to monitor its recorded population and status",placement:"optional"},

@@ -10,14 +10,14 @@ import detailStyles from "./UpdateDetailDialog.module.css";
 import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
 
 export type RecentCategory=UpdateCategory;
-export type RecentItem={title:string;description:string;href:string;details?:string[];image?:string|null;label?:string;meta?:string;imageFit?:"cover"|"contain"};
+export type RecentItem={title:string;description:string;href:string;details?:string[];image?:string|null;label?:string;meta?:string;imageFit?:"cover"|"contain";category?:RecentCategory};
 export type RecentGroup={
  category:RecentCategory;
  newestAt:string;
  items:RecentItem[];
 };
 
-function UpdateDetailDialog({item,category,onClose}:{item:RecentItem;category:RecentCategory;onClose:()=>void}){
+export function UpdateDetailDialog({item,category,onClose}:{item:RecentItem;category:RecentCategory;onClose:()=>void}){
  const details=item.details||[];
  return <PodscapeInfoDialog eyebrow={updateCategoryById[category].label}
   icon={updateCategoryById[category].icon} title={item.title}

@@ -90,7 +90,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
     </Link>)}</div>
   </section>,
   care:<section className={styles.widgetPanel} aria-label="Care at a glance">
-    <div className={styles.sectionTitle}><div><p>CARE & ROUTINES</p><h2>Care at a glance</h2></div>{!colony.archived?<Link href={careUrl}>Log care →</Link>:<span className={styles.readOnlyLabel}>Archived</span>}</div>
+    <div className={styles.sectionTitle}><div><p>CARE & ROUTINES</p><h2>Care at a glance</h2></div>{!colony.archived?<button type="button" onClick={()=>openInline("care")}>Log care →</button>:<span className={styles.readOnlyLabel}>Archived</span>}</div>
     <div className={styles.miniMetrics}>
       <div><span>Last misted</span><strong>{lastMisted?dayLabel(lastMisted):"Not logged"}</strong></div>
       <div><span>Last fed</span><strong>{lastFed?dayLabel(lastFed):"Not logged"}</strong></div>
@@ -98,7 +98,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
     {!colony.archived?<Link className={styles.widgetLink} href={"/keeper/"+id+"/details?panel=care#care-reminders"}>Manage schedule →</Link>:<p className={styles.dataHint}>This archived colony is read-only for care logging.</p>}
    </section>,
   population:<section className={styles.widgetPanel} aria-label="Population and breeding">
-    <div className={styles.sectionTitle}><div><p>COLONY RECORDS</p><h2>Population & breeding</h2></div><Link href={"/keeper/"+id+"/details"}>Edit →</Link></div>
+    <div className={styles.sectionTitle}><div><p>COLONY RECORDS</p><h2>Population & breeding</h2></div>{colony.archived?<Link href={detailsUrl}>Details →</Link>:<button type="button" onClick={()=>openInline("population")}>Update →</button>}</div>
     <div className={styles.miniMetrics}>
       <div><span>Recorded population</span><strong>~{colony.quantity.toLocaleString()}</strong></div>
       <div><span>Breeding</span><strong>{colony.breeding.replaceAll("-"," ")}</strong></div>
@@ -164,6 +164,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
   <PortalShell title={colony.species} icon="jar" description={[colony.scientificName,binCardIdentity({name:colony.name,label:colony.label},{commonName:colony.species,scientificName:colony.scientificName}).binName,colony.label,colony.archived?"Archived":colony.status.replaceAll("-"," ")].filter(Boolean).join(" · ")}
   search={<form role="search" className={shell.searchField} onSubmit={e=>{e.preventDefault();if(query.trim()&&matchingBins.length===1)navigate("/keeper/"+matchingBins[0].id)}}><PodscapeLineIcon name="search"/><input aria-label="Find a colony" placeholder="Find a colony…" type="search" value={query} onChange={e=>setQuery(e.target.value)}/><button type="submit" aria-label="Find colony"><PodscapeLineIcon name="arrow-right"/></button></form>}
   shortcuts={<PortalShortcutDock portal="colony" scope={scope} label="Colony shortcuts" features={features} defaults={["care","note","schedule","details","history","species","qr","manager","colonies","guides"]}/>}/>
+  {!query.trim()&&navigationBins.length>1&&!colony.archived?<BinSwitcher bins={navigationBins} currentId={colony.id} disabled={pending||undoing} onSelect={nextId=>navigate("/keeper/"+nextId)}/>:null}
   {query.trim()?<section className={shell.results} aria-label="Matching colonies"><p>{matchingBins.length} matching colonies</p>{matchingBins.map(bin=><button className={styles.colonyResult} type="button" key={bin.id} onClick={()=>navigate("/keeper/"+bin.id)}>{binDisplayName(bin,bin.species)}</button>)}{!matchingBins.length?<p>No matching active colonies.</p>:null}</section>:null}
   {created?<p className={styles.notice} role="status">Bin created. You’re ready to record care.</p>:null}
   <div className={styles.portalTools}><Link href="/keeper">← Manager</Link><details className={styles.manageMenu}><summary><PodscapeLineIcon name="menu"/> Manage bin</summary><div className={styles.managePanel}><nav className={styles.manageActions} aria-label="Essential colony actions">{!colony.archived?<><ManagerInlineCare binId={colony.id} binName={colony.species}/><button type="button" onClick={openNote}>Add observation</button></>:null}<Link href={detailsUrl}>Edit details</Link><Link href={historyUrl}>Full history</Link><Link href={scheduleUrl}>Care schedule</Link>{!colony.archived?<Link href={"/keeper/qr?bin="+id}>QR label</Link>:null}</nav><p>Archiving keeps your records. Deleting permanently removes this bin and its care history.</p><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></div></details></div>

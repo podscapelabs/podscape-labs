@@ -1,6 +1,8 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
+import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
+import {createPortal} from "react-dom";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import type {WidgetSize} from "./WidgetGrid";
 import styles from "./InteractiveWidgets.module.css";
@@ -18,6 +20,7 @@ export function LatestReadingWidget({title,icon,entries,allHref,empty}:{title:st
 export type ArtEntry={id:string;title:string;image:string;alt:string;artist:string;href:string};
 export function PublishedArtWidget({entries,size,title="Card Artwork",action="View card"}:{entries:ArtEntry[];size:WidgetSize;title?:string;action?:string}){
  const [position,setPosition]=useState(0);
+ const [preview,setPreview]=useState(false);
  const art=entries.length?entries[position%entries.length]:null;
- return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name="camera"/></header>{art?<><Link className={extra.art} href={art.href} aria-label={action+": "+art.title}><img src={art.image} alt={art.alt||art.title} loading="lazy" decoding="async"/></Link><div className={extra.artCaption}><strong title={art.title}>{art.title}</strong>{art.artist?<small title={art.artist}>Art: {art.artist}</small>:null}</div><div className={styles.actions}><button type="button" disabled={entries.length<2} onClick={()=>setPosition(i=>i+1)}>Next</button><Link href={art.href}>{action} →</Link></div>{size==="large"?<small>{position%entries.length+1} of {entries.length} · Published artwork</small>:null}</>:<div className={styles.body}><small>No published artwork available yet.</small></div>}</section>
+ return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name="camera"/></header>{art?<><button type="button" className={extra.art} onClick={()=>setPreview(true)} aria-label={action+": "+art.title}><img src={art.image} alt={art.alt||art.title} loading="lazy" decoding="async"/></button><div className={extra.artCaption}><strong title={art.title}>{art.title}</strong>{art.artist?<small title={art.artist}>Art: {art.artist}</small>:null}</div><div className={styles.actions}><button type="button" disabled={entries.length<2} onClick={()=>setPosition(i=>i+1)}>Next</button><button type="button" onClick={()=>setPreview(true)}>{action} →</button></div>{size==="large"?<small>{position%entries.length+1} of {entries.length} · Published artwork</small>:null}</>:<div className={styles.body}><small>No published artwork available yet.</small></div>}{preview&&art?createPortal(<PodscapeInfoDialog title={art.title} eyebrow="PodBound artwork" icon="podbound" onClose={()=>setPreview(false)}><img src={art.image} alt={art.alt||art.title} style={{width:"100%",maxHeight:"65vh",objectFit:"contain"}}/>{art.artist?<p>Art: {art.artist}</p>:null}<Link href={art.href} onClick={()=>setPreview(false)}>Full card details →</Link></PodscapeInfoDialog>,document.body):null}</section>
 }

@@ -1,0 +1,11 @@
+"use client";
+import {useState} from "react";
+import {createPortal} from "react-dom";
+import Link from "next/link";
+import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
+import {AddToPreviewCart} from "./ShopPreviewCart";
+import type {ReactNode} from "react";
+export function ProductQuickView({slug,title,summary,price,availability,image,alt,variants,available,scope,children,className}:{slug:string;title:string;summary:string;price:string;availability:string;image:string|null;alt:string;variants:{id:string;title:string}[];available:boolean;scope:string;children:ReactNode;className:string}){
+ const [open,setOpen]=useState(false);
+ return <><button className={className} type="button" aria-label={"Quick view "+title} onClick={()=>setOpen(true)} style={{textAlign:"left",font:"inherit",cursor:"pointer",width:"100%"}}>{children}</button>{open?createPortal(<PodscapeInfoDialog eyebrow="Shop · Quick view" title={title} description={summary} icon="shop" onClose={()=>setOpen(false)}>{image?<img src={image} alt={alt||title} style={{width:"100%",maxHeight:"42vh",objectFit:"contain",borderRadius:10}}/>:null}<p><strong>{price} CAD</strong> · {availability}</p>{available?<AddToPreviewCart scope={scope} slug={slug} title={title} variants={variants}/>:<p>Not available for cart.</p>}<Link href={"/shop/"+encodeURIComponent(slug)} onClick={()=>setOpen(false)}>Full product details →</Link></PodscapeInfoDialog>,document.body):null}</>;
+}

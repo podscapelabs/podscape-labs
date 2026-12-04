@@ -2,6 +2,7 @@
 import type {Metadata} from "next";
 import type {ReactNode} from "react";
 import Link from "next/link";
+import {ProductQuickView} from "@/components/ProductQuickView";
 import {PlatformShell} from "@/components/PlatformShell";
 import {PortalShell} from "@/components/PortalShell";
 import {PortalShortcutDock} from "@/components/PortalShortcutDock";
@@ -20,14 +21,14 @@ export const metadata:Metadata={title:"Shop | PodScape Labs",robots:{index:false
 export const dynamic="force-dynamic";
 const categoryIcons:PodscapeIconName[]=["leaf","shop","book","jar","creative","podbound","grid"];
 const availabilityOptions:{id:ProductAvailability;label:string}[]=[{id:"in-stock",label:"In stock"},{id:"coming-soon",label:"Coming soon"},{id:"sold-out",label:"Sold out"}];
-function ShopProductCard({product}:{product:ProductRecord}){
- return <Link href={"/shop/"+product.slug} className={styles.product}>
+function ShopProductCard({product,scope}:{product:ProductRecord;scope:string}){
+ return <ProductQuickView slug={product.slug} title={product.title} summary={product.summary||""} price={formatProductPrice(product)} availability={productAvailabilityLabel(product.availability)} image={product.image} alt={product.imageAlt||product.title} variants={(product.variants||[]).filter(v=>v.isActive).map(v=>({id:v.id,title:v.title}))} available={product.availability==="in-stock"} scope={scope} className={styles.product}>
   <div className={styles.photo}>{product.image?<img src={product.image} alt={product.imageAlt||product.title} loading="lazy" style={{objectPosition:`${product.imagePositionX}% ${product.imagePositionY}%`,transform:`scale(${product.imageZoom})`}}/>:<span>Photo pending</span>}</div>
   <div className={styles.productBody}><small>{product.category}</small><strong>{product.title}</strong><b>{formatProductPrice(product)}</b><small>{productAvailabilityLabel(product.availability)}</small></div>
- </Link>
+ </ProductQuickView>
 }
-function ProductGrid({products,empty="No published products yet."}:{products:ProductRecord[];empty?:string}){
- return products.length?<div className={styles.products}>{products.map(product=><ShopProductCard key={product.id} product={product}/>)}</div>:<p className={styles.widgetEmpty}>{empty}</p>
+function ProductGrid({products,scope,empty="No published products yet."}:{products:ProductRecord[];scope:string;empty?:string}){
+ return products.length?<div className={styles.products}>{products.map(product=><ShopProductCard key={product.id} product={product} scope={scope}/>)}</div>:<p className={styles.widgetEmpty}>{empty}</p>
 }
 function ShopPanel({title,action,children}:{title:string;action?:ReactNode;children:ReactNode}){
  return <section className={styles.shopPanel} aria-label={title}><div className={styles.panelTitle}><h2>{title}</h2>{action}</div>{children}</section>
@@ -65,9 +66,9 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  const fullWidgets:Record<ShopWidgetId,ReactNode>={
   history:purchaseHistory,
   budget:<BudgetFinderWidget products={budgetProducts} size="large"/>,
-  featured:<ShopPanel title={shopWidgetNames.featured} action={<Link href="/shop?view=featured">View all →</Link>}><ProductGrid products={featured.slice(0,4)} empty="Featured products will appear as they are published."/></ShopPanel>,
+  featured:<ShopPanel title={shopWidgetNames.featured} action={<Link href="/shop?view=featured">View all →</Link>}><ProductGrid scope={user?.id||"guest"} products={featured.slice(0,4)} empty="Featured products will appear as they are published."/></ShopPanel>,
   categories:<ShopPanel title={shopWidgetNames.categories}>{categoryGrid}</ShopPanel>,
-  recent:<ShopPanel title={shopWidgetNames.recent} action={<Link href="/shop?view=recent">View all →</Link>}><ProductGrid products={recent.slice(0,4)} empty="No published products yet."/></ShopPanel>,
+  recent:<ShopPanel title={shopWidgetNames.recent} action={<Link href="/shop?view=recent">View all →</Link>}><ProductGrid scope={user?.id||"guest"} products={recent.slice(0,4)} empty="No published products yet."/></ShopPanel>,
   availability:<ShopPanel title={shopWidgetNames.availability}><div className={styles.availabilityGrid}>{availabilityOptions.map(option=><Link key={option.id} href={href({view:"products",availability:option.id})}><strong>{products.filter(product=>product.availability===option.id).length}</strong><small>{option.label}</small></Link>)}</div><p className={styles.widgetNote}>Listing status only. Checkout is not available yet.</p></ShopPanel>,
   vendors:<ShopPanel title={shopWidgetNames.vendors} action={<Link href="/shop/vendors">Directory →</Link>}>{vendors?<><p className={styles.widgetNote}>{vendors.count} approved {vendors.count===1?"vendor":"vendors"} in the directory.</p>{vendors.rows.length?<div className={styles.vendorRows}>{vendors.rows.map(vendor=><Link href="/shop/vendors" key={vendor.id}><PodscapeLineIcon name="vendor"/><span><strong>{vendor.business_name}</strong>{vendor.location_label?<small>{vendor.location_label}</small>:null}</span><PodscapeLineIcon name="arrow-right"/></Link>)}</div>:<p className={styles.widgetEmpty}>Approved vendors will appear here.</p>}</>:<p className={styles.widgetEmpty}>Vendor highlights are temporarily unavailable.</p>}<Link className={styles.panelLink} href="/shop/vendors/apply">List your business →</Link></ShopPanel>
  };
@@ -101,7 +102,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  {browsing?<div className={styles.shopBrowse}><Link className={styles.backShop} href="/shop">← Shop dashboard</Link>
  {view==="categories"&&!query&&!category&&!availability?<ShopPanel title="Shop Categories">{categoryGrid}</ShopPanel>:<ShopPanel title={query?`Results for “${query}”`:category||availabilityOptions.find(item=>item.id===availability)?.label||(view==="featured"?"Featured Products":view==="recent"?"Recently Updated Products":"All Products")} action={query||category||availability||maxPrice?<Link href="/shop?view=products">Clear filters ×</Link>:undefined}>
  <form action="/shop" method="get" className={styles.browseFilters} aria-label="Filter catalogue"><input type="hidden" name="view" value={view==="featured"||view==="recent"?view:"products"}/>{query?<input type="hidden" name="q" value={query}/>:null}{maxPrice?<input type="hidden" name="maxPrice" value={maxPrice}/>:null}<label>Category<select name="category" defaultValue={category}><option value="">All categories</option>{productCategories.map(item=><option key={item}>{item}</option>)}</select></label><label>Availability<select name="availability" defaultValue={availability}><option value="">All statuses</option>{availabilityOptions.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label><button type="submit">Apply</button></form>
- <p className={styles.widgetNote} role="status">{maxPrice?"Up to C$"+maxPrice+" · ":""}{visible.length} matching {visible.length===1?"product":"products"}</p><ProductGrid products={visible} empty="No products match this view. Try clearing your filters."/>
+ <p className={styles.widgetNote} role="status">{maxPrice?"Up to C$"+maxPrice+" · ":""}{visible.length} matching {visible.length===1?"product":"products"}</p><ProductGrid scope={user?.id||"guest"} products={visible} empty="No products match this view. Try clearing your filters."/>
  </ShopPanel>}
  </div>:<ShopWorkspace scope={user?.id||"guest"} widgets={widgets}/>}
  </div></main></PlatformShell>

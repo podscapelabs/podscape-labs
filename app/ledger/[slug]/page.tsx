@@ -141,6 +141,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
           </div>
         </header>
         </SpeciesProfileNavigator>
+        {!previewRequested&&record.kind==="species"&&record.status==="published"?<div className={styles.dashboardPersonalActions}><PinToHome pin={{kind:"species",id:record.slug}} userId={user?.id||null}/></div>:null}
         <div className={styles.dashboardBody}>
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
