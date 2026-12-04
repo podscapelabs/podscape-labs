@@ -5,9 +5,10 @@ export const EDIT_CLICK_SUPPRESS_MS = 450;
 
 /** Confirmation text uses consistent, user-friendly boundaries and never implies data deletion. */
 export function confirmWorkspaceReset(
- area:"home"|"fun-zone"|"manager"|"species"|"home-shortcuts"|"manager-shortcuts"|"bottom-navigation"|"portal-shortcuts"
+ area:"home"|"shop"|"fun-zone"|"manager"|"species"|"home-shortcuts"|"manager-shortcuts"|"bottom-navigation"|"portal-shortcuts"
 ):boolean {
  const messages:Record<typeof area,string>={
+  shop:"Reset Shop to its default dashboard? Only the widget selection and arrangement will change.",
   home:"Reset Home to its default layout? Optional widgets and their arrangement will change. Your colonies, favorites and account data stay safe.",
   "fun-zone":"Reset Fun Zone to its default layout? Your favourite games, puzzle completions and account progress will stay safe.",
   manager:"Reset Manager to its default dashboard and Quick Tools? Your colonies, care history and saved records will not be deleted.",

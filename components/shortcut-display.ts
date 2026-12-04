@@ -1,6 +1,6 @@
 /** Compact visual names only; full labels remain in pickers and accessible names. */
 const aliases:Record<string,string>={
- "Owner Tools":"Studio","Species Desk":"Species","Product Desk":"Products","Guide Desk":"Guides",
+ "Recent products":"Recent","Shop dashboard":"Dashboard","Owner Tools":"Studio","Species Desk":"Species","Product Desk":"Products","Guide Desk":"Guides",
  "Quick Care":"Care","Add observation":"Notes","Bulk QR labels":"Bulk QR","Archived bins":"Archived","My Collection":"Collection","QR Creator":"QR","Care Schedule":"Schedule","Crossword Colony":"Crossword",
  "Colony Connections":"Connect","Word Burrow":"Burrow","Species Detective":"Detective","Word Search":"Word Find",
  "Keeper's Challenge":"Challenge","Word of the Week":"Word Week","Species Quiz":"Quiz",

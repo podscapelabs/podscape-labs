@@ -2,7 +2,7 @@
  * A widget is an interactive or glanceable unit, not a route shortcut.
  * Keep existing saved IDs stable. Groups organize libraries, not storage.
  */
-export type WidgetPortal="home"|"manager"|"species"|"fun-zone";
+export type WidgetPortal="home"|"manager"|"species"|"fun-zone"|"shop";
 type Placement={group:string;purpose:string;placement:"required"|"optional"};
 export const widgetPlacement={
  home:{
@@ -46,6 +46,13 @@ export const widgetPlacement={
   personal:{group:"My Species",purpose:"Collection and pinning tools",placement:"optional"},
   navigation:{group:"My Species",purpose:"Continue exploring the catalogue",placement:"optional"}
  },
+ shop:{
+  featured:{group:"Discover",purpose:"Featured published products, with artwork and prices",placement:"optional"},
+  categories:{group:"Discover",purpose:"Browse catalogue categories and published listing counts",placement:"optional"},
+  recent:{group:"Discover",purpose:"Most recently updated published products",placement:"optional"},
+  availability:{group:"Catalogue",purpose:"Current published listing availability, with filtered catalogue links",placement:"optional"},
+  vendors:{group:"Community",purpose:"Approved vendor directory highlights and listing count",placement:"optional"}
+ },
  "fun-zone":{
   rankings:{group:"My Arcade",purpose:"Swipe through Arcade, Lifetime EXP and three market leaderboards at a glance",placement:"optional"},
   featured:{group:"Discover Games",purpose:"Featured games and quick launches",placement:"optional"},
@@ -59,6 +66,7 @@ export const portalWidgetGroups={
  home:["Discover","Keep","Personal","Play"],
  manager:["Essentials","Your Colonies","Care & Activity"],
  species:["Essentials","Identification","Care & Biology","Explore Further","My Species"],
+ shop:["Discover","Catalogue","Community"],
  "fun-zone":["Discover Games","My Arcade","Pod Exchange"]
 } as const;
 export function widgetAllowed(portal:WidgetPortal,id:string):boolean{

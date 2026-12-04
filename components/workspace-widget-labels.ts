@@ -24,3 +24,5 @@ export const managerWidgetNames={
  enclosures:"Your Bins",
  insights:"Colony Insights",
 } as const;
+
+export const shopWidgetNames={featured:"Featured Products",categories:"Shop Categories",recent:"Recently Updated Products",availability:"Availability Overview",vendors:"Vendor Discovery"} as const;

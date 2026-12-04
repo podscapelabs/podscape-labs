@@ -1,59 +1,91 @@
 /* eslint-disable @next/next/no-img-element */
-import {PortalShell} from "@/components/PortalShell";
-import {PortalShortcutDock} from "@/components/PortalShortcutDock";
 import type {Metadata} from "next";
+import type {ReactNode} from "react";
 import Link from "next/link";
 import {PlatformShell} from "@/components/PlatformShell";
-import {WorkspaceSectionHeader} from "@/components/PodscapeWorkspaceUI";
-import {formatProductPrice,isProductActive,productCategories,type ProductRecord} from "@/data/products";
+import {PortalShell} from "@/components/PortalShell";
+import {PortalShortcutDock} from "@/components/PortalShortcutDock";
+import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
+import {shopWidgetNames} from "@/components/workspace-widget-labels";
+import {formatProductPrice,isProductActive,productCategories,productAvailabilityLabel,type ProductRecord,type ProductAvailability} from "@/data/products";
 import {getProductRecords} from "@/lib/product-store";
+import {customerSupabase} from "@/lib/customer-auth/server";
+import {getSupabaseAdmin} from "@/lib/supabase-admin";
+import {ShopWorkspace,type ShopWidgetId} from "./ShopWorkspace";
 import styles from "./shop-home.module.css";
-import { PodscapeLineIcon, type PodscapeIconName } from "@/components/PodscapeLineIcon";
 
 export const metadata:Metadata={title:"Shop | PodScape Labs",robots:{index:false,follow:false}};
 export const dynamic="force-dynamic";
-
-const categoryIcons: PodscapeIconName[] = ["shop", "creative", "book", "leaf", "jar", "community", "podbound"];
-const paths: {label:string;icon:PodscapeIconName;href:string}[]=[
- {label:"Products",icon:"shop",href:"#products"},
- {label:"Categories",icon:"menu",href:"#categories"},
- {label:"Featured",icon:"creative",href:"#featured"},
- {label:"Vendors",icon:"community",href:"/shop/vendors"}
-];
-
+const categoryIcons:PodscapeIconName[]=["leaf","shop","book","jar","creative","podbound","grid"];
+const availabilityOptions:{id:ProductAvailability;label:string}[]=[{id:"in-stock",label:"In stock"},{id:"coming-soon",label:"Coming soon"},{id:"sold-out",label:"Sold out"}];
 function ShopProductCard({product}:{product:ProductRecord}){
- return <Link href={`/shop/${product.slug}`} className={styles.product}>
-  <div className={styles.photo}>{product.image?<img src={product.image} alt={product.imageAlt||product.title} loading="lazy" style={{objectPosition:`${product.imagePositionX}% ${product.imagePositionY}%`,transform:`scale(${product.imageZoom})`}}/>:<span>Photograph coming soon</span>}</div>
-  <div className={styles.productBody}><small>{product.category}</small><strong>{product.title}</strong><b>{formatProductPrice(product)}</b><span className={styles.productAction}>View details →</span></div>
- </Link>;
+ return <Link href={"/shop/"+product.slug} className={styles.product}>
+  <div className={styles.photo}>{product.image?<img src={product.image} alt={product.imageAlt||product.title} loading="lazy" style={{objectPosition:`${product.imagePositionX}% ${product.imagePositionY}%`,transform:`scale(${product.imageZoom})`}}/>:<span>Photo pending</span>}</div>
+  <div className={styles.productBody}><small>{product.category}</small><strong>{product.title}</strong><b>{formatProductPrice(product)}</b><small>{productAvailabilityLabel(product.availability)}</small></div>
+ </Link>
 }
-
-export default async function ShopPage({searchParams}:{searchParams:Promise<{category?:string;q?:string}>}){
- const products=(await getProductRecords()).filter(isProductActive).filter(p=>p.status==="published");
+function ProductGrid({products,empty="No published products yet."}:{products:ProductRecord[];empty?:string}){
+ return products.length?<div className={styles.products}>{products.map(product=><ShopProductCard key={product.id} product={product}/>)}</div>:<p className={styles.widgetEmpty}>{empty}</p>
+}
+function ShopPanel({title,action,children}:{title:string;action?:ReactNode;children:ReactNode}){
+ return <section className={styles.shopPanel} aria-label={title}><div className={styles.panelTitle}><h2>{title}</h2>{action}</div>{children}</section>
+}
+async function vendorPreview(){
+ const db=getSupabaseAdmin();if(!db)return null;
+ try{
+  const {data,error,count}=await db.from("vendor_profiles").select("id,business_name,location_label",{count:"exact"}).eq("status","approved").order("business_name",{ascending:true}).limit(3);
+  if(error||!data||count===null)return null;
+  return {count,rows:data};
+ }catch{return null}
+}
+function param(value:unknown){return typeof value==="string"?value:""}
+export default async function ShopPage({searchParams}:{searchParams:Promise<{view?:string;category?:string;q?:string;availability?:string}>}){
  const params=await searchParams;
- const requested=params.category||"";
- const query=(params.q||"").trim().slice(0,100);
- const normalizedQuery=query.toLocaleLowerCase();
- const selectedCategory=productCategories.find(category=>category===requested)||"";
- const categoryCounts=new Map(productCategories.map(category=>[category,products.filter(p=>p.category===category).length]));
- const visible=products.filter(p=>(!selectedCategory||p.category===selectedCategory)&&(!normalizedQuery||[p.title,p.category,p.summary,p.description].some(value=>typeof value==="string"&&value.toLocaleLowerCase().includes(normalizedQuery))));
- const featured=products.filter(p=>p.featured).slice(0,4);
+ const requested=param(params.category);
+ const query=param(params.q).trim().slice(0,100);
+ const category=productCategories.find(item=>item===requested)||"";
+ const availability=availabilityOptions.find(item=>item.id===param(params.availability))?.id||"";
+ const view=["products","categories","featured","recent"].includes(param(params.view))?param(params.view):"";
+ const browsing=!!(view||query||category||availability);
+ const [raw,db,vendors]=await Promise.all([getProductRecords(),customerSupabase(),browsing?Promise.resolve(null):vendorPreview()]);
+ const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
+ const products=raw.filter(isProductActive).filter(product=>product.status==="published");
+ const featured=products.filter(product=>product.featured);
+ const recent=[...products].sort((a,b)=>(Date.parse(b.updatedAt)||0)-(Date.parse(a.updatedAt)||0));
+ const categoryCounts=new Map(productCategories.map(item=>[item,products.filter(product=>product.category===item).length]));
+ const visible=(view==="featured"?featured:view==="recent"?recent:products).filter(product=>(!category||product.category===category)&&(!availability||product.availability===availability)&&(!query||[product.title,product.category,product.summary,product.description,...product.tags].some(value=>typeof value==="string"&&value.toLocaleLowerCase().includes(query.toLocaleLowerCase()))));
+ const href=(options:Record<string,string>)=>"/shop?"+new URLSearchParams(options).toString();
+ const categoryGrid=<nav className={styles.categories} aria-label="Shop categories">{productCategories.map((item,index)=><Link key={item} className={styles.category} href={href({view:"products",category:item})} aria-current={category===item?"page":undefined}><span aria-hidden="true"><PodscapeLineIcon name={categoryIcons[index]}/></span><strong>{item}</strong><small>{categoryCounts.get(item)||0} products</small></Link>)}</nav>;
+ const widgets:Record<ShopWidgetId,ReactNode>={
+  featured:<ShopPanel title={shopWidgetNames.featured} action={<Link href="/shop?view=featured">View all →</Link>}><ProductGrid products={featured.slice(0,4)} empty="Featured products will appear as they are published."/></ShopPanel>,
+  categories:<ShopPanel title={shopWidgetNames.categories}>{categoryGrid}</ShopPanel>,
+  recent:<ShopPanel title={shopWidgetNames.recent} action={<Link href="/shop?view=recent">View all →</Link>}><ProductGrid products={recent.slice(0,4)} empty="No published products yet."/></ShopPanel>,
+  availability:<ShopPanel title={shopWidgetNames.availability}><div className={styles.availabilityGrid}>{availabilityOptions.map(option=><Link key={option.id} href={href({view:"products",availability:option.id})}><strong>{products.filter(product=>product.availability===option.id).length}</strong><small>{option.label}</small></Link>)}</div><p className={styles.widgetNote}>Listing status only. Checkout is not available yet.</p></ShopPanel>,
+  vendors:<ShopPanel title={shopWidgetNames.vendors} action={<Link href="/shop/vendors">Directory →</Link>}>{vendors?<><p className={styles.widgetNote}>{vendors.count} approved {vendors.count===1?"vendor":"vendors"} in the directory.</p>{vendors.rows.length?<div className={styles.vendorRows}>{vendors.rows.map(vendor=><Link href="/shop/vendors" key={vendor.id}><PodscapeLineIcon name="vendor"/><span><strong>{vendor.business_name}</strong>{vendor.location_label?<small>{vendor.location_label}</small>:null}</span><PodscapeLineIcon name="arrow-right"/></Link>)}</div>:<p className={styles.widgetEmpty}>Approved vendors will appear here.</p>}</>:<p className={styles.widgetEmpty}>Vendor highlights are temporarily unavailable.</p>}<Link className={styles.panelLink} href="/shop/vendors/apply">List your business →</Link></ShopPanel>
+ };
+ const search=<form id="shop-search" data-portal-search-field className={styles.search} action="/shop" method="get" role="search" aria-label="Search Shop products"><PodscapeLineIcon name="search"/><input type="hidden" name="view" value="products"/><input name="q" type="search" aria-label="Search Shop products" placeholder="Search products…" defaultValue={query} maxLength={100} autoComplete="off"/><button type="submit" aria-label="Search products"><PodscapeLineIcon name="arrow-right"/></button></form>;
  return <PlatformShell><main className={styles.page}><div className={styles.wrap}>
-  <PortalShell title="Shop" icon="shop" description="Curated goods, supplies and creative finds." search={<form id="shop-search" data-portal-search-field className={styles.search} action="/shop" method="get" role="search" aria-label="Search Shop products"><span aria-hidden="true"><PodscapeLineIcon name="search" /></span><input name="q" type="search" aria-label="Search Shop products" placeholder="Search products…" defaultValue={query} maxLength={100} autoComplete="off"/>{selectedCategory?<input type="hidden" name="category" value={selectedCategory}/>:null}<button type="submit" className={styles.searchSubmit} aria-label="Search products">→</button></form>} shortcuts={<PortalShortcutDock portal="shop" label="Shop shortcuts" defaults={["products","categories","featured","vendors","community","search"]} features={[...paths.map((item,index)=>({id:["products","categories","featured","vendors"][index],label:item.label,icon:item.icon,href:item.href})),{id:"community",label:"Makers",icon:"community",href:"#community"},{id:"search",label:"Search",icon:"search",href:"#shop-search"},{id:"apply",label:"Vendor Application",icon:"vendor",href:"/shop/vendors/apply"},{id:"podbound",label:"PodBound",icon:"podbound",href:"/podbound"},{id:"ledger",label:"Index",icon:"leaf",href:"/ledger"},{id:"guides",label:"Care Guides",icon:"book",href:"/field-guide"}]}/>}/>
-  <p className={styles.previewNotice}>Storefront preview · Checkout not yet available</p>
-  <div className={`${styles.catalogueSections} ${query||selectedCategory?styles.filteredCatalogue:""}`}>
-  <section className={styles.section} id="featured"><WorkspaceSectionHeader title="From the PodScape collection" description="Featured finds and creative projects."/>
-   {featured.length?<div className={styles.products}>{featured.map(p=><ShopProductCard product={p} key={p.id}/>)}</div>:<div className={styles.empty}><strong>Featured collections are coming soon.</strong><p>In the meantime, browse the catalogue or meet independent makers.</p><Link href="/shop/vendors">Explore vendors →</Link></div>}
-  </section>
-  <section className={styles.section} id="categories"><WorkspaceSectionHeader title="Shop by category" description="Choose a collection to see its products."/>
-   <nav className={styles.categories} aria-label="Filter shop by category">
-    {productCategories.map((category,index)=><Link aria-current={selectedCategory===category?"page":undefined} className={styles.category} href={`/shop?category=${encodeURIComponent(category)}${query?`&q=${encodeURIComponent(query)}`:""}#products`} key={category}><span aria-hidden="true"><PodscapeLineIcon name={categoryIcons[index % categoryIcons.length]} /></span><strong>{category}</strong><small>{categoryCounts.get(category)||0} {(categoryCounts.get(category)||0)===1?"product":"products"}</small></Link>)}
-   </nav>
-  </section>
-  <section className={`${styles.section} ${styles.productResults}`} id="products">
-   <WorkspaceSectionHeader title={query?`Results for “${query}”`:selectedCategory||"All products"} description={query?`${visible.length} matching product${visible.length===1?"":"s"}${selectedCategory?` in ${selectedCategory}`:""}`:selectedCategory?`${visible.length} currently published in this collection`:`${products.length} currently published in our catalogue`} action={selectedCategory||query?<Link className={styles.clearFilter} href="/shop#products">Clear filters ×</Link>:undefined}/>
-   {visible.length?<div className={styles.products}>{visible.map(p=><ShopProductCard product={p} key={p.id}/>)}</div>:<div className={styles.empty}><strong>{query?"No matching products.":selectedCategory?"Nothing published here yet.":"The catalogue is taking shape."}</strong><p>{selectedCategory?"We're preparing this collection. Explore other categories in the meantime.":"Product listings will appear here as soon as they're published."}</p>{selectedCategory||query?<Link href="/shop#products">View all products →</Link>:null}</div>}
-  </section>
-  <section className={styles.section} id="community"><div className={styles.community}><small>More than a storefront</small><h2>Made by the community.</h2><p>Discover independent breeders, artists and makers through the PodScape Vendor Directory. Vendor purchases happen on their own websites.</p><Link href="/shop/vendors">Explore Vendor Directory →</Link></div></section>
- </div></div></main></PlatformShell>;
+ <PortalShell title="Shop" icon="shop" description="Curated goods, supplies and creative finds." search={search} shortcuts={<PortalShortcutDock portal="shop" label="Shop shortcuts" defaults={["products","categories","featured","vendors","recent","search"]} features={[
+ {id:"products",label:"Products",icon:"shop",href:"/shop?view=products"},
+ {id:"categories",label:"Categories",icon:"grid",href:"/shop?view=categories"},
+ {id:"featured",label:"Featured",icon:"creative",href:"/shop?view=featured"},
+ {id:"vendors",label:"Vendors",icon:"vendor",href:"/shop/vendors"},
+ {id:"recent",label:"Recent products",icon:"news",href:"/shop?view=recent"},
+ {id:"community",label:"Makers",icon:"community",href:"/shop/vendors",legacy:true},
+ {id:"search",label:"Search",icon:"search",href:"#shop-search"},
+ {id:"apply",label:"Vendor Application",icon:"vendor",href:"/shop/vendors/apply"},
+ {id:"availability",label:"In stock",icon:"shop",href:"/shop?view=products&availability=in-stock"},
+ {id:"dashboard",label:"Shop dashboard",icon:"home",href:"/shop"},
+ {id:"podbound",label:"PodBound",icon:"podbound",href:"/podbound"},
+ {id:"ledger",label:"Index",icon:"leaf",href:"/ledger"},
+ {id:"guides",label:"Care Guides",icon:"book",href:"/field-guide"}
+ ]}/>}/>
+ <p className={styles.previewNotice}>Browse published listings · Checkout not yet available</p>
+ {browsing?<div className={styles.shopBrowse}><Link className={styles.backShop} href="/shop">← Shop dashboard</Link>
+ {view==="categories"&&!query&&!category&&!availability?<ShopPanel title="Shop Categories">{categoryGrid}</ShopPanel>:<ShopPanel title={query?`Results for “${query}”`:category||availabilityOptions.find(item=>item.id===availability)?.label||(view==="featured"?"Featured Products":view==="recent"?"Recently Updated Products":"All Products")} action={query||category||availability?<Link href="/shop?view=products">Clear filters ×</Link>:undefined}>
+ <form action="/shop" method="get" className={styles.browseFilters} aria-label="Filter catalogue"><input type="hidden" name="view" value={view==="featured"||view==="recent"?view:"products"}/>{query?<input type="hidden" name="q" value={query}/>:null}<label>Category<select name="category" defaultValue={category}><option value="">All categories</option>{productCategories.map(item=><option key={item}>{item}</option>)}</select></label><label>Availability<select name="availability" defaultValue={availability}><option value="">All statuses</option>{availabilityOptions.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label><button type="submit">Apply</button></form>
+ <p className={styles.widgetNote} role="status">{visible.length} matching {visible.length===1?"product":"products"}</p><ProductGrid products={visible} empty="No products match this view. Try clearing your filters."/>
+ </ShopPanel>}
+ </div>:<ShopWorkspace scope={user?.id||"guest"} widgets={widgets}/>}
+ </div></main></PlatformShell>
 }
