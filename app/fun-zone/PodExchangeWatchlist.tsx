@@ -3,9 +3,10 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 import {arcadeCycleAt,decodeSavedPortfolio,defaultPortfolio,priceAt,sanitizePortfolio,STOCKS,STORAGE_KEY,totalValue,type Portfolio} from "@/lib/pod-exchange";
 import styles from "./fun-zone-portal.module.css";
+import {WidgetMetric,type WidgetSize} from "@/components/WidgetGrid";
 import {DuckBucks,DuckBuckIcon} from "@/components/DuckBucks";
 import {ExchangeCompanyIcon} from "@/components/ExchangeCompanyIcon";
-export function PodExchangeWatchlist(){
+export function PodExchangeWatchlist({size="large"}:{size?:WidgetSize}={}){
  const [time,setTime]=useState<number|null>(null);
  const [portfolio,setPortfolio]=useState<Portfolio>(defaultPortfolio);
  const [portfolioAvailable,setPortfolioAvailable]=useState(false);
@@ -56,6 +57,7 @@ export function PodExchangeWatchlist(){
  const price=currentMarket?.mode==="v3"?currentMarket.quotes.DUCK:priceAt("DUCK",cycle);
  const previous=currentMarket?.mode==="v3"?currentMarket.previous.DUCK:priceAt("DUCK",cycle-1);
  const gain=(price/previous-1)*100;
+ if(size!=="large")return <WidgetMetric title="Market Watch" icon="gamepad" metrics={[{label:"Portfolio · DB",value:time!==null&&portfolioAvailable&&currentMarket?Math.round(totalValue(portfolio,cycle,quote||undefined)):"—"},...(size==="medium"?[{label:"DUCK price · DB",value:time!==null&&currentMarket?price.toFixed(2):"—"},{label:"Tick change",value:time!==null&&currentMarket?gain.toFixed(2)+"%":"—"}]:[])]} href="/fun-zone/pod-exchange" action="Exchange" note="Fictional currency"/>;
  return <section className={styles.exchangeWidget} aria-label="Duck Bucks watchlist">
   <span className={styles.eyebrow}>POD EXCHANGE</span><h2><DuckBuckIcon size={23}/> Market Watch</h2>
   <div className={styles.watchlistStats}>

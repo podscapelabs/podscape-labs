@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SpeciesCompactWidget } from "@/components/SpeciesCompactWidget";
 import { SpeciesDashboardWorkspace } from "@/components/SpeciesDashboardWorkspace";
 import {SpeciesCollectionHub} from "@/components/SpeciesCollectionHub";
 import {MemberPhotoGallery} from "@/components/MemberPhotoGallery";
@@ -140,7 +141,18 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         </header>
         </SpeciesProfileNavigator>
         <div className={styles.dashboardBody}>
-           <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} widgets={{
+           <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
+            care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.slice(0,size==="small"?1:3).map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
+            collection:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Your Collection" icon="bookmark" facts={[{label:"Collection status",value:member.signedIn?(collectionEntry?"Collected":"Not collected"):"Sign in"},...(size==="medium"?[{label:"Active bins",value:binsUnavailable?"—":speciesBins.filter(b=>!b.isArchived).length}]:[])]}><SpeciesCollectionHub speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/></SpeciesCompactWidget>])),
+            traits:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Notable Traits" icon="leaf" facts={notableTraits.slice(0,size==="small"?1:3).map((trait,i)=>({label:"Trait "+(i+1),value:trait}))}><ul className={styles.compactTraits}>{notableTraits.map(trait=><li key={trait}>{trait}</li>)}</ul></SpeciesCompactWidget>])),
+            guides:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Related Guides" icon="book" facts={[{label:"Available guides",value:relatedGuides.length},...(size==="medium"&&relatedGuides[0]?[{label:"Read next",value:relatedGuides[0].title}]:[])]}><div className={styles.relatedGuides}>{relatedGuides.map(guide=><Link href={"/field-guide/"+guide.slug} key={guide.slug}>{guide.title} →</Link>)}</div></SpeciesCompactWidget>])),
+            moisture:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Moisture & Humidity" icon="droplet" facts={[...(record.humidityMin&&record.humidityMax?[{label:"Humidity",value:record.humidityMin+"–"+record.humidityMax+"%"}]:[]),...(record.moistureProfile?[{label:"Moisture profile",value:record.moistureProfile.replaceAll("-"," ")}]:[]),...(size==="medium"&&record.moistZoneCoverage?[{label:"Moist zone",value:record.moistZoneCoverage+"%"}]:[])].slice(0,size==="small"?1:3)}><MoistureAndHumidityWidget record={record}/></SpeciesCompactWidget>])),
+            breeding:Object.fromEntries((["small","medium"] as const).map(size=>[size,<BreedingDevelopmentWidget key={size} record={record} size={size}/>])),
+            taxonomy:Object.fromEntries((["small","medium"] as const).map(size=>[size,<TaxonomyOriginWidget key={size} record={record} size={size}/>])),
+            nutrition:Object.fromEntries((["small","medium"] as const).map(size=>[size,<FeedingEcologyWidget key={size} record={record} size={size}/>])),
+            behaviour:Object.fromEntries((["small","medium"] as const).map(size=>[size,<BehaviourEcologyWidget key={size} record={record} size={size}/>])),
+            habitatAdvanced:Object.fromEntries((["small","medium"] as const).map(size=>[size,<HabitatSetupWidget key={size} record={record} size={size}/>]))
+          }} widgets={{
             collection:record.kind==="species"&&record.status==="published"?<SpeciesCollectionHub key={record.id+":"+Boolean(collectionEntry)} speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/>:null,
             photos:record.kind==="species"&&record.status==="published"?<MemberPhotoGallery species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos}/>:null,
             search:<SpeciesProfileSearch/>,

@@ -54,6 +54,7 @@ export function ManagerCareOverview({bins,onCare,onSchedule,size="large"}:{size?
 }
 
 export function ManagerActivityFeed({events,available=true,size="large"}:{events:ManagerEvent[];available?:boolean;size?:WidgetSize}){
+ if(size==="small")return <WidgetMetric title="Recent Care" icon="note" metrics={[{label:available?events[0]?.enclosureName||"No recent logs":"Unavailable",value:available?events[0]?.kind.replaceAll("-"," ")||"—":"—"}]} href="/keeper/activity" action="History"/>;
  return <section className={styles.managerModule} aria-label={managerWidgetNames.activity}>
   <header><div><h2>{managerWidgetNames.activity}</h2></div><Link href="/keeper/activity">View activity →</Link></header>
   {!available?<p className={styles.managerModuleEmpty}>Recent activity is not available right now. Your existing logs are unchanged.</p>

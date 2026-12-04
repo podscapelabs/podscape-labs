@@ -20,7 +20,8 @@ export function useWidgetSizes(portal:GridPortal,scope:string){
  return {sizeFor,resize,reset:()=>save({}),supported:(id:string)=>supportedSizes(portal,id),notice};
 }
 export function WidgetSizePicker({label,value,options,onChange}:{label:string;value:WidgetSize;options:readonly WidgetSize[];onChange:(size:WidgetSize)=>void}){
- return <label className={styles.sizePicker}><span>Size</span><select aria-label={label+" widget size"} value={value} onChange={event=>onChange(event.target.value as WidgetSize)}>{options.map(size=><option value={size} key={size}>{size==="small"?"Small · 1 × 1":size==="medium"?"Medium · 2 × 1":"Large · full width"}</option>)}</select></label>
+ if(options.length===1)return <p className={styles.sizeFixed} aria-label={label+" available size"}>{options[0]==="large"?"Large only":options[0]==="medium"?"Medium only":"Small only"} · designed for this size</p>;
+ return <label className={styles.sizePicker}><span>Size</span><select aria-label={label+" widget size"} value={value} onChange={event=>onChange(event.target.value as WidgetSize)}>{options.map(size=><option value={size} key={size}>{size==="small"?"Small · half row on mobile":size==="medium"?"Medium · one row on mobile":"Large · full width"}</option>)}</select></label>
 }
 export function WidgetGrid({children}:{children:ReactNode}){return <div className={styles.grid} data-widget-grid>{children}</div>}
 export function WidgetMetric({title,icon,metrics,href,action,onAction,note}:{title:string;icon:PodscapeIconName;metrics:{label:string;value:string|number}[];href?:string;action?:string;onAction?:()=>void;note?:string}){

@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
 import styles from "./fun-zone-portal.module.css";
+import {WidgetMetric,type WidgetSize} from "@/components/WidgetGrid";
 
 type Player={name:string;position:number;mine:boolean;points?:number;exp?:number;level?:number;value?:number;returnPct?:number;weeklyPct?:number|null};
 type Arcade={rows:Player[];mine:Player|null;participating:boolean};
@@ -44,7 +45,7 @@ async function fetchBoard<T>(url:string,signal:AbortSignal):Promise<T|undefined>
  try{const response=await fetch(url,{cache:"no-store",signal});if(!response.ok)return undefined;return await response.json() as T;}
  catch{return undefined;}
 }
-export function FunZoneRankingsSpotlight(){
+export function FunZoneRankingsSpotlight({size="large"}:{size?:WidgetSize}={}){
  const [active,setActive]=useState(0);
  const [data,setData]=useState<State>({attempted:false});
  const track=useRef<HTMLDivElement>(null);
@@ -91,6 +92,7 @@ export function FunZoneRankingsSpotlight(){
    }
   }
  };
+ if(size!=="large"){const arcade=sliceFor(data,"arcade"),lifetime=sliceFor(data,"lifetime");return <WidgetMetric title="Rankings" icon="trophy" metrics={[{label:"Your weekly arcade rank",value:arcade.mine?"#"+arcade.mine.position:arcade.available?"Unranked":"—"},...(size==="medium"?[{label:"Lifetime EXP rank",value:lifetime.mine?"#"+lifetime.mine.position:lifetime.available?"Unranked":"—"}]:[])]} href="/fun-zone/leaderboard" action="Leaderboard"/>;}
  return <section className={styles.rankingsSpotlight} aria-label="Rankings Spotlight, swipe to see different leaderboards">
   <div className={styles.rankingsSpotlightHead}>
    <div><span className={styles.eyebrow}>COMMUNITY STANDINGS</span><h2>Rankings Spotlight</h2></div>

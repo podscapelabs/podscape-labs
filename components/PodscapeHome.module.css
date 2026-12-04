@@ -949,3 +949,6 @@
 
 /* Size controls in the common widget library stay separate from Add/Remove. */
 .widgetGalleryCopy:has(select){display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0}.widgetGalleryCopy:has(select) button{align-self:flex-end}.homeCanvasBlock[data-widget-size]{min-width:0}.homeCanvasBlock[data-widget-size] .homeCanvasBlockBar{flex-wrap:wrap}.homeCanvasBlock[data-widget-size] .homeCanvasBlockBar>div{flex-wrap:wrap}.homeCanvasBlock[data-widget-size] .homeCanvasHandle{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* Widget titles and capabilities live in the preview once, not twice. */
+.widgetGalleryCopy>strong:first-child,.widgetGalleryCopy>strong:not(:only-child){display:none}.widgetGalleryCopy:has(select){min-width:0}.widgetGalleryCard .widgetGalleryCopy{gap:6px}.widgetGalleryCopy>p{line-height:1.35}

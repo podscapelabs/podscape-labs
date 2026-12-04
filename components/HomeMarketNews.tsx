@@ -6,8 +6,9 @@ import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {DuckBuckIcon} from "./DuckBucks";
 import {arcadeCycleAt,headlineAt,newsImpactAt,STOCKS} from "@/lib/pod-exchange";
 import styles from "./HomeMarketNews.module.css";
+import type {WidgetSize} from "./WidgetGrid";
 
-export function HomeMarketNews(){
+export function HomeMarketNews({size="large"}:{size?:WidgetSize}={}){
  const [cycle,setCycle]=useState<number|null>(null);
  const [feed,setFeed]=useState<{mode:"legacy";cycle:number}|{mode:"v3";cycle:number;cutoverCycle:number;bulletin:{symbol:string;headline:string;detail:string;publishedMinute:number};quotes:Record<string,number>;previous:Record<string,number>}|null>(null);
  const [feedError,setFeedError]=useState(false);
@@ -40,8 +41,8 @@ export function HomeMarketNews(){
   <Link className={styles.storyLink} href="/fun-zone/pod-exchange" aria-label={story?`Open The Pod Exchange: ${story.story.headline}`:"Open The Pod Exchange"}>
    <span className={styles.storyLabel}><DuckBuckIcon size={16}/> {company?.symbol||"PODX"} · {cycle===null?"Opening market…":"Latest bulletin"}</span>
    <strong>{feedError?"Market headlines temporarily unavailable":story?.story.headline||"Tiny markets, big news."}</strong>
-   <p>{story?.story.detail||"See what&apos;s happening at The Pod Exchange."}</p>
-   {story&&!feedError?<span className={styles.marketInfluence}>{impact>=0?"+":""}{(impact*100).toFixed(1)}% {v3?"market move":"news impact"} · {storyAge===0?"Breaking":storyAge===1?"Cooling":"Fading"}</span>:null}
+   {size==="large"?<p>{story?.story.detail||"See what’s happening at The Pod Exchange."}</p>:null}
+   {size!=="small"&&story&&!feedError?<span className={styles.marketInfluence}>{impact>=0?"+":""}{(impact*100).toFixed(1)}% {v3?"market move":"news impact"} · {storyAge===0?"Breaking":storyAge===1?"Cooling":"Fading"}</span>:null}
    <span className={styles.cta}>Visit The Pod Exchange <PodscapeLineIcon name="arrow-right"/></span>
   </Link>
   <small className={styles.foot}>Fictional headlines refresh every five minutes · No real money</small>
