@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState,type ReactNode} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import type {WidgetSize} from "./WidgetGrid";
@@ -25,22 +25,34 @@ type Task={id:string;title:string;done:boolean};
 export function TodayPlanWidget({scope,size}:{scope:string;size:WidgetSize}){
  const key="podscape-today-plan-v1:"+scope;
  const [tasks,setTasks]=useState<Task[]>([]),[draft,setDraft]=useState(""),[ready,setReady]=useState(false),[notice,setNotice]=useState("");
- useEffect(()=>{setReady(false);try{const raw=JSON.parse(localStorage.getItem(key)||"[]");setTasks(Array.isArray(raw)?raw.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"&&typeof t.done==="boolean").slice(0,12):[])}catch{setTasks([])}setReady(true)},[key]);
+ const [page,setPage]=useState(0),[adding,setAdding]=useState(false);
+ const touch=useRef<number|null>(null);
+ useEffect(()=>{setReady(false);const load=()=>{try{const raw=JSON.parse(localStorage.getItem(key)||"[]");setTasks(Array.isArray(raw)?raw.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"&&typeof t.done==="boolean").slice(0,12):[])}catch{setTasks([])}};load();setReady(true);const sync=(e:StorageEvent)=>{if(e.key===key)load()};window.addEventListener("storage",sync);return()=>window.removeEventListener("storage",sync)},[key]);
  function save(next:Task[]){setTasks(next);try{localStorage.setItem(key,JSON.stringify(next));setNotice("")}catch{setNotice("Not saved on this device.")}}
- const remaining=tasks.filter(t=>!t.done);
- const shown=size==="large"?tasks:remaining.slice(0,1);
- return <Panel title="My To-do List" icon="note">{size==="large"?<small>Personal reminders · stored on this device, not care logs.</small>:null}<div className={styles.body}>{size==="large"||!shown.length?<small>{remaining.length} remaining · {tasks.filter(t=>t.done).length} done</small>:null}{shown.map(t=><div className={styles.task} key={t.id}><label><input type="checkbox" checked={t.done} disabled={!ready} onChange={e=>save(tasks.map(item=>item.id===t.id?{...item,done:e.target.checked}:item))}/><span title={t.title}>{t.title}</span></label>{size==="large"?<button type="button" aria-label={"Remove "+t.title} onClick={()=>save(tasks.filter(item=>item.id!==t.id))}>×</button>:null}</div>)}</div><form className={styles.actions} onSubmit={e=>{e.preventDefault();const title=draft.trim();if(ready&&title&&tasks.length<12){save([...tasks,{id:crypto.randomUUID(),title,done:false}]);setDraft("")}}}><input aria-label="New personal task" placeholder="Add task…" maxLength={80} value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit" disabled={!ready||!draft.trim()||tasks.length>=12}>Add</button></form>{size==="large"&&tasks.some(t=>t.done)?<button type="button" onClick={()=>save(remaining)}>Clear completed</button>:null}{notice?<small role="status">{notice}</small>:null}{size==="large"&&tasks.length>=12?<small>12-task limit. Remove or clear completed tasks to add more.</small>:null}</Panel>
+ const remaining=tasks.filter(t=>!t.done),ordered=[...remaining,...tasks.filter(t=>t.done)];
+ const index=Math.min(page,Math.max(0,ordered.length-1));
+ const shown=size==="large"?tasks:ordered.slice(index,index+1);
+ const step=(delta:number)=>setPage(Math.max(0,Math.min(ordered.length-1,index+delta)));
+ const compact=size!=="large";
+ const form=<form className={styles.actions} onSubmit={e=>{e.preventDefault();const title=draft.trim();if(ready&&title&&tasks.length<12){save([...tasks,{id:crypto.randomUUID(),title,done:false}]);setDraft("");setAdding(false);setPage(remaining.length)}}}><input aria-label="New personal task" placeholder="Add task…" maxLength={80} value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit" disabled={!ready||!draft.trim()||tasks.length>=12}>Add</button>{compact?<button type="button" aria-label="Cancel adding task" onClick={()=>setAdding(false)}>×</button>:null}</form>;
+ return <section className={styles.panel+" "+styles.todo} data-tool-size={size} aria-label="My To-do List"><header><h2>My To-do List</h2><small>{remaining.length} left</small></header>{compact&&adding?form:<>
+ <div className={styles.taskViewport} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{if(touch.current!==null){const dx=e.changedTouches[0].clientX-touch.current;if(Math.abs(dx)>40)step(dx<0?1:-1)}touch.current=null}}>
+ {shown.length?shown.map(t=><div className={styles.task} key={t.id}><label><input type="checkbox" checked={t.done} disabled={!ready} onChange={e=>save(tasks.map(item=>item.id===t.id?{...item,done:e.target.checked}:item))}/><span title={t.title} className={t.done?styles.doneTask:undefined}>{t.title}</span></label>{size!=="small"?<button type="button" aria-label={"Remove "+t.title} onClick={()=>save(tasks.filter(item=>item.id!==t.id))}>×</button>:null}</div>):<small>No tasks yet</small>}
+ </div>{compact?<div className={styles.taskNav}><button type="button" aria-label="Previous task" disabled={index===0} onClick={()=>step(-1)}>‹</button><small>{ordered.length?index+1:0}/{ordered.length}</small><button type="button" aria-label="Next task" disabled={index>=ordered.length-1} onClick={()=>step(1)}>›</button><button type="button" aria-label="Add task" disabled={!ready||tasks.length>=12} onClick={()=>setAdding(true)}>＋</button></div>:<>{form}{tasks.some(t=>t.done)?<button type="button" onClick={()=>save(remaining)}>Clear completed</button>:null}<small>Personal reminders · on this device · {tasks.length}/12</small></>}</>}{notice?<small role="status">{notice}</small>:null}</section>
 }
 export function BudgetFinderWidget({products,size}:{products:{id:string;title:string;href:string;priceCents:number}[];size:WidgetSize}){
  const [budget,setBudget]=useState("25");
  const matches=products.filter(p=>p.priceCents<=Number(budget)*100).sort((a,b)=>a.priceCents-b.priceCents);
  return <Panel title="Budget Finder" icon="shop"><select aria-label="Maximum listed price in Canadian dollars" value={budget} onChange={e=>setBudget(e.target.value)}>{[10,25,50,100,250].map(n=><option value={n} key={n}>Up to C$ {n}</option>)}</select><div className={styles.body}><strong aria-live="polite">{matches.length} {matches.length===1?"listing":"listings"}</strong>{size==="large"?matches.slice(0,4).map(p=><Link key={p.id} href={p.href}>{p.title} · C$ {(p.priceCents/100).toFixed(2)}</Link>):null}</div><Link href={"/shop?view=products&maxPrice="+budget}>Browse matches →</Link>{size==="large"?<small>Listed starting prices; checkout not available.</small>:null}</Panel>
 }
-export function SubstrateCalculatorWidget(){
+export function SubstrateCalculatorWidget({size="large"}:{size?:WidgetSize}={}){
  const [length,setLength]=useState("30"),[width,setWidth]=useState("20"),[depth,setDepth]=useState("8");
+ const [expanded,setExpanded]=useState(false);
  const valid=[length,width,depth].every(v=>v.trim()&&Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=1000);
  const litres=valid?Number(length)*Number(width)*Number(depth)/1000:null;
- return <Panel title="Substrate Calculator" icon="jar"><div className={styles.dimensions}>{[{label:"Length",value:length,set:setLength},{label:"Width",value:width,set:setWidth},{label:"Depth",value:depth,set:setDepth}].map(f=><label key={f.label}>{f.label} (cm)<input type="number" min="0.1" max="1000" step="0.1" inputMode="decimal" value={f.value} onChange={e=>f.set(e.target.value)}/></label>)}</div><strong className={styles.result} aria-live="polite">{litres===null?"Enter dimensions":litres.toLocaleString("en-CA",{maximumFractionDigits:2})+" L"}</strong><small>Rectangular internal dimensions × chosen substrate depth. Volume estimate, not a species-specific recommendation.</small></Panel>
+ const fields=<div className={styles.dimensions}>{[{label:"Length",value:length,set:setLength},{label:"Width",value:width,set:setWidth},{label:"Depth",value:depth,set:setDepth}].map(f=><label key={f.label}>{f.label} (cm)<input type="number" min="0.1" max="1000" step="0.1" inputMode="decimal" value={f.value} onChange={e=>f.set(e.target.value)}/></label>)}</div>;
+ const result=litres===null?"Enter dimensions":litres.toLocaleString("en-CA",{maximumFractionDigits:2})+" L";
+ return <section className={styles.panel+" "+styles.calculator} data-tool-size={size} aria-label="Substrate Calculator"><header><h2>Substrate Calculator</h2><PodscapeLineIcon name="jar"/></header>{size==="small"&&!expanded?<div className={styles.calculatorSummary}><strong className={styles.result}>{result}</strong><button type="button" onClick={()=>setExpanded(true)}>Edit cm</button></div>:<>{fields}<div className={styles.calculatorSummary}><strong className={styles.result} aria-live="polite">{result}</strong>{size==="small"?<button type="button" onClick={()=>setExpanded(false)}>Done</button>:null}</div></>}{size==="large"?<small>Internal rectangular dimensions × chosen substrate depth. Volume estimate, not a species-specific recommendation.</small>:null}</section>
 }
 export function MilestoneWidget({summary,size}:{summary:{isopods:number|null;springtails:number|null;bins:number|null;keepers:number|null};size:WidgetSize}){
  const [notice,setNotice]=useState("");

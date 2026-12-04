@@ -6,10 +6,11 @@ export type WidgetPortal="home"|"manager"|"species"|"fun-zone"|"shop"|"index"|"o
 type Placement={group:string;purpose:string;placement:"required"|"optional"};
 export const widgetPlacement={
  home:{
+  shopRecent:{group:"Discover",purpose:"Recent published product updates",placement:"optional"},
+  newVendors:{group:"Discover",purpose:"Most recently approved vendors",placement:"optional"},
   podbound:{group:"Play",purpose:"Latest published PodBound updates and card catalogue access",placement:"optional"},
   todayPlan:{group:"Personal",purpose:"Interactive personal to-do list with completed tasks, saved on this device",placement:"optional"},
   collectionSummary:{group:"Keep",purpose:"Recorded population, managed bins, collected species and wishlist totals with direct links",placement:"optional"},
-  hero:{group:"Discover",purpose:"Optional photographic discovery banner",placement:"optional"},
   spotlight:{group:"Discover",purpose:"Curated PodScape highlights and photography",placement:"optional"},
   recent:{group:"Discover",purpose:"Recently updated content across PodScape",placement:"optional"},
   guides:{group:"Discover",purpose:"Continue reading field guides",placement:"optional"},

@@ -18,7 +18,7 @@ export function GuideWorkspace({scope,guides}:{scope:string;guides:Guide[]}){
  {id:"latest",title:"Latest Guides",icon:"note",render:()=> <LatestReadingWidget title="Latest Guides" icon="note" entries={latest.map(g=>({id:g.id,title:g.title,detail:g.category,href:href(g)}))} allHref={allHref} empty="No published guides yet."/>},
  {id:"discover",title:"Discover a Guide",icon:"book",render:size=><DiscoveryWidget title="Discover a Guide" icon="book" size={size} choices={latest.map(g=>({id:g.id,title:g.title,href:href(g),group:g.category,detail:g.summary}))} action="Read"/>},
  {id:"overview",title:"Guide Library",icon:"book",render:size=><WidgetMetric title="Guide Library" icon="book" metrics={[{label:"Published guides",value:guides.length},...(size==="medium"?[{label:"Topics covered",value:choices.filter(c=>c.count>0).length}]:[])]} href={allHref} action="Browse"/>},
- {id:"substrate",title:"Substrate Calculator",icon:"jar",render:()=> <SubstrateCalculatorWidget/>}
+ {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
  ];
  return <PortalWidgetWorkspace portal="field-guide" title="Guides" scope={scope} widgets={widgets} defaults={["featured","topics","latest"]}/>;
 }

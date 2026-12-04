@@ -152,7 +152,7 @@ export function ColonyWorkspace({colony,initialEvents,careDates,initialPanel,ref
  {id:"activity",title:"Recent care",icon:"calendar",render:size=>size==="large"?richWidgets.activity:<WidgetBulletin title="Recent care" icon="calendar" headline={events[0]?.note||events[0]?.kind||"No activity recorded"} label={size==="medium"&&events[0]?dayLabel(events[0].createdAt):undefined} href={historyUrl} action="History"/>},
  {id:"shortcuts",title:"Colony tools",icon:"grid",render:()=>richWidgets.shortcuts},
  {id:"switcher",title:"Switch Colony",icon:"jar",render:()=>navigationBins.some(bin=>bin.id===colony.id)&&navigationBins.length>1?<BinSwitcher bins={navigationBins} currentId={colony.id} disabled={pending||undoing} onSelect={nextId=>navigate("/keeper/"+nextId)}/>:<WidgetMetric title="Switch Colony" icon="jar" metrics={[{label:"Active colonies",value:navigationBins.length}]} href="/keeper/collection" action="Browse"/>},
- {id:"substrate",title:"Substrate Calculator",icon:"jar",render:()=> <SubstrateCalculatorWidget/>},
+ {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>},
  {id:"photos",title:"Species photos",icon:"camera",render:()=> <WidgetMetric title="Species photos" icon="camera" metrics={[{label:"Photo gallery",value:photoGallery?colony.species:"Species not linked"}]} onAction={photoGallery?openPhotos:undefined} action="View"/>}
  ];
  return <div className={styles.root}>

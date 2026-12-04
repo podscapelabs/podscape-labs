@@ -49,9 +49,8 @@ export const navigationChoices:NavChoice[]=[
   {id:"progress",label:"My Progress",href:"/account/progress",icon:"leaf",tone:"sage",group:"Play & projects",description:"Achievements, levels and EXP"},
   {id:"community",label:"Community",href:"/community",icon:"community",tone:"sage",group:"Community & studio",description:"The PodScape keeper community"},
   {id:"lab",label:"Updates & Improvements",href:"/updates",icon:"news",tone:"rose",group:"Community & studio",description:"Published platform improvements and change notes"},
-  {id:"explore",label:"Explore PodScape",href:"/explore",icon:"leaf",tone:"sage",group:"Community & studio",description:"A map of the PodScape ecosystem"},
   {id:"vendor-directory",label:"Vendor Directory",href:"/shop/vendors",icon:"vendor",tone:"sand",group:"Discover",description:"Browse independent hobby breeders and businesses"},
-  {id:"creative-network",label:"Creative Network",href:"/explore#creative-network",icon:"creative",tone:"rose",group:"Coming later",description:"Future network for artists and makers",planned:true},
+  {id:"creative-network",label:"Creative Network",href:"/community",icon:"creative",tone:"rose",group:"Coming later",description:"Future network for artists and makers",planned:true},
 ];
 export const navigationGroups:NavGroup[]=["Main","Discover","Keeper tools","Play & projects","Community & studio","Coming later","Owner"];
 export const initialBottom=["home","shop","scan","manager","menu"];

@@ -6,16 +6,16 @@ const large=["large"] as const;
 const compact=["small","medium"] as const;
 /** Explicit capabilities: complex content remains large until a compact renderer exists. */
 export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSize[]>>={
- home:{hero:large,spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact,todayPlan:wide,podbound:compact},
- manager:{stats:all,care:all,enclosures:all,activity:all,insights:all,quickBin:wide,substrate:large,watch:wide},
+ home:{spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact,todayPlan:all,podbound:compact,shopRecent:all,newVendors:all},
+ manager:{stats:all,care:all,enclosures:all,activity:all,insights:all,quickBin:wide,substrate:all,watch:wide},
  "fun-zone":{progress:all,favourites:all,featured:large,categories:all,rankings:all,exchange:all,surprise:wide,gameCoverage:all},
  shop:{featured:all,categories:all,recent:all,availability:all,vendors:all,budget:wide},
- species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:large},
+ species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:all},
  index:{catalogue:all,collection:all,wishlist:all,featured:wide,discover:wide,photoShowcase:wide},
  "owner-studio":{community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},
- "field-guide":{featured:compact,latest:large,topics:wide,discover:wide,overview:compact,substrate:large},
+ "field-guide":{featured:compact,latest:large,topics:wide,discover:wide,overview:compact,substrate:all},
  podbound:{overview:all,artwork:wide,latest:compact,categories:wide,species:wide,product:compact,game:large,studio:compact},
- colony:{switcher:large,shortcuts:large,care:all,population:all,environment:all,observations:all,activity:all,substrate:large,photos:compact},
+ colony:{switcher:large,shortcuts:large,care:all,population:all,environment:all,observations:all,activity:all,substrate:all,photos:compact},
  community:{vendors:compact,index:compact,guides:compact,games:compact,lab:compact,facebook:compact,instagram:compact,tiktok:compact,discord:compact,welcome:large,roadmap:large}
 };
 export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:portal==="owner-studio"&&id.startsWith("desk:")?compact:widgetSizePolicy[portal][id]??large}
@@ -23,6 +23,7 @@ export function defaultWidgetSize(portal:GridPortal,id:string):WidgetSize{
  // Keep existing rich content by default. Compact sizes are deliberate user choices.
  if(portal==="owner-studio"&&id.startsWith("desk:"))return "medium";
  if((portal==="colony"||portal==="community"||portal==="field-guide"||portal==="podbound")&&supportedSizes(portal,id).includes("medium"))return "medium";
+ if(id==="substrate")return "large";
  const options=supportedSizes(portal,id);
  return options.includes("small")?"small":options.includes("medium")?"medium":"large";
 }

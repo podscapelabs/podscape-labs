@@ -34,10 +34,12 @@ type BlockId=CoreId|WidgetId;
 const coreIds:CoreId[]=["greeting","shortcuts"];
 const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Shortcuts"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="collectionSummary"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan"|"podbound";
+type WidgetId="collectionSummary"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan"|"podbound"|"shopRecent"|"newVendors";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
+ shopRecent:{name:"Recent Products",description:"Latest published product updates.",icon:"shop",group:"Discovery",preview:"Recent listings",size:"wide"},
+ newVendors:{name:"Newest Vendors",description:"Most recently approved vendors.",icon:"vendor",group:"Discovery",preview:"New vendor listings",size:"wide"},
  podbound:{name:"PodBound News",description:"Latest published PodBound updates.",icon:"podbound",group:"Play & Community",preview:"Card game updates",size:"compact"},
  todayPlan:{name:"My To-do List",description:"Personal reminders, not care logs.",icon:"note",group:"My Keeper Tools",preview:"Add and check off personal tasks",size:"compact"},
   collectionSummary:{name:homeWidgetNames.collectionSummary,description:"Your recorded bins, population, species and wishlist.",icon:"jar",group:"My Keeper Tools",preview:"Bins · Population · Collection · Wishlist",size:"wide"},
@@ -58,8 +60,8 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary","todayPlan","podbound"];
-const defaultVisible:WidgetId[]=["hero","spotlight","recent"];
+const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary","todayPlan","podbound","shopRecent","newVendors"];
+const defaultVisible:WidgetId[]=["spotlight","recent"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
 function readLayout():Layout{

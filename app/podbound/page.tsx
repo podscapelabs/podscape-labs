@@ -60,7 +60,7 @@ export default async function PodBoundHome({searchParams}:{searchParams:Promise<
 
       <nav className={styles.portalLinks}><Link href="/podbound">← PodBound portal</Link><Link href="/podbound/cards">Card catalogue →</Link></nav></>:<>
       <PodBoundWorkspace scope={user?.id||"guest"} cards={published?.map(c=>({id:c.id,title:c.title,category:c.category,set:c.set_name,updatedAt:c.updated_at}))??null} artwork={artwork} species={linkedSpecies} product={product?{title:product.title,href:"/shop/"+product.slug,price:formatProductPrice(product)+" CAD"}:null}/>
-      <nav className={styles.portalLinks} aria-label="Explore PodBound"><Link href="/podbound/cards">Card catalogue <PodscapeLineIcon name="arrow-right"/></Link><Link href="/podbound?view=game#the-game">About the game <PodscapeLineIcon name="arrow-right"/></Link></nav></>}
+      </>}
     </main>
   </div></PlatformShell>;
 }
