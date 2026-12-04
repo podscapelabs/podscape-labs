@@ -13,7 +13,7 @@ export function confirmWorkspaceReset(
   shop:"Reset Shop to its default dashboard? Only the widget selection and arrangement will change.",
   home:"Reset Home to its default layout? Optional widgets and their arrangement will change. Your colonies, favorites and account data stay safe.",
   "fun-zone":"Reset Fun Zone to its default layout? Your favourite games, puzzle completions and account progress will stay safe.",
-  manager:"Reset Manager to its default dashboard and Quick Tools? Your colonies, care history and saved records will not be deleted.",
+  manager:"Reset Manager widgets to their default layout and sizes? Your shortcuts, colonies and care records will stay unchanged.",
   species:"Reset the Species Dashboard layout for all species? Your collection and species information will stay safe.",
   "home-shortcuts":"Reset your Home shortcuts to their defaults? This won't change the rest of your dashboard or delete any data.",
   "manager-shortcuts":"Reset Manager Quick Tools to their defaults? Your colonies and care records will stay safe.",

@@ -144,7 +144,7 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
   );
   return <HomeCanvasEditContext.Provider value={canvasEditing}><section className={`${styles.widgetArea} ${canvasEditing?styles.homeCanvasEditing:""}`} aria-label="Your customizable homepage" data-workspace-root="home" onPointerMove={event=>{if(canvasEditing)moveDrag(event)}} onPointerUp={()=>{if(canvasEditing)stopDrag()}} onPointerCancel={()=>{if(canvasEditing)stopDrag()}}>
 {!canvasEditing&&<button type="button" className={styles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Home dashboard"><PodscapeLineIcon name="edit"/> Edit Home</button>}
-    {canvasEditing?<WorkspaceEditToolbar title="Arrange Home" description="Arrange widgets below your fixed portal header." onAdd={()=>{finishCanvas();returnFocus.current=document.activeElement as HTMLElement;setEditing(true)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
+    {canvasEditing?<WorkspaceEditToolbar title="Arrange Home" description="Arrange widgets below your fixed portal header." onAdd={()=>{finishCanvas();returnFocus.current=document.activeElement as HTMLElement;setLibraryView("all");setEditing(true)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
     {editing&&<div className={styles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)close()}}>
       <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="widget-library-title">
         <WidgetLibraryHeading eyebrow="YOUR LITTLE WORLD, YOUR WAY" titleId="widget-library-title" onDone={close}/>
@@ -167,7 +167,7 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
                     <div className={styles.widgetGalleryCopy}>
                       <WidgetSizePicker label={widget.name} value={sizes.sizeFor(id)} options={sizes.supported(id)} onChange={size=>sizes.resize(id,size)}/>
                       <strong>{widget.name}</strong><p>{widgetPurpose("home",id)}</p>
-                      <button type="button" className={added?styles.widgetRemove:styles.widgetAdd} onClick={()=>added?remove(id):add(id)} aria-label={added?`Remove ${widget.name} from Home`:`Add ${widget.name} to Home`}>{added?"Remove":"+ Add"}</button>
+                      <button type="button" className={added?styles.widgetRemove:styles.widgetAdd} onClick={()=>added?remove(id):add(id)} aria-pressed={added} aria-label={added?`Remove ${widget.name} from Home`:`Add ${widget.name} to Home`}>{added?"Remove":"+ Add"}</button>
                     </div>
                   </article>;
                 })}

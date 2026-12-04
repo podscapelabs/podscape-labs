@@ -19,8 +19,9 @@ export function useWidgetSizes(portal:GridPortal,scope:string){
  const resize=(id:string,size:WidgetSize)=>{if(supportedSizes(portal,id).includes(size))save({...values,[id]:size})};
  return {sizeFor,resize,reset:()=>save({}),supported:(id:string)=>supportedSizes(portal,id),notice};
 }
-export function WidgetSizePicker({label,value,options,onChange}:{label:string;value:WidgetSize;options:readonly WidgetSize[];onChange:(size:WidgetSize)=>void}){
- if(options.length===1)return <p className={styles.sizeFixed} aria-label={label+" available size"}>{options[0]==="large"?"Large only":options[0]==="medium"?"Medium only":"Small only"} · designed for this size</p>;
+export function WidgetSizePicker({label,value,options,onChange,compact=false}:{label:string;value:WidgetSize;options:readonly WidgetSize[];onChange:(size:WidgetSize)=>void;compact?:boolean}){
+ if(compact)return <div className={styles.canvasSizes} role="group" aria-label={label+" widget size"}>{options.map(size=><button type="button" key={size} aria-pressed={value===size} aria-label={label+": "+size} onClick={()=>onChange(size)}>{size==="small"?"S":size==="medium"?"M":"L"}</button>)}</div>;
+ if(options.length===1)return <p className={styles.sizeFixed} aria-label={label+" available size"}>{options[0]==="large"?"Large only":options[0]==="medium"?"Medium only":"Small only"}</p>;
  return <label className={styles.sizePicker}><span>Size</span><select aria-label={label+" widget size"} value={value} onChange={event=>onChange(event.target.value as WidgetSize)}>{options.map(size=><option value={size} key={size}>{size==="small"?"Small · short strip":size==="medium"?"Medium · square":"Large · detailed panel"}</option>)}</select></label>
 }
 export function WidgetGrid({children}:{children:ReactNode}){return <div className={styles.grid} data-widget-grid>{children}</div>}

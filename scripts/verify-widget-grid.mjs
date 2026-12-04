@@ -35,3 +35,9 @@ assert.match(css,/height:var\(--widget-strip\);max-height:var\(--widget-strip\)/
 assert.match(css,/height:var\(--widget-square\);max-height:var\(--widget-square\)/);
 assert.deepEqual(model.supportedSizes("home","guides"),["small","medium"]);
 assert.equal(model.normalizeWidgetSizes("home",{guides:"large"}).guides,"small");
+
+assert.match(read("components/WorkspaceEditCanvas.tsx"),/data-widget-editing=/);
+assert.match(read("components/WorkspaceEditCanvas.tsx"),/inert=\{editing&&!interactiveChildren/);
+assert.match(css,/data-widget-size="medium"\]\[data-widget-editing="true"\]/);
+assert.match(read("components/WidgetGrid.tsx"),/className=\{styles.canvasSizes\}/);
+assert.match(read("components/PodscapeHome.module.css"),/grid-template-columns:minmax\(0,1fr\) minmax\(76px,92px\)/);

@@ -29,6 +29,7 @@ export function useWorkspaceEditorDialog(open:boolean,onClose:()=>void){
     return;
    }
    if(event.key!=="Tab"||!ref.current)return;
+   if(!ref.current.contains(document.activeElement)){event.preventDefault();ref.current.querySelector<HTMLElement>("button:not([disabled]),select:not([disabled])")?.focus();return;}
    const fields=Array.from(ref.current.querySelectorAll<HTMLElement>(
     "button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])"
    )).filter(node=>node.getClientRects().length>0);

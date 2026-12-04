@@ -16,5 +16,5 @@ export function WidgetLibraryFilter({view,onChange,added,total}:{view:WidgetLibr
 }
 
 export function WidgetLibraryEmptyState({view}:{view:WidgetLibraryView}){
- return <p className={styles.widgetLibraryEmpty} role="status">{view==="available"?"Everything available is already on your dashboard. Choose Added to review or remove widgets.":view==="added"?"You haven't added any optional widgets yet. Choose Available to explore them.":"No widgets in this category."}</p>;
+ return <p className={styles.widgetLibraryEmpty} role="status">{view==="available"?"Everything available is already on your dashboard. Choose Added or All to review, resize or remove widgets.":view==="added"?"You haven't added any optional widgets yet. Choose Available to explore them.":"No widgets in this category."}</p>;
 }

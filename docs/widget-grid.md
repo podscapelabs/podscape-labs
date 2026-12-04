@@ -10,3 +10,6 @@ Small = one approximately square cell, medium = two cells wide with identical he
 
 ## Canvas v3 — corrected size vocabulary
 Small is a shallow horizontal strip (~100px high); Medium is a square-like single cell (~148–170px high), with two Medium cards per mobile row. Large is a rich full-width panel with a natural content height capped at 300px, not a forced double-height box. The photo hero has a 260px cap. Sparse Field Guide, Community, My Colony and Home Progress cards only support Small/Medium; old Large preferences for those cards fall back to Small. Existing widget visibility/order remain unchanged. On desktop four columns, Small/Large use two columns and Medium one.
+
+## Editor and library contract
+Arrange mode keeps the same content footprints and uses icon-only controls in Medium cards, with a separate segmented size picker. The card content is inert while arranging. Full-width cards use a compact Move handle. The common library shows a full-width title/description followed by a dedicated size and Add/Remove row. All libraries open on All, preserving access to both added and available widgets. Manager widget reset preserves shortcuts. Species cards identify unavailable research without removing global preferences.

@@ -139,7 +139,7 @@ export function WorkspaceEditToolbar({title,description,onAdd,onReset,onDone}:{t
  return <div className={styles.homeCanvasToolbar} role="toolbar" aria-label={title}>
   <div><strong>{title}</strong><small>{description}</small></div>
   <button type="button" onClick={onAdd}><PodscapeLineIcon name="grid"/> Add Widgets</button>
-  <button type="button" onClick={onReset}>Reset to Default</button>
+  <button type="button" onClick={onReset}>Reset</button>
   <button type="button" onClick={onDone}><PodscapeLineIcon name="check"/> Done</button>
  </div>;
 }
@@ -200,7 +200,7 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
   blockClicks.current=false;
   if(clickReset.current!==null){clearTimeout(clickReset.current);clickReset.current=null}
  };
- return <div id={anchorId} data-widget-size={size} data-workspace-scope={scope} data-workspace-block={id} className={`${styles.homeCanvasBlock} ${editing?styles.homeCanvasBlockActive:""} ${dragging?styles.homeCanvasDragging:""}`}
+ return <div id={anchorId} data-widget-size={size} data-widget-editing={editing?"true":undefined} data-workspace-scope={scope} data-workspace-block={id} className={`${styles.homeCanvasBlock} ${editing?styles.homeCanvasBlockActive:""} ${dragging?styles.homeCanvasDragging:""}`}
   onPointerDown={onPressStart} onPointerMove={onPressMove} onPointerUp={endPress} onPointerCancel={endPress} onPointerLeave={cancelPress} onClickCapture={suppressClick}
   onContextMenuCapture={event=>{
    // On iOS a link preview may appear before the hold timer fires. Editable
@@ -209,12 +209,12 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
   }}
   onDragStartCapture={event=>{if(onLongPress)event.preventDefault()}}>
   {editing?<div className={styles.homeCanvasBlockBar} data-widget-edit-bar>
-    <button type="button" data-drag-handle="true" className={styles.homeCanvasHandle} aria-label={`Drag ${label} to reorder`}><PodscapeLineIcon name="grip"/> {label}</button>
+    <button type="button" data-drag-handle="true" className={styles.homeCanvasHandle} aria-label={`Drag ${label} to reorder`}><PodscapeLineIcon name="grip"/><span className={styles.canvasDragLabel}>Move</span></button>
     <div><button type="button" aria-label={`Move ${label} up`} disabled={index===0} onClick={()=>animatedReorder(scope,()=>onMove(id,-1))}><PodscapeLineIcon name="arrow-up"/></button>
     <button type="button" aria-label={`Move ${label} down`} disabled={index===count-1} onClick={()=>animatedReorder(scope,()=>onMove(id,1))}><PodscapeLineIcon name="arrow-down"/></button>
     {!required&&onRemove?<button type="button" aria-label={`Remove ${label}`} onClick={()=>onRemove(id)}><PodscapeLineIcon name="close"/></button>:null}</div>
   </div>:null}
-  {editing&&size&&allowedSizes&&allowedSizes.length>1&&onResize?<WidgetSizePicker label={label} value={size} options={allowedSizes} onChange={onResize}/>:null}
-  <div data-widget-content tabIndex={!editing&&size==="large"?0:undefined} aria-label={!editing&&size==="large"?label+" widget content":undefined} className={editing&&!interactiveChildren?styles.homeCanvasContentLocked:undefined}>{children}</div>
+  {editing&&size&&allowedSizes&&allowedSizes.length>1&&onResize?<WidgetSizePicker compact label={label} value={size} options={allowedSizes} onChange={onResize}/>:null}
+  <div data-widget-content inert={editing&&!interactiveChildren?true:undefined} tabIndex={!editing&&size==="large"?0:undefined} aria-label={!editing&&size==="large"?label+" widget content":undefined} className={editing&&!interactiveChildren?styles.homeCanvasContentLocked:undefined}>{children}</div>
  </div>;
 }
