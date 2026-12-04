@@ -210,9 +210,9 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
   onDragStartCapture={event=>{if(onLongPress)event.preventDefault()}}>
   {editing?<div className={styles.homeCanvasBlockBar} data-widget-edit-bar>
     <button type="button" data-drag-handle="true" className={styles.homeCanvasHandle} aria-label={`Drag ${label} to reorder`}><PodscapeLineIcon name="grip"/><span className={styles.canvasDragLabel}>Move</span></button>
-    <div><button type="button" aria-label={`Move ${label} up`} disabled={index===0} onClick={()=>animatedReorder(scope,()=>onMove(id,-1))}><PodscapeLineIcon name="arrow-up"/></button>
-    <button type="button" aria-label={`Move ${label} down`} disabled={index===count-1} onClick={()=>animatedReorder(scope,()=>onMove(id,1))}><PodscapeLineIcon name="arrow-down"/></button>
-    {!required&&onRemove?<button type="button" aria-label={`Remove ${label}`} onClick={()=>onRemove(id)}><PodscapeLineIcon name="close"/></button>:null}</div>
+    <div><button data-ps-action="icon" type="button" aria-label={`Move ${label} up`} disabled={index===0} onClick={()=>animatedReorder(scope,()=>onMove(id,-1))}><PodscapeLineIcon name="arrow-up"/></button>
+    <button data-ps-action="icon" type="button" aria-label={`Move ${label} down`} disabled={index===count-1} onClick={()=>animatedReorder(scope,()=>onMove(id,1))}><PodscapeLineIcon name="arrow-down"/></button>
+    {!required&&onRemove?<button data-ps-action="icon" type="button" aria-label={`Remove ${label}`} onClick={()=>onRemove(id)}><PodscapeLineIcon name="close"/></button>:null}</div>
   </div>:null}
   {editing&&size&&allowedSizes&&allowedSizes.length>1&&onResize?<WidgetSizePicker compact label={label} value={size} options={allowedSizes} onChange={onResize}/>:null}
   <div data-widget-content inert={editing&&!interactiveChildren?true:undefined} tabIndex={!editing&&size==="large"?0:undefined} aria-label={!editing&&size==="large"?label+" widget content":undefined} className={editing&&!interactiveChildren?styles.homeCanvasContentLocked:undefined}>{children}</div>

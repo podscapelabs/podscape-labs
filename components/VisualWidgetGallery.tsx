@@ -37,13 +37,13 @@ export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
   </div>
   <div className={styles.detailFooter}>
   {entry.options.length>1?<div className={styles.variantNav} role="group" aria-label="Widget size previews" onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}}}>
-   <button type="button" aria-label="Previous size" disabled={entry.options.indexOf(activeSize)<=0} onClick={()=>step(-1)}><PodscapeLineIcon name="arrow-right"/></button>
+   <button data-ps-action="icon" type="button" aria-label="Previous size" disabled={entry.options.indexOf(activeSize)<=0} onClick={()=>step(-1)}><PodscapeLineIcon name="arrow-right"/></button>
    <div className={styles.dots}>{entry.options.map(size=><button key={size} type="button" aria-pressed={size===activeSize} aria-label={sizeLabel[size]} onClick={()=>setDraft(size)}><span/></button>)}</div>
-   <button type="button" aria-label="Next size" disabled={entry.options.indexOf(activeSize)>=entry.options.length-1} onClick={()=>step(1)}><PodscapeLineIcon name="arrow-right"/></button>
+   <button data-ps-action="icon" type="button" aria-label="Next size" disabled={entry.options.indexOf(activeSize)>=entry.options.length-1} onClick={()=>step(1)}><PodscapeLineIcon name="arrow-right"/></button>
   </div>:null}
   <p className={styles.sizeCaption} aria-live="polite">{sizeLabel[activeSize]}{entry.options.length===1?" · Only size":""}</p>
   {entry.unavailable?<p className={styles.notice}>This species does not have this information yet. Your choice applies to other species.</p>:null}
-  <div className={styles.detailActions}><button type="button" className={styles.primary} disabled={entry.added&&entry.size===activeSize} onClick={()=>{entry.onSize(activeSize);if(!entry.added)entry.onToggle();goBack()}}>{entry.added?(entry.size===activeSize?"Added":"Apply size"):"＋ Add Widget"}</button>{entry.added?<button type="button" className={styles.remove} onClick={()=>{entry.onToggle();goBack()}}>Remove Widget</button>:null}</div>
+  <div className={styles.detailActions}><button data-ps-action="primary" type="button" className={styles.primary} disabled={entry.added&&entry.size===activeSize} onClick={()=>{entry.onSize(activeSize);if(!entry.added)entry.onToggle();goBack()}}>{entry.added?(entry.size===activeSize?"Added":"Apply size"):"＋ Add Widget"}</button>{entry.added?<button data-ps-action="secondary" type="button" className={styles.remove} onClick={()=>{entry.onToggle();goBack()}}>Remove Widget</button>:null}</div>
  </div>
  </div>;
  const groups=[...new Set(entries.map(item=>item.group))];

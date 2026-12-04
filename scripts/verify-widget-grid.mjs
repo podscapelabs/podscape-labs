@@ -99,3 +99,11 @@ assert.match(read("app/explore/page.tsx"),/permanentRedirect\("\/community"\)/);
 assert.doesNotMatch(read("app/shop/page.tsx"),/id:"search",label:"Search"/);
 assert.match(read("app/shop/page.tsx"),/id:"cart",label:"Cart"/);
 assert.match(read("app/shop/page.tsx"),/id:"history",label:"History"/);
+
+// Shared UI contract: actions use semantic variants, not portal-specific colours.
+const actionCss=read("app/globals.css");
+for(const variant of ["primary","secondary","danger","icon","text","widget-link","filter"]){assert.ok(actionCss.includes('data-ps-action="'+variant+'"'),"Missing shared action variant "+variant);}
+for(const path of ["components/ManagerWorkflowPanel.tsx","components/ManagerInlineCare.tsx","components/PodscapeInfoDialog.tsx","components/PodscapeConfirmDialog.tsx","components/WorkspaceEditCanvas.tsx","components/WidgetGrid.tsx","components/VisualWidgetGallery.tsx","components/ShopPreviewCart.tsx","components/PortalShortcutDock.tsx"]){assert.match(read(path),/data-ps-action=/);}
+assert.match(read("components/PortalShell.module.css"),/height:var\(--ps-shortcut-height\)/);
+assert.match(read("components/PortalShell.tsx"),/\{search\?<div/);
+assert.ok(colonyPortal.indexOf('const detailsUrl=')<colonyPortal.indexOf('const richWidgets='));

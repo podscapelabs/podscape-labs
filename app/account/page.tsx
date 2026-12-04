@@ -55,7 +55,7 @@ export default async function CustomerAccountPage({searchParams}:{searchParams:P
    <details id="owner-tools">
     <summary><span className={styles.accountOwnerMark} aria-hidden="true"><PodscapeLineIcon name="manager" /></span><span><strong>Owner Tools</strong><small>Your private PodScape workspace</small></span><span className={styles.chevron} aria-hidden="true">⌄</span></summary>
     <div className={styles.accountOwnerBody}>
-     <Link href="/account/owner-tools" className={styles.ownerStudioLink}><PodscapeLineIcon name="grid"/> Open Owner Studio <PodscapeLineIcon name="arrow-right"/></Link>
+     <Link data-ps-action="primary" href="/account/owner-tools" className={styles.ownerStudioLink}><PodscapeLineIcon name="grid"/> Open Owner Studio <PodscapeLineIcon name="arrow-right"/></Link>
     </div>
    </details>
   </section>:null}
@@ -63,7 +63,7 @@ export default async function CustomerAccountPage({searchParams}:{searchParams:P
    <WorkspaceSectionHeader title="Settings" description="Appearance, account details, security and installation."/>
    <div className={styles.accordions}>
     <details id="account-preferences"><summary><span className={styles.symbol}><PodscapeLineIcon name="menu" /></span><span><strong>Preferences</strong><small>Appearance and app installation</small></span><span className={styles.chevron}>⌄</span></summary><div className={styles.panel}><AppearancePreference/><p><Link href="/app?onboarding=1">Replay welcome tour and choose a starter layout →</Link></p><InstallPodscape variant="settings"/></div></details>
-    <details id="account-personal"><summary><span className={styles.symbol}><PodscapeLineIcon name="community" /></span><span><strong>Personal Information</strong><small>Username, email and account security</small></span><span className={styles.chevron}>⌄</span></summary><div className={styles.panel}><p className={styles.label}>Username</p><CustomerAccountForm kind="profile" initialName={profile?.display_name||""}/><p className={styles.label}>Email</p><p>{user.email}</p><h3>Account security</h3><Link href="/account/change-password">Change password →</Link><Link href="/account/forgot-password">Password recovery →</Link><form action={signOutCustomer}><button type="submit" className={styles.signout}>Sign out</button></form></div></details>
+    <details id="account-personal"><summary><span className={styles.symbol}><PodscapeLineIcon name="community" /></span><span><strong>Personal Information</strong><small>Username, email and account security</small></span><span className={styles.chevron}>⌄</span></summary><div className={styles.panel}><p className={styles.label}>Username</p><CustomerAccountForm kind="profile" initialName={profile?.display_name||""}/><p className={styles.label}>Email</p><p>{user.email}</p><h3>Account security</h3><Link href="/account/change-password">Change password →</Link><Link href="/account/forgot-password">Password recovery →</Link><form action={signOutCustomer}><button data-ps-action="secondary" type="submit" className={styles.signout}>Sign out</button></form></div></details>
    </div>
   </section>
  </div></main>;

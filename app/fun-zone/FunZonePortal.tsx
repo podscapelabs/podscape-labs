@@ -185,7 +185,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
      ...ARCADE_GAMES.map(game=>({id:"game:"+game.key,label:game.title,icon:game.icon,href:game.href,legacy:game.key==="picture-puzzles"||game.key==="pod-exchange"}))
      ] satisfies PortalShortcut[]}/>}/>
    {shortcutPanel&&(!active.includes(shortcutPanel)||sizes.sizeFor(shortcutPanel)!=="large")?<div className={styles.shortcutContent} role="region" aria-label={shortcutPanel==="categories"?"Browse game categories":"Your saved games"}>
-    <button type="button" className={styles.shortcutClose} onClick={()=>setShortcutPanel(null)} aria-label="Close shortcut details">Close <PodscapeLineIcon name="close"/></button>
+    <button data-ps-action="secondary" type="button" className={styles.shortcutClose} onClick={()=>setShortcutPanel(null)} aria-label="Close shortcut details">Close <PodscapeLineIcon name="close"/></button>
     {renderWidget(shortcutPanel,"large")}
    </div>:null}
   {editing?<WorkspaceEditToolbar title="Arrange Fun Zone" description="Drag the handles or use arrows to reorder games and widgets." onAdd={()=>{finishCanvas();setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)}} onReset={reset} onDone={finishCanvas}/>:null}
