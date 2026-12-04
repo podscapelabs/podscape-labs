@@ -54,11 +54,11 @@ export function ManagerCareOverview({bins,onCare,onSchedule,size="large"}:{size?
 }
 
 export function ManagerActivityFeed({events,available=true,size="large"}:{events:ManagerEvent[];available?:boolean;size?:WidgetSize}){
- if(size==="small")return <WidgetMetric title="Recent Care" icon="note" metrics={[{label:available?events[0]?.enclosureName||"No recent logs":"Unavailable",value:available?events[0]?.kind.replaceAll("-"," ")||"—":"—"}]} href="/keeper/activity" action="History"/>;
+ if(size!=="large")return <WidgetMetric title="Recent Care" icon="note" metrics={available&&events.length?events.slice(0,size==="small"?1:2).map(event=>({label:event.enclosureName,value:event.kind.replaceAll("-"," ")})):[{label:available?"No recent logs":"Unavailable",value:"—"}]} href="/keeper/activity" action="History"/>;
  return <section className={styles.managerModule} aria-label={managerWidgetNames.activity}>
   <header><div><h2>{managerWidgetNames.activity}</h2></div><Link href="/keeper/activity">View activity →</Link></header>
   {!available?<p className={styles.managerModuleEmpty}>Recent activity is not available right now. Your existing logs are unchanged.</p>
-   :events.length?<div className={styles.managerModuleList}>{events.slice(0,size==="medium"?2:5).map(event=><Link key={event.id} href={"/keeper/"+event.enclosureId+"/history"}><span><strong>{event.kind.replaceAll("-"," ")}</strong><small>{event.enclosureName}{event.note?" · "+event.note:""}</small></span><em>{displayDate(event.createdAt)}</em></Link>)}</div>
+   :events.length?<div className={styles.managerModuleList}>{events.slice(0,5).map(event=><Link key={event.id} href={"/keeper/"+event.enclosureId+"/history"}><span><strong>{event.kind.replaceAll("-"," ")}</strong><small>{event.enclosureName}{event.note?" · "+event.note:""}</small></span><em>{displayDate(event.createdAt)}</em></Link>)}</div>
    :<p className={styles.managerModuleEmpty}>No care logs yet. Scan a bin or open an enclosure to record your first activity.</p>}
  </section>;
 }

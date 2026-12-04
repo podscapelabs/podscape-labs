@@ -48,3 +48,11 @@
 .grid>[data-widget-size="large"] .bulletin p{font-size:.84rem;line-height:1.4}
 @media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.grid>[data-widget-size]{--widget-unit:clamp(154px,calc((100cqw - 3*var(--widget-gap))/4),210px)}}
 @media(max-width:360px){.grid{--widget-gap:8px}.metric,.bulletin{padding:9px;gap:5px}.metrics strong{font-size:1.25rem}}
+
+/* Compact widgets must not become independent scrolling pages. All compact content is rendered using metric/bulletin variants. */
+.grid>[data-widget-size="small"]>[data-widget-content],.grid>[data-widget-size="medium"]>[data-widget-content]{overflow:hidden}
+.metric h2,.bulletin h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}
+.metrics strong:not([data-text-value]){font-size:clamp(1.05rem,3.8vw,1.55rem);overflow-wrap:anywhere}
+.grid>[data-widget-size="small"] .metrics strong:not([data-text-value]){font-size:clamp(1.25rem,5vw,1.65rem)}
+.bulletin .action,.metric>a,.metric>button{min-height:40px}
+@media(max-width:360px){.metric h2,.bulletin h2{font-size:.76rem}.metric p,.bulletin p,.bulletin small,.metrics small{font-size:.66rem}.metric,.bulletin{gap:4px}.bulletin .headline{font-size:.83rem}}

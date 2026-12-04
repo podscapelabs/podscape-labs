@@ -36,7 +36,7 @@ function Details({title,rows,note,size="large"}:{title:string;rows:{label:string
  return <ResearchDialog title={title} preview={<div className={styles.speciesInfoCard+" "+styles.researchOverview}>
   <h2>{title}</h2>
   <dl className={styles.researchSnapshot}>
-   {active.slice(0,size==="small"?1:size==="medium"?2:4).map(row=><div key={row.label}>
+   {active.slice(0,4).map(row=><div key={row.label}>
     <dt>{row.label}</dt><dd>{previewFact(row.label,row.value)}</dd>
    </div>)}
   </dl>
