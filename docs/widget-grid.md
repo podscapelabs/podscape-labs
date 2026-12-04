@@ -20,3 +20,6 @@ Interactive widgets are opt-in: Home personal to-do list (device-local, not care
 
 ## Visual widget library
 All seven workspaces use the same visual gallery with actual widget renderers, read-only preview surfaces, search and availability filters. Tap a tile to inspect the supported sizes; swipe or use arrows/dots to preview. Size changes remain drafts until Add Widget or Apply size. Existing saved IDs, layout sizes, and theme tokens are retained. Thumbnails mount only while visible; larger thumbnails are cropped for browse, while detail uses the same bounded dashboard renderer. Missing species data is explicitly identified rather than fabricated.
+
+## Library inventory audit
+New optional Home PodBound News, Manager Colony Watch, Index Species Photo Showcase, Fun Zone Games Explored and Owner Studio Registration Trend use existing content and aggregate data. Shop Categories medium becomes interactive rather than duplicating listing totals. Species personal widget focuses on Pin to Home; legacy navigation is retained for existing visible layouts but omitted from new choices. Recent update preview orders by actual group timestamp. No changes to database, approved grid footprints or existing saved visibility. Gallery back label preserves active filter context; unique recent-category IDs prevent preview/live DOM collisions.

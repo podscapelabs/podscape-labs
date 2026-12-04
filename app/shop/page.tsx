@@ -12,7 +12,7 @@ import {getProductRecords} from "@/lib/product-store";
 import {customerSupabase} from "@/lib/customer-auth/server";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {ShopWorkspace,type ShopWidgetId} from "./ShopWorkspace";
-import {BudgetFinderWidget} from "@/components/InteractiveWidgets";
+import {BudgetFinderWidget,CategoryBrowseWidget} from "@/components/InteractiveWidgets";
 import {WidgetMetric,WidgetBulletin,type WidgetSize} from "@/components/WidgetGrid";
 import styles from "./shop-home.module.css";
 
@@ -73,7 +73,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
   budget:{large:fullWidgets.budget,medium:<BudgetFinderWidget products={budgetProducts} size="medium"/>,small:<BudgetFinderWidget products={budgetProducts} size="medium"/>},
   featured:{large:fullWidgets.featured,small:<WidgetMetric title="Featured Products" icon="creative" metrics={[{label:"Featured listings",value:featured.length}]} href="/shop?view=featured" action="Browse"/>,medium:<WidgetBulletin title="Featured Products" icon="creative" headline={featured[0]?.title||"No featured listings"} label={featured[0]?formatProductPrice(featured[0]):undefined} href="/shop?view=featured" action="Browse"/>},
   recent:{large:fullWidgets.recent,small:<WidgetMetric title="Recently Updated" icon="news" metrics={[{label:"Published listings",value:recent.length}]} href="/shop?view=recent" action="Browse"/>,medium:<WidgetBulletin title="Recently Updated" icon="news" headline={recent[0]?.title||"No published products"} label={recent[0]?formatProductPrice(recent[0]):undefined} href="/shop?view=recent" action="Browse"/>},
-  categories:{large:fullWidgets.categories,small:<WidgetMetric title="Shop Categories" icon="grid" metrics={[{label:"Categories",value:productCategories.length}]} href="/shop?view=categories" action="Browse"/>,medium:<WidgetMetric title="Shop Categories" icon="grid" metrics={[{label:"Categories",value:productCategories.length},{label:"Published listings",value:products.length}]} href="/shop?view=categories" action="Browse"/>},
+  categories:{large:fullWidgets.categories,small:<WidgetMetric title="Shop Categories" icon="grid" metrics={[{label:"Categories",value:productCategories.length}]} href="/shop?view=categories" action="Browse"/>,medium:<CategoryBrowseWidget size="medium" categories={productCategories.map(name=>({name,count:categoryCounts.get(name)||0,href:href({view:"products",category:name})}))}/>},
   availability:{large:fullWidgets.availability,small:<WidgetMetric title="Availability" icon="shop" metrics={[{label:"In stock listings",value:products.filter(p=>p.availability==="in-stock").length}]} href="/shop?view=products&availability=in-stock" action="Browse"/>,medium:<WidgetMetric title="Availability" icon="shop" metrics={availabilityOptions.map(option=>({label:option.label,value:products.filter(p=>p.availability===option.id).length}))} href="/shop?view=products" action="Catalogue" note="Checkout not yet available."/>},
   vendors:{large:fullWidgets.vendors,small:<WidgetMetric title="Vendor Discovery" icon="vendor" metrics={[{label:"Approved vendors",value:vendors?.count??"—"}]} href="/shop/vendors" action="Directory"/>,medium:<WidgetMetric title="Vendor Discovery" icon="vendor" metrics={[{label:"Approved vendors",value:vendors?.count??"—"},...(vendors?.rows[0]?[{label:"Featured vendor",value:vendors.rows[0].business_name}]:[])]} href="/shop/vendors" action="Directory"/>}
  };

@@ -23,7 +23,7 @@ export default async function OwnerToolsPage() {
 
   return <main className={styles.page}>
     <div className={styles.inner}>
-      <OwnerDeskDirectory scope={user?.id||"owner"} summary={{isopods:stats.keeper?.isopods??null,springtails:stats.keeper?.springtails??null,bins:stats.activeBins,keepers:stats.keeper?.keepers??null,accounts:stats.accounts,new7d:stats.last7d,logs:stats.careRecords,recentLogs:stats.careLast30d,collection:stats.collectionEntries,wishlist:stats.wishlistEntries}} actions={<Link href="/app">Home →</Link>} shortcuts={<PortalShortcutDock portal="owner-studio" label="Owner Studio shortcuts"
+      <OwnerDeskDirectory scope={user?.id||"owner"} summary={{registrations:stats.registrationsByDay,isopods:stats.keeper?.isopods??null,springtails:stats.keeper?.springtails??null,bins:stats.activeBins,keepers:stats.keeper?.keepers??null,accounts:stats.accounts,new7d:stats.last7d,logs:stats.careRecords,recentLogs:stats.careLast30d,collection:stats.collectionEntries,wishlist:stats.wishlistEntries}} actions={<Link href="/app">Home →</Link>} shortcuts={<PortalShortcutDock portal="owner-studio" label="Owner Studio shortcuts"
           defaults={["/account/owner-tools/analytics","/admin/feedback","/admin/puzzle-desk","/admin/early-access","/admin/species","/admin/products"]}
           features={[...ownerOperations,...ownerDesks].map(item=>({id:item.href,label:item.title,icon:item.icon,href:item.href}))}/>}/>
 

@@ -179,7 +179,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
             <div className={styles.dashboardPersonalTitle}>Your PodScape</div>
             <div className={styles.dashboardPersonalActions}>
               {record.status === "published" ? <PinToHome pin={{ kind: "species", id: record.slug }} userId={user?.id || null} /> : null}
-              <Link href="/keeper/collection" className={styles.collectionDestination}>My collection & bins →</Link>
+              
             </div>
           </section> : null,
             navigation: <nav className={styles.compactFooter} aria-label="Explore more">

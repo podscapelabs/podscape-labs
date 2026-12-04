@@ -22,7 +22,7 @@ export const managerWidgetNames={
  tools:"Shortcuts",
  activity:"Recent Care",
  enclosures:"Your Bins",
- insights:"Colony Insights",quickBin:"Quick Bin Actions",substrate:"Substrate Calculator",
+ insights:"Colony Insights",quickBin:"Quick Bin Actions",substrate:"Substrate Calculator",watch:"Colony Watch",
 } as const;
 
 export const shopWidgetNames={featured:"Featured Products",categories:"Shop Categories",recent:"Recently Updated Products",availability:"Availability Overview",vendors:"Vendor Discovery",budget:"Budget Finder"} as const;

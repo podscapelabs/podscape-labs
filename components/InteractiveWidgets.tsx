@@ -49,3 +49,25 @@ export function MilestoneWidget({summary,size}:{summary:{isopods:number|null;spr
  const message=known?"PodScape community milestone: "+total!.toLocaleString("en-CA")+" recorded organisms across "+summary.bins+" active bins ("+summary.isopods+" isopods and "+summary.springtails+" springtails). Keeper-entered estimates, including owner and test records.":"";
  return <Panel title="Share a Milestone" icon="community"><div className={styles.body}><strong className={styles.result}>{total?.toLocaleString("en-CA")??"—"}</strong><small>Recorded organisms</small>{size==="large"?<small>{message||"Aggregate counts currently unavailable."}</small>:null}</div><button type="button" disabled={!known} onClick={async()=>{try{await navigator.clipboard.writeText(message);setNotice("Copied!")}catch{setNotice("Could not copy. Open Analytics.")}}}>{notice==="Copied!"?"Copied!":"Copy milestone"}</button>{notice&&notice!=="Copied!"?<small role="status">{notice}</small>:null}</Panel>
 }
+
+export function ColonyWatchWidget({bins,scope,size}:{bins:{id:string;displayName:string;quantity:number;breeding:string;status:string}[];scope:string;size:WidgetSize}){
+ const key="podscape-colony-watch-v1:"+scope;
+ const [id,setId]=useState("");
+ useEffect(()=>{try{setId(localStorage.getItem(key)||"")}catch{}},[key]);
+ const bin=bins.find(b=>b.id===id);
+ return <Panel title="Colony Watch" icon="jar"><select aria-label="Colony to monitor" value={bin?.id||""} onChange={e=>{setId(e.target.value);try{localStorage.setItem(key,e.target.value)}catch{}}}><option value="">Choose colony</option>{bins.map(b=><option key={b.id} value={b.id}>{b.displayName}</option>)}</select><div className={styles.body}>{bin?<><strong className={styles.result}>{bin.quantity.toLocaleString("en-CA")}</strong><small>Recorded population</small>{size==="large"?<small>Recorded status: {bin.status||"Unknown"} · Breeding: {bin.breeding||"Unknown"}</small>:null}</>:<small>{bins.length?"Choose a colony to keep in view.":"No active colonies yet."}</small>}</div>{bin?<Link href={"/keeper/"+bin.id}>Open colony →</Link>:null}</Panel>
+}
+export function SpeciesPhotoWidget({photos,size}:{photos:{id:string;title:string;image:string;href:string}[];size:WidgetSize}){
+ const [index,setIndex]=useState(0);
+ const photo=photos.length?photos[index%photos.length]:null;
+ return <Panel title="Species Photo Showcase" icon="camera">{photo?<><div className={styles.photo}><img src={photo.image} alt={photo.title} loading="lazy"/></div><strong className={styles.headline}>{photo.title}</strong><div className={styles.actions}><button type="button" onClick={()=>setIndex(i=>i+1)} disabled={photos.length<2}>Next</button><Link href={photo.href}>View →</Link></div>{size==="large"?<small>Published catalogue photography · {index%photos.length+1} of {photos.length}</small>:null}</>:<small>No published species photos available.</small>}</Panel>
+}
+export function RegistrationTrendWidget({days,total,size}:{days:{day:string;count:number}[];total:number|null;size:WidgetSize}){
+ const max=Math.max(1,...days.map(day=>day.count));
+ return <Panel title="Registration Trend" icon="community"><strong className={styles.result}>{total===null?"—":total.toLocaleString("en-CA")}</strong><small>New accounts · last 7 days (rolling)</small>{total!==null?<div className={styles.trend} role="img" aria-label={days.map(d=>d.day+": "+d.count).join(", ")}>{days.map(d=><div key={d.day} title={d.day+": "+d.count}><span style={{height:Math.max(3,d.count/max*100)+"%"}}/><small>{d.day.slice(-2)}</small></div>)}</div>:<small>Registration data unavailable.</small>}{size==="large"?<small>Bars show calendar days in UTC, including today.</small>:null}<Link href="/account/owner-tools/analytics">Analytics →</Link></Panel>
+}
+export function CategoryBrowseWidget({categories,size}:{categories:{name:string;count:number;href:string}[];size:WidgetSize}){
+ const [selected,setSelected]=useState("");
+ const item=categories.find(c=>c.name===selected)||categories[0];
+ return <Panel title="Shop Categories" icon="grid"><select aria-label="Product category" value={item?.name||""} onChange={e=>setSelected(e.target.value)}>{categories.map(c=><option key={c.name}>{c.name}</option>)}</select><div className={styles.body}><strong className={styles.result}>{item?.count??0}</strong><small>Published listings</small></div>{item?<Link href={item.href}>Browse category →</Link>:null}{size==="large"?<small>{categories.length} catalogue categories</small>:null}</Panel>
+}

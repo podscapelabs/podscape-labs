@@ -17,14 +17,15 @@ function preferredSize(entry:VisualWidgetEntry){return entry.options.includes("m
 export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
  const [selected,setSelected]=useState<string|null>(null),[draft,setDraft]=useState<WidgetSize>("medium");
  const entry=entries.find(item=>item.id===selected);
- const backRef=useRef<HTMLButtonElement>(null),lastTile=useRef<HTMLButtonElement|null>(null),restoreId=useRef<string|null>(null);
+ const backRef=useRef<HTMLButtonElement>(null),restoreId=useRef<string|null>(null);
  const root=useRef<HTMLDivElement>(null),touch=useRef<{x:number;y:number}|null>(null);
  const activeSize=entry?.options.includes(draft)?draft:entry?.size||"medium";
- useEffect(()=>{if(entry)backRef.current?.focus();else if(restoreId.current){const node=Array.from(root.current?.querySelectorAll<HTMLButtonElement>("[data-gallery-tile]")||[]).find(el=>el.dataset.galleryTile===restoreId.current);node?.focus();restoreId.current=null}},[selected,Boolean(entry)]);
+ const detailOpen=Boolean(entry);
+ useEffect(()=>{if(detailOpen)backRef.current?.focus();else if(restoreId.current){const node=Array.from(root.current?.querySelectorAll<HTMLButtonElement>("[data-gallery-tile]")||[]).find(el=>el.dataset.galleryTile===restoreId.current);node?.focus();restoreId.current=null}},[selected,detailOpen]);
  function goBack(){restoreId.current=selected;setSelected(null)}
  function step(delta:number){if(!entry)return;const index=entry.options.indexOf(activeSize);setDraft(entry.options[Math.max(0,Math.min(entry.options.length-1,index+delta))]||activeSize)}
  if(entry)return <div ref={root} className={styles.detail} data-widget-gallery-detail onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();e.preventDefault();goBack()}}}>
-  <button ref={backRef} className={styles.back} type="button" onClick={goBack}><PodscapeLineIcon name="arrow-right"/> All widgets</button>
+  <button ref={backRef} className={styles.back} type="button" onClick={goBack}><PodscapeLineIcon name="arrow-right"/> Back to widgets</button>
   <div className={styles.detailTitle}><span><PodscapeLineIcon name={entry.icon}/></span><h3>{entry.title}</h3><p>{entry.description}</p></div>
   <div className={styles.stage} onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)}}>
    <Preview key={entry.id+":"+activeSize} entry={entry} size={activeSize} detail/>
@@ -40,6 +41,6 @@ export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
  </div>;
  const groups=[...new Set(entries.map(item=>item.group))];
  return <div ref={root} className={styles.gallery}>{groups.map(group=><section key={group}><h3>{group}</h3><div className={styles.tiles}>{entries.filter(item=>item.group===group).map(item=>{const size=preferredSize(item);return <article key={item.id} className={styles.tile} data-gallery-size={size}>
-  <Preview entry={item} size={size}/><div className={styles.tileCaption}><strong>{item.title}</strong><small>{item.added?"Added · ":""}{item.options.length} {item.options.length===1?"size":"sizes"}</small></div><button type="button" data-gallery-tile={item.id} className={styles.openTile} aria-label={"Preview "+item.title+(item.added?", added":"")} onClick={e=>{lastTile.current=e.currentTarget;setDraft(item.options.includes(item.size)?item.size:size);setSelected(item.id)}}/>
+  <Preview entry={item} size={size}/><div className={styles.tileCaption}><strong>{item.title}</strong><small>{item.added?"Added · ":""}{item.options.length} {item.options.length===1?"size":"sizes"}</small></div><button type="button" data-gallery-tile={item.id} className={styles.openTile} aria-label={"Preview "+item.title+(item.added?", added":"")} onClick={()=>{setDraft(item.options.includes(item.size)?item.size:size);setSelected(item.id)}}/>
  </article>})}</div></section>)}</div>;
 }

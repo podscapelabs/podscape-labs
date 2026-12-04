@@ -1,6 +1,6 @@
 "use client";
 
-import {useRef,useState} from "react";
+import {useId,useRef,useState} from "react";
 import Link from "next/link";
 import {createPortal} from "react-dom";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
@@ -35,6 +35,7 @@ function UpdateDetailDialog({item,category,onClose}:{item:RecentItem;category:Re
 
 /** One category card is always visible, regardless of how many related edits occurred. */
 export function RecentCategoryCards({groups}:{groups:RecentGroup[]}){
+ const instanceId=useId();
  const [expanded,setExpanded]=useState<Record<string,boolean>>({});
  const [active,setActive]=useState<{item:RecentItem;category:RecentCategory}|null>(null);
  const openerRef=useRef<HTMLElement|null>(null);
@@ -52,7 +53,7 @@ export function RecentCategoryCards({groups}:{groups:RecentGroup[]}){
     const newest=group.items[0];if(!newest)return null;
     const count=group.items.length-1;
     const isExpanded=Boolean(expanded[group.category]);
-    const id="recent-category-"+group.category;
+    const id=instanceId+"-recent-category-"+group.category;
     return <article className={styles.recentCategoryCard} key={group.category}>
      <div className={styles.recentCategoryHead}>
       <span className={styles.recentCategoryGlyph}><PodscapeLineIcon name={updateCategoryById[group.category].icon}/></span>

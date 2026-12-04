@@ -24,14 +24,14 @@ export type SpeciesWidgetId=(typeof speciesWidgetIds)[number];
 export const speciesWidgetLabels:Record<SpeciesWidgetId,string>={
  about:"Species overview",care:"At a Glance",collection:"Your collection",photos:"Species photos",search:"Search the Index",moisture:"Moisture & Humidity",
  traits:"Notable Traits",guides:"Related Field Guides",
- breeding:"Breeding & Growth",taxonomy:"Origins & Identity",nutrition:"Feeding & Nutrition",habitatAdvanced:"Habitat & Setup",behaviour:"Species Characteristics",sources:"Research & Sources",personal:"My Species Tools",navigation:"Explore Species",substrate:"Substrate Calculator"
+ breeding:"Breeding & Growth",taxonomy:"Origins & Identity",nutrition:"Feeding & Nutrition",habitatAdvanced:"Habitat & Setup",behaviour:"Species Characteristics",sources:"Research & Sources",personal:"Pin to Home",navigation:"Explore Species (legacy)",substrate:"Substrate Calculator"
 };
 const descriptions:Record<SpeciesWidgetId,string>={
  about:"A short introduction to the species",care:"Quick beginner suitability, temperature, activity and colony growth",collection:"Save this species, add bins and access your colonies",photos:"Your personal and approved community images",search:"Search for another species by name or morph",
  moisture:"Substrate gradient, approximate air humidity and moist-area coverage",
  traits:"Distinctive characteristics",guides:"Supporting species-specific guides",
  breeding:"Brood size, reproduction and development",taxonomy:"Distribution, scientific names, morph origins and identification",nutrition:"Staple diet, supplements and dietary cautions",behaviour:"Adult size, lifespan, defence and visibility",
- habitatAdvanced:"Ventilation, substrate, enclosure and natural microhabitat",sources:"Original references and research scope",personal:"Collection and pin-to-home shortcuts",navigation:"Related species guides and catalogue navigation",substrate:"Estimate litres from enclosure dimensions and chosen depth"
+ habitatAdvanced:"Ventilation, substrate, enclosure and natural microhabitat",sources:"Original references and research scope",personal:"Pin this species for quick access on Home",navigation:"Legacy guide and catalogue links",substrate:"Estimate litres from enclosure dimensions and chosen depth"
 };
 const defaultOrder:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate"];
 const defaultVisible:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","about","traits","personal","navigation"];
@@ -107,7 +107,8 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
   stop();sizes.reset();update(defaultLayout());
  };
  const toggle=(id:SpeciesWidgetId)=>update({...layout,visible:layout.visible.includes(id)?layout.visible.filter(v=>v!==id):[...layout.visible,id]});
- const matchesWidget=(id:SpeciesWidgetId)=>widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,speciesWidgetLabels[id],descriptions[id],widgetGroup("species",id));
+ const libraryIds=speciesWidgetIds.filter(id=>id!=="navigation"||layout.visible.includes(id));
+ const matchesWidget=(id:SpeciesWidgetId)=>libraryIds.includes(id)&&widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,speciesWidgetLabels[id],descriptions[id],widgetGroup("species",id));
  const widgetMatchCount=(speciesWidgetIds.filter(id=>widgetAllowed("species",id))).filter(id=>matchesWidget(id)).length;
 
  return <div className={`${styles.speciesWorkspace} ${canvasEditing?homeStyles.homeCanvasEditing:""}`} data-workspace-root="species" onPointerMove={event=>{if(canvasEditing)dragMove(event)}} onPointerUp={()=>{if(canvasEditing)stop()}} onPointerCancel={()=>{if(canvasEditing)stop()}}>
@@ -121,7 +122,7 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
    <div className={homeStyles.widgetLibrary} ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="species-widget-library">
     <WidgetLibraryHeading eyebrow="YOUR HOBBY, YOUR SPACE" titleId="species-widget-library" onDone={()=>setLibraryOpen(false)}/>
     <p>Pick the information you care about. Hold any dashboard block to rearrange or remove it. Your layout carries across all species; missing facts remain hidden until researched.</p>
-    <WidgetLibrarySummary added={speciesWidgetIds.filter(id=>layout.visible.includes(id)).length} total={speciesWidgetIds.length} arrangeLabel="Arrange Dashboard" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
+    <WidgetLibrarySummary added={speciesWidgetIds.filter(id=>layout.visible.includes(id)).length} total={libraryIds.length} arrangeLabel="Arrange Dashboard" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={speciesWidgetIds.filter(id=>layout.visible.includes(id)).length} total={speciesWidgetIds.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
           <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={speciesWidgetIds.filter(id=>widgetAllowed("species",id)&&matchesWidget(id)).map(id=>({id,title:speciesWidgetLabels[id],description:descriptions[id],icon:speciesWidgetIcons[id],group:widgetGroup("species",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>compactWidgets[id]?.[size]??widgets[id],onSize:size=>sizes.resize(id,size),onToggle:()=>toggle(id),unavailable:!available.includes(id)}))}/></div>

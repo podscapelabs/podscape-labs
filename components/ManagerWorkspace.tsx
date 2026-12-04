@@ -14,7 +14,7 @@ import homeStyles from "./PodscapeHome.module.css";
 import {moveBlock,dropBlock,uniqueAllowed} from "./workspace-layout";
 import {PortalShell} from "./PortalShell";
 import {WorkspaceEditToolbar,WorkspaceEditBlock,useWorkspaceDrag} from "./WorkspaceEditCanvas";
-import {QuickBinWidget,SubstrateCalculatorWidget} from "./InteractiveWidgets";
+import {QuickBinWidget,SubstrateCalculatorWidget,ColonyWatchWidget} from "./InteractiveWidgets";
 import {WidgetGrid,WidgetMetric,useWidgetSizes,type WidgetSize} from "./WidgetGrid";
 import {VisualWidgetGallery} from "./VisualWidgetGallery";
 import {ManagerCareOverview,ManagerActivityFeed,ManagerInsights,type ManagerBin,type ManagerEvent} from "./ManagerCareWidgets";
@@ -28,9 +28,9 @@ import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import {useWorkspaceEditorDialog} from "./useWorkspaceEditorDialog";
 import {managerStorageKey} from "@/lib/ui-preferences";
 
-type Section="hero"|"stats"|"care"|"tools"|"activity"|"enclosures"|"insights"|"quickBin"|"substrate";
+type Section="hero"|"stats"|"care"|"tools"|"activity"|"enclosures"|"insights"|"quickBin"|"substrate"|"watch";
 type Tool={id:string;label:string;href:string;icon:PodscapeIconName};
-const defaults:Section[]=["hero","tools","care","enclosures","stats","activity","insights","quickBin","substrate"];
+const defaults:Section[]=["hero","tools","care","enclosures","stats","activity","insights","quickBin","substrate","watch"];
 const required:Section[]=["hero","tools"];
 const labels:Record<Section,string>=managerWidgetNames;
 const library:Tool[]=[
@@ -198,6 +198,7 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
  const resetToDefault=()=>{if(!confirmWorkspaceReset("manager"))return;stop();sizes.reset();update({...initial,order:[...defaults],visible:[...initial.visible],tools:[...layout.tools]});setSlot(null)};
  const applyPreset=(preset:"compact"|"detailed")=>{const base=preset==="compact"?initial:detailed;update({...layout,order:[...base.order],visible:[...base.visible]});setSlot(null)};
  const renderSections=(override?:{id:Section;size:WidgetSize}):Record<Section,ReactNode>=>({
+  watch:<ColonyWatchWidget bins={bins} scope={scope} size={override?.id==="watch"?override.size:sizes.sizeFor("watch")}/>,
   quickBin:<QuickBinWidget bins={bins} onOpen={openWorkflow} size={(override?.id==="quickBin"?override.size:sizes.sizeFor("quickBin"))}/>,
   substrate:<SubstrateCalculatorWidget/>,
   hero:<PortalShell title="Manager" icon="manager" description="Your colonies and everyday care." actions={<Link href={primaryHref} aria-label={bins.length?"Open latest bin":"Create your first bin"}>{bins.length?"Latest bin →":"Add bin →"}</Link>} search={<section className={styles.managerPrimarySearch} role="search" aria-label="Search your colonies"><div className={styles.managerFinder}>

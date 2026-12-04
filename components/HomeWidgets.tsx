@@ -34,10 +34,11 @@ type BlockId=CoreId|WidgetId;
 const coreIds:CoreId[]=["greeting","shortcuts"];
 const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Shortcuts"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="collectionSummary"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan";
+type WidgetId="collectionSummary"|"hero"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan"|"podbound";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
+ podbound:{name:"PodBound News",description:"Latest published PodBound updates.",icon:"podbound",group:"Play & Community",preview:"Card game updates",size:"compact"},
  todayPlan:{name:"My To-do List",description:"Personal reminders, not care logs.",icon:"note",group:"My Keeper Tools",preview:"Add and check off personal tasks",size:"compact"},
   collectionSummary:{name:homeWidgetNames.collectionSummary,description:"Your recorded bins, population, species and wishlist.",icon:"jar",group:"My Keeper Tools",preview:"Bins · Population · Collection · Wishlist",size:"wide"},
   hero:{name:"Featured Discovery",description:"A photographic introduction to PodScape.",icon:"leaf",group:"Discovery",preview:"Featured species photography",size:"wide"},
@@ -57,7 +58,7 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary","todayPlan"];
+const defaultOrder:BlockId[]=["greeting","hero","shortcuts","spotlight","recent","colony","games","progress","schedule","guides","community","pins","marketNews","collectionSummary","todayPlan","podbound"];
 const defaultVisible:WidgetId[]=["hero","spotlight","recent"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
@@ -149,12 +150,13 @@ export function HomeWidgets({recentGroups,colony,progress,collectionSummary,care
   );
  const renderWidget=(id:WidgetId,size:WidgetSize)=>{
 
+      if(id==="podbound"){const item=recentGroups.flatMap(group=>group.items).find(item=>item.href==="/podbound"||item.href.startsWith("/podbound/"));return <WidgetBulletin title="PodBound News" icon="podbound" headline={item?.title||"Explore the card catalogue"} label={size==="medium"?"PodBound":undefined} href={item?.href||"/podbound/cards"} action="Explore"/>;}
       if(id==="todayPlan")return <TodayPlanWidget key={userId||"guest"} scope={userId||"guest"} size={size}/>;
       if(id==="collectionSummary"&&size!=="large")return <WidgetMetric title="My Collection" icon="jar" metrics={collectionSummary?(size==="small"?[{label:"Recorded pods",value:collectionSummary.population}]:[{label:"Recorded pods",value:collectionSummary.population},{label:"Bins",value:collectionSummary.bins},{label:"Species",value:collectionSummary.species}]):[{label:"Unavailable",value:"—"}]} href="/keeper" action="Manager"/>;
       if(id==="progress"&&size!=="large")return <WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Level",value:progress?.level??"—"},...(size==="medium"?[{label:"Lifetime EXP",value:progress?.exp??"—"}]:[])]} href="/account/progress" action="Progress"/>;
       if(id==="colony"&&size==="small")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={[{label:colony?"Recorded pods":"No colony yet",value:colony?.quantity??"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
       if(id==="recent"&&size!=="large"){
-        const items=recentGroups.flatMap(group=>group.items.slice(0,1));
+        const items=[...recentGroups].sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt)).flatMap(group=>group.items.slice(0,1));
         const latest=items[0];
         return <WidgetBulletin title="Recently Updated" icon="news" headline={latest?.title||"No recent updates"} label={size==="medium"&&items.length?items.length+" updated categories":undefined} href={latest?.href||"/updates"} action="Explore"/>;
       }
