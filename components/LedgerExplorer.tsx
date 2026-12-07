@@ -51,6 +51,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   const [sort, setSort] = useState<SortMode>(mode === "collection" ? "recent" : "catalogue");
   const searchTerm = query.trim().toLocaleLowerCase();
   const restoredRef=useRef(mode!=="catalogue");
+  const [visibleLimit,setVisibleLimit]=useState(36);
   const [scrollRestored,setScrollRestored]=useState(mode!=="catalogue");
   const pendingScrollRef=useRef<number|null>(null);
   const hydratedRef=useRef(false);
@@ -82,7 +83,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
         if(typeof saved.care==="string"&&(saved.care==="all"||records.some(item=>item.careLevel===saved.care)))setCare(saved.care);
         if(["catalogue","common","scientific"].includes(saved.sort||""))setSort(saved.sort as SortMode);
         if(typeof saved.filtersOpen==="boolean")setFiltersOpen(saved.filtersOpen);
-        if(typeof saved.scrollY==="number"&&Number.isFinite(saved.scrollY))pendingScrollRef.current=Math.max(0,saved.scrollY);
+        if(typeof saved.scrollY==="number"&&Number.isFinite(saved.scrollY)){pendingScrollRef.current=Math.max(0,saved.scrollY);if(saved.scrollY>0)setVisibleLimit(records.length);}
       }
     }catch{}
     hydratedRef.current=true;
@@ -113,6 +114,8 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
       return a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true,sensitivity:"base"});
     }), [addedAtById, care, collectionOnly, wishlistOnly, wished, genus, mode, organism, records, saved, searchTerm, sort]);
 
+  const visibleResults=heroMode&&mode==="catalogue"?results.slice(0,visibleLimit):results;
+  useEffect(()=>{if(!restorationReady||!scrollRestored)return;setVisibleLimit(limit=>Math.max(36,Math.min(limit,results.length)))},[results.length,restorationReady,scrollRestored]);
   const saveBrowseContext=()=>{
     if(mode!=="catalogue")return;
     try{
@@ -258,7 +261,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     </div>
     {results.length ? (mode === "collection"
       ? <div className={collectionStyles.grid}>{results.map((record) => <CollectionSpeciesRow record={record} details={collectionDetailsById[record.id]} key={record.id} />)}</div>
-      : <div className="v2-species-grid" onClickCapture={event=>{if((event.target as HTMLElement).closest("a[href^=\"/ledger/\"]"))saveBrowseContext()}}>{results.map((record, index) => <LedgerSpeciesCard record={record} key={record.id} nativeNavigation={mode==="catalogue"} approvedPhotos={approvedPhotosById[record.id]||[]} showCollectionAction collected={saved.has(record.id)} wished={wished.has(record.id)} signedIn={signedIn} collectionDetails={collectionDetailsById[record.id]} />).flatMap((card, index) => {
+      : <div className="v2-species-grid" onClickCapture={event=>{if((event.target as HTMLElement).closest("a[href^=\"/ledger/\"]"))saveBrowseContext()}}>{visibleResults.map((record, index) => <LedgerSpeciesCard record={record} key={record.id} nativeNavigation={mode==="catalogue"} approvedPhotos={approvedPhotosById[record.id]||[]} showCollectionAction collected={saved.has(record.id)} wished={wished.has(record.id)} signedIn={signedIn} collectionDetails={collectionDetailsById[record.id]} />).flatMap((card, index) => {
         const insertSpotlight = !heroMode && index === 3 && !!featured && !filtersActive && !collectionOnly && !wishlistOnly;
         return insertSpotlight ? [card, <aside key="species-spotlight" className={spotlight.feature} aria-label="Featured species">
           {featured!.image ? <img className={spotlight.featurePhoto} src={featured!.image} alt="" loading="lazy" decoding="async" /> : <span className={spotlight.featureFallback} aria-hidden="true"><PodscapeLineIcon name="leaf"/></span>}
@@ -269,5 +272,6 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
         <div className={spotlight.featureCopy}><small>Featured species</small><h2>{featured.name}</h2><p>{featured.summary || "Explore this species in the Index."}</p><a href={`/ledger/${featured.slug}`}>View species →</a></div>
       </aside> : null}</div>
     ) : (mode==="catalogue"&&wishlistOnly&&!filtersActive?<div className="v2-empty-state"><h2>No wishlist matches.</h2><p>Tap the status badge on a species and select Wishlist.</p><button type="button" onClick={()=>selectCatalogueView("all")}>Explore Index</button></div>:mode==="catalogue"&&collectionOnly&&!filtersActive?<div className="v2-empty-state"><PodscapeLineIcon name="bookmark"/><h2>No collected species yet.</h2><p>Add a species from the Index to see it here. Your collection is separate from your managed bins.</p><button type="button" onClick={()=>selectCatalogueView("all")}>Discover species</button></div>:mode==="collection"&&!filtersActive&&records.length===0?<FirstActionEmptyState icon="leaf" eyebrow="INDEX" title="Start your species collection." description="Discover a species and add it to your collection to see it here. Your saved species will stay connected to their care profiles." primary={{href:"/ledger",label:"Explore the Index"}} secondary={{href:"/keeper/collection",label:"My colonies"}}/>:<div className="v2-empty-state"><PodscapeLineIcon name="search"/><h2>{organism==="springtail"&&!query&&genus==="all"&&care==="all"?"Springtail profiles are being curated.":"No species match these filters."}</h2><p>{organism==="springtail"&&!query&&genus==="all"&&care==="all"?"Collembola records will appear here as they are reviewed and published.":"Try a different name, genus, or care level."}</p><button type="button" onClick={clear}>Reset filters</button></div>)}
+  {heroMode&&mode==="catalogue"&&visibleResults.length<results.length?<div style={{display:"flex",justifyContent:"center",padding:"16px 0"}}><button type="button" data-ps-action="secondary" onClick={()=>setVisibleLimit(limit=>limit+36)}>Show more species ({results.length-visibleResults.length} remaining)</button></div>:null}
   </section></div></div></>;
 }
