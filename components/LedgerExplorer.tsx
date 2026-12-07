@@ -167,18 +167,19 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   const filtersActive = Boolean(query || organism !== "all" || genus !== "all" || care !== "all" || sort !== (mode === "collection" ? "recent" : "catalogue"));
 
   function selectCatalogueView(view:"all"|"collection"|"wishlist",scroll=false){
-    clear();setCollectionOnly(view==="collection");setWishlistOnly(view==="wishlist");
+    clear();setVisibleLimit(36);setCollectionOnly(view==="collection");setWishlistOnly(view==="wishlist");
     const url=new URL(window.location.href);url.searchParams.delete("q");url.searchParams.delete("view");
     window.history.replaceState(null,"",url.pathname+url.search+url.hash);
     if(scroll)document.getElementById("ledger-directory")?.scrollIntoView({block:"start"});
   }
-  const catalogueToolbar = <div className={styles.catalogueControls}>{mode==="catalogue"&&signedIn?<div className={styles.catalogueViews} role="group" aria-label="Species collection view">{([{id:"all",label:"Discover",icon:"leaf"},{id:"collection",label:"Collection",icon:"bookmark"},{id:"wishlist",label:"Wishlist",icon:"heart"}] as const).map(view=><button key={view.id} type="button" aria-pressed={view.id==="wishlist"?wishlistOnly:view.id==="collection"?collectionOnly:!wishlistOnly&&!collectionOnly} onClick={()=>selectCatalogueView(view.id)}><PodscapeLineIcon name={view.icon}/><span>{view.label}</span></button>)}</div>:null}<div className={spotlight.catalogueToolbar}>
+  const catalogueToolbar = <div className={styles.catalogueControls}>{mode==="catalogue"&&signedIn&&!heroMode?<div className={styles.catalogueViews} role="group" aria-label="Species collection view">{([{id:"all",label:"Discover",icon:"leaf"},{id:"collection",label:"Collection",icon:"bookmark"},{id:"wishlist",label:"Wishlist",icon:"heart"}] as const).map(view=><button key={view.id} type="button" aria-pressed={view.id==="wishlist"?wishlistOnly:view.id==="collection"?collectionOnly:!wishlistOnly&&!collectionOnly} onClick={()=>selectCatalogueView(view.id)}><PodscapeLineIcon name={view.icon}/><span>{view.label}</span></button>)}</div>:null}<div className={spotlight.catalogueToolbar}>
        <div className={spotlight.organismTabs} role="group" aria-label="Browse organisms">
          {([["all","All organisms"],["isopod","Isopods"],["springtail","Springtails"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={organism===key} onClick={()=>{setOrganism(key);setGenus("all")}}>{label}</button>)}
        </div>
        {mode==="catalogue"?<button type="button" className={spotlight.catalogueFilterButton} aria-expanded={filtersOpen} aria-controls="ledger-filter-options" onClick={()=>setFiltersOpen(value=>!value)}><PodscapeLineIcon name="filter"/><span>Filter</span>{organism!=="all"||genus!=="all"||care!=="all"||sort!=="catalogue"?<span className={spotlight.filterCount} aria-label="Filters active"/>:null}</button>:null}
      </div></div>;
   const filterOptions = <div id={mode === "catalogue" ? "ledger-filter-options" : undefined} className={`${styles.filterRow} ${mode === "catalogue" ? spotlight.collapsibleFilters : ""}`} hidden={mode === "catalogue" && !filtersOpen}>
+        {heroMode&&mode==="catalogue"&&signedIn?<label className={styles.filterPill}><select className={styles.filterSelect} aria-label="Species collection view" value={wishlistOnly?"wishlist":collectionOnly?"collection":"all"} onChange={event=>{setCollectionOnly(event.target.value==="collection");setWishlistOnly(event.target.value==="wishlist");setVisibleLimit(36)}}><option value="all">Discover</option><option value="collection">My Collection</option><option value="wishlist">Wishlist</option></select></label>:null}
         <label className={styles.filterPill} data-active={genus !== "all"}>
           <select className={styles.filterSelect} aria-label="Filter by genus" value={genus} onChange={(event) => setGenus(event.target.value)}>
             <option value="all">Genus</option>{genera.map((value) => <option value={value} key={value}>{value}</option>)}
@@ -229,7 +230,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     <div className={heroMode && mode === "catalogue" ? "v2-container" : undefined} id={heroMode && mode === "catalogue" ? "ledger-directory" : undefined}>
     <section className="v2-ledger-explorer" aria-labelledby="ledger-directory-title">
      {!(heroMode && mode==="catalogue")?catalogueToolbar:null}
-    <div className={`v2-filter-bar ${styles.filterBar}`} role="search" aria-label={mode === "collection" ? "Search and filter your collection" : "Search and filter the species catalogue"}>
+    {!(heroMode&&mode==="catalogue")?<div className={`v2-filter-bar ${styles.filterBar}`} role="search" aria-label={mode === "collection" ? "Search and filter your collection" : "Search and filter the species catalogue"}>
       {!(heroMode && mode === "catalogue") ? <div className={styles.searchField}>
         <svg className={styles.searchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="10.8" cy="10.8" r="6.5" /><path d="m16 16 5 5" />
@@ -240,8 +241,8 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
           {organism !== "all" || genus !== "all" || care !== "all" || sort !== "catalogue" ? <span className={spotlight.filterDot} /> : null}
         </button> : null}
       </div> : null}
-      {!(heroMode && mode==="catalogue")?filterOptions:null}
-    </div>
+      {filterOptions}
+    </div>:null}
     <div className={`v2-results-meta ${styles.resultMeta}`}>
       <span id="ledger-directory-title" role="status" aria-live="polite" aria-atomic="true">{mode==="catalogue"&&collectionOnly?"My Collection · ":wishlistOnly?"Wishlist · ":""}{results.length} {results.length === 1 ? "record" : "records"}</span>
       <div className={styles.metaActions}>
