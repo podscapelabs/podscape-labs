@@ -22,10 +22,10 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   const [slow,setSlow]=useState(false);
   useEffect(()=>{if(!pending){setDestination(null);setSlow(false);return}const timer=window.setTimeout(()=>setSlow(true),450);return ()=>window.clearTimeout(timer)},[pending]);
   useEffect(()=>{
-    if(excluded||!ready||editing)return;
-    const timer=window.setTimeout(()=>{for(const id of ids){const href=choiceById.get(id)?.href;if(href&&href!==pathname&&!href.startsWith("/admin")&&!href.includes("scan"))router.prefetch(href)}},80);
+    if(excluded||!ready||editing||pending)return;
+    const timer=window.setTimeout(()=>{if(document.visibilityState!=="visible"||!navigator.onLine)return;const href=choiceById.get(ids.find(id=>choiceById.get(id)?.href==="/app")||"")?.href;if(href&&href!==pathname)router.prefetch(href)},1200);
     return ()=>window.clearTimeout(timer);
-  },[ids,pathname,router,excluded,ready,editing]);
+  },[ids,pathname,router,excluded,ready,editing,pending]);
   if(excluded||!ready)return null;
   const accessibleChoices=availableNavigationChoices(isOwner);
   const items=ids.map(id=>choiceById.get(id)).filter((x):x is NonNullable<typeof x>=>Boolean(x));
