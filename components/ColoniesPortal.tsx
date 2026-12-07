@@ -56,11 +56,10 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
  ];
  return <>
-  <PortalShell title="My Colonies" icon="grid" actions={null}  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse(view??"active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={embedded?null:<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","add","population","saved","archived","manager"]} features={[
+  <PortalShell title="My Colonies" icon="grid" actions={null}  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse(view??"active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={embedded?null:<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","add","population","archived","manager"]} features={[
    {id:"bins",label:"All bins",icon:"jar",onClick:()=>browse("active")},
    {id:"add",label:"Add bin",icon:"bin",onClick:()=>open("add")},
    {id:"care",label:"Quick Care",icon:"droplet",onClick:()=>open("care")},
-   {id:"saved",label:"Saved species",icon:"bookmark",onClick:()=>browse("saved")},
    {id:"archived",label:"Archived",icon:"bin",onClick:()=>browse("archived")},
    {id:"manager",label:"Manager",icon:"manager",href:"/keeper"},
    {id:"population",label:"Population",icon:"community",onClick:()=>open("population")},
@@ -76,6 +75,6 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
    {workflow?<ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}
 
-  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population"]} retiredWidgetAliases={{acquired:"recent"}} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
+  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population","watch","saved"]} retiredWidgetAliases={{acquired:"recent"}} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
  </>;
 }
