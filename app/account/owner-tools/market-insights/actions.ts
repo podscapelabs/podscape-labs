@@ -1,0 +1,21 @@
+"use server";
+import {isAdminAuthenticated} from "@/lib/admin-auth";
+import {getWritableSupabaseAdmin} from "@/lib/supabase-admin";
+import {markets} from "@/lib/market-insights";
+import {revalidatePath} from "next/cache";
+export async function registerMarketSource(form:FormData){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const name=String(form.get("name")||"").trim(),vendor=String(form.get("vendor")||"").trim().toLowerCase(),country=String(form.get("country")||""),notes=String(form.get("notes")||"").trim();
+ const url=new URL(String(form.get("url")||""));
+ if(!name||name.length>150||!vendor||vendor.length>150||!Object.prototype.hasOwnProperty.call(markets,country)||url.protocol!=="https:"||url.username||url.password||url.port||url.href.length>2048||notes.length>2000)throw new Error("Invalid source details");
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ const {error}=await db.from("market_sources").insert({name,vendor_key:vendor,country,currency:markets[country as keyof typeof markets],feed_url:url.href,access_notes:notes,approved:false});if(error)throw new Error("Unable to register source");
+ revalidatePath("/account/owner-tools/market-insights");
+}
+export async function setSourceApproval(form:FormData){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const id=String(form.get("id")||""),approved=form.get("approved")==="true";
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ const {error}=await db.from("market_sources").update({approved}).eq("id",id);if(error)throw new Error("Unable to update source");
+ revalidatePath("/account/owner-tools/market-insights");
+}

@@ -2,6 +2,7 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import {isAdminAuthenticated} from "@/lib/admin-auth";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
+import {registerMarketSource,setSourceApproval} from "./actions";
 import {markets} from "@/lib/market-insights";
 import styles from "@/app/ledger/requests/requests.module.css";
 export const dynamic="force-dynamic";
@@ -9,10 +10,11 @@ export const metadata={title:"Market Insights | PodScape Owner",robots:{index:fa
 export default async function MarketInsights(){
  if(!(await isAdminAuthenticated()))redirect("/admin");
  const db=getSupabaseAdmin();
- const [sources,observations]=db?await Promise.all([db.from("market_sources").select("id,country,approved"),db.from("market_observations").select("id",{count:"exact",head:true})]):[null,null];
+ const [sources,observations]=db?await Promise.all([db.from("market_sources").select("id,country,approved,name,vendor_key,feed_url,access_notes"),db.from("market_observations").select("id",{count:"exact",head:true})]):[null,null];
  const ready=Boolean(sources&&!sources.error&&observations&&!observations.error);
  return <main className={styles.page}><Link href="/account/owner-tools">← Owner Tools</Link><h1>Market Insights</h1><p>Private research workspace. No member valuations are published.</p>
  <article className={styles.card}><h2>Research status</h2><p>{ready?"Database connected. Automated collection is not configured.":"Research database setup pending."}</p><p>Approved sources: {ready?sources?.data?.filter(s=>s.approved).length:"Unavailable"}</p><p>Historical observations: {ready?observations?.count:"Unavailable"}</p></article>
  <article className={styles.card}><h2>Regional markets</h2>{Object.entries(markets).map(([country,currency])=><p key={country}>{country} · {currency} · {ready?sources?.data?.filter(s=>s.country===country&&s.approved).length+" approved sources":"Setup pending"}</p>)}</article>
+ {ready&&<><article className={styles.card}><h2>Register source</h2><form action={registerMarketSource}><label>Vendor name<input name="name" required maxLength={150}/></label><label>Independent vendor identifier<input name="vendor" required maxLength={150}/></label><label>Market<select name="country">{Object.keys(markets).map(c=><option key={c}>{c}</option>)}</select></label><label>Source URL<input name="url" type="url" required/></label><label>Access permission notes<textarea name="notes" required maxLength={2000}/></label><button>Register for review</button></form></article><article className={styles.card}><h2>Source registry</h2>{sources?.data?.map(s=><section key={s.id}><h3>{s.name} · {s.country}</h3><p>{s.feed_url}</p><p>{s.access_notes}</p><form action={setSourceApproval}><input type="hidden" name="id" value={s.id}/><input type="hidden" name="approved" value={String(!s.approved)}/><button>{s.approved?"Suspend source":"Approve permitted access"}</button></form></section>)}</article></>}
  <article className={styles.card}><h2>Research standards</h2><p>Target: 10 current listings from at least five independent vendors per species, region and culture size. Exact verified matches only. No automatic international fallback.</p></article></main>;
 }
