@@ -26,8 +26,11 @@ assert.match(workspace,/aria-label="Manager views"/);
 assert.match(workspace,/workspaceView==="colonies"\?collection/);
 assert.match(workspace,/router.push\(managerCollectionHref\(\)\)/);
 assert.match(colony,/Open species profile for /);
-assert.match(read("app/ledger/[slug]/page.tsx"),/aria-label="Your bins for this species"/);
-assert.match(read("app/ledger/[slug]/page.tsx"),/managerCollectionHref\(\{species:record.id\}\)/);
+const profile=read("app/ledger/[slug]/page.tsx");
+assert.doesNotMatch(profile,/profileBinAccess/);
+assert.match(profile,/collection:.*<SpeciesCollectionHub/);
+assert.match(read("components/SpeciesCollectionHub.tsx"),/managerCollectionHref\(\{species:speciesId\}\)/);
+assert.doesNotMatch(colony,/Hide species photos/);
 assert.match(read("components/ManagerColonies.tsx"),/Species profile →/);
 console.log("Unified My Colonies routes, shared search, inline details, fixed-bin workflows and unsaved-change guards passed.");
 

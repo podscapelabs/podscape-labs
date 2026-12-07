@@ -22,3 +22,13 @@ export function substrateResult(litres:number,unit:SubstrateUnit):string{
  const volume=unit==="imperial"?litres/LITRES_PER_US_QUART:litres;
  return volume.toLocaleString("en-CA",{maximumFractionDigits:2})+(unit==="imperial"?" US qt":" L");
 }
+
+/** Only interpret an unqualified measurement. Preserve editorial prose for the keeper. */
+export function indexDepths(value: string): DimensionInput[] {
+ const match = value.trim().match(/^(\d+(?:\.\d+)?)(?:\s*(?:[-–—]|to)\s*(\d+(?:\.\d+)?))?\s*(cm|in|inches|inch|")$/i);
+ if (!match) return [];
+ const unit = match[3].toLowerCase() === "cm" ? "metric" : "imperial";
+ const depths: DimensionInput[] = [match[1], match[2]].filter(Boolean).map(text => ({text, unit}));
+ const cm = depths.map(dimensionInCm);
+ return cm.every(n => n > 0 && n <= 1000) && !(cm[1] < cm[0]) ? depths : [];
+}

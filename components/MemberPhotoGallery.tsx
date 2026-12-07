@@ -1,5 +1,6 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
+import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
 import type {GalleryPhoto} from "@/lib/member-photo-gallery";
 import styles from "./MemberPhotoGallery.module.css";
 
@@ -77,11 +78,10 @@ export function MemberPhotoGallery({species,initialPhotos=[],signedIn=true,launc
    if(response.ok)setPhotos(items=>items.filter(item=>item.id!==id));else setMessage("Unable to remove photo.");
  }
  return <section className={launcherOnly?styles.launcher:styles.card} aria-label="Species photo gallery">
-  {!launcherOnly?<><div className={styles.heading}><div><strong>{compact?"Add a species photo":"Species photos"}</strong><small>Personal collection · Approved community contributions</small></div>
+  {!launcherOnly?<><div className={styles.heading}><div><strong>{compact?"Add a species photo":"Photo Gallery"}</strong><small>Personal collection · Approved community contributions</small></div>
    <button type="button" onClick={()=>signedIn?setOpen(true):window.location.assign("/account/login")}>+ Add Photo</button></div>
   {!compact&&photos.length?<div className={styles.gallery}>{photos.map(photo=><figure key={photo.id}><a href={photo.url} target="_blank" rel="noreferrer"><img src={photo.url} alt="Keeper-submitted species photograph" loading="lazy"/></a><figcaption>{photo.mine?photo.status==="approved"?"Approved contribution":photo.status==="pending"?"Pending review":photo.status==="rejected"?"Not approved":"Private photo":"Photo by "+photo.credit}</figcaption>{photo.mine?<button type="button" onClick={()=>remove(photo.id)}>Remove</button>:null}</figure>)}</div>:!compact?<p>No community photos yet. Be the first to contribute!</p>:null}</> : null}
-  {open?<div className={styles.backdrop} onMouseDown={event=>{if(event.target===event.currentTarget&&!busy)setOpen(false)}}><div role="dialog" aria-modal="true" aria-label="Add species photo" className={styles.modal}>
-   <div className={styles.heading}><strong>Add species photo</strong><button type="button" onClick={()=>setOpen(false)} disabled={busy} aria-label="Close">×</button></div>
+  {open?<PodscapeInfoDialog title="Add species photo" eyebrow="PHOTO GALLERY" icon="camera" onClose={()=>{if(!busy)setOpen(false)}}><div className={styles.photoForm}>
    <form onSubmit={save}>
     {species.length>1?<div className={styles.speciesPicker}><label htmlFor="member-photo-species-search">Search species<input id="member-photo-species-search" type="search" value={speciesSearch} onChange={event=>setSpeciesSearch(event.target.value)} placeholder="Search species or morph…" autoComplete="off"/></label><label>Species<select required value={matchedSpecies.some(item=>item.id===selected)?selected:""} onChange={event=>{setSelected(event.target.value);setSpeciesSearch("");}}><option value="" disabled>{matchedSpecies.length?"Select species…":"No matching species"}</option>{matchedSpecies.map(item=><option key={item.id} value={item.id}>{item.name}{item.scientific?" · "+item.scientific:""}</option>)}</select></label></div>:<p>{species[0]?.name}</p>}
     <label>Choose a photo<input ref={input} required type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" onChange={event=>setFile(event.target.files?.[0]||null)}/></label>
@@ -92,6 +92,6 @@ export function MemberPhotoGallery({species,initialPhotos=[],signedIn=true,launc
     {message?<p role="status">{message}</p>:null}
     <div className={styles.actions}><button type="button" disabled={busy} onClick={()=>setOpen(false)}>Close</button><button type="submit" disabled={!file||busy}>{busy?"Saving…":"Save photo"}</button></div>
    </form>
-  </div></div>:null}
+  </div></PodscapeInfoDialog>:null}
  </section>;
 }

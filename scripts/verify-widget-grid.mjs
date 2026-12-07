@@ -82,7 +82,7 @@ assert.match(read("app/keeper/[id]/ColonyWorkspace.tsx"),/legacyStorageKey=\{"po
 const colonyPortal=read("app/keeper/[id]/ColonyWorkspace.tsx");
 assert.match(colonyPortal,/<PortalWidgetWorkspace portal="colony" title="Colony" scope=\{scope\}/);
 assert.match(colonyPortal,/<PortalShortcutDock portal="colony" scope=\{scope\}/);
-assert.match(colonyPortal,/\{id:"photos",title:"Species photos"/);
+assert.match(colonyPortal,/\{id:"photos",title:"Photo Gallery"/);
 assert.doesNotMatch(colonyPortal,/\{id:"switcher",title:"Switch Colony"/);
 assert.match(colonyPortal,/<ManagerWorkflowPanel/);
 assert.match(colonyPortal,/disabled:colony.archived/);

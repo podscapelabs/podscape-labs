@@ -56,7 +56,7 @@ const moistureLabels:Record<string,string>={
 const moistureZones=["Drier area","Lightly damp","Moderately damp","Moist","Very moist"];
 const shortMoistureZones=["Drier","Lightly damp","Moderate","Moist","Very moist"];
 /** One visible moisture widget, using existing editorial fields without inferring new values. */
-export function MoistureAndHumidityWidget({record}:{record:SpeciesRecord}){
+export function MoistureAndHumidityWidget({record,empty=null}:{record:SpeciesRecord;empty?:ReactNode}){
  const rawStart=record.moistureRangeStart,rawEnd=record.moistureRangeEnd;
  const reviewed=typeof rawStart==="number"&&typeof rawEnd==="number"
   &&Number.isInteger(rawStart)&&Number.isInteger(rawEnd)
@@ -68,7 +68,7 @@ export function MoistureAndHumidityWidget({record}:{record:SpeciesRecord}){
  const coverage=validPercent(record.moistZoneCoverage);
  const refuge=record.moistRefugeCondition?.trim()||"";
  const guidance=record.moistureGradientGuidance?.trim()||"";
- if(!hasSubstrate&&!hasHumidity&&coverage===null&&!refuge&&!guidance)return null;
+ if(!hasSubstrate&&!hasHumidity&&coverage===null&&!refuge&&!guidance)return empty;
  const start=reviewed?rawStart!:profileIndex+1,end=reviewed?rawEnd!:profileIndex+1;
  const substrateLabel=reviewed
   ? start===end?shortMoistureZones[start-1]:shortMoistureZones[start-1]+" – "+shortMoistureZones[end-1]

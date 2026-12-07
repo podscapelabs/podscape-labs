@@ -7,6 +7,8 @@ import browser from "./ColoniesPortal.module.css";
 import {ManagerWorkflowPanel,type ManagerWorkflow} from "./ManagerWorkflowPanel";
 import {ManagerCareOverview,ManagerActivityFeed,ManagerInsights,type ManagerBin,type ManagerEvent} from "./ManagerCareWidgets";
 import {speciesDisplayName,speciesScientificName,isSpeciesRecordActive} from "@/data/species";
+import {HabitatPlanner} from "./HabitatPlanner";
+import {QuickIndexLookup} from "./QuickIndexLookup";
 import {PortalShell} from "./PortalShell";
 import {PortalShortcutDock} from "./PortalShortcutDock";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "./PortalWidgetWorkspace";
@@ -49,6 +51,8 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const open=(mode:ManagerWorkflow,origin:string|null=null,id:string|null=null)=>{if((workflow===mode&&workflowBin===id)||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setView(null);setAnchor(origin);setWorkflowBin(id);setWorkflow(mode);scrollPanel()};
  const acquired=[...active].sort((a,b)=>Date.parse(b.acquiredOn||b.createdAt)-Date.parse(a.acquiredOn||a.createdAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:b.acquiredOn||"Added "+b.createdAt.slice(0,10),href:"/keeper/"+b.id}));
  const widgets:PortalGridWidget[]=[
+  {id:"habitatPlanner",title:"Habitat Planner",icon:"jar",render:()=> <HabitatPlanner records={records}/>},
+  {id:"indexLookup",title:"Quick Index Lookup",icon:"search",render:()=> <QuickIndexLookup records={records}/>},
   {id:"quickBin",title:"Quick Bin",icon:"jar",render:size=><QuickBinWidget bins={managerBins} size={size} onOpen={(mode,id)=>open(mode,"quickBin",id)}/>},
   {id:"care",title:"Care Schedule",icon:"calendar",render:size=><ManagerCareOverview bins={managerBins} size={size} onCare={id=>open("care","care",id)} onSchedule={()=>open("schedule","care")}/>},
   {id:"activity",title:"Recent Care",icon:"note",render:size=><ManagerActivityFeed events={events} available={activityAvailable} size={size}/>},

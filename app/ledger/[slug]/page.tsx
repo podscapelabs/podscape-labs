@@ -4,9 +4,6 @@ import { notFound } from "next/navigation";
 import {SubstrateCalculatorWidget} from "@/components/InteractiveWidgets";
 import { SpeciesCompactWidget } from "@/components/SpeciesCompactWidget";
 import { SpeciesDashboardWorkspace } from "@/components/SpeciesDashboardWorkspace";
-import {managerCollectionHref} from "@/lib/manager-views";
-import {binDisplayName} from "@/lib/bin-identity";
-import {QuickAddBin} from "@/components/QuickAddBin";
 import {SpeciesCollectionHub} from "@/components/SpeciesCollectionHub";
 import {MemberPhotoGallery} from "@/components/MemberPhotoGallery";
 import {getSpeciesPhotoGallery} from "@/lib/member-photo-gallery";
@@ -144,22 +141,12 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
           </div>
         </header>
         </SpeciesProfileNavigator>
-        {!previewRequested&&record.kind==="species"&&record.status==="published"&&member.signedIn?<section className={styles.profileBinAccess} aria-label="Your bins for this species">
-          <header><h2>Your bins <span>{binsUnavailable?"":speciesBins.filter(bin=>!bin.isArchived).length}</span></h2><Link href={managerCollectionHref({species:record.id})}>My Colonies →</Link></header>
-          {binsUnavailable?<p>Your bin records are temporarily unavailable.</p>:<>
-          {speciesBins.some(bin=>!bin.isArchived)&&<p>{speciesBins.reduce((total,bin)=>total+(bin.isArchived?0:bin.quantity),0).toLocaleString()} recorded across your active bins</p>}
-          {speciesBins.filter(bin=>!bin.isArchived).slice(0,4).map(bin=><Link className={styles.profileBinRow} href={"/keeper/"+bin.id} key={bin.id}><span>{binDisplayName(bin,displayName)}<small>{bin.quantity.toLocaleString()} recorded</small></span><PodscapeLineIcon name="arrow-right"/></Link>)}
-          {speciesBins.filter(bin=>!bin.isArchived).length>4?<details><summary>Show all {speciesBins.filter(bin=>!bin.isArchived).length} bins</summary>{speciesBins.filter(bin=>!bin.isArchived).slice(4).map(bin=><Link className={styles.profileBinRow} href={"/keeper/"+bin.id} key={bin.id}><span>{binDisplayName(bin,displayName)}<small>{bin.quantity.toLocaleString()} recorded</small></span><PodscapeLineIcon name="arrow-right"/></Link>)}</details>:null}
-          {!speciesBins.some(bin=>!bin.isArchived)?<p>No active bins for this species yet.</p>:null}
-          <div className={styles.profileBinActions}><QuickAddBin speciesId={record.id} speciesName={displayName} existingNames={speciesBins.map(bin=>bin.name)}/>{speciesBins.some(bin=>bin.isArchived)?<Link href={managerCollectionHref({view:"archived",species:record.id})}>Archived bins →</Link>:null}</div>
-          </>}
-        </section>:null}
         {!previewRequested&&record.kind==="species"&&record.status==="published"?<div className={styles.dashboardPersonalActions}><PinToHome pin={{kind:"species",id:record.slug}} userId={user?.id||null}/></div>:null}
         <div className={styles.dashboardBody}>
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
             care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.slice(0,size==="small"?1:3).map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
-            collection:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Your Collection" icon="bookmark" facts={[{label:"Collection status",value:member.signedIn?(collectionEntry?"Collected":"Not collected"):"Sign in"},...(size==="medium"?[{label:"Active bins",value:binsUnavailable?"—":speciesBins.filter(b=>!b.isArchived).length}]:[])]}><SpeciesCollectionHub speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/></SpeciesCompactWidget>])),
+            collection:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Your bins" icon="bookmark" facts={[{label:"Active bins",value:member.signedIn?(binsUnavailable?"—":speciesBins.filter(b=>!b.isArchived).length):"Sign in"},...(size==="medium"?[{label:"Collection status",value:collectionEntry?"Collected":"Not collected"}]:[])]}><SpeciesCollectionHub speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/></SpeciesCompactWidget>])),
             traits:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Notable Traits" icon="leaf" facts={notableTraits.slice(0,size==="small"?1:3).map((trait,i)=>({label:"Trait "+(i+1),value:trait}))}><ul className={styles.compactTraits}>{notableTraits.map(trait=><li key={trait}>{trait}</li>)}</ul></SpeciesCompactWidget>])),
             guides:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Related Guides" icon="book" facts={[{label:"Available guides",value:relatedGuides.length},...(size==="medium"&&relatedGuides[0]?[{label:"Read next",value:relatedGuides[0].title}]:[])]}><div className={styles.relatedGuides}>{relatedGuides.map(guide=><Link href={"/field-guide/"+guide.slug} key={guide.slug}>{guide.title} →</Link>)}</div></SpeciesCompactWidget>])),
             moisture:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Moisture & Humidity" icon="droplet" facts={[...(record.humidityMin&&record.humidityMax?[{label:"Humidity",value:record.humidityMin+"–"+record.humidityMax+"%"}]:[]),...(record.moistureProfile?[{label:"Moisture profile",value:record.moistureProfile.replaceAll("-"," ")}]:[]),...(size==="medium"&&record.moistZoneCoverage?[{label:"Moist zone",value:record.moistZoneCoverage+"%"}]:[])].slice(0,size==="small"?1:3)}><MoistureAndHumidityWidget record={record}/></SpeciesCompactWidget>])),

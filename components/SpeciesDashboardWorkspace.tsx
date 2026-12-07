@@ -22,7 +22,7 @@ const speciesWidgetIcons: Record<string,PodscapeIconName> = {care:"jar",collecti
 export const speciesWidgetIds=["care","collection","photos","search","moisture","about","traits","guides","breeding","taxonomy","nutrition","behaviour","habitatAdvanced","sources","personal","navigation","substrate"] as const;
 export type SpeciesWidgetId=(typeof speciesWidgetIds)[number];
 export const speciesWidgetLabels:Record<SpeciesWidgetId,string>={
- about:"Species overview",care:"At a Glance",collection:"Your collection",photos:"Species photos",search:"Search the Index",moisture:"Moisture & Humidity",
+ about:"Species overview",care:"At a Glance",collection:"Your bins",photos:"Photo Gallery",search:"Search the Index",moisture:"Moisture & Humidity",
  traits:"Notable Traits",guides:"Related Field Guides",
  breeding:"Breeding & Growth",taxonomy:"Origins & Identity",nutrition:"Feeding & Nutrition",habitatAdvanced:"Habitat & Setup",behaviour:"Species Characteristics",sources:"Research & Sources",personal:"Pin to Home",navigation:"Explore Species (legacy)",substrate:"Substrate Calculator"
 };
