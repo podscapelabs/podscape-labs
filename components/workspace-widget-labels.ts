@@ -25,4 +25,4 @@ export const managerWidgetNames={
  insights:"Colony Insights",quickBin:"Quick Bin Actions",substrate:"Substrate Calculator",watch:"Colony Watch",
 } as const;
 
-export const shopWidgetNames={featured:"Featured Products",categories:"Shop Categories",recent:"Recently Added Products",availability:"Availability Overview",vendors:"Vendor Discovery",budget:"Budget Finder",history:"Purchase History"} as const;
+export const shopWidgetNames={featured:"Featured Products",categories:"Shop Categories",recent:"Recently Added Products",availability:"Availability Overview",vendors:"Vendor Discovery",budget:"Mystery Pack",history:"Purchase History"} as const;
