@@ -1,3 +1,4 @@
+import {currencyStorageKey,isCurrency,readCurrency,type Currency} from "@/lib/currency";
 import {cleanPreference,initialBottom,initialHome,navigationStorageKey,readPreference,type PreferenceArea} from "@/components/navigation-customization";
 
 /** Persist only supported, non-sensitive UI settings. Never sync pins, user data, care logs or account details. */
@@ -71,6 +72,7 @@ function readLocalWorkspace<T>(storageKey:string,valid:(v:unknown)=>v is T,fallb
  return fallback();
 }
 export type UiPreferences = {
+ currency:Currency;
  home: {order:HomeId[];visible:WidgetId[]};
  navHome:string[];
  navBottom:string[];
@@ -78,6 +80,7 @@ export type UiPreferences = {
  species:SpeciesLayout;
 };
 export const defaultUiPreferences = ():UiPreferences => ({
+ currency:"CAD",
  home:{order:[...homeOrder],visible:["spotlight","recent","progress","collectionSummary","shopRecent","newVendors"]},navHome:[...initialHome],navBottom:[...initialBottom],
  manager:defaultManagerLayout(),species:defaultSpeciesLayout()
 });
@@ -103,6 +106,7 @@ export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|nu
  const species=data.species===undefined?defaultSpeciesLayout():validSpecies(data.species)?data.species:normalizeSpeciesLegacy(data.species);
  if(!validManager(manager)||!validSpecies(species))return null;
  return {
+  currency:isCurrency(data.currency)?data.currency:"CAD",
   home:{order:requestedOrder,visible:requestedVisible},
   navHome:cleanPreference(data.navHome,"home",isOwner),navBottom:cleanPreference(data.navBottom,"bottom",isOwner),
   manager:{order:[...manager.order],visible:[...manager.visible],tools:[...manager.tools]},
@@ -126,7 +130,7 @@ function readLocalHome(userId?:string|null){
 }
 export function readLocalUiPreferences(isOwner=false,userId?:string|null):UiPreferences {
  const parseNav=(area:PreferenceArea)=>readPreference(area,isOwner,userId);
- return {home:readLocalHome(userId),navHome:parseNav("home"),navBottom:parseNav("bottom"),
+ return {currency:readCurrency(userId),home:readLocalHome(userId),navHome:parseNav("home"),navBottom:parseNav("bottom"),
   manager:userId?readLocalWorkspace(managerStorageKey(userId),validManager,defaultManagerLayout,normalizeManagerLegacy):defaultManagerLayout(),
   species:userId?readLocalWorkspace(speciesStorageKey(userId),validSpecies,defaultSpeciesLayout,normalizeSpeciesLegacy):defaultSpeciesLayout()};
 }
@@ -142,6 +146,7 @@ export function writeLocalUiPreferences(pref:UiPreferences,isOwner=false,userId?
  try {
   const current=readLocalUiPreferences(isOwner,userId);
   if(!sameUiPreferences(current,value)){
+   if(current.currency!==value.currency){localStorage.setItem(currencyStorageKey(userId),value.currency);window.dispatchEvent(new CustomEvent("podscape-workspace-layout-changed",{detail:{area:"currency",userId}}));}
    if(JSON.stringify(current.home)!==JSON.stringify(value.home)){
     localStorage.setItem(homeStorageKey(userId),JSON.stringify(value.home));
     window.dispatchEvent(new Event("podscape-home-widgets-changed"));
