@@ -12,7 +12,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  shop:{featured:all,categories:all,recent:all,availability:all,vendors:all,budget:all,sale:all,history:all},
  species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:all},
  index:{catalogue:all,collection:all,wishlist:all,featured:wide,discover:wide,photoShowcase:wide},
- "owner-studio":{community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},
+ "owner-studio":{myDesks:all,community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},
  "field-guide":{featured:compact,latest:large,topics:wide,discover:wide,overview:compact,substrate:all},
  podbound:{overview:all,artwork:wide,latest:compact,categories:wide,species:wide,product:compact,game:large,studio:compact},
  colonies:{marketValue:all,gradient:all,feedingEssentials:all,care:all,activity:all,insights:all,overview:all,population:all,substrate:all,watch:wide},
