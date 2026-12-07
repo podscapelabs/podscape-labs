@@ -1,11 +1,12 @@
 export type WidgetSize="small"|"medium"|"large";
-export type GridPortal="home"|"manager"|"fun-zone"|"shop"|"species"|"index"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
+export type GridPortal="analytics"|"home"|"manager"|"fun-zone"|"shop"|"species"|"index"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
 const all=["small","medium","large"] as const;
 const wide=["medium","large"] as const;
 const large=["large"] as const;
 const compact=["small","medium"] as const;
 /** Explicit capabilities: complex content remains large until a compact renderer exists. */
 export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSize[]>>={
+ analytics:{accounts:large,keeper:large,growth:large,operations:large},
  home:{spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact,todayPlan:all,podbound:compact,shopRecent:all,newVendors:all},
  manager:{stats:all,care:all,enclosures:all,activity:all,insights:all,quickBin:wide,substrate:all,watch:wide},
  "fun-zone":{progress:all,favourites:all,featured:large,categories:all,rankings:all,exchange:all,surprise:wide,gameCoverage:all},
