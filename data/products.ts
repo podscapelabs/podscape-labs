@@ -62,6 +62,7 @@ export type ProductRecord = {
   morph?: string;
   variants?: ProductVariantRecord[];
   archivedAt?: string | null;
+  firstPublishedAt?: string;
   updatedAt: string;
 };
 
@@ -106,3 +107,6 @@ export function productAvailabilityLabel(availability: ProductAvailability) {
   if (availability === "sold-out") return "Sold out";
   return "Coming soon";
 }
+
+/** Unknown legacy publication dates sort last, never by edit time. */
+export function compareProductPublication(a: ProductRecord,b: ProductRecord){return (Date.parse(b.firstPublishedAt||"")||0)-(Date.parse(a.firstPublishedAt||"")||0)||a.title.localeCompare(b.title)||a.id.localeCompare(b.id);}
