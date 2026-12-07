@@ -1678,3 +1678,5 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* Prevent automatic mobile text inflation from changing portal geometry after paint. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+
+.ps-navigation-progress{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0;height:2px;z-index:1000;pointer-events:none;overflow:hidden;opacity:0;animation:ps-nav-reveal .15s .45s forwards}.ps-navigation-progress::after{content:"";display:block;width:35%;height:100%;background:var(--accent);animation:ps-nav-slide 1.2s ease-in-out infinite}@keyframes ps-nav-reveal{to{opacity:1}}@keyframes ps-nav-slide{from{transform:translateX(-100%)}to{transform:translateX(390%)}}@media(prefers-reduced-motion:reduce){.ps-navigation-progress::after{animation:none;width:100%}}

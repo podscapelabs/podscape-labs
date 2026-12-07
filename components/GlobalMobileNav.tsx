@@ -1,4 +1,5 @@
 "use client";
+import {useEffect,useTransition} from "react";
 import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {isStandaloneAccessRoute} from "@/lib/interface-route-policy";
 import {usePathname,useRouter,useSearchParams} from "next/navigation";
@@ -16,9 +17,12 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   const {ids,change,reset,ready}=useNavigationPreferences("bottom",isOwner,userId);
   const {editing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change);
   const excluded=isStandaloneAccessRoute(pathname);
-  // On Ledger, prefer normal browser navigation so a stalled App Router transition
-  // cannot leave the keeper trapped on this portal in iOS standalone mode.
-  const useNativeNavigation=pathname==="/ledger"||pathname.startsWith("/ledger/");
+  const [pending,startTransition]=useTransition();
+  useEffect(()=>{
+    if(excluded||!ready||editing)return;
+    const timer=window.setTimeout(()=>{for(const id of ids){const href=choiceById.get(id)?.href;if(href&&href!==pathname&&!href.startsWith("/admin")&&!href.includes("scan"))router.prefetch(href)}},350);
+    return ()=>window.clearTimeout(timer);
+  },[ids,pathname,router,excluded,ready,editing]);
   if(excluded||!ready)return null;
   const accessibleChoices=availableNavigationChoices(isOwner);
   const items=ids.map(id=>choiceById.get(id)).filter((x):x is NonNullable<typeof x>=>Boolean(x));
@@ -34,6 +38,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
     return path==="/app"||path==="/menu"?pathname===path:pathname===path||pathname.startsWith(path+"/");
   };
   return <>
+    {pending&&<div className="ps-navigation-progress" role="status" aria-label="Navigating"/>}
     {editing&&<div className={styles.editor} role="region" aria-label="Customize bottom navigation">
       <div className={styles.editorHeading}>
         <div><strong>Arrange your toolbar</strong><small>Drag icons, or use the move buttons below. Tap an icon to replace it.</small></div>
@@ -56,18 +61,10 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
         const classes=`${styles.item} ${index===Math.floor(items.length/2)?styles.primary:""} ${!editing&&activeFor(item.href)?styles.active:""} ${editing?styles.jiggling:""} ${editing&&selected===index?styles.selected:""}`;
         const title=editing?`Choose ${item.label} to customize`:item.label;
         const contents=<><span><PodscapeLineIcon name={item.icon}/></span><small>{item.label}</small></>;
-        return useNativeNavigation
-         ? <a href={item.href} key={item.id} data-shortcut-index={index}
+        return <button type="button" data-shortcut-index={index} key={item.id} style={editing?{animationDelay:`${index*-70}ms`}:undefined}
              aria-current={!editing&&activeFor(item.href)?"page":undefined}
              aria-label={title} className={classes}
-             style={editing?{animationDelay:`${index*-70}ms`}:undefined}
-             {...gesture} onClick={event=>{gesture.onClick(event);if(editing||!canLeaveInlineWorkflow())event.preventDefault();}}>
-             {contents}
-           </a>
-         : <button type="button" data-shortcut-index={index} key={item.id} style={editing?{animationDelay:`${index*-70}ms`}:undefined}
-             aria-current={!editing&&activeFor(item.href)?"page":undefined}
-             aria-label={title} className={classes}
-             {...gesture} onClick={event=>{gesture.onClick(event);if(!event.defaultPrevented&&canLeaveInlineWorkflow())router.push(item.href);}}>
+             {...gesture} onClick={event=>{gesture.onClick(event);if(!event.defaultPrevented&&canLeaveInlineWorkflow())startTransition(()=>router.push(item.href));}}>
              {contents}
            </button>;
       })}
