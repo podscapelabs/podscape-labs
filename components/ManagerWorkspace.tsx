@@ -40,22 +40,23 @@ const library:Tool[]=[
  {id:"qr",label:"Create QR",href:"/keeper/qr",icon:"qr"},
  {id:"bulkqr",label:"Bulk QR labels",href:"/keeper/qr?mode=bulk",icon:"qr"},
  {id:"add",label:"Add bin",href:"/keeper/new",icon:"bin"},
- {id:"care",label:"Log care",href:"/keeper/scan?manual=1",icon:"droplet"},
+ {id:"care",label:"Quick Care",href:"/keeper/scan?manual=1",icon:"droplet"},
  {id:"bulkcare",label:"Multi-care",href:"/keeper/scan?manual=1",icon:"community"},
  {id:"population",label:"Population",href:"/keeper?view=colonies",icon:"community"},
  {id:"schedule",label:"Schedule",href:"/keeper?view=care&workflow=schedule",icon:"calendar"},
  {id:"notes",label:"Add note",href:"/keeper/collection?intent=notes",icon:"note"},
- {id:"colonies",label:"All colonies",href:"/keeper?view=colonies",icon:"jar"},
+ {id:"colonies",label:"My bins",href:"/keeper?view=colonies",icon:"jar"},
  {id:"history",label:"Care history",href:"/keeper?view=history",icon:"note"},
  {id:"archived",label:"Archived bins",href:"/keeper?view=colonies&collection=archived",icon:"bin"},
  {id:"saved",label:"Saved species",href:"/keeper?view=colonies&collection=saved",icon:"bookmark"},
+ {id:"species",label:"Species",href:"/keeper?view=species",icon:"leaf"},
  {id:"ledger",label:"Index",href:"/ledger",icon:"leaf"},
  {id:"guides",label:"Care Guides",href:"/field-guide",icon:"book"},
  {id:"import",label:"Import bins",href:"/keeper/import",icon:"grid"},
  {id:"photos",label:"Species photos",href:"/ledger",icon:"camera"}
 ];
 type Layout={order:Section[];visible:Section[];tools:string[]};
-const initial:Layout={order:defaults,visible:["hero","tools","care","enclosures","stats"],tools:["care","bulkcare","population","notes","schedule","colonies"]};
+const initial:Layout={order:defaults,visible:["hero","tools","care","enclosures"],tools:["care","colonies","species","notes","add","history"]};
 const detailed:Layout={order:defaults,visible:[...defaults],tools:[...initial.tools]};
 function normalize(value:unknown):Layout{
  if(!value||typeof value!=="object")return initial;
@@ -202,7 +203,7 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
   watch:<ColonyWatchWidget bins={bins} scope={scope} size={override?.id==="watch"?override.size:sizes.sizeFor("watch")}/>,
   quickBin:<QuickBinWidget bins={bins} onOpen={openWorkflow} size={(override?.id==="quickBin"?override.size:sizes.sizeFor("quickBin"))}/>,
   substrate:<SubstrateCalculatorWidget size={override?.id==="substrate"?override.size:sizes.sizeFor("substrate")}/>,
-  hero:<PortalShell title="Manager" icon="manager" description="Your colonies and everyday care." actions={bins.length?<Link href={primaryHref} aria-label="Open latest bin">Latest bin →</Link>:<button type="button" data-ps-action="text" onClick={()=>openWorkflow("add")}>Add bin →</button>} search={<section className={styles.managerPrimarySearch} role="search" aria-label="Search your colonies"><div className={styles.managerFinder}>
+  hero:<PortalShell title="Manager" icon="manager" description="Your colonies and everyday care." actions={layout.tools.includes("care")?null:<button type="button" data-ps-action="text" onClick={()=>openWorkflow("care")}>Quick Care</button>} search={<section className={styles.managerPrimarySearch} role="search" aria-label="Search your colonies"><div className={styles.managerFinder}>
     <div data-portal-search-field className={styles.managerSearchField}><span aria-hidden="true"><PodscapeLineIcon name="search"/></span><input id="manager-collection-search" aria-label="Search your collection" type="search" enterKeyHint="search" value={query} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==="Escape"){setQuery("");event.currentTarget.blur()}else if(event.key==="Enter"){event.preventDefault();if(matching)document.getElementById("manager-search-results")?.focus();else openWorkflow("colonies")}}} placeholder="Search colonies…" autoComplete="off"/>{query?<button type="button" onClick={()=>setQuery("")} aria-label="Clear collection search">×</button>:null}<button type="button" aria-label="Show matching colonies" onClick={()=>{if(matching)document.getElementById("manager-search-results")?.focus();else openWorkflow("colonies");}}><PodscapeLineIcon name="arrow-right"/></button></div>
     {matching?<div id="manager-search-results" tabIndex={-1} className={styles.managerSearchResults} role="region" aria-live="polite" aria-label="Matching colonies">{searchResults.length?<p className={styles.managerSearchCount}>{matchingBins.length} matching {matchingBins.length===1?"colony":"colonies"}{matchingBins.length>8?" · Showing 8 most recently updated":""}</p>:null}{searchResults.length?searchResults.map(bin=><div className={styles.managerResultRow} key={bin.id}><Link href={`/keeper/${bin.id}`} aria-label={`Open ${bin.displayName}`}><strong>{bin.displayName}</strong><span>{bin.scientificName}</span><span>{[bin.binDetail,bin.label,`${bin.quantity} recorded`].filter(Boolean).join(" · ")}</span><b aria-hidden="true">→</b></Link><button type="button" onClick={()=>{setQuery("");openWorkflow("care",bin.id)}} aria-label={`Log care for ${bin.displayName}`}><PodscapeLineIcon name="droplet"/> Care</button></div>):<p>No colonies match “{query}”. <Link href={managerCollectionHref()}>Browse all colonies →</Link></p>}</div>:null}
   </div></section>} shortcuts={<ManagerQuickShortcuts ids={layout.tools} change={ids=>update({...layout,tools:ids})} primaryHref={primaryHref} canvasEditing={canvasEditing} onWorkflow={mode=>openWorkflow(mode)}/>}/>,
@@ -233,7 +234,7 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
     
    </div>
   </dialog>:null}
-  <nav className={styles.managerViewNav} aria-label="Manager views">{([{id:"colonies",label:"Bins",href:managerCollectionHref()},{id:"species",label:"Species",href:"/keeper?view=species"},{id:"care",label:"Care",href:"/keeper?view=care"},{id:"history",label:"History",href:"/keeper?view=history"}] as const).map(item=><button type="button" key={item.id} aria-current={workspaceView===item.id?"page":undefined} onClick={()=>{if(workspaceView!==item.id&&canLeaveInlineWorkflow())router.push(item.href)}}>{item.label}</button>)}</nav>
+  {workspaceView!=="overview"&&<nav className={styles.managerViewNav} aria-label="Manager views">{([{id:"colonies",label:"Bins",href:managerCollectionHref()},{id:"species",label:"Species",href:"/keeper?view=species"},{id:"care",label:"Care",href:"/keeper?view=care"},{id:"history",label:"History",href:"/keeper?view=history"}] as const).map(item=><button type="button" key={item.id} aria-current={workspaceView===item.id?"page":undefined} onClick={()=>{if(workspaceView!==item.id&&canLeaveInlineWorkflow())router.push(item.href)}}>{item.label}</button>)}</nav>}
   {workspaceView==="species"||workspaceView==="colonies"?collection:workspaceView==="overview"?<>{sections.hero}{sections.tools}
   <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="manager" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={labels[id]} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={required.includes(id)} onMove={move} onRemove={id=>update({...layout,visible:layout.visible.filter(v=>v!==id)})} begin={begin} move={dragMove} stop={stop} interactiveChildren={id==="tools"} onLongPress={()=>enterCanvas(id)}>{sections[id]}</WorkspaceEditBlock>)}</WidgetGrid>
   {sizes.notice?<p role="status">{sizes.notice}</p>:null}
