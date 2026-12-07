@@ -1043,3 +1043,5 @@ dialog.homeEditorOverlay[data-widget-library-modal]>.widgetLibrary{display:flex;
 
 /* Shared button geometry, retaining the pill-shaped Add Widget affordance. */
 .addWidgetButton{min-height:var(--ps-min-control,44px);border-radius:var(--ps-radius-pill,999px);background:var(--ps-surface,var(--paper));color:var(--ps-accent,var(--forest));border-color:var(--ps-border,var(--line));font:700 .8rem/1.2 var(--ps-font-ui,inherit)}.jiggleDone{min-height:var(--ps-min-control,44px);border-radius:var(--ps-action-radius);background:var(--ps-accent,var(--forest));color:var(--ps-accent-text,var(--paper));font:700 .75rem/1.2 var(--ps-font-ui,inherit)}.shortcuts>.shortcut{container-type:inline-size}.shortcuts>.shortcut>span:last-child{display:block;width:100%;min-width:0;min-height:2.36em;align-content:center;font:650 clamp(.56rem,18cqi,.74rem)/1.18 var(--ps-font-ui,inherit);white-space:normal;word-break:normal;hyphens:none;text-wrap:balance;overflow:hidden}
+
+.heading[data-spotlight-heading]{min-height:34px;align-items:center}.spotlightControls button{min-width:30px}.spotlightControls button:last-child{min-width:48px}

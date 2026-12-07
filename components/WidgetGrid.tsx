@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState,type ReactNode} from "react";
+import {useLayoutEffect,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import {defaultWidgetSize,normalizeWidgetSizes,supportedSizes,type GridPortal,type WidgetSize} from "./widget-grid-model";
@@ -10,7 +10,7 @@ export function useWidgetSizes(portal:GridPortal,scope:string){
  const [saved,setSaved]=useState<{key:string;values:Record<string,WidgetSize>}>({key:"",values:{}});
  const [notice,setNotice]=useState("");
  const values=saved.key===key?saved.values:{};
- useEffect(()=>{
+ useLayoutEffect(()=>{
   const load=()=>{try{setSaved({key,values:normalizeWidgetSizes(portal,JSON.parse(localStorage.getItem(key)||"null"))})}catch{setSaved({key,values:{}})}};
   load();setNotice("");const sync=(event:StorageEvent)=>{if(event.key===key)load()};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
  },[key,portal]);

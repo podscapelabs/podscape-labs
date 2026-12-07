@@ -64,3 +64,6 @@
 
 /* Shared keyboard and touch affordances, including nested portal search forms. */
 .shell .search :global(button):focus-visible,.shell .actions :global(button):focus-visible{outline:2px solid var(--theme-focus,var(--ps-focus));outline-offset:2px}.shell .search :global([tabindex="-1"]){scroll-margin-top:80px}.shell .search :global(button[type="submit"]){min-width:44px;width:44px;cursor:pointer}.shell .copy h1{overflow-wrap:anywhere}.shell .shortcuts :global(button[data-shortcut-index])>span:last-child{overflow-wrap:anywhere}
+
+/* Match the six-slot rail footprint before saved shortcuts resolve. */
+.shell .shortcuts :global([data-shortcut-placeholder]){height:calc(var(--ps-shortcut-height,76px) + 6px);width:100%;border-radius:var(--ps-action-radius);background:var(--theme-surface-secondary,var(--ps-surface-muted));opacity:.45}.shell .copy :global([data-home-greeting]) h1{min-height:2.3em}@media(min-width:721px){.shell .copy :global([data-home-greeting]) h1{min-height:1.15em}}

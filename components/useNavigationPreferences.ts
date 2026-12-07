@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useState} from "react";
+import {useLayoutEffect,useState} from "react";
 import {cleanPreference,initialBottom,initialHome,readPreference,writePreference,type PreferenceArea} from "./navigation-customization";
 import {recordExperienceAction} from "./experience-achievements";
 
@@ -7,7 +7,7 @@ export function useNavigationPreferences(area:PreferenceArea,isOwner=false,userI
   const [ids,setIds]=useState<string[]>(area==="bottom"?[...initialBottom]:[...initialHome]);
   const scope=area+":"+String(isOwner)+":"+(userId||"guest");
   const [loadedScope,setLoadedScope]=useState<string|null>(null);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const refresh=()=>setIds(readPreference(area,isOwner,userId));
     refresh();setLoadedScope(scope);
     const update=(event:Event)=>{const detail=(event as CustomEvent<{area:string}>).detail;if(!detail||detail.area===area)refresh()};

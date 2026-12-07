@@ -1,5 +1,5 @@
 "use client";
-import {Fragment,useEffect,useState,type ReactNode} from "react";
+import {Fragment,useLayoutEffect,useState,type ReactNode} from "react";
 import {PortalState} from "./PortalState";
 import {WidgetGrid,useWidgetSizes,type WidgetSize} from "./WidgetGrid";
 import {VisualWidgetGallery} from "./VisualWidgetGallery";
@@ -29,7 +29,7 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,intro
  const dialog=useWorkspaceEditorDialog(libraryOpen,()=>setLibraryOpen(false));
  const signature=ids.join("|");
  const ready=loadedKey===key+":"+signature&&sizes.ready;
- useEffect(()=>{
+ useLayoutEffect(()=>{
   const load=()=>{try{const savedLayout=localStorage.getItem(key);const legacy=legacyStorageKey?localStorage.getItem(legacyStorageKey):null;const raw=JSON.parse(savedLayout||legacy||"null");if(raw&&Array.isArray(raw.order)&&Array.isArray(raw.visible)){const migrate=(values:unknown[])=>values.map(id=>typeof id==="string"?(retiredWidgetAliases?.[id]||id):id);const old=portal==="colonies"&&savedLayout&&raw.keeperMerged!==true&&legacy?JSON.parse(legacy):null;const saved=uniqueAllowed(migrate([...raw.order,...(Array.isArray(old?.order)?old.order:[])]),ids);const visible=uniqueAllowed(migrate([...raw.visible,...(Array.isArray(old?.visible)?old.visible:[])]),ids);const migrated={order:[...saved,...ids.filter(id=>!saved.includes(id))],visible:raw.version===2?visible:uniqueAllowed([...visible,...introducedDefaults],ids)};setLayout(migrated);if(old||(!savedLayout&&legacy)||(raw.version!==2&&introducedDefaults.length)){try{localStorage.setItem(key,JSON.stringify({...migrated,version:2,...(portal==="colonies"?{keeperMerged:true}:{})}))}catch{}}return}}catch{}const defaultsLayout=initial();setLayout(defaultsLayout);if(legacyStorageKey){try{localStorage.setItem(key,JSON.stringify({...defaultsLayout,version:2}))}catch{}}};
   load();setLoadedKey(key+":"+signature);setNotice("");const sync=(event:StorageEvent)=>{if(event.key===key)load()};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
  },[key,signature]);

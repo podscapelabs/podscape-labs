@@ -1,7 +1,7 @@
 "use client";
 import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {shortcutDisplayLabel} from "./shortcut-display";
-import {useEffect,useState} from "react";
+import {useLayoutEffect,useState} from "react";
 import {useRouter} from "next/navigation";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import {useShortcutEditor} from "./useShortcutEditor";
@@ -40,11 +40,12 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="guest"
   return normalized(Array.isArray(value)?value.map(id=>typeof id==="string"?(aliases[portal]?.[id]||id):id):value,available,defaults);
  };
  const [ids,setIds]=useState(()=>normalized(defaults,available,defaults));
- const [ready,setReady]=useState(false);
+ const [loadedKey,setLoadedKey]=useState("");
+ const ready=loadedKey===storageKey;
  const [notice,setNotice]=useState("");
- useEffect(()=>{
+ useLayoutEffect(()=>{
   try{const saved=localStorage.getItem(storageKey);setIds(normalizeSaved(saved?JSON.parse(saved):defaults))}catch{setIds(normalized(defaults,available,defaults))}
-  setReady(true);setNotice("");
+  setLoadedKey(storageKey);setNotice("");
  const sync=(event:StorageEvent)=>{if(event.key===storageKey){try{setIds(normalizeSaved(event.newValue?JSON.parse(event.newValue):defaults))}catch{setIds(normalized(defaults,available,defaults))}}};window.addEventListener("storage",sync);return ()=>window.removeEventListener("storage",sync);
  // Storage scope changes must reload that portal's own choices, not another user's.
  },[storageKey]);
@@ -57,6 +58,7 @@ export function PortalShortcutDock({portal,label,features,defaults,scope="guest"
   else next[selected]=id;
   update(next);
  };
+ if(!ready)return <div data-shortcut-placeholder aria-busy="true" aria-label="Loading shortcuts"/>;
  return <section className={[styles.dock,className].filter(Boolean).join(" ")} aria-label={label} data-portal-shortcuts={portal} data-ready={ready}>
   {!editing?<button className={homeStyles.shortcutKeyboardEdit} type="button" onClick={()=>setEditing(true)}>Edit shortcuts</button>:null}
   {editing?<div className={styles.editor} role="region" aria-label={"Customize "+label}>

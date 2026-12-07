@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 function greetingFor(hour:number){
  return hour<12?"Good Morning":hour<17?"Good Afternoon":"Good Evening";
@@ -14,11 +14,11 @@ function TimeIcon({day}:{day:boolean}){
 
 export function HomeGreeting({name}:{name?:string}){
  const [hour,setHour]=useState<number|null>(null);
- useEffect(()=>{
+ useLayoutEffect(()=>{
   const refresh=()=>setHour(new Date().getHours());
   refresh();
   const interval=window.setInterval(refresh,60_000);
   return ()=>window.clearInterval(interval);
  },[]);
- return <div><h1>{hour===null?"Hello":greetingFor(hour)}{name?", "+name:""}{hour!==null?<TimeIcon day={hour>=6&&hour<18}/>:null}</h1><p>A little world of discovery awaits.</p></div>;
+ return <div data-home-greeting><h1>{hour===null?"Good Afternoon":greetingFor(hour)}{name?", "+name:""}<TimeIcon day={hour===null||hour>=6&&hour<18}/></h1><p>A little world of discovery awaits.</p></div>;
 }
