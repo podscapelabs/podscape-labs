@@ -1,3 +1,4 @@
+import {redirect} from "next/navigation";
 import type { Metadata } from "next";
 import {ColoniesPortal} from "@/components/ColoniesPortal";
 import {resolveManagerView,managerCollectionHref} from "@/lib/manager-views";
@@ -27,6 +28,7 @@ export const metadata: Metadata = { title: "Manager | PodScape Labs", robots: { 
 export default async function KeeperIndex({ searchParams }: { searchParams: Promise<{ species?: string;workflow?:string;view?:string;collection?:string;focus?:string;q?:string;intent?:string }> }) {
   const member = await getMemberCollectionState();
   const options=await searchParams;
+  if(options.view==="colonies"||options.view==="species"||options.workflow==="colonies")redirect(managerCollectionHref({view:options.collection,species:options.focus,q:options.q,intent:options.intent}));
   const [speciesResult,enclosureResult,activityResult]=member.signedIn?await Promise.allSettled([getSpeciesRecords(),listEnclosures(),listManagerActivity(30)] as const):[{status:"fulfilled" as const,value:[]},{status:"fulfilled" as const,value:[]},{status:"fulfilled" as const,value:[]}];
   const species=speciesResult.status==="fulfilled"?speciesResult.value:[];
   const enclosures=enclosureResult.status==="fulfilled"?enclosureResult.value:[];
