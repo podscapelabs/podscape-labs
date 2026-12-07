@@ -37,9 +37,9 @@ export function ManagerCareOverview({bins,onCare,onSchedule,size="large"}:{size?
  const due=scheduled.filter(bin=>bin.days!==null&&bin.days<=0).sort((a,b)=>(a.days??0)-(b.days??0));
  const unconfigured=scheduled.filter(bin=>bin.intervalDays===null||bin.days===null);
  const configured=scheduled.length-unconfigured.length;
- if(size!=="large")return <WidgetMetric title="Care Schedule" icon="calendar" tone={due.length?"attention":"neutral"} metrics={!loaded?[{label:"Loading",value:"—"}]:!bins.length?[{label:"Active bins",value:0}]:!configured?[{label:"Bins without dated care",value:unconfigured.length}]:size==="small"?[{label:"Scheduled bins need care",value:due.length}]:[{label:"Due today",value:due.filter(bin=>bin.days===0).length},{label:"Overdue",value:due.filter(bin=>(bin.days??0)<0).length},unconfigured.length?{label:"Not dated",value:unconfigured.length}:{label:"Upcoming",value:configured-due.length}]} onAction={onSchedule} action={loaded&&bins.length&&!configured?"Set up":"Schedule"}/>;
- return <section className={styles.managerModule} aria-label={managerWidgetNames.care}>
-  <header><div><h2>{managerWidgetNames.care}</h2></div><button type="button" className={styles.managerTextButton} onClick={onSchedule}>Schedule →</button></header>
+ if(size!=="large")return <WidgetMetric title="Care Due" icon="calendar" tone={due.length?"attention":"neutral"} metrics={!loaded?[{label:"Loading",value:"—"}]:!bins.length?[{label:"Active bins",value:0}]:!configured?[{label:"Bins without dated care",value:unconfigured.length}]:size==="small"?[{label:"Scheduled bins need care",value:due.length}]:[{label:"Due today",value:due.filter(bin=>bin.days===0).length},{label:"Overdue",value:due.filter(bin=>(bin.days??0)<0).length},unconfigured.length?{label:"Not dated",value:unconfigured.length}:{label:"Upcoming",value:configured-due.length}]} onAction={onSchedule} action={loaded&&bins.length&&!configured?"Set up":"Schedule"}/>;
+ return <section className={styles.managerModule} aria-label="Care Due">
+  <header><div><h2>Care Due</h2></div><button type="button" className={styles.managerTextButton} onClick={onSchedule}>Schedule →</button></header>
   {!bins.length?<div className={styles.managerAttentionEmpty}><p>Add a colony to start organizing care.</p><Link href="/keeper/new">Add first bin →</Link></div>
    :!loaded?<p className={styles.managerModuleEmpty}>Loading saved schedules…</p>
    :due.length?<div className={styles.managerAttention}>
