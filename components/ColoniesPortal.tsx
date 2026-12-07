@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {useState,useRef} from "react";
 import {ManagerColonies} from "./ManagerColonies";
@@ -73,7 +74,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
    </section>:null}
    {workflow?<ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}
-  <a href="/keeper?view=overview" onClick={event=>{if(!canLeaveInlineWorkflow())event.preventDefault()}}>My dashboard →</a>
+  <Link href="/keeper?view=overview" onClick={event=>{if(!canLeaveInlineWorkflow())event.preventDefault()}}>My dashboard →</Link>
   <PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population","saved","archived"]}/>
  </>;
 }
