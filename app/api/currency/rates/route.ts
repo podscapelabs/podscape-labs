@@ -7,7 +7,9 @@ export async function GET(){
   if(!Array.isArray(rows))throw Error("Invalid rates");
   const rates:Partial<Record<Currency,number>>={CAD:1};
   const dates:string[]=[];
-  for(const row of rows){
+  for(const raw of rows as unknown[]){
+   if(!raw||typeof raw!=="object")continue;
+   const row=raw as Record<string,unknown>;
    if(!row||row.base!=="CAD"||!isCurrency(row.quote)||typeof row.rate!=="number"||!Number.isFinite(row.rate)||row.rate<=0||typeof row.date!=="string")continue;
    const age=Date.now()-Date.parse(row.date);
    if(!Number.isFinite(age)||age<0||age>7*86400000)continue;
