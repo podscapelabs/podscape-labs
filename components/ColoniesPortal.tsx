@@ -12,7 +12,7 @@ import {PortalShortcutDock} from "./PortalShortcutDock";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "./PortalWidgetWorkspace";
 import {WidgetMetric} from "./WidgetGrid";
 import {LatestReadingWidget} from "./ReadingPortalWidgets";
-import {ColonyWatchWidget,SubstrateCalculatorWidget} from "./InteractiveWidgets";
+import {QuickBinWidget,ColonyWatchWidget,SubstrateCalculatorWidget} from "./InteractiveWidgets";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {binCardIdentity} from "@/lib/bin-identity";
 import type {Enclosure} from "@/lib/keeper";
@@ -49,6 +49,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const open=(mode:ManagerWorkflow,origin:string|null=null,id:string|null=null)=>{if((workflow===mode&&workflowBin===id)||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setView(null);setAnchor(origin);setWorkflowBin(id);setWorkflow(mode);scrollPanel()};
  const acquired=[...active].sort((a,b)=>Date.parse(b.acquiredOn||b.createdAt)-Date.parse(a.acquiredOn||a.createdAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:b.acquiredOn||"Added "+b.createdAt.slice(0,10),href:"/keeper/"+b.id}));
  const widgets:PortalGridWidget[]=[
+  {id:"quickBin",title:"Quick Bin",icon:"jar",render:size=><QuickBinWidget bins={managerBins} size={size} onOpen={(mode,id)=>open(mode,"quickBin",id)}/>},
   {id:"care",title:"Care Schedule",icon:"calendar",render:size=><ManagerCareOverview bins={managerBins} size={size} onCare={id=>open("care","care",id)} onSchedule={()=>open("schedule","care")}/>},
   {id:"activity",title:"Recent Care",icon:"note",render:size=><ManagerActivityFeed events={events} available={activityAvailable} size={size}/>},
   {id:"insights",title:"Colony Insights",icon:"leaf",render:size=><ManagerInsights bins={managerBins} events={events} available={activityAvailable} size={size}/>},
@@ -82,6 +83,6 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
    {workflow?<ManagerWorkflowPanel key={workflow+":"+workflowBin} mode={workflow} initialBinId={workflowBin} events={events} activityAvailable={activityAvailable} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}
 
-  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","care","recent","activity","population","watch","saved"]} retiredWidgetAliases={{acquired:"recent"}} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow+":"+workflowBin} mode={workflow} initialBinId={workflowBin} events={events} activityAvailable={activityAvailable} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
+  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","care","recent","activity","population","watch","saved"]} introducedDefaults={["care","activity"]} legacyStorageKey={"podscape-manager-layout-v1:"+scope} retiredWidgetAliases={{acquired:"recent",stats:"overview",enclosures:"recent"}} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow+":"+workflowBin} mode={workflow} initialBinId={workflowBin} events={events} activityAvailable={activityAvailable} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
  </>;
 }
