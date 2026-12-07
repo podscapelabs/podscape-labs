@@ -11,12 +11,13 @@ import styles from "./PodscapeHome.module.css";
 
 export function CustomizableHomeShortcuts({isOwner=false,userId=null}:{isOwner?:boolean;userId?:string|null}){
   const router=useRouter();
-  const {ids,change,reset}=useNavigationPreferences("home",isOwner,userId);
+  const {ids,change,reset,ready}=useNavigationPreferences("home",isOwner,userId);
   const canvasEditing=useHomeCanvasEditing();
   const {editing,setEditing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change,canvasEditing);
   const accessibleChoices=availableNavigationChoices(isOwner).filter(item=>!item.planned||ids.includes(item.id));
   const choices=ids.map(id=>choiceById.get(id)).filter((x):x is NonNullable<typeof x>=>Boolean(x));
   const current=choices[selected]||choices[0];
+  if(!ready)return <div aria-busy="true" aria-label="Loading shortcuts" style={{minHeight:72}}/>;
   return <section aria-label="Your Podscape shortcuts">
     {editing&&!canvasEditing&&<div className={styles.jiggleToolbar} role="region" aria-label="Customize homepage shortcuts">
       <span className={styles.jiggleHint}><PodscapeLineIcon name="grip" /> <strong>Arrange your shortcuts</strong><small>Drag icons or use the move buttons. Tap one to replace it.</small></span>

@@ -86,7 +86,8 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
  const [widgetQuery,setWidgetQuery]=useState("");
   const [canvasEditing,setCanvasEditing]=useState(false);
   const [pins,setPins]=useState<HomePin[]>([]);
-  const [hydrated,setHydrated]=useState(false);
+  const [loadedScope,setLoadedScope]=useState<string|null>(null);
+  const hydrated=loadedScope===(userId||"guest");
   const dialogRef=useWorkspaceEditorDialog(editing,()=>setEditing(false));
   const returnFocus=useRef<HTMLElement|null>(null);
   // The editor inserts a toolbar and block handles above the held block.
@@ -118,7 +119,7 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
   },[userId]);
   useEffect(()=>{
     const refresh=()=>setLayout(readLayout(userId));
-    refresh();setHydrated(true);
+    refresh();setLoadedScope(userId||"guest");
     window.addEventListener("podscape-home-widgets-changed",refresh);
     return ()=>window.removeEventListener("podscape-home-widgets-changed",refresh);
   },[userId]);
@@ -199,6 +200,7 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
  const matchesWidget=(id:WidgetId)=>widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,definitions[id].name,definitions[id].description,definitions[id].preview,widgetGroup("home",id),widgetPurpose("home",id));
  const widgetMatchCount=(available).filter(id=>matchesWidget(id)).length;
 
+  if(!hydrated||!sizes.ready)return <section className="ps-state" data-state-kind="loading" role="status" aria-busy="true"><span className="ps-state-skeleton" aria-hidden="true"/><strong>Opening Home…</strong></section>;
   return <HomeCanvasEditContext.Provider value={canvasEditing}><section className={`${styles.widgetArea} ${canvasEditing?styles.homeCanvasEditing:""}`} aria-label="Your customizable homepage" data-workspace-root="home" onPointerMove={event=>{if(canvasEditing)moveDrag(event)}} onPointerUp={()=>{if(canvasEditing)stopDrag()}} onPointerCancel={()=>{if(canvasEditing)stopDrag()}}>
 {!canvasEditing&&<button type="button" className={styles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Home dashboard"><PodscapeLineIcon name="edit"/> Edit Home</button>}
     {canvasEditing?<WorkspaceEditToolbar title="Arrange Home" description="Arrange widgets below your fixed portal header." onAdd={()=>{finishCanvas();returnFocus.current=document.activeElement as HTMLElement;setWidgetQuery("");setLibraryView("all");setEditing(true)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}

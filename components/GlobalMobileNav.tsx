@@ -13,13 +13,13 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   const pathname=usePathname();
   const searchParams=useSearchParams();
   const router=useRouter();
-  const {ids,change,reset}=useNavigationPreferences("bottom",isOwner,userId);
+  const {ids,change,reset,ready}=useNavigationPreferences("bottom",isOwner,userId);
   const {editing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change);
   const excluded=isStandaloneAccessRoute(pathname);
   // On Ledger, prefer normal browser navigation so a stalled App Router transition
   // cannot leave the keeper trapped on this portal in iOS standalone mode.
   const useNativeNavigation=pathname==="/ledger"||pathname.startsWith("/ledger/");
-  if(excluded)return null;
+  if(excluded||!ready)return null;
   const accessibleChoices=availableNavigationChoices(isOwner);
   const items=ids.map(id=>choiceById.get(id)).filter((x):x is NonNullable<typeof x>=>Boolean(x));
   const selectedItem=items[selected]||items[0];

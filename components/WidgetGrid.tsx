@@ -7,7 +7,7 @@ import styles from "./WidgetGrid.module.css";
 export type {WidgetSize} from "./widget-grid-model";
 export function useWidgetSizes(portal:GridPortal,scope:string){
  const key="podscape-widget-sizes-v1:"+portal+":"+scope;
- const [saved,setSaved]=useState<{key:string;values:Record<string,WidgetSize>}>({key,values:{}});
+ const [saved,setSaved]=useState<{key:string;values:Record<string,WidgetSize>}>({key:"",values:{}});
  const [notice,setNotice]=useState("");
  const values=saved.key===key?saved.values:{};
  useEffect(()=>{
@@ -17,7 +17,7 @@ export function useWidgetSizes(portal:GridPortal,scope:string){
  function save(next:Record<string,WidgetSize>){setSaved({key,values:next});try{localStorage.setItem(key,JSON.stringify(next));setNotice("")}catch{setNotice("Widget sizes changed for this session but could not be saved.")}}
  const sizeFor=(id:string)=>values[id]??defaultWidgetSize(portal,id);
  const resize=(id:string,size:WidgetSize)=>{if(supportedSizes(portal,id).includes(size))save({...values,[id]:size})};
- return {sizeFor,resize,reset:()=>save({}),supported:(id:string)=>supportedSizes(portal,id),notice};
+ return {ready:saved.key===key,sizeFor,resize,reset:()=>save({}),supported:(id:string)=>supportedSizes(portal,id),notice};
 }
 export function WidgetSizePicker({label,value,options,onChange,compact=false}:{label:string;value:WidgetSize;options:readonly WidgetSize[];onChange:(size:WidgetSize)=>void;compact?:boolean}){
  if(compact)return <div className={styles.canvasSizes} role="group" aria-label={label+" widget size"}>{options.map(size=><button type="button" key={size} aria-pressed={value===size} aria-label={label+": "+size} onClick={()=>onChange(size)}>{size==="small"?"S":size==="medium"?"M":"L"}</button>)}</div>;
