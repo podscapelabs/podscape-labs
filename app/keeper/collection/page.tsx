@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import Link from "next/link";
 import { PlatformShell } from "@/components/PlatformShell";
 import { KeeperMobileNav } from "@/components/KeeperMobileNav";
 import {PortalState} from "@/components/PortalState";
 import { ColoniesPortal } from "@/components/ColoniesPortal";
-import { ManagerColonies } from "@/components/ManagerColonies";
 import { getMemberCollectionState } from "@/lib/member-collection";
 import { listEnclosures } from "@/lib/keeper";
 import { getSpeciesRecords } from "@/lib/species-store";
@@ -29,11 +27,9 @@ export default async function MyColoniesPage({searchParams}:{searchParams:Promis
   }
   const view=resolveCollectionView(options.view,options.species,bins);
   const archivedView=view==="archived",savedView=view==="saved";
-  const active = bins.filter(bin => archivedView?bin.isArchived:!bin.isArchived);
   const species = records.filter(record => record.kind === "species" && (isSpeciesRecordActive(record)||bins.some(bin=>bin.speciesId===record.id)));
   const query=typeof options.q==="string"?options.q.trim().slice(0,200):"";
-  const browsing=Boolean(options.view||options.species||intent||query);
-  if(member.signedIn&&!unavailable&&!browsing)return <PlatformShell><main className={styles.page}><div className={styles.inner}><ColoniesPortal scope={member.userId||"guest"} bins={bins} records={species} collectedIds={member.ids}/></div></main><KeeperMobileNav active="keeper"/></PlatformShell>;
+  if(member.signedIn&&!unavailable)return <PlatformShell><main className={styles.page}><div className={styles.inner}><ColoniesPortal key={[(member.userId||"guest"),options.view,options.species,intent,query].join(":")} scope={member.userId||"guest"} bins={bins} records={species} collectedIds={member.ids} initialView={view} initialQuery={query} initialSpecies={options.species} intent={intent}/></div></main><KeeperMobileNav active="keeper"/></PlatformShell>;
   return <PlatformShell>
     <div className={styles.page}>
       <div className={styles.inner}>
@@ -46,7 +42,7 @@ export default async function MyColoniesPage({searchParams}:{searchParams:Promis
         </header>
         {!member.signedIn ? <PortalState kind="empty" title="Your colonies are private." description="Sign in to see and manage your records." icon="lock" action={<Link data-ps-action="primary" href="/account/login">Sign in →</Link>}/>
           : unavailable ? <PortalState kind="error" title="Colony records are unavailable." description="Try again when the Keeper database is available." action={<Link data-ps-action="secondary" href="/keeper/collection">Try again</Link>}/>
-          : <ManagerColonies key={(member.userId||"guest")+":"+view+":"+(options.species||"")+":"+query} scope={member.userId||"guest"} explicitView={Boolean(options.view||options.species||intent||query)} initialQuery={query} records={species} bins={active} allBins={bins.map(({speciesId,isArchived})=>({speciesId,isArchived}))} collectedIds={member.ids} intent={intent} initialSpecies={options.species} archivedView={archivedView} savedView={savedView} />}
+          : null}
       </div>
     </div>
     {member.signedIn ? <KeeperMobileNav active="keeper"/> : null}

@@ -31,7 +31,7 @@ export default async function EnclosurePage({params,searchParams}:{params:Promis
  const record=species.find(item=>item.id===enclosure.speciesId);
  const gallery=record?await getSpeciesPhotoGallery(record.id):[];
  return <PlatformShell><main className={styles.page}>
-  <ColonyWorkspace key={enclosure.id}
+  <ColonyWorkspace key={enclosure.id} entry={enclosure}
    colony={{id:enclosure.id,name:enclosure.name,speciesId:enclosure.speciesId,label:enclosure.label,species:record?organismDisplayName(record):"Unlinked species",scientificName:binCardIdentity(enclosure,record).scientific,image:record?.image||null,status:enclosure.status,breeding:enclosure.breeding,quantity:enclosure.quantity,archived:enclosure.isArchived,enclosureType:enclosure.enclosureType}}
    created={options.created==="1"}
    scope={user?.id||"guest"}

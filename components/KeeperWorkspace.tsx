@@ -22,7 +22,7 @@ export function KeeperControls({entry,showLogForm=true}: {entry:Enclosure;showLo
  function edit(e:FormEvent){e.preventDefault();if(pending)return;setMessage("");start(async()=>{try{const result=await updateEnclosure({id:entry.id,...form});setMessage(result.success?"Bin details saved.":result.error||"Save failed.");if(result.success){setSaved({...form});router.refresh();}}catch{setMessage("Couldn't save this bin. Your changes are still here.");}});}
  function log(e:FormEvent){e.preventDefault();setMessage("");start(async()=>{const result=await logKeeperEvent({id:entry.id,kind,note});setMessage(result.success?"Care entry saved.":result.error||"Couldn't record activity.");if(result.success){setNote("");router.refresh();}});}
  const change=(key:keyof typeof form,value:string|number)=>setForm(prev=>({...prev,[key]:value}));
- return <div className={styles.workspace}>
+ return <div className={styles.workspace} data-ps-inline-panel data-dirty={dirty||note.trim()?"true":undefined} data-saving={pending?"true":undefined}>
  <form className={styles.card} onSubmit={edit}><div className={styles.heading}><h2>Bin details</h2><span>Private · Editable</span></div><div className={styles.fields}>
   <label>Estimated population<input type="number" min="0" max="99999" required value={form.quantity} onChange={e=>change("quantity",Number(e.target.value))}/></label>
   <label>Bin name<input value={form.name} maxLength={80} required onChange={e=>change("name",e.target.value)}/></label>

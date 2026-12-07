@@ -32,6 +32,7 @@ export function WidgetMetric({title,icon,metrics,href,action,onAction,note,progr
 }
 
 /** Compact news/reading card: the headline is the surface, not a nested card. */
-export function WidgetBulletin({title,icon,label,headline,description,detail,href,action="Read more"}:{title:string;icon:PodscapeIconName;label?:string;headline:string;description?:string;detail?:string;href:string;action?:string}){
- return <Link href={href} className={styles.bulletin} aria-label={title+": "+headline}><header><h2>{title}</h2><span className={styles.widgetGlyph}><PodscapeLineIcon name={icon}/></span></header><div className={styles.bulletinBody}>{label?<small className={styles.eyebrow}>{label}</small>:null}<strong className={styles.headline}>{headline}</strong>{description?<p>{description}</p>:null}{detail?<small>{detail}</small>:null}</div><span className={styles.action}><span>{action}</span><PodscapeLineIcon name="arrow-right"/></span></Link>
+export function WidgetBulletin({title,icon,label,headline,description,detail,href,onAction,action="Read more"}:{title:string;icon:PodscapeIconName;label?:string;headline:string;description?:string;detail?:string;href:string;onAction?:()=>void;action?:string}){
+ const content=<><header><h2>{title}</h2><span className={styles.widgetGlyph}><PodscapeLineIcon name={icon}/></span></header><div className={styles.bulletinBody}>{label?<small className={styles.eyebrow}>{label}</small>:null}<strong className={styles.headline}>{headline}</strong>{description?<p>{description}</p>:null}{detail?<small>{detail}</small>:null}</div><span className={styles.action}><span>{action}</span><PodscapeLineIcon name="arrow-right"/></span></>;
+ return onAction?<button type="button" onClick={onAction} className={styles.bulletin} aria-label={title+": "+headline}>{content}</button>:<Link href={href} className={styles.bulletin} aria-label={title+": "+headline}>{content}</Link>
 }
