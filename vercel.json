@@ -18,6 +18,10 @@
     {
       "path": "/api/cron/psx-market-history",
       "schedule": "20 1 * * *"
+    },
+    {
+      "path": "/api/cron/market-research",
+      "schedule": "30 3 * * 1"
     }
   ]
 }
