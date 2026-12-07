@@ -33,3 +33,13 @@ export async function approveListingMatch(form:FormData){
  const {error:record}=await db.rpc("record_verified_market_listings",{p_source:source});if(record)throw new Error("Unable to record observations");
  revalidatePath("/account/owner-tools/market-insights");
 }
+
+export async function saveMarketImport(raw:string){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const {parseMarketImport}=await import("@/lib/market-quick-import");
+ const {getSpeciesRecords}=await import("@/lib/species-store");
+ const rows=parseMarketImport(raw,(await getSpeciesRecords()).filter(r=>!r.archivedAt&&r.status==="published"&&r.kind==="species"));
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ const {error}=await db.rpc("import_reviewed_market_evidence",{p_rows:rows});if(error)throw new Error("Import failed; database setup or evidence conflict");
+ revalidatePath("/account/owner-tools/market-insights");return "Imported "+rows.length+" reviewed listings.";
+}
