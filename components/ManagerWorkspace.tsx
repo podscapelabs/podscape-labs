@@ -41,8 +41,8 @@ const library:Tool[]=[
  {id:"qr",label:"Create QR",href:"/keeper/qr",icon:"qr"},
  {id:"bulkqr",label:"Bulk QR labels",href:"/keeper/qr?mode=bulk",icon:"qr"},
  {id:"add",label:"Add bin",href:"/keeper/new",icon:"bin"},
- {id:"care",label:"Quick Care",href:"/keeper/scan?manual=1",icon:"droplet"},
- {id:"bulkcare",label:"Multi-care",href:"/keeper/scan?manual=1",icon:"community"},
+ {id:"care",label:"Quick Care",href:"/keeper?workflow=care",icon:"droplet"},
+ {id:"bulkcare",label:"Multi-care",href:"/keeper?workflow=bulk",icon:"community"},
  {id:"population",label:"Population",href:"/keeper/collection",icon:"community"},
  {id:"schedule",label:"Schedule",href:"/keeper?workflow=schedule",icon:"calendar"},
  {id:"notes",label:"Add note",href:"/keeper/collection?intent=notes",icon:"note"},
@@ -53,7 +53,7 @@ const library:Tool[]=[
  {id:"ledger",label:"Index",href:"/ledger",icon:"leaf"},
  {id:"guides",label:"Care Guides",href:"/field-guide",icon:"book"},
  {id:"import",label:"Import bins",href:"/keeper/import",icon:"grid"},
- {id:"photos",label:"Species photos",href:"/ledger",icon:"camera"}
+
 ];
 type Layout={order:Section[];visible:Section[];tools:string[]};
 const initial:Layout={order:defaults,visible:["hero","tools","care","activity"],tools:["care","colonies","scan","bulkcare","schedule","history"]};
