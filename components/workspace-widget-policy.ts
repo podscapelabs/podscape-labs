@@ -58,6 +58,7 @@ export const widgetPlacement={
  community:{roadmap:{group:"Studio",purpose:"Planned community spaces, not yet open",placement:"optional"}},
  "owner-studio":{themeQA:{group:"QA tools",purpose:"Show the floating theme tester",placement:"optional"},achievementQA:{group:"QA tools",purpose:"Preview achievement banners without awarding EXP",placement:"optional"},registrations:{group:"Analytics",purpose:"Seven-day registration trend with actual daily counts",placement:"optional"},milestone:{group:"Analytics",purpose:"Copy a shareable aggregate organism and bin milestone",placement:"optional"},community:{group:"Analytics",purpose:"Recorded populations, active bins and keeper accounts",placement:"optional"},activity:{group:"Analytics",purpose:"Registrations and keeper log entries",placement:"optional"},collection:{group:"Analytics",purpose:"Community collection and wishlist entries",placement:"optional"}},
  shop:{
+  sale:{group:"Catalogue",purpose:"Browse active discounted products and savings",placement:"optional"},
   history:{group:"Account",purpose:"Recent purchases when checkout and order history are connected",placement:"optional"},
   budget:{group:"Catalogue",purpose:"Generate randomized available culture bundles within a preferred-currency budget",placement:"optional"},
   featured:{group:"Discover",purpose:"Featured published products, with artwork and prices",placement:"optional"},
