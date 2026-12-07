@@ -4,10 +4,10 @@ export function resolveManagerView(view?:string,workflow?:string):ManagerView{
  return workflow==="colonies" ? "colonies" : "overview";
 }
 export function managerCollectionHref(options:{view?:string;species?:string;q?:string;intent?:string}={}){
- const params=new URLSearchParams({view:"colonies"});
- if(options.view==="active"||options.view==="saved"||options.view==="archived")params.set("collection",options.view);
- if(typeof options.species==="string"&&options.species)params.set("focus",options.species);
+ const params=new URLSearchParams();
+ if(options.view==="active"||options.view==="saved"||options.view==="archived")params.set("view",options.view);
+ if(typeof options.species==="string"&&options.species)params.set("species",options.species);
  if(typeof options.q==="string"&&options.q.trim())params.set("q",options.q.trim().slice(0,200));
  if(options.intent==="notes")params.set("intent","notes");
- return "/keeper?"+params.toString();
+ return "/keeper/collection"+(params.size?"?"+params.toString():"");
 }
