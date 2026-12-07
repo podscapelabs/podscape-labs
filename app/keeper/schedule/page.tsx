@@ -1,2 +1,2 @@
 import {redirect} from "next/navigation";
-export default function SchedulePage(){redirect("/keeper?view=care&workflow=schedule");}
+export default function SchedulePage(){redirect("/keeper?workflow=schedule");}
