@@ -18,23 +18,22 @@ export const navigationChoices:NavChoice[]=[
   {id:"collection",label:"My Colonies",href:"/keeper/collection",icon:"grid",tone:"sage",group:"Keeper tools",description:"Manage your active enclosures and colony records"},
   {id:"index-collection",label:"Species Collection",href:"/ledger?view=collection",icon:"bookmark",tone:"sage",group:"Discover",description:"Species you have collected in the Index"},
   {id:"wishlist",label:"Wishlist",href:"/ledger?view=wishlist",icon:"heart",tone:"rose",group:"Discover",description:"Species you would like to collect"},
-  {id:"quick-care",label:"Quick Care",href:"/keeper?workflow=care",icon:"droplet",tone:"sage",group:"Keeper tools",description:"Choose a bin and record routine maintenance"},
-  {id:"multi-care",label:"Multi-care",href:"/keeper?workflow=bulk",icon:"community",tone:"sage",group:"Keeper tools",description:"Record one care action for selected bins"},
-  {id:"population",label:"Population",href:"/keeper?workflow=population",icon:"jar",tone:"sage",group:"Keeper tools",description:"Update recorded population and breeding status"},
-  {id:"observation",label:"Add observation",href:"/keeper?workflow=notes",icon:"note",tone:"sage",group:"Keeper tools",description:"Record an observation for a chosen bin"},
+  {id:"quick-care",label:"Quick Care",href:"/keeper/collection?workflow=care",icon:"droplet",tone:"sage",group:"Keeper tools",description:"Choose a bin and record routine maintenance"},
+  {id:"multi-care",label:"Multi-care",href:"/keeper/collection?workflow=bulk",icon:"community",tone:"sage",group:"Keeper tools",description:"Record one care action for selected bins"},
+  {id:"population",label:"Population",href:"/keeper/collection?workflow=population",icon:"jar",tone:"sage",group:"Keeper tools",description:"Update recorded population and breeding status"},
+  {id:"observation",label:"Add observation",href:"/keeper/collection?workflow=notes",icon:"note",tone:"sage",group:"Keeper tools",description:"Record an observation for a chosen bin"},
   {id:"bulk-qr",label:"Bulk QR labels",href:"/keeper/qr?mode=bulk",icon:"qr",tone:"sage",group:"Keeper tools",description:"Generate multiple enclosure labels"},
   {id:"archived-bins",label:"Archived bins",href:"/keeper/collection?view=archived",icon:"bin",tone:"sage",group:"Keeper tools",description:"Browse archived enclosures"},
-  {id:"add-bin",label:"Add bin",href:"/keeper?workflow=add",icon:"bin",tone:"sage",group:"Keeper tools",description:"Create a new enclosure"},
-  {id:"care-history",label:"Care History",href:"/keeper?workflow=history",icon:"note",tone:"sage",group:"Keeper tools",description:"Review colony care records"},
+  {id:"add-bin",label:"Add bin",href:"/keeper/collection?workflow=add",icon:"bin",tone:"sage",group:"Keeper tools",description:"Create a new enclosure"},
+  {id:"care-history",label:"Care History",href:"/keeper/collection?workflow=history",icon:"note",tone:"sage",group:"Keeper tools",description:"Review colony care records"},
   {id:"import-bins",label:"Import bins",href:"/keeper/import",icon:"grid",tone:"sage",group:"Keeper tools",description:"Import enclosure records"},
   {id:"picture-puzzles",label:"Picture Puzzles",href:"/fun-zone/picture-puzzles",icon:"grid",tone:"rose",group:"Play & projects",description:"Rebuild artwork and photographs"},
   {id:"pod-exchange",label:"Pod Exchange",href:"/fun-zone/pod-exchange",icon:"gamepad",tone:"rose",group:"Play & projects",description:"Fictional market simulation"},
   {id:"arcade-rankings",label:"Arcade Rankings",href:"/fun-zone/leaderboard",icon:"trophy",tone:"rose",group:"Play & projects",description:"Game leaderboards"},
   {id:"market-rankings",label:"Market Rankings",href:"/fun-zone/pod-exchange/rankings",icon:"trophy",tone:"rose",group:"Play & projects",description:"Fictional market leaderboards"},
-  {id:"manager",label:"Manager",href:"/keeper",icon:"manager",tone:"sage",group:"Keeper tools",description:"Your colony manager dashboard"},
   {id:"scan",label:"Scan",href:"/keeper/scan",icon:"scan",tone:"sage",group:"Keeper tools",description:"Scan an enclosure QR code"},
   {id:"qr",label:"QR Creator",href:"/keeper/qr",icon:"qr",tone:"sage",group:"Keeper tools",description:"Create enclosure QR labels"},
-  {id:"schedule",label:"Care Schedule",href:"/keeper?workflow=schedule",icon:"calendar",tone:"sage",group:"Keeper tools",description:"View your colony care schedule"},
+  {id:"schedule",label:"Care Schedule",href:"/keeper/collection?workflow=schedule",icon:"calendar",tone:"sage",group:"Keeper tools",description:"View your colony care schedule"},
   {id:"fun-zone",label:"Fun Zone",href:"/fun-zone",icon:"creative",tone:"rose",group:"Play & projects",description:"Puzzles, games and quizzes"},
   {id:"crossword-colony",label:"Crossword Colony",href:"/fun-zone/crossword-colony",icon:"book",tone:"rose",group:"Play & projects",description:"Isopod-themed crossword puzzles"},
   {id:"colony-connections",label:"Colony Connections",href:"/fun-zone/colony-connections",icon:"creative",tone:"rose",group:"Play & projects",description:"Find four hidden groups"},
@@ -53,14 +52,13 @@ export const navigationChoices:NavChoice[]=[
   {id:"creative-network",label:"Creative Network",href:"/community",icon:"creative",tone:"rose",group:"Coming later",description:"Future network for artists and makers",planned:true},
 ];
 export const navigationGroups:NavGroup[]=["Main","Discover","Keeper tools","Play & projects","Community & studio","Coming later","Owner"];
-export const initialBottom=["home","shop","scan","manager","menu"];
+export const initialBottom=["home","shop","scan","collection","menu"];
 export const initialHome=["ledger","shop","fun-zone","community","guides","podbound"];
 export const choiceById=new Map(navigationChoices.map(item=>[item.id,item]));
 /** Portal entrances share the same canonical destinations as shortcuts and navigation. */
 export const portalDirectory=[
  {id:"ledger",purpose:"Discover species and care information."},
- {id:"manager",purpose:"Manage daily colony care."},
- {id:"collection",purpose:"Browse and organize your colonies."},
+ {id:"collection",purpose:"Manage your colonies, care and records."},
  {id:"community",purpose:"Connect with the hobby community."},
  {id:"fun-zone",purpose:"Play games and test your knowledge."},
  {id:"shop",purpose:"Browse products and supplies."},
@@ -74,7 +72,7 @@ export function cleanPreference(value:unknown,area:PreferenceArea,isOwner=false)
   const defaults=area==="bottom"?initialBottom:initialHome;
   const expected=defaults.length;
   if(!Array.isArray(value))return [...defaults];
-  const valid=value.filter((id):id is string=>typeof id==="string"&&choiceById.has(id)&&(isOwner||!choiceById.get(id)?.ownerOnly));
+  const valid=value.map(id=>id==="manager"?"collection":id).filter((id):id is string=>typeof id==="string"&&choiceById.has(id)&&(isOwner||!choiceById.get(id)?.ownerOnly));
   return [...new Set([...valid,...defaults])].slice(0,expected);
 }
 export const navigationStorageKey=(area:PreferenceArea,userId?:string|null)=>"podscape-nav-v1-"+area+":"+(userId||"guest");
