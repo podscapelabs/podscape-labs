@@ -28,7 +28,7 @@ function ShopProductCard({product,scope}:{product:ProductRecord;scope:string}){
  </ProductQuickView>
 }
 function ProductGrid({products,scope,empty="No published products yet."}:{products:ProductRecord[];scope:string;empty?:string}){
- return products.length?<div className={styles.products}>{products.map(product=><ShopProductCard key={product.id} product={product} scope={scope}/>)}</div>:<p className={styles.widgetEmpty}>{empty}</p>
+ return products.length?<div className={styles.products} data-product-count={products.length}>{products.map(product=><ShopProductCard key={product.id} product={product} scope={scope}/>)}</div>:<p className={styles.widgetEmpty}>{empty}</p>
 }
 function ShopPanel({title,action,children}:{title:string;action?:ReactNode;children:ReactNode}){
  return <section className={styles.shopPanel} aria-label={title}><div className={styles.panelTitle}><h2>{title}</h2>{action}</div>{children}</section>
@@ -99,8 +99,8 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  {id:"guides",label:"Care Guides",icon:"book",href:"/field-guide"}
  ]}/>}/>
  <p className={styles.previewNotice}>Browse published listings · Checkout not yet available</p>
- {browsing?<div className={styles.shopBrowse}><Link className={styles.backShop} href="/shop">← Shop dashboard</Link>
- {view==="categories"&&!query&&!category&&!availability?<ShopPanel title="Shop Categories">{categoryGrid}</ShopPanel>:<ShopPanel title={query?`Results for “${query}”`:category||availabilityOptions.find(item=>item.id===availability)?.label||(view==="featured"?"Featured Products":view==="recent"?"Recently Updated Products":"All Products")} action={query||category||availability||maxPrice?<Link href="/shop?view=products">Clear filters ×</Link>:undefined}>
+ {browsing?<div className={styles.shopBrowse}>
+ {view==="categories"&&!query&&!category&&!availability?<ShopPanel title="Shop Categories" action={<Link href="/shop">Done</Link>}>{categoryGrid}</ShopPanel>:<ShopPanel title={query?`Results for “${query}”`:category||availabilityOptions.find(item=>item.id===availability)?.label||(view==="featured"?"Featured Products":view==="recent"?"Recently Updated Products":"All Products")} action={query||category||availability||maxPrice?<Link href="/shop?view=products">Clear filters ×</Link>:<Link href="/shop">Done</Link>}>
  <form action="/shop" method="get" className={styles.browseFilters} aria-label="Filter catalogue"><input type="hidden" name="view" value={view==="featured"||view==="recent"?view:"products"}/>{query?<input type="hidden" name="q" value={query}/>:null}{maxPrice?<input type="hidden" name="maxPrice" value={maxPrice}/>:null}<label>Category<select name="category" defaultValue={category}><option value="">All categories</option>{productCategories.map(item=><option key={item}>{item}</option>)}</select></label><label>Availability<select name="availability" defaultValue={availability}><option value="">All statuses</option>{availabilityOptions.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label><button data-ps-action="primary" type="submit">Apply</button></form>
  <p className={styles.widgetNote} role="status">{maxPrice?"Up to C$"+maxPrice+" · ":""}{visible.length} matching {visible.length===1?"product":"products"}</p><ProductGrid scope={user?.id||"guest"} products={visible} empty="No products match this view. Try clearing your filters."/>
  </ShopPanel>}
