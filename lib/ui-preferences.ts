@@ -85,7 +85,9 @@ function uniqueStrings(data:unknown):data is string[]{
  return Array.isArray(data) && data.every(value=>typeof value==="string") && new Set(data).size===data.length;
 }
 function validNavigation(value:unknown,area:PreferenceArea,isOwner:boolean){
- return uniqueStrings(value) && JSON.stringify(cleanPreference(value,area,isOwner)) === JSON.stringify(value);
+ if(!uniqueStrings(value))return false;
+ const migrated=value.map(id=>id==="manager"?"collection":id);
+ return migrated.every(id=>cleanPreference([id],area,isOwner)[0]===id);
 }
 export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|null {
  if(!value||typeof value!=="object")return null;
@@ -102,7 +104,7 @@ export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|nu
  if(!validManager(manager)||!validSpecies(species))return null;
  return {
   home:{order:requestedOrder,visible:requestedVisible},
-  navHome:[...data.navHome as string[]],navBottom:[...data.navBottom as string[]],
+  navHome:cleanPreference(data.navHome,"home",isOwner),navBottom:cleanPreference(data.navBottom,"bottom",isOwner),
   manager:{order:[...manager.order],visible:[...manager.visible],tools:[...manager.tools]},
   species:{order:[...species.order],visible:[...species.visible]}
  };
