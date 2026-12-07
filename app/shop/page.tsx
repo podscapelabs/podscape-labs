@@ -1,4 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
+import {VendorDirectoryPanel} from "./vendors/VendorDirectoryPanel";
+import {PreviewCart} from "@/components/ShopPreviewCart";
 import type {Metadata} from "next";
 import type {ReactNode} from "react";
 import Link from "next/link";
@@ -48,7 +50,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  const query=param(params.q).trim().slice(0,100);
  const category=productCategories.find(item=>item===requested)||"";
  const availability=availabilityOptions.find(item=>item.id===param(params.availability))?.id||"";
- const view=["products","categories","featured","recent"].includes(param(params.view))?param(params.view):"";
+ const view=["products","categories","featured","recent","vendors","cart","history"].includes(param(params.view))?param(params.view):"";
  const maxPrice=[10,25,50,100,250].includes(Number(params.maxPrice))?Number(params.maxPrice):null;
  const browsing=!!(view||query||category||availability||maxPrice);
  const [raw,db,vendors]=await Promise.all([getProductRecords(),customerSupabase(),browsing?Promise.resolve(null):vendorPreview()]);
@@ -62,7 +64,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  const visible=(view==="featured"?featured:view==="recent"?recent:products).filter(product=>(maxPrice===null||priceOf(product)<=maxPrice*100)&&(!category||product.category===category)&&(!availability||product.availability===availability)&&(!query||[product.title,product.category,product.summary,product.description,...product.tags].some(value=>typeof value==="string"&&value.toLocaleLowerCase().includes(query.toLocaleLowerCase()))));
  const href=(options:Record<string,string>)=>"/shop?"+new URLSearchParams(options).toString();
  const categoryGrid=<nav className={styles.categories} aria-label="Shop categories">{productCategories.map((item,index)=><Link key={item} className={styles.category} href={href({view:"products",category:item})} aria-current={category===item?"page":undefined}><span aria-hidden="true"><PodscapeLineIcon name={categoryIcons[index]}/></span><strong>{item}</strong><small>{categoryCounts.get(item)||0} products</small></Link>)}</nav>;
- const purchaseHistory=<WidgetMetric title="Purchase History" icon="note" metrics={[{label:"Order history",value:"Not connected"}]} href="/shop/history" action="History"/>;
+ const purchaseHistory=<WidgetMetric title="Purchase History" icon="note" metrics={[{label:"Order history",value:"Not connected"}]} href="/shop?view=history" action="History"/>;
  const fullWidgets:Record<ShopWidgetId,ReactNode>={
   history:purchaseHistory,
   budget:<BudgetFinderWidget products={budgetProducts} size="large"/>,
@@ -70,7 +72,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
   categories:<ShopPanel title={shopWidgetNames.categories}>{categoryGrid}</ShopPanel>,
   recent:<ShopPanel title={shopWidgetNames.recent} action={<Link href="/shop?view=recent">View all →</Link>}><ProductGrid scope={user?.id||"guest"} products={recent.slice(0,4)} empty="No published products yet."/></ShopPanel>,
   availability:<ShopPanel title={shopWidgetNames.availability}><div className={styles.availabilityGrid}>{availabilityOptions.map(option=><Link key={option.id} href={href({view:"products",availability:option.id})}><strong>{products.filter(product=>product.availability===option.id).length}</strong><small>{option.label}</small></Link>)}</div><p className={styles.widgetNote}>Listing status only. Checkout is not available yet.</p></ShopPanel>,
-  vendors:<ShopPanel title={shopWidgetNames.vendors} action={<Link href="/shop/vendors">Directory →</Link>}>{vendors?<><p className={styles.widgetNote}>{vendors.count} approved {vendors.count===1?"vendor":"vendors"} in the directory.</p>{vendors.rows.length?<div className={styles.vendorRows}>{vendors.rows.map(vendor=><Link href="/shop/vendors" key={vendor.id}><PodscapeLineIcon name="vendor"/><span><strong>{vendor.business_name}</strong>{vendor.location_label?<small>{vendor.location_label}</small>:null}</span><PodscapeLineIcon name="arrow-right"/></Link>)}</div>:<p className={styles.widgetEmpty}>Approved vendors will appear here.</p>}</>:<p className={styles.widgetEmpty}>Vendor highlights are temporarily unavailable.</p>}<Link className={styles.panelLink} href="/shop/vendors/apply">List your business →</Link></ShopPanel>
+  vendors:<ShopPanel title={shopWidgetNames.vendors} action={<Link href="/shop?view=vendors">Directory →</Link>}>{vendors?<><p className={styles.widgetNote}>{vendors.count} approved {vendors.count===1?"vendor":"vendors"} in the directory.</p>{vendors.rows.length?<div className={styles.vendorRows}>{vendors.rows.map(vendor=><Link href="/shop?view=vendors" key={vendor.id}><PodscapeLineIcon name="vendor"/><span><strong>{vendor.business_name}</strong>{vendor.location_label?<small>{vendor.location_label}</small>:null}</span><PodscapeLineIcon name="arrow-right"/></Link>)}</div>:<p className={styles.widgetEmpty}>Approved vendors will appear here.</p>}</>:<p className={styles.widgetEmpty}>Vendor highlights are temporarily unavailable.</p>}<Link className={styles.panelLink} href="/shop/vendors/apply">List your business →</Link></ShopPanel>
  };
  const widgets:Record<ShopWidgetId,Record<WidgetSize,ReactNode>>={
   history:{small:purchaseHistory,medium:purchaseHistory,large:purchaseHistory},
@@ -79,7 +81,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
   recent:{large:fullWidgets.recent,small:<WidgetMetric title="Recently Updated" icon="news" metrics={[{label:"Published listings",value:recent.length}]} href="/shop?view=recent" action="Browse"/>,medium:<WidgetBulletin title="Recently Updated" icon="news" headline={recent[0]?.title||"No published products"} label={recent[0]?formatProductPrice(recent[0]):undefined} href="/shop?view=recent" action="Browse"/>},
   categories:{large:fullWidgets.categories,small:<WidgetMetric title="Shop Categories" icon="grid" metrics={[{label:"Categories",value:productCategories.length}]} href="/shop?view=categories" action="Browse"/>,medium:<CategoryBrowseWidget size="medium" categories={productCategories.map(name=>({name,count:categoryCounts.get(name)||0,href:href({view:"products",category:name})}))}/>},
   availability:{large:fullWidgets.availability,small:<WidgetMetric title="Availability" icon="shop" metrics={[{label:"In stock listings",value:products.filter(p=>p.availability==="in-stock").length}]} href="/shop?view=products&availability=in-stock" action="Browse"/>,medium:<WidgetMetric title="Availability" icon="shop" metrics={availabilityOptions.map(option=>({label:option.label,value:products.filter(p=>p.availability===option.id).length}))} href="/shop?view=products" action="Catalogue" note="Checkout not yet available."/>},
-  vendors:{large:fullWidgets.vendors,small:<WidgetMetric title="Vendor Discovery" icon="vendor" metrics={[{label:"Approved vendors",value:vendors?.count??"—"}]} href="/shop/vendors" action="Directory"/>,medium:<WidgetMetric title="Vendor Discovery" icon="vendor" metrics={[{label:"Approved vendors",value:vendors?.count??"—"},...(vendors?.rows[0]?[{label:"Featured vendor",value:vendors.rows[0].business_name}]:[])]} href="/shop/vendors" action="Directory"/>}
+  vendors:{large:fullWidgets.vendors,small:<WidgetMetric title="Vendor Discovery" icon="vendor" metrics={[{label:"Approved vendors",value:vendors?.count??"—"}]} href="/shop?view=vendors" action="Directory"/>,medium:<WidgetMetric title="Vendor Discovery" icon="vendor" metrics={[{label:"Approved vendors",value:vendors?.count??"—"},...(vendors?.rows[0]?[{label:"Featured vendor",value:vendors.rows[0].business_name}]:[])]} href="/shop?view=vendors" action="Directory"/>}
  };
  const search=<form id="shop-search" data-portal-search-field className={styles.search} action="/shop" method="get" role="search" aria-label="Search Shop products"><PodscapeLineIcon name="search"/><input type="hidden" name="view" value="products"/><input name="q" type="search" aria-label="Search Shop products" placeholder="Search products…" defaultValue={query} maxLength={100} autoComplete="off"/><button type="submit" aria-label="Search products"><PodscapeLineIcon name="arrow-right"/></button></form>;
  return <PlatformShell><main className={styles.page}><div className={styles.wrap}>
@@ -87,10 +89,10 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  {id:"products",label:"Products",icon:"shop",href:"/shop?view=products"},
  {id:"categories",label:"Categories",icon:"grid",href:"/shop?view=categories"},
  {id:"featured",label:"Featured",icon:"creative",href:"/shop?view=featured"},
- {id:"vendors",label:"Vendors",icon:"vendor",href:"/shop/vendors"},
+ {id:"vendors",label:"Vendors",icon:"vendor",href:"/shop?view=vendors"},
  {id:"recent",label:"Recent products",icon:"news",href:"/shop?view=recent"},
- {id:"history",label:"History",icon:"note",href:"/shop/history"},
- {id:"cart",label:"Cart",icon:"shop",href:"/shop/cart"},
+ {id:"history",label:"History",icon:"note",href:"/shop?view=history"},
+ {id:"cart",label:"Cart",icon:"shop",href:"/shop?view=cart"},
  {id:"apply",label:"Vendor Application",icon:"vendor",href:"/shop/vendors/apply"},
  {id:"availability",label:"In stock",icon:"shop",href:"/shop?view=products&availability=in-stock"},
  {id:"dashboard",label:"Shop dashboard",icon:"home",href:"/shop"},
@@ -100,7 +102,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  ]}/>}/>
  <p className={styles.previewNotice}>Browse published listings · Checkout not yet available</p>
  {browsing?<div className={styles.shopBrowse}>
- {view==="categories"&&!query&&!category&&!availability?<ShopPanel title="Shop Categories" action={<Link href="/shop">Done</Link>}>{categoryGrid}</ShopPanel>:<ShopPanel title={query?`Results for “${query}”`:category||availabilityOptions.find(item=>item.id===availability)?.label||(view==="featured"?"Featured Products":view==="recent"?"Recently Updated Products":"All Products")} action={query||category||availability||maxPrice?<Link href="/shop?view=products">Clear filters ×</Link>:<Link href="/shop">Done</Link>}>
+ {view==="vendors"?<ShopPanel title="Vendors" action={<Link href="/shop">Done</Link>}><VendorDirectoryPanel/></ShopPanel>:view==="cart"?<ShopPanel title="Cart" action={<Link href="/shop">Done</Link>}><PreviewCart scope={user?.id||"guest"}/></ShopPanel>:view==="history"?<ShopPanel title="Purchase History" action={<Link href="/shop">Done</Link>}><section className="v2-shop-offline-note"><strong>Order history is not available yet</strong><p>Shopify checkout is not connected. PodScape cannot retrieve completed purchases at this time.</p></section></ShopPanel>:view==="categories"&&!query&&!category&&!availability?<ShopPanel title="Shop Categories" action={<Link href="/shop">Done</Link>}>{categoryGrid}</ShopPanel>:<ShopPanel title={query?`Results for “${query}”`:category||availabilityOptions.find(item=>item.id===availability)?.label||(view==="featured"?"Featured Products":view==="recent"?"Recently Updated Products":"All Products")} action={query||category||availability||maxPrice?<Link href="/shop?view=products">Clear filters ×</Link>:<Link href="/shop">Done</Link>}>
  <form action="/shop" method="get" className={styles.browseFilters} aria-label="Filter catalogue"><input type="hidden" name="view" value={view==="featured"||view==="recent"?view:"products"}/>{query?<input type="hidden" name="q" value={query}/>:null}{maxPrice?<input type="hidden" name="maxPrice" value={maxPrice}/>:null}<label>Category<select name="category" defaultValue={category}><option value="">All categories</option>{productCategories.map(item=><option key={item}>{item}</option>)}</select></label><label>Availability<select name="availability" defaultValue={availability}><option value="">All statuses</option>{availabilityOptions.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}</select></label><button data-ps-action="primary" type="submit">Apply</button></form>
  <p className={styles.widgetNote} role="status">{maxPrice?"Up to C$"+maxPrice+" · ":""}{visible.length} matching {visible.length===1?"product":"products"}</p><ProductGrid scope={user?.id||"guest"} products={visible} empty="No products match this view. Try clearing your filters."/>
  </ShopPanel>}
