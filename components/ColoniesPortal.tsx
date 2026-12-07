@@ -12,7 +12,7 @@ import {PortalShortcutDock} from "./PortalShortcutDock";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "./PortalWidgetWorkspace";
 import {WidgetMetric} from "./WidgetGrid";
 import {LatestReadingWidget} from "./ReadingPortalWidgets";
-import {SubstrateCalculatorWidget} from "./InteractiveWidgets";
+import {ColonyWatchWidget,SubstrateCalculatorWidget} from "./InteractiveWidgets";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {binCardIdentity} from "@/lib/bin-identity";
 import type {Enclosure} from "@/lib/keeper";
@@ -45,6 +45,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const open=(mode:ManagerWorkflow)=>{if(workflow===mode||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setWorkflow(mode);scrollPanel()};
  const acquired=[...active].sort((a,b)=>Date.parse(b.acquiredOn||b.createdAt)-Date.parse(a.acquiredOn||a.createdAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:b.acquiredOn||"Added "+b.createdAt.slice(0,10),href:"/keeper/"+b.id}));
  const widgets:PortalGridWidget[]=[
+  {id:"watch",title:"Colony Watch",icon:"jar",render:size=><ColonyWatchWidget bins={managerBins} scope={scope} size={size}/>},
   {id:"overview",title:"Collection Overview",icon:"jar",render:size=><WidgetMetric title="Collection Overview" icon="jar" metrics={[{label:"Active bins",value:active.length},{label:"Recorded pods",value:population},...(size==="small"?[]:[{label:"Collected species",value:collectedIds.length},{label:"Archived",value:archived.length}])]} onAction={()=>browse("active")} action="Browse colonies"/>},
   {id:"recent",title:"Recent Colonies",icon:"jar",render:()=> <LatestReadingWidget title="Recent Colonies" icon="jar" entries={recent} allHref={allHref} empty="No active colonies yet. Add a bin to get started."/>},
   {id:"population",title:"Population Tracking",icon:"community",render:()=> <WidgetMetric title="Population Tracking" icon="community" metrics={[{label:"Zero-count bins",value:active.filter(b=>b.quantity===0).length},{label:"Bins with recorded pods",value:active.filter(b=>b.quantity>0).length}]} onAction={()=>open("population")} action="Update population"/>},
@@ -74,6 +75,6 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
    {workflow?<ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}
 
-  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population","saved","archived"]}/>}
+  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population"]}/>}
  </>;
 }
