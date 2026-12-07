@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useTransition} from "react";
+import {useEffect,useTransition,useState} from "react";
 import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {isStandaloneAccessRoute} from "@/lib/interface-route-policy";
 import {usePathname,useRouter,useSearchParams} from "next/navigation";
@@ -18,9 +18,12 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   const {editing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change);
   const excluded=isStandaloneAccessRoute(pathname);
   const [pending,startTransition]=useTransition();
+  const [destination,setDestination]=useState<string|null>(null);
+  const [slow,setSlow]=useState(false);
+  useEffect(()=>{if(!pending){setDestination(null);setSlow(false);return}const timer=window.setTimeout(()=>setSlow(true),450);return ()=>window.clearTimeout(timer)},[pending]);
   useEffect(()=>{
     if(excluded||!ready||editing)return;
-    const timer=window.setTimeout(()=>{for(const id of ids){const href=choiceById.get(id)?.href;if(href&&href!==pathname&&!href.startsWith("/admin")&&!href.includes("scan"))router.prefetch(href)}},350);
+    const timer=window.setTimeout(()=>{for(const id of ids){const href=choiceById.get(id)?.href;if(href&&href!==pathname&&!href.startsWith("/admin")&&!href.includes("scan"))router.prefetch(href)}},80);
     return ()=>window.clearTimeout(timer);
   },[ids,pathname,router,excluded,ready,editing]);
   if(excluded||!ready)return null;
@@ -38,7 +41,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
     return path==="/app"||path==="/menu"?pathname===path:pathname===path||pathname.startsWith(path+"/");
   };
   return <>
-    {pending&&<div className="ps-navigation-progress" role="status" aria-label="Navigating"/>}
+    {pending&&slow&&<div className="ps-navigation-progress" role="status" aria-label="Opening portal"/>}
     {editing&&<div className={styles.editor} role="region" aria-label="Customize bottom navigation">
       <div className={styles.editorHeading}>
         <div><strong>Arrange your toolbar</strong><small>Drag icons, or use the move buttons below. Tap an icon to replace it.</small></div>
@@ -63,9 +66,9 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
         const contents=<><span><PodscapeLineIcon name={item.icon}/></span><small>{item.label}</small></>;
         return <button type="button" data-shortcut-index={index} key={item.id} style={editing?{animationDelay:`${index*-70}ms`}:undefined}
              aria-current={!editing&&activeFor(item.href)?"page":undefined}
-             aria-label={title} className={classes}
-             {...gesture} onClick={event=>{gesture.onClick(event);if(!event.defaultPrevented&&canLeaveInlineWorkflow())startTransition(()=>router.push(item.href));}}>
-             {contents}
+             aria-label={title} aria-busy={pending&&destination===item.href} className={classes}
+             {...gesture} onClick={event=>{gesture.onClick(event);if(!event.defaultPrevented&&!editing&&!activeFor(item.href)&&canLeaveInlineWorkflow()){setDestination(item.href);startTransition(()=>router.push(item.href));}}}>
+             {contents}{pending&&destination===item.href&&<span className={styles.pendingDot} aria-hidden="true"/>}
            </button>;
       })}
     </nav>

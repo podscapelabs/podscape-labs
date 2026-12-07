@@ -1,3 +1,4 @@
+import {Suspense} from "react";
 import {InitialAppSplash} from "@/components/InitialAppSplash";
 import type { Metadata, Viewport } from "next";
 import { siteContent } from "@/content/site";
@@ -58,7 +59,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body><OnlinePresenceProvider><InitialAppSplash/>{children}<AppSwipeBack /><ConnectionStatus /><AppVersionNotice initialVersion={process.env.VERCEL_GIT_COMMIT_SHA||null}/><AchievementToast /><OwnerAwareMobileNav /></OnlinePresenceProvider></body>
+      <body><OnlinePresenceProvider><InitialAppSplash/>{children}<AppSwipeBack /><ConnectionStatus /><AppVersionNotice initialVersion={process.env.VERCEL_GIT_COMMIT_SHA||null}/><AchievementToast /><Suspense fallback={null}><OwnerAwareMobileNav /></Suspense></OnlinePresenceProvider></body>
     </html>
   );
 }

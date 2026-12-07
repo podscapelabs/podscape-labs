@@ -179,3 +179,5 @@
  .nav.editing>.item:active{transform:none}
 }
 @media(prefers-reduced-motion:reduce){.nav>.item{transition:none}.nav>.item:active{transform:none}}
+
+.pendingDot{position:absolute;bottom:2px;left:calc(50% - 3px);width:6px!important;height:6px!important;min-height:0!important;border-radius:50%;background:currentColor;animation:portalPending .8s ease-in-out infinite alternate;pointer-events:none}@keyframes portalPending{from{opacity:.35}to{opacity:1}}@media(prefers-reduced-motion:reduce){.pendingDot{animation:none}}
