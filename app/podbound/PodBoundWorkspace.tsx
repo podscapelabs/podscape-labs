@@ -20,5 +20,5 @@ export function PodBoundWorkspace({scope,cards,artwork,species,product}:{scope:s
  {id:"product",title:"PodBound Shop",icon:"shop",render:size=><WidgetBulletin title="PodBound Shop" icon="shop" label={size==="medium"?product?.price:undefined} headline={product?product.title:"The collection is taking shape"} href={product?.href||"/shop?view=products&q=podbound"} action="Browse"/>},
  {id:"studio",title:"From the Studio",icon:"note",render:()=> <WidgetBulletin title="From the Studio" icon="note" headline="Still growing, one card at a time." href="/updates" action="Updates"/>}
  ];
- return <PortalWidgetWorkspace portal="podbound" title="PodBound" scope={scope} widgets={widgets} defaults={["artwork","overview","latest","categories"]}/>;
+ return <PortalWidgetWorkspace portal="podbound" title="PodBound" scope={scope} widgets={widgets} defaults={["artwork","latest","species"]}/>;
 }
