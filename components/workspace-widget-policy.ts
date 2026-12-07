@@ -38,7 +38,6 @@ export const widgetPlacement={
   substrate:{group:"Care & Biology",purpose:"Interactive substrate volume calculator using your own enclosure dimensions",placement:"optional"},
   collection:{group:"My Species",purpose:"Collection status, adding bins and managing colonies",placement:"optional"},
   photos:{group:"My Species",purpose:"Your submitted and approved community photos",placement:"optional"},
-  search:{group:"Explore Further",purpose:"Find species, genus or morph in the Index",placement:"optional"},
   care:{group:"Essentials",purpose:"Core husbandry at a glance",placement:"optional"},
   moisture:{group:"Essentials",purpose:"Moisture gradient and humidity",placement:"optional"},
   about:{group:"Essentials",purpose:"Compact species introduction",placement:"optional"},
@@ -49,9 +48,7 @@ export const widgetPlacement={
   nutrition:{group:"Care & Biology",purpose:"Diet and feeding considerations",placement:"optional"},
   breeding:{group:"Care & Biology",purpose:"Reproduction and development",placement:"optional"},
   guides:{group:"Explore Further",purpose:"Related guides for this species",placement:"optional"},
-  sources:{group:"Explore Further",purpose:"Scientific references and research scope",placement:"optional"},
-  personal:{group:"My Species",purpose:"Pin the current species to Home",placement:"optional"},
-  navigation:{group:"My Species",purpose:"Legacy navigation links; use portal shortcuts",placement:"optional"}
+  sources:{group:"Explore Further",purpose:"Scientific references and research scope",placement:"optional"}
  },
  index:{photoShowcase:{group:"Discover",purpose:"Browse real published species photography",placement:"optional"},discover:{group:"Discover",purpose:"Shuffle through published species you have not collected",placement:"optional"},catalogue:{group:"Discover",purpose:"Published profiles and organism groups",placement:"optional"},collection:{group:"My Species",purpose:"Your collected species and catalogue coverage",placement:"optional"},wishlist:{group:"My Species",purpose:"Species on your wishlist",placement:"optional"},featured:{group:"Discover",purpose:"Featured profile and genuine species photography",placement:"optional"}},
  "field-guide":{featured:{group:"Reading",purpose:"Start with a published recommended guide",placement:"optional"},latest:{group:"Reading",purpose:"Most recently updated published guides",placement:"optional"},topics:{group:"Explore",purpose:"Choose a topic and see its published guide count",placement:"optional"},discover:{group:"Explore",purpose:"Shuffle through published guides and filter by topic",placement:"optional"},overview:{group:"Explore",purpose:"Published guide count and covered topics",placement:"optional"},substrate:{group:"Keeper tools",purpose:"Calculate litres from internal enclosure dimensions and chosen substrate depth",placement:"optional"}},
