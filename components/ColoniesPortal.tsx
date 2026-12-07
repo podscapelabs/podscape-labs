@@ -48,7 +48,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const speciesOptions=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)).map(r=>({id:r.id,name:speciesDisplayName(r),scientific:speciesScientificName(r),existingNames:bins.filter(b=>b.speciesId===r.id).map(b=>b.name)})).sort((a,b)=>a.name.localeCompare(b.name));
  const open=(mode:ManagerWorkflow,origin:string|null=null,id:string|null=null)=>{if((workflow===mode&&workflowBin===id)||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setView(null);setAnchor(origin);setWorkflowBin(id);setWorkflow(mode);scrollPanel()};
  const widgets:PortalGridWidget[]=[
-  {id:"marketValue",title:"Market Collection Value",icon:"jar",render:size=><CollectionMarketValue bins={active} size={size}/>},
+  {id:"marketValue",title:"Market Collection Value",icon:"jar",render:size=><CollectionMarketValue bins={active} size={size} scope={scope}/>},
   {id:"care",title:"Care Due",icon:"calendar",render:size=><ManagerCareOverview bins={managerBins} size={size} onCare={id=>open("care","care",id)} onSchedule={()=>open("schedule","care")}/>},
   {id:"activity",title:"Recent Care",icon:"note",render:size=><ManagerActivityFeed events={events} available={activityAvailable} size={size}/>},
   {id:"insights",title:"Breeding Watch",icon:"leaf",render:size=><ColonyRecordSummary mode="breeding" bins={managerBins} events={events} available={activityAvailable} size={size}/>},
