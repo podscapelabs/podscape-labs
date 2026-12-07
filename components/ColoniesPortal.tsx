@@ -40,6 +40,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const savedEntries=records.filter(r=>saved.includes(r.id)).map(r=>({id:r.id,title:speciesDisplayName(r),detail:speciesScientificName(r),href:"/ledger/"+r.slug})).sort((a,b)=>a.title.localeCompare(b.title));
  const population=active.reduce((sum,b)=>sum+b.quantity,0);
  const byId=new Map(records.map(r=>[r.id,r]));
+ const [recentSort,setRecentSort]=useState<"updated"|"acquired">("updated");
  const recent=[...active].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:[binCardIdentity(b,byId.get(b.speciesId)).scientific,b.quantity+" recorded"].filter(Boolean).join(" · "),href:"/keeper/"+b.id}));
  const allHref="/keeper/collection?view=active";
  const managerBins:ManagerBin[]=active.map(b=>{const r=byId.get(b.speciesId),identity=binCardIdentity(b,r);return {...b,species:r?speciesDisplayName(r):"Species",displayName:identity.title,scientificName:identity.scientific,binDetail:identity.binName}});
@@ -49,10 +50,9 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const widgets:PortalGridWidget[]=[
   {id:"watch",title:"Colony Watch",icon:"jar",render:size=><ColonyWatchWidget bins={managerBins} scope={scope} size={size}/>},
   {id:"overview",title:"Collection Overview",icon:"jar",render:size=><WidgetMetric title="Collection Overview" icon="jar" metrics={[{label:"Active bins",value:active.length},{label:"Recorded pods",value:population},...(size==="small"?[]:[{label:"Collected species",value:collectedIds.length},{label:"Archived",value:archived.length}])]} href="/keeper/collection?view=active" action="Browse colonies"/>},
-  {id:"recent",title:"Recent Colonies",icon:"jar",render:size=> <LatestReadingWidget title="Recent Colonies" icon="jar" entries={recent.slice(0,size==="small"?1:size==="medium"?2:5)} allHref={allHref} empty="No active colonies yet. Add a bin to get started."/>},
+  {id:"recent",title:"Recent Colonies",icon:"jar",render:size=> <div><div role="group" aria-label="Sort recent colonies"><button type="button" data-ps-action="text" aria-pressed={recentSort==="updated"} onClick={()=>setRecentSort("updated")}>Updated</button><button type="button" data-ps-action="text" aria-pressed={recentSort==="acquired"} onClick={()=>setRecentSort("acquired")}>Acquired</button></div><LatestReadingWidget title={recentSort==="updated"?"Recent Colonies":"Recently Acquired"} icon="jar" entries={(recentSort==="updated"?recent:acquired).slice(0,size==="small"?1:size==="medium"?2:5)} allHref={allHref} empty="No active colonies yet. Add a bin to get started."/></div>},
   {id:"population",title:"Population Tracking",icon:"community",render:()=> <WidgetMetric title="Population Tracking" icon="community" metrics={[{label:"Bins with recorded pods",value:active.filter(b=>b.quantity>0).length},{label:"Bins without recorded pods",value:active.filter(b=>b.quantity===0).length}]} onAction={()=>open("population","population")} action="Update population"/>},
   {id:"saved",title:"Saved Species",icon:"bookmark",render:size=> <LatestReadingWidget title="Saved Species" icon="bookmark" entries={savedEntries.slice(0,size==="small"?1:size==="medium"?2:4)} allHref="/keeper/collection?view=saved" empty="No saved species without bins."/>},
-  {id:"acquired",title:"Recently Acquired",icon:"calendar",render:size=> <LatestReadingWidget title="Recently Acquired" icon="calendar" entries={acquired.slice(0,size==="small"?1:size==="medium"?2:5)} allHref={allHref} empty="No active colonies yet."/>},
   {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
  ];
  return <>
@@ -76,6 +76,6 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
    {workflow?<ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}
 
-  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population"]} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
+  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population"]} retiredWidgetAliases={{acquired:"recent"}} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
  </>;
 }
