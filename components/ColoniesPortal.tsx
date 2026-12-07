@@ -39,29 +39,29 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const population=active.reduce((sum,b)=>sum+b.quantity,0);
  const byId=new Map(records.map(r=>[r.id,r]));
  const recent=[...active].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:[b.name,b.label,b.quantity+" recorded"].filter(Boolean).join(" · "),href:"/keeper/"+b.id}));
- const allHref="/keeper/collection";
+ const allHref="/keeper/collection?view=active";
  const managerBins:ManagerBin[]=active.map(b=>{const r=byId.get(b.speciesId),identity=binCardIdentity(b,r);return {...b,species:r?speciesDisplayName(r):"Species",displayName:identity.title,scientificName:identity.scientific,binDetail:identity.binName}});
  const speciesOptions=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)).map(r=>({id:r.id,name:speciesDisplayName(r),scientific:speciesScientificName(r),existingNames:bins.filter(b=>b.speciesId===r.id).map(b=>b.name)})).sort((a,b)=>a.name.localeCompare(b.name));
- const open=(mode:ManagerWorkflow)=>{if(workflow===mode||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setWorkflow(mode);scrollPanel()};
+ const open=(mode:ManagerWorkflow)=>{if(workflow===mode||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setView(null);setWorkflow(mode);scrollPanel()};
  const acquired=[...active].sort((a,b)=>Date.parse(b.acquiredOn||b.createdAt)-Date.parse(a.acquiredOn||a.createdAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:b.acquiredOn||"Added "+b.createdAt.slice(0,10),href:"/keeper/"+b.id}));
  const widgets:PortalGridWidget[]=[
   {id:"watch",title:"Colony Watch",icon:"jar",render:size=><ColonyWatchWidget bins={managerBins} scope={scope} size={size}/>},
   {id:"overview",title:"Collection Overview",icon:"jar",render:size=><WidgetMetric title="Collection Overview" icon="jar" metrics={[{label:"Active bins",value:active.length},{label:"Recorded pods",value:population},...(size==="small"?[]:[{label:"Collected species",value:collectedIds.length},{label:"Archived",value:archived.length}])]} onAction={()=>browse("active")} action="Browse colonies"/>},
-  {id:"recent",title:"Recent Colonies",icon:"jar",render:()=> <LatestReadingWidget title="Recent Colonies" icon="jar" entries={recent} allHref={allHref} empty="No active colonies yet. Add a bin to get started."/>},
+  {id:"recent",title:"Recent Colonies",icon:"jar",render:size=> <LatestReadingWidget title="Recent Colonies" icon="jar" entries={recent.slice(0,size==="small"?1:size==="medium"?2:5)} allHref={allHref} empty="No active colonies yet. Add a bin to get started."/>},
   {id:"population",title:"Population Tracking",icon:"community",render:()=> <WidgetMetric title="Population Tracking" icon="community" metrics={[{label:"Zero-count bins",value:active.filter(b=>b.quantity===0).length},{label:"Bins with recorded pods",value:active.filter(b=>b.quantity>0).length}]} onAction={()=>open("population")} action="Update population"/>},
   {id:"saved",title:"Saved Species",icon:"bookmark",render:()=> <WidgetMetric title="Saved Species" icon="bookmark" metrics={[{label:"Saved without a bin",value:saved.length}]} onAction={()=>browse("saved")} action="Browse saved"/>},
   {id:"archived",title:"Archived Bins",icon:"bin",render:()=> <WidgetMetric title="Archived Bins" icon="bin" metrics={[{label:"Archived bins",value:archived.length}]} onAction={()=>browse("archived")} action="Browse archive"/>},
-  {id:"acquired",title:"Recently Acquired",icon:"calendar",render:()=> <LatestReadingWidget title="Recently Acquired" icon="calendar" entries={acquired} allHref={allHref} empty="No active colonies yet."/>},
+  {id:"acquired",title:"Recently Acquired",icon:"calendar",render:size=> <LatestReadingWidget title="Recently Acquired" icon="calendar" entries={acquired.slice(0,size==="small"?1:size==="medium"?2:5)} allHref={allHref} empty="No active colonies yet."/>},
   {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
  ];
  return <>
-  <PortalShell title="My Colonies" icon="grid" actions={null}  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse(view??"active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={embedded?null:<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","add","care","saved","archived","manager"]} features={[
+  <PortalShell title="My Colonies" icon="grid" actions={null}  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse(view??"active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={embedded?null:<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","add","population","saved","archived","manager"]} features={[
    {id:"bins",label:"All bins",icon:"jar",onClick:()=>browse("active")},
    {id:"add",label:"Add bin",icon:"bin",onClick:()=>open("add")},
    {id:"care",label:"Quick Care",icon:"droplet",onClick:()=>open("care")},
    {id:"saved",label:"Saved species",icon:"bookmark",onClick:()=>browse("saved")},
    {id:"archived",label:"Archived",icon:"bin",onClick:()=>browse("archived")},
-   {id:"manager",label:"Overview",icon:"manager",href:"/keeper"},
+   {id:"manager",label:"Manager",icon:"manager",href:"/keeper"},
    {id:"population",label:"Population",icon:"community",onClick:()=>open("population")},
    {id:"notes",label:"Add note",icon:"note",onClick:()=>open("notes")},
    {id:"import",label:"Import",icon:"note",href:"/keeper/import"},
@@ -69,7 +69,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   ]}/>}/>
   {view||workflow?<div ref={panel} id="colony-portal-workflow">
    {view&&!workflow?<section className={browser.panel} aria-label="Browse collection">
-    <div className={browser.controls}><nav aria-label="Collection views">{(["active","saved","archived"] as const).map(item=><button type="button" key={item} aria-pressed={view===item} onClick={()=>browse(item)}>{item==="active"?"Active":item==="saved"?"Saved":"Archived"}</button>)}</nav>{!embedded&&<button type="button" data-ps-action="icon" aria-label="Close collection" onClick={closePanel}><PodscapeLineIcon name="close"/></button>}</div>
+    <div className={browser.controls}><nav aria-label="Collection views">{(["active","saved","archived"] as const).map(item=><button type="button" data-ps-action="secondary" key={item} aria-pressed={view===item} onClick={()=>browse(item)}>{item==="active"?"Active":item==="saved"?"Saved":"Archived"}</button>)}</nav>{!embedded&&<button type="button" data-ps-action="icon" aria-label="Close collection" onClick={closePanel}><PodscapeLineIcon name="close"/></button>}</div>
     <ManagerColonies key={view+":"+(speciesFocus||"")} scope={scope} explicitView records={records} bins={bins.filter(b=>view==="archived"?b.isArchived:!b.isArchived)} allBins={bins} collectedIds={collectedIds} initialSpecies={speciesFocus} fixedMode={view==="saved"||speciesFocus?"species":undefined} externalQuery={query} onQueryChange={setQuery} intent={browseIntent} archivedView={view==="archived"} savedView={view==="saved"}/>
    </section>:null}
    {workflow?<ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
