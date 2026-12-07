@@ -199,7 +199,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   return <>
     {heroMode && mode === "catalogue" ? <div className={spotlight.shortcutStrip}><PortalShell title="Index" icon="leaf" description="Discover species, care and your collection." search={<><form className={shellStyles.searchField} role="search" aria-label="Search the Index" onSubmit={e=>{e.preventDefault();document.getElementById("ledger-directory")?.scrollIntoView({block:"start"});}}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.5"/><path d="m16 16 5 5"/></svg>
-          <input id="ledger-hero-search" type="search" aria-label="Search Index species" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search species…" autoComplete="off"/>
+          <input id="ledger-hero-search" type="search" aria-label="Search Index species" value={query} onChange={event=>{setQuery(event.target.value);setCollectionOnly(false);setWishlistOnly(false)}} placeholder="Search species…" autoComplete="off"/>
           {query ? <button type="button" onClick={()=>{setQuery("");const url=new URL(window.location.href);url.searchParams.delete("q");window.history.replaceState(null,"",url.pathname+url.search+url.hash)}} aria-label="Clear species search">×</button> : null}<button type="submit" aria-label="Show matching species"><PodscapeLineIcon name="arrow-right"/></button>
         </form>
           </>} shortcuts={<PortalShortcutDock portal="leaf-ledger" scope={userId||"guest"} label="Index shortcuts"
