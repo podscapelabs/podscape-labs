@@ -46,6 +46,7 @@ export default async function CustomerAccountPage({searchParams}:{searchParams:P
    <div className={styles.accountBalances}><span><PodscapeLineIcon name="achievement" /> {exp.toLocaleString("en-CA")} EXP</span></div>
   </section>
   <section className={styles.accountActions} aria-label="Account sections">
+   <Link href="/account/notifications"><span aria-hidden="true"><PodscapeLineIcon name="menu"/></span><strong>Notifications</strong><small>Your personal updates</small><b aria-hidden="true">↗</b></Link>
    <Link href="/app?onboarding=1"><span aria-hidden="true"><PodscapeLineIcon name="grid" /></span><strong>My Starting Layout</strong><small>Replay the welcome tour</small><b aria-hidden="true">↗</b></Link>
    <AccountPanelLink href="#account-preferences"><span aria-hidden="true"><PodscapeLineIcon name="menu" /></span><strong>Preferences</strong><small>Appearance & app</small><b aria-hidden="true">↘</b></AccountPanelLink>
    <AccountPanelLink href="#account-personal"><span aria-hidden="true"><PodscapeLineIcon name="community" /></span><strong>Personal Info</strong><small>Profile & security</small><b aria-hidden="true">↘</b></AccountPanelLink>

@@ -24,3 +24,16 @@ export async function markSpeciesRequestHandled(form:FormData){
  if(error)throw new Error("Could not update request");
  revalidatePath("/account/owner-tools/species-requests");
 }
+
+export async function fulfillSpeciesRequest(form:FormData){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const id=String(form.get("id")||""),slug=String(form.get("slug")||"").trim();
+ if(!/^[a-f0-9-]{36}$/i.test(id)||!slug)throw new Error("Choose a published species");
+ const {getSpeciesRecord}=await import("@/lib/species-store");
+ const species=await getSpeciesRecord(slug);
+ if(!species)throw new Error("Published species not found");
+ const admin=getSupabaseAdmin();if(!admin)throw new Error("Requests unavailable");
+ const {error}=await admin.rpc("fulfill_species_request",{p_id:id,p_species_id:species.id,p_slug:species.slug});
+ if(error)throw new Error("Could not fulfill request. Please try again.");
+ revalidatePath("/account/owner-tools/species-requests");
+}
