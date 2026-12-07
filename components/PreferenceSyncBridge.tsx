@@ -32,12 +32,19 @@ function markSaved(id:string,cloud:Cloud){
  try{localStorage.setItem(lastKey(id),JSON.stringify({revision:cloud.revision,preferences:cloud.preferences}))}catch{}
 }
 const endpoint="/api/preferences/sync";
-async function loadCloud(isOwner:boolean):Promise<Cloud>{
- const response=await fetch(endpoint,{method:"GET",credentials:"same-origin",cache:"no-store"});
- if(!response.ok)throw new Error("Cloud preferences unavailable");
- const data=validCloud(await response.json(),isOwner);
- if(!data)throw new Error("Cloud preferences invalid");
- return data;
+async function loadCloud(isOwner:boolean,signal?:AbortSignal):Promise<Cloud>{
+ const controller=new AbortController();
+ const cancel=()=>controller.abort();
+ if(signal?.aborted)cancel();
+ else signal?.addEventListener("abort",cancel,{once:true});
+ const timeout=setTimeout(cancel,15000);
+ try{
+  const response=await fetch(endpoint,{method:"GET",credentials:"same-origin",cache:"no-store",signal:controller.signal});
+  if(!response.ok)throw new Error("Cloud preferences unavailable");
+  const data=validCloud(await response.json(),isOwner);
+  if(!data)throw new Error("Cloud preferences invalid");
+  return data;
+ }finally{clearTimeout(timeout);signal?.removeEventListener("abort",cancel)}
 }
 
 /** Local-first UI. Conflicting preferences are never resolved by timestamp or silently replaced. */
@@ -108,6 +115,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
  useEffect(()=>{
   if(!userId){booting.current=false;return}
   let active=true;
+  const controller=new AbortController();
   booting.current=true;
   modeRef.current="checking";
    let changedDuringLoad=false;
@@ -115,7 +123,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
   window.addEventListener("podscape-home-widgets-changed",touched);
   window.addEventListener("podscape-nav-updated",touched);
   window.addEventListener("podscape-workspace-layout-changed",touched);
-  loadCloud(isOwner).then(remote=>{
+  loadCloud(isOwner,controller.signal).then(remote=>{
    if(!active)return;
    const local=readLocalUiPreferences(isOwner,userId);
    revisionRef.current=remote.revision;
@@ -136,6 +144,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
   }).catch(()=>{if(active)modeChange("offline")}).finally(()=>{if(active)booting.current=false});
   return ()=>{
    active=false;
+   controller.abort();
    window.removeEventListener("podscape-home-widgets-changed",touched);
    window.removeEventListener("podscape-nav-updated",touched);
    window.removeEventListener("podscape-workspace-layout-changed",touched);
@@ -146,11 +155,12 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
   if(!userId)return;
   let checking=false;
   let active=true;
+  const controller=new AbortController();
   const refresh=async()=>{
    if(!active||checking||booting.current||inFlight.current||modeRef.current!=="synced")return;
    checking=true;
    try{
-    const latest=await loadCloud(ownerRef.current);
+    const latest=await loadCloud(ownerRef.current,controller.signal);
     if(!active||latest.revision<=revisionRef.current)return;
     const local=readLocalUiPreferences(ownerRef.current,userId);
     const previous=lastSaved(userId,ownerRef.current);
@@ -165,7 +175,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
   const onVisible=()=>{if(document.visibilityState==="visible")void refresh()};
   window.addEventListener("focus",refresh);
   document.addEventListener("visibilitychange",onVisible);
-  return ()=>{active=false;window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",onVisible)};
+  return ()=>{active=false;controller.abort();window.removeEventListener("focus",refresh);document.removeEventListener("visibilitychange",onVisible)};
  },[userId]);
 
  useEffect(()=>{
