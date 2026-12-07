@@ -30,6 +30,7 @@ export default async function KeeperIndex({ searchParams }: { searchParams: Prom
   const options=await searchParams;
   if(options.view==="colonies"||options.view==="species"||options.workflow==="colonies")redirect(managerCollectionHref({view:options.collection,species:options.focus,q:options.q,intent:options.intent}));
   if(options.view==="care"||options.view==="history"){const params=new URLSearchParams();params.set("workflow",options.workflow||options.view);if(options.species)params.set("species",options.species);redirect("/keeper?"+params.toString());}
+  if(!options.species){const params=new URLSearchParams();if(options.workflow)params.set("workflow",options.workflow);redirect("/keeper/collection"+(params.size?"?"+params.toString():""));}
   const [speciesResult,enclosureResult,activityResult]=member.signedIn?await Promise.allSettled([getSpeciesRecords(),listEnclosures(),listManagerActivity(30)] as const):[{status:"fulfilled" as const,value:[]},{status:"fulfilled" as const,value:[]},{status:"fulfilled" as const,value:[]}];
   const species=speciesResult.status==="fulfilled"?speciesResult.value:[];
   const enclosures=enclosureResult.status==="fulfilled"?enclosureResult.value:[];
