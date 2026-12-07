@@ -21,6 +21,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   const [destination,setDestination]=useState<string|null>(null);
   const [slow,setSlow]=useState(false);
   useEffect(()=>{if(!pending){setDestination(null);setSlow(false);return}const timer=window.setTimeout(()=>setSlow(true),450);return ()=>window.clearTimeout(timer)},[pending]);
+  useEffect(()=>{if(!pending||!destination||editing)return;const initial=window.location.pathname+window.location.search;const timer=window.setTimeout(()=>{if(window.location.pathname+window.location.search===initial&&navigator.onLine&&canLeaveInlineWorkflow())window.location.assign(destination)},8000);return()=>window.clearTimeout(timer)},[pending,destination,pathname,searchParams,editing]);
   useEffect(()=>{
     if(excluded||!ready||editing||pending)return;
     const timer=window.setTimeout(()=>{if(document.visibilityState!=="visible"||!navigator.onLine)return;const href=choiceById.get(ids.find(id=>choiceById.get(id)?.href==="/app")||"")?.href;if(href&&href!==pathname)router.prefetch(href)},1200);
