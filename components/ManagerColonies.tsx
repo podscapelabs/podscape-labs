@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect,useState } from "react";
-import {binCardIdentity,binCardSummary,organismDisplayName} from "@/lib/bin-identity";
+import {binCardIdentity,binCardSummary,organismDisplayName,compareColonyNames,compareBinIdentity} from "@/lib/bin-identity";
 import {speciesMatchesCollectionView} from "@/lib/collection-views";
 import Image from "next/image";
 import Link from "next/link";
@@ -13,6 +13,10 @@ import {QuickAddBin} from "@/components/QuickAddBin";
 import { speciesDisplayName, speciesScientificName, type SpeciesRecord } from "@/data/species";
 import type { Enclosure } from "@/lib/keeper";
 import styles from "./ManagerColonies.module.css";
+
+const sortOptions=["recent","name","scientific","bin-name","count"] as const;
+type SortOption=typeof sortOptions[number];
+function isSortOption(value:unknown):value is SortOption{return sortOptions.includes(value as SortOption);}
 
 export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",explicitView=false }: {
   scope?:string;
@@ -34,7 +38,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
   const [genus, setGenus] = useState("all");
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [care, setCare] = useState("all");
-  const [sort, setSort] = useState("recent");
+  const [sort, setSort] = useState<SortOption>("recent");
   const view=savedView?"saved":archivedView?"archived":"active";
   const storageKey="podscape-colony-browser:"+scope+":"+view;
   const preferencesKey="podscape-colony-view-preferences:"+scope+":"+view;
@@ -56,7 +60,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
         if(!explicitView&&!savedView&&["species","bins"].includes(saved.tab))setTab(saved.tab);
         if(typeof saved.genus==="string")setGenus(saved.genus);
         if(typeof saved.care==="string")setCare(saved.care);
-        if(["recent","name","count"].includes(saved.sort))setSort(saved.sort);
+        if(isSortOption(saved.sort))setSort(saved.sort);
         if(typeof saved.expanded==="string")setExpanded(saved.expanded);
         if(Number.isFinite(saved.scrollY))requestAnimationFrame(()=>window.scrollTo(0,Math.max(0,saved.scrollY)));
       }
@@ -64,7 +68,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
         if(savedPreferences.tab==="species"||savedPreferences.tab==="bins"){if(!savedView)setTab(savedPreferences.tab);}
         if(typeof savedPreferences.genus==="string")setGenus(savedPreferences.genus);
         if(typeof savedPreferences.care==="string")setCare(savedPreferences.care);
-        if(["recent","name","count"].includes(savedPreferences.sort))setSort(savedPreferences.sort);
+        if(isSortOption(savedPreferences.sort))setSort(savedPreferences.sort);
         if(typeof savedPreferences.filtersOpen==="boolean")setFiltersOpen(savedPreferences.filtersOpen);
       }
     }catch{/* Browser memory is optional. */}
@@ -101,12 +105,12 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
     (genus === "all" || record.genus === genus) &&
     (care === "all" || record.careLevel === care) &&
     (!lowered || matching([speciesDisplayName(record),record.morph||"", speciesScientificName(record), record.catalogueNumber,...(binsBySpecies.get(record.id)||[]).flatMap(bin=>[bin.name,bin.label])].join(" ")))
-  ).sort((a,b) => sort === "name" ? organismDisplayName(a).localeCompare(organismDisplayName(b)) : sort === "count" ?
+  ).sort((a,b) => (sort === "name" || sort === "bin-name") ? compareColonyNames(organismDisplayName(a),organismDisplayName(b)) : sort === "scientific" ? compareColonyNames(speciesScientificName(a),speciesScientificName(b))||compareColonyNames(organismDisplayName(a),organismDisplayName(b)) : sort === "count" ?
     (speciesTotals.get(b.id)||0) - (speciesTotals.get(a.id)||0) : recentFor(b)-recentFor(a));
   const visibleBins = bins.filter(bin => {
     const record = speciesMap.get(bin.speciesId);
     return !lowered || matching([bin.name,bin.label,record?.morph||"",record?speciesDisplayName(record):"",record?speciesScientificName(record):""].join(" "));
-  }).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):sort==="count"?b.quantity-a.quantity:Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
+  }).sort((a,b)=>sort==="name"||sort==="scientific"||sort==="bin-name"?compareBinIdentity(a,speciesMap.get(a.speciesId),b,speciesMap.get(b.speciesId),sort):sort==="count"?b.quantity-a.quantity:Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
   function reset(){setQuery("");setGenus("all");setCare("all");setSort("recent");}
   return <section id="colonies" className={styles.section} aria-label="My Colonies">
     <div className={styles.titleRow}><div><span className={styles.browserEyebrow}>YOUR COLLECTION</span><h2>{savedView?"Saved for later":archivedView?"Archived bins":"Your bins"}</h2></div><span className={styles.browserCount}>{savedView?visibleSpecies.length:tab==="species"?visibleSpecies.length:visibleBins.length} {tab==="species"||savedView?"species":"bins"}</span></div>
@@ -121,7 +125,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
         <select aria-label="Filter by genus" value={genus} onChange={e=>setGenus(e.target.value)}><option value="all">Genus</option>{genera.map(g=><option value={g} key={g}>{g}</option>)}</select>
         <select aria-label="Filter by care level" value={care} onChange={e=>setCare(e.target.value)}><option value="all">Care level</option>{careLevels.map(c=><option key={c} value={c}>{c}</option>)}</select>
       </>}
-      <select aria-label="Sort records" value={sort} onChange={e=>setSort(e.target.value)}><option value="recent">Sort: Recent</option><option value="name">Sort: Name</option><option value="count">Sort: Count</option></select>
+      <select aria-label="Sort records" value={tab==="species"&&sort==="bin-name"?"name":sort} onChange={e=>{if(isSortOption(e.target.value))setSort(e.target.value)}}><option value="recent">Sort: Recent</option><option value="name">Sort: Morph name (A–Z)</option><option value="scientific">Sort: Scientific name (A–Z)</option>{tab==="bins"?<option value="bin-name">Sort: Bin name (A–Z)</option>:null}<option value="count">Sort: Count</option></select>
     </div>
     <div className={styles.cards}>
     {tab==="species" ? visibleSpecies.map(record=>{

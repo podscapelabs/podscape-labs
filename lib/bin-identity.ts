@@ -46,3 +46,16 @@ export function binCardSummary(bin:{name:string;label?:string;quantity:number;st
  const status=bin.status.trim().replaceAll("-"," ").replace(/^./,letter=>letter.toUpperCase());
  return [custom,identity.location,bin.quantity>0?bin.quantity.toLocaleString("en-CA")+" recorded":"",status].filter(Boolean).join(" · ");
 }
+
+const colonyNameCollator=new Intl.Collator("en-CA",{numeric:true,sensitivity:"base"});
+export function compareColonyNames(a:string,b:string){
+ return colonyNameCollator.compare(a.trim(),b.trim());
+}
+/** Sort on the visible morph or taxonomy, or the keeper's actual custom bin name.
+ * Unlabelled/generated bin names fall back to the visible title, not hidden IDs.
+ */
+export function compareBinIdentity(a:{name:string;label?:string},aRecord:BinSpeciesIdentity|undefined,b:{name:string;label?:string},bRecord:BinSpeciesIdentity|undefined,sort:"name"|"scientific"|"bin-name"){
+ const x=binCardIdentity(a,aRecord),y=binCardIdentity(b,bRecord);
+ const key=(identity:ReturnType<typeof binCardIdentity>)=>sort==="scientific"?identity.scientific:sort==="bin-name"?identity.binName||identity.title:identity.title;
+ return compareColonyNames(key(x),key(y))||compareColonyNames(x.title,y.title)||compareColonyNames(x.binName,y.binName)||compareColonyNames(x.location,y.location);
+}

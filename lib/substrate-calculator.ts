@@ -1,0 +1,24 @@
+export type SubstrateUnit="metric"|"imperial";
+export type DimensionInput={text:string;unit:SubstrateUnit};
+export const CM_PER_INCH=2.54;
+export const LITRES_PER_US_QUART=0.946352946;
+export const SUBSTRATE_UNIT_KEY="podscape-substrate-unit-v1";
+export function dimensionInCm(input:DimensionInput):number{
+ if(!input.text.trim())return NaN;
+ return Number(input.text)*(input.unit==="imperial"?CM_PER_INCH:1);
+}
+export function dimensionDisplay(input:DimensionInput,unit:SubstrateUnit):string{
+ if(input.unit===unit||!input.text.trim())return input.text;
+ const cm=dimensionInCm(input);
+ if(!Number.isFinite(cm))return "";
+ const value=unit==="imperial"?cm/CM_PER_INCH:cm;
+ return String(Number(value.toFixed(6)));
+}
+export function substrateLitres(inputs:readonly DimensionInput[]):number|null{
+ const cm=inputs.map(dimensionInCm);
+ return cm.length===3&&cm.every(value=>Number.isFinite(value)&&value>0&&value<=1000+1e-8)?cm[0]*cm[1]*cm[2]/1000:null;
+}
+export function substrateResult(litres:number,unit:SubstrateUnit):string{
+ const volume=unit==="imperial"?litres/LITRES_PER_US_QUART:litres;
+ return volume.toLocaleString("en-CA",{maximumFractionDigits:2})+(unit==="imperial"?" US qt":" L");
+}

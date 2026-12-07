@@ -4,6 +4,7 @@ import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import type {WidgetSize} from "./WidgetGrid";
 import styles from "./InteractiveWidgets.module.css";
+import {dimensionDisplay,substrateLitres,substrateResult,SUBSTRATE_UNIT_KEY,CM_PER_INCH,type DimensionInput,type SubstrateUnit} from "@/lib/substrate-calculator";
 type Choice={id:string;title:string;href:string;detail?:string;group?:string};
 function Panel({title,icon,children}:{title:string;icon:PodscapeIconName;children:ReactNode}){
  return <section className={styles.panel} aria-label={title}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>{children}</section>;
@@ -46,13 +47,33 @@ export function BudgetFinderWidget({products,size}:{products:{id:string;title:st
  return <Panel title="Budget Finder" icon="shop"><select aria-label="Maximum listed price in Canadian dollars" value={budget} onChange={e=>setBudget(e.target.value)}>{[10,25,50,100,250].map(n=><option value={n} key={n}>Up to C$ {n}</option>)}</select><div className={styles.body}><strong aria-live="polite">{matches.length} {matches.length===1?"listing":"listings"}</strong>{size==="large"?matches.slice(0,4).map(p=><Link key={p.id} href={p.href}>{p.title} · C$ {(p.priceCents/100).toFixed(2)}</Link>):null}</div><Link href={"/shop?view=products&maxPrice="+budget}>Browse matches →</Link>{size==="large"?<small>Listed starting prices; checkout not available.</small>:null}</Panel>
 }
 export function SubstrateCalculatorWidget({size="large"}:{size?:WidgetSize}={}){
- const [length,setLength]=useState("30"),[width,setWidth]=useState("20"),[depth,setDepth]=useState("8");
+ const [unit,setUnit]=useState<SubstrateUnit>("metric");
+ const [dimensions,setDimensions]=useState<DimensionInput[]>(()=>["30","20","8"].map(text=>({text,unit:"metric"})));
  const [expanded,setExpanded]=useState(false);
- const valid=[length,width,depth].every(v=>v.trim()&&Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=1000);
- const litres=valid?Number(length)*Number(width)*Number(depth)/1000:null;
- const fields=<div className={styles.dimensions}>{[{label:"Length",value:length,set:setLength},{label:"Width",value:width,set:setWidth},{label:"Depth",value:depth,set:setDepth}].map(f=><label key={f.label}>{f.label} (cm)<input type="number" min="0.1" max="1000" step="0.1" inputMode="decimal" value={f.value} onChange={e=>f.set(e.target.value)}/></label>)}</div>;
- const result=litres===null?"Enter dimensions":litres.toLocaleString("en-CA",{maximumFractionDigits:2})+" L";
- return <section className={styles.panel+" "+styles.calculator} data-tool-size={size} aria-label="Substrate Calculator"><header><h2>Substrate Calculator</h2><PodscapeLineIcon name="jar"/></header>{size==="small"&&!expanded?<div className={styles.calculatorSummary}><strong className={styles.result}>{result}</strong><button type="button" onClick={()=>setExpanded(true)}>Edit cm</button></div>:<>{fields}<div className={styles.calculatorSummary}><strong className={styles.result} aria-live="polite">{result}</strong>{size==="small"?<button type="button" onClick={()=>setExpanded(false)}>Done</button>:null}</div></>}{size==="large"?<small>Internal rectangular dimensions × chosen substrate depth. Volume estimate, not a species-specific recommendation.</small>:null}</section>
+ useEffect(()=>{
+  const load=()=>{try{setUnit(localStorage.getItem(SUBSTRATE_UNIT_KEY)==="imperial"?"imperial":"metric")}catch{}};
+  load();
+  const sync=(event:StorageEvent)=>{if(event.key===SUBSTRATE_UNIT_KEY||event.key===null)load()};
+  const localSync=(event:Event)=>{const next=(event as CustomEvent<SubstrateUnit>).detail;if(next==="metric"||next==="imperial")setUnit(next)};
+  window.addEventListener("storage",sync);
+  window.addEventListener(SUBSTRATE_UNIT_KEY,localSync);
+  return()=>{window.removeEventListener("storage",sync);window.removeEventListener(SUBSTRATE_UNIT_KEY,localSync)};
+ },[]);
+ function changeUnit(){
+  const next=unit==="metric"?"imperial":"metric";
+  setUnit(next);
+  try{localStorage.setItem(SUBSTRATE_UNIT_KEY,next)}catch{}
+  window.dispatchEvent(new CustomEvent(SUBSTRATE_UNIT_KEY,{detail:next}));
+ }
+ const metric=unit==="metric",symbol=metric?"cm":"in";
+ const litres=substrateLitres(dimensions);
+ const result=litres===null?"Enter dimensions":substrateResult(litres,unit);
+ const fields=<div className={styles.dimensions}>{["Length","Width","Depth"].map((label,index)=><label key={label}>{label} ({symbol})<input type="number" min="0" max={metric?1000:1000/CM_PER_INCH} step="any" inputMode="decimal" value={dimensionDisplay(dimensions[index],unit)} onChange={e=>{const text=e.target.value;setDimensions(previous=>previous.map((value,i)=>i===index?{text,unit}:value))}}/></label>)}</div>;
+ return <section className={styles.panel+" "+styles.calculator} data-tool-size={size} aria-label="Substrate Calculator">
+  <header><h2>Substrate Calculator</h2><button className={styles.unitToggle} type="button" aria-label={metric?"Switch to imperial (inches)":"Switch to metric (centimetres)"} onClick={changeUnit}><span data-active={metric}>cm</span><span aria-hidden="true">/</span><span data-active={!metric}>in</span></button></header>
+  {size==="small"&&!expanded?<div className={styles.calculatorSummary}><strong className={styles.result} aria-live="polite">{result}</strong><button type="button" onClick={()=>setExpanded(true)}>Edit {symbol}</button></div>:<>{fields}<div className={styles.calculatorSummary}><strong className={styles.result} aria-live="polite">{result}</strong>{size==="small"?<button type="button" onClick={()=>setExpanded(false)}>Done</button>:null}</div></>}
+  {size==="large"?<>{litres!==null?<small>{substrateResult(litres,metric?"imperial":"metric")} equivalent</small>:null}<small>Internal rectangular dimensions × chosen substrate depth. Volume estimate, not a species-specific recommendation.</small></>:null}
+ </section>
 }
 export function MilestoneWidget({summary,size}:{summary:{isopods:number|null;springtails:number|null;bins:number|null;keepers:number|null};size:WidgetSize}){
  const [notice,setNotice]=useState("");
