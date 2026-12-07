@@ -25,6 +25,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   const selectedItem=items[selected]||items[0];
   const activeFor=(href:string)=>{
     const [path,query]=href.split("?");
+    if(path==="/keeper/collection"&&!query)return pathname==="/keeper"||pathname.startsWith("/keeper/");
     if(path==="/keeper"){
       if(query){return pathname==="/keeper"&&Array.from(new URLSearchParams(query)).every(([key,value])=>searchParams.get(key)===value);}
       return (pathname==="/keeper"&&searchParams.get("view")!=="colonies")||(pathname.startsWith("/keeper/")&&pathname!=="/keeper/collection");
