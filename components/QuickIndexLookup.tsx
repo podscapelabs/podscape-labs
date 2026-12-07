@@ -33,6 +33,7 @@ function CareAnswer({record, topic}: {record: SpeciesRecord; topic: Topic}) {
     const legacy = [record.moisture, record.moistureNote].filter(Boolean).join(" · ");
     return <MoistureAndHumidityWidget record={record} empty={legacy ? <p>{legacy}</p> : missing}/>;
   }
+  if (topic === "Feeding" && record.organismGroup !== "springtail") return <div><p>Leaf litter · Decaying wood · Protein · Calcium</p><a href={"/ledger/"+record.slug}>Species profile →</a></div>;
   const fields = {
     Temperature: [record.temperature, record.temperatureNote],
     Ventilation: [record.ventilation, record.ventilationNote],

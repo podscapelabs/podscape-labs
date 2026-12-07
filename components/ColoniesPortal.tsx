@@ -14,7 +14,7 @@ import {PortalShortcutDock} from "./PortalShortcutDock";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "./PortalWidgetWorkspace";
 import {WidgetMetric} from "./WidgetGrid";
 import {LatestReadingWidget} from "./ReadingPortalWidgets";
-import {QuickBinWidget,ColonyWatchWidget,SubstrateCalculatorWidget} from "./InteractiveWidgets";
+import {QuickBinWidget,ColonyWatchWidget} from "./InteractiveWidgets";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {binCardIdentity} from "@/lib/bin-identity";
 import type {Enclosure} from "@/lib/keeper";
@@ -51,7 +51,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const open=(mode:ManagerWorkflow,origin:string|null=null,id:string|null=null)=>{if((workflow===mode&&workflowBin===id)||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setView(null);setAnchor(origin);setWorkflowBin(id);setWorkflow(mode);scrollPanel()};
  const acquired=[...active].sort((a,b)=>Date.parse(b.acquiredOn||b.createdAt)-Date.parse(a.acquiredOn||a.createdAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:b.acquiredOn||"Added "+b.createdAt.slice(0,10),href:"/keeper/"+b.id}));
  const widgets:PortalGridWidget[]=[
-  {id:"habitatPlanner",title:"Habitat Planner",icon:"jar",render:()=> <HabitatPlanner records={records}/>},
+  {id:"habitatPlanner",title:"Run All Calculators",icon:"jar",render:size=> <HabitatPlanner records={records} size={size}/>},
   {id:"indexLookup",title:"Quick Index Lookup",icon:"search",render:()=> <QuickIndexLookup records={records}/>},
   {id:"quickBin",title:"Quick Bin",icon:"jar",render:size=><QuickBinWidget bins={managerBins} size={size} onOpen={(mode,id)=>open(mode,"quickBin",id)}/>},
   {id:"care",title:"Care Schedule",icon:"calendar",render:size=><ManagerCareOverview bins={managerBins} size={size} onCare={id=>open("care","care",id)} onSchedule={()=>open("schedule","care")}/>},
@@ -62,7 +62,9 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   {id:"recent",title:"Recent Colonies",icon:"jar",render:size=> <div><div role="group" aria-label="Sort recent colonies"><button type="button" data-ps-action="text" aria-pressed={recentSort==="updated"} onClick={()=>setRecentSort("updated")}>Updated</button><button type="button" data-ps-action="text" aria-pressed={recentSort==="acquired"} onClick={()=>setRecentSort("acquired")}>Acquired</button></div><LatestReadingWidget title={recentSort==="updated"?"Recent Colonies":"Recently Acquired"} icon="jar" entries={(recentSort==="updated"?recent:acquired).slice(0,size==="small"?1:size==="medium"?2:5)} allHref={allHref} empty="No active colonies yet. Add a bin to get started."/></div>},
   {id:"population",title:"Population Tracking",icon:"community",render:()=> <WidgetMetric title="Population Tracking" icon="community" metrics={[{label:"Bins with recorded pods",value:active.filter(b=>b.quantity>0).length},{label:"Bins without recorded pods",value:active.filter(b=>b.quantity===0).length}]} onAction={()=>open("population","population")} action="Update population"/>},
   {id:"saved",title:"Saved Species",icon:"bookmark",render:size=> <LatestReadingWidget title="Saved Species" icon="bookmark" entries={savedEntries.slice(0,size==="small"?1:size==="medium"?2:4)} allHref="/keeper/collection?view=saved" empty="No saved species without bins."/>},
-  {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
+  {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <HabitatPlanner records={records} mode="substrate" size={size}/>},
+  {id:"humidity",title:"Humidity Calculator",icon:"droplet",render:size=> <HabitatPlanner records={records} mode="humidity" size={size}/>},
+  {id:"gradient",title:"Gradient Calculator",icon:"droplet",render:size=> <HabitatPlanner records={records} mode="gradient" size={size}/>}
  ];
  return <>
   <PortalShell title="My Colonies" icon="grid" actions={null}  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse("active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={embedded?null:<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","care","add","scan","schedule","history"]} features={[
