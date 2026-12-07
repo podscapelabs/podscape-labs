@@ -172,3 +172,15 @@
 .levelProgress{display:grid;gap:3px;flex:none;min-width:0}.levelProgress progress{width:100%;height:6px;accent-color:var(--ps-accent,var(--forest))}.levelProgress small{font-size:.66rem;color:var(--ps-text-secondary,var(--muted));line-height:1.2}
 
 button.bulletin{width:100%;text-align:left;cursor:pointer;font:inherit}
+
+/* Preserve normal footprints; allow exceptional content to remain reachable. */
+.grid:not([data-widget-preview-mode])>[data-widget-size="small"]>[data-widget-content],.grid:not([data-widget-preview-mode])>[data-widget-size="medium"]>[data-widget-content]{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.grid:not([data-widget-preview-mode])>[data-widget-size="large"]>[data-widget-content]{max-height:none;overflow:visible}
+.grid .metric,.grid .bulletin{min-width:0}
+.grid .metric header,.grid .bulletin header{align-items:flex-start}
+.grid .metric h2,.grid .bulletin h2{overflow-wrap:anywhere}
+.grid .metrics strong:not([data-text-value]){display:block;overflow:visible;overflow-wrap:anywhere}
+.grid .levelProgress{flex-shrink:0}
+.grid .levelProgress small{overflow-wrap:anywhere}
+.grid .metric>a,.grid .metric>button,.grid .bulletin .action{overflow-wrap:anywhere}
+.grid:not([data-widget-preview-mode])>[data-widget-size="medium"] .metric:has(.levelProgress){height:auto;min-height:100%}

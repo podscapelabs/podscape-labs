@@ -22,3 +22,12 @@
 .selectedSummary{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;margin:8px 0 12px;border:1px solid var(--accent);border-radius:var(--ps-action-radius,10px);background:var(--surface-secondary)}.selectedSummary>svg{width:20px;height:20px;flex:none;color:var(--accent)}.selectedSummary>span{display:grid;gap:3px;flex:1;min-width:0}.selectedSummary strong{font-size:.85rem;overflow-wrap:anywhere}.selectedSummary small{font-size:.7rem;color:var(--text-secondary)}.selectedSummary a{min-height:44px;display:flex;align-items:center;color:var(--accent);font-size:.72rem;font-weight:700;flex:none}.header>button,.form button,.message button,.selectTools button,.colonyActions button{min-height:44px}.header>button{width:44px}.tasks button:disabled,.form button:disabled,.selectTools button:disabled{opacity:.55;cursor:default}.panel :is(button,input,textarea,select,a):focus-visible{outline:2px solid var(--theme-focus,var(--accent));outline-offset:2px}
 
 .panel{border-color:var(--ps-border,var(--border));border-radius:var(--ps-widget-radius);background:var(--ps-surface-raised,var(--surface-raised));color:var(--ps-text,var(--text-primary));font-family:var(--ps-font-ui,inherit)}.header h2{font:550 var(--ps-workspace-section)/1.2 var(--ps-font-display,serif)}.header>button svg{width:20px;height:20px}.tasks button,.binOption,.selectedBin,.checkBin,.colonyActions button{min-height:var(--ps-min-control,44px);border-radius:var(--ps-action-radius);font-family:var(--ps-font-ui,inherit)}.search input,.form input,.form select,.form textarea{border-radius:var(--ps-action-radius);min-height:var(--ps-min-control,44px);border-color:var(--ps-border,var(--border));font-size:16px}.form textarea{min-height:90px}.selectTools button{min-height:var(--ps-min-control,44px)}
+
+/* Inline workflows use the same control geometry and safe wrapping. */
+.panel,.header,.form,.tasks,.binList,.colonyRow,.message{min-width:0;box-sizing:border-box}
+.header>div{min-width:0}.header h2{overflow-wrap:anywhere}.header>button{flex:0 0 44px;height:44px}
+.form label,.binOption strong,.selectedBin strong,.checkBin strong,.colonyRow strong,.colonyRow small,.tasks button,.message{overflow-wrap:anywhere}
+.tasks button{min-width:0;text-align:left}.message{flex-wrap:wrap}.message button{flex:none;min-height:44px}
+.form button,.confirm button,.message button{border-radius:var(--ps-action-radius,10px);min-height:44px}
+.form :is(input,select,textarea){min-width:0;max-width:100%}
+.panel{scroll-margin-top:20px;scroll-margin-bottom:calc(120px + env(safe-area-inset-bottom,0px))}

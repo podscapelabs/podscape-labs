@@ -44,3 +44,8 @@
 .close svg{width:19px;height:19px}
 
 .panel{border-color:var(--ps-border,var(--border));border-radius:var(--ps-widget-radius);background:var(--ps-surface-raised,var(--surface-raised));font-family:var(--ps-font-ui,inherit)}.tiles button{min-height:var(--ps-min-control,44px);border-radius:var(--ps-action-radius);font:650 .75rem/1.2 var(--ps-font-ui,inherit)}.tiles button.recorded{border-color:var(--ps-accent,var(--accent));color:var(--ps-accent,var(--accent))}
+
+/* Keep care controls reachable and long colony names readable. */
+.panel,.tiles button,.notice{min-width:0;box-sizing:border-box;overflow-wrap:anywhere}
+.tiles button{text-align:left}.notice{flex-wrap:wrap}.notice button{min-height:44px;border-radius:var(--ps-action-radius,10px)}
+.close{width:44px;height:44px;border-radius:var(--ps-action-radius,10px)}

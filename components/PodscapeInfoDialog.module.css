@@ -26,3 +26,8 @@
 @media(max-width:600px){.confirmActions{flex-direction:column-reverse}.confirmActions button{width:100%}}
 
 .dialog{font-family:var(--ps-font-ui,inherit)}.confirmActions button{border-radius:var(--ps-action-radius);min-height:var(--ps-min-control,44px)}
+
+/* Dialog content may wrap and scroll without losing the dismissal control. */
+.content,.body,.header{min-width:0;box-sizing:border-box}.eyebrow{min-width:0;overflow-wrap:anywhere}.eyebrow svg{flex:none}
+.body{overflow-wrap:anywhere;scroll-padding-bottom:24px}.body :is(input,select,textarea){max-width:100%;min-width:0;box-sizing:border-box}
+.dialog :is(input,select,textarea):focus-visible{outline:2px solid var(--ps-focus,var(--focus));outline-offset:2px}

@@ -28,3 +28,11 @@
 .calculator[data-tool-size="medium"] header{gap:3px}
 .calculator[data-tool-size="medium"] .dimensions label{overflow-wrap:anywhere}
 .calculator[data-tool-size="small"]:has(.dimensions) .calculatorSummary .result{font-size:.92rem}
+
+/* Shared widget controls and content containment. */
+.panel header{align-items:flex-start}.panel h2{min-width:0;overflow-wrap:anywhere}.panel header>svg{flex:none}
+.panel .actions{min-width:0;flex-wrap:wrap}.panel .actions>*{max-width:100%;overflow-wrap:anywhere}
+.panel :is(input,select,textarea){max-width:100%;box-sizing:border-box}
+.panel .rotationContent{overflow:visible;min-width:0}.rotationCopy{overflow-wrap:anywhere}
+.panel .rotationDescription{overflow-wrap:anywhere}
+.panel .task label{min-width:0}.panel .task label span{overflow-wrap:anywhere}
