@@ -44,13 +44,12 @@ const library:Tool[]=[
  {id:"care",label:"Quick Care",href:"/keeper/scan?manual=1",icon:"droplet"},
  {id:"bulkcare",label:"Multi-care",href:"/keeper/scan?manual=1",icon:"community"},
  {id:"population",label:"Population",href:"/keeper/collection",icon:"community"},
- {id:"schedule",label:"Schedule",href:"/keeper?view=care&workflow=schedule",icon:"calendar"},
+ {id:"schedule",label:"Schedule",href:"/keeper?workflow=schedule",icon:"calendar"},
  {id:"notes",label:"Add note",href:"/keeper/collection?intent=notes",icon:"note"},
  {id:"colonies",label:"My Colonies",href:"/keeper/collection",icon:"jar"},
- {id:"history",label:"Care history",href:"/keeper?view=history",icon:"note"},
+ {id:"history",label:"Care history",href:"/keeper?workflow=history",icon:"note"},
  {id:"archived",label:"Archived bins",href:"/keeper/collection?view=archived",icon:"bin"},
  {id:"saved",label:"Saved species",href:"/keeper/collection?view=saved",icon:"bookmark"},
- {id:"species",label:"Species in Index",href:"/ledger",icon:"leaf"},
  {id:"ledger",label:"Index",href:"/ledger",icon:"leaf"},
  {id:"guides",label:"Care Guides",href:"/field-guide",icon:"book"},
  {id:"import",label:"Import bins",href:"/keeper/import",icon:"grid"},
@@ -81,7 +80,7 @@ function normalize(value:unknown):Layout{
  // Existing layouts keep their custom selections, but gain the new care/activity widgets on upgrade.
  const legacy=Array.isArray(raw.order)&&!raw.order.some(v=>v==="care"||v==="activity"||v==="insights");
  const visible=Array.isArray(raw.visible)?(oldUntouched&&untouchedVisibility?initial.visible:defaults.filter(v=>required.includes(v)||raw.visible!.includes(v)||(legacy&&(v==="care"||v==="activity")))):initial.visible;
- const tools=Array.isArray(raw.tools)?(oldUntouched&&untouchedTools?initial.tools:raw.tools.map(v=>v==="activity"?"history":v).filter(v=>library.some(t=>t.id===v)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,6)):initial.tools;
+ const tools=Array.isArray(raw.tools)?(oldUntouched&&untouchedTools?initial.tools:raw.tools.map(v=>v==="activity"?"history":v==="species"||v==="photos"?"ledger":v).filter(v=>library.some(t=>t.id===v)).filter((v,i,a)=>a.indexOf(v)===i).slice(0,6)):initial.tools;
  return {order,visible,tools:[...tools,...initial.tools.filter(id=>!tools.includes(id))].slice(0,6)};
 }
 
@@ -227,7 +226,7 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
   {editing?<dialog data-widget-library-modal aria-labelledby="manager-widget-title" className={homeStyles.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget){setEditing(false);setSlot(null)}}}>
    <div className={`${homeStyles.widgetEditor} ${homeStyles.widgetLibrary}`} ref={dialogRef}>
     <WidgetLibraryHeading eyebrow="YOUR WORKSPACE, YOUR WAY" titleId="manager-widget-title" onDone={()=>{setEditing(false);setSlot(null)}} arrangeLabel="Arrange Manager" onArrange={()=>{setEditing(false);setSlot(null);setCanvasEditing(true)}}/>
-    <details data-library-presets className={homeStyles.libraryPresets}><summary>Starting layouts</summary><div className={styles.managerPresets} role="group" aria-label="Dashboard starting layouts"><button type="button" onClick={()=>{applyPreset("compact");setLibraryView("all")}}>Everyday Manager <small>Your chosen shortcuts, bins and care in one workspace</small></button><button type="button" onClick={()=>{applyPreset("detailed");setLibraryView("all")}}>Detailed dashboard <small>All collection widgets</small></button></div></details>
+    <details data-library-presets className={homeStyles.libraryPresets}><summary>Starting layouts</summary><div className={styles.managerPresets} role="group" aria-label="Dashboard starting layouts"><button type="button" onClick={()=>{applyPreset("compact");setLibraryView("all")}}>Everyday Manager <small>Your chosen shortcuts, bins and care in one workspace</small></button><button type="button" onClick={()=>{applyPreset("detailed");setLibraryView("all")}}>Detailed dashboard <small>All care and collection widgets</small></button></div></details>
     
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={visible.length} total={defaults.filter(id=>!required.includes(id)&&widgetAllowed("manager",id)&&(!["watch","stats","enclosures","insights"].includes(id)||layout.visible.includes(id))).length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {slot!==null?<div className={styles.managerEditor}><div className={styles.managerPickerTitle}><h3>Replace Shortcut {slot+1}</h3><button type="button" onClick={()=>setSlot(null)} aria-label="Close tool picker">×</button></div><div className={styles.managerToolLibrary}>{library.filter(tool=>!["activity","photos"].includes(tool.id)||layout.tools.includes(tool.id)).map(tool=><button type="button" key={tool.id} onClick={()=>swap(tool.id)}><PodscapeLineIcon name={tool.icon}/><span>{tool.label}</span>{layout.tools[slot]===tool.id?" ✓":""}</button>)}</div></div>:<>
