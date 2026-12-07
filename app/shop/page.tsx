@@ -66,7 +66,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
  const products=raw.filter(isProductActive).filter(product=>product.status==="published");
  const priceOf=(p:ProductRecord)=>{const prices=p.variants?.filter(v=>v.isActive).map(v=>v.priceCents)||[];return prices.length?Math.min(...prices):p.priceCents};
- const speciesById=new Map(speciesRecords.filter(s=>s.kind==="species"&&isSpeciesRecordActive(s)).map(s=>[s.id,s]));
+ const speciesById=new Map(speciesRecords.filter(s=>s.kind==="species"&&s.status==="published"&&isSpeciesRecordActive(s)).map(s=>[s.id,s]));
  const mysteryProducts:MysteryCandidate[]=products.flatMap(p=>{const species=p.speciesRecordId?speciesById.get(p.speciesRecordId):undefined;if(!species||p.availability!=="in-stock"||p.category!=="Isopods & Springtails")return [];const base={slug:p.slug,title:p.title,group:speciesOrganismGroup(species),speciesId:species.id};if(p.variants?.length)return p.variants.filter(v=>v.isActive&&v.inventoryTracked&&v.inventoryQuantity>0&&v.priceCents>0&&p.variants!.filter(x=>x.isActive&&x.title===v.title).length===1).map(v=>({...base,variant:v.title,priceCents:v.priceCents}));return (p.stockQuantity??0)>0&&p.priceCents>0?[{...base,variant:"",priceCents:p.priceCents}]:[]});
  const ownedIds=collection?.ids||[];
  const featured=products.filter(product=>product.featured);
