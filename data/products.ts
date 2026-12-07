@@ -63,6 +63,7 @@ export type ProductRecord = {
   variants?: ProductVariantRecord[];
   archivedAt?: string | null;
   firstPublishedAt?: string;
+  saleEndsAt?: string;
   updatedAt: string;
 };
 
