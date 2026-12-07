@@ -27,7 +27,7 @@ type CoreWidget="rankings"|"featured"|"categories"|"favourites"|"progress"|"exch
 type WidgetKey=CoreWidget|`game:${string}`;
 type SavedLayout={order:WidgetKey[];visible:WidgetKey[]};
 const defaultOrder:WidgetKey[]=["featured","categories","rankings","exchange","favourites","progress","surprise","gameCoverage",...ARCADE_GAME_KEYS.map(key=>`game:${key}` as const)];
-const defaultVisible:WidgetKey[]=["featured","categories","rankings","exchange"];
+const defaultVisible:WidgetKey[]=["featured","progress","rankings","exchange"];
 const widgetNames:Record<CoreWidget,string>={rankings:"Rankings Spotlight",featured:"Featured Games",categories:"Game Categories",favourites:"My Favourite Games",progress:"My Play Progress",exchange:"Duck Bucks Watchlist",surprise:"Surprise Me",gameCoverage:"Games Explored"};
 const widgetIcons:Record<CoreWidget,PodscapeIconName>={rankings:"trophy",featured:"gamepad",categories:"grid",favourites:"bookmark",progress:"achievement",exchange:"gamepad",surprise:"gamepad",gameCoverage:"achievement"};
 function label(id:WidgetKey):string{return id.startsWith("game:")?ARCADE_GAMES.find(game=>game.key===id.slice(5))?.title||id:widgetNames[id as CoreWidget];}
@@ -125,7 +125,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
  const done=Object.values(completedByGame).reduce((sum,n)=>sum+n,0);
  const renderWidget=(id:WidgetKey,override?: WidgetSize)=>{
   const size=override||sizes.sizeFor(id);
-  if(id==="progress"&&size!=="large")return <WidgetMetric title="My Play Progress" icon="achievement" metrics={[{label:"Lifetime EXP",value:userId?exp:"—"},...(size==="medium"?[{label:"Completed",value:trackingAvailable?done:"—"}]:[])]} href="/account/progress" action="Progress"/>;
+  if(id==="progress"&&size!=="large")return <WidgetMetric title="My Play Progress" icon="achievement" metrics={[{label:"Lifetime EXP",value:userId?exp:"—"},...(size==="medium"?[{label:"Puzzle completions",value:trackingAvailable?done:"—"},{label:"Distinct games completed",value:trackingAvailable&&userId?ARCADE_GAMES.filter(game=>(completedByGame[game.key]||0)>0).length:"—"}]:[])]} href="/account/progress" action="Progress"/>;
   if(id==="favourites"&&size!=="large")return <WidgetMetric title="My Games" icon="bookmark" metrics={[{label:"Saved games",value:favouriteGames.length},...(size==="medium"&&favouriteGames[0]?[{label:"First favorite",value:favouriteGames[0].title}]:[])]} onAction={()=>setShortcutPanel("favourites")} action="View games"/>;
   if(id==="gameCoverage"){const played=ARCADE_GAMES.filter(game=>(completedByGame[game.key]||0)>0).length;return <WidgetMetric title="Games Explored" icon="achievement" metrics={[{label:"Games completed",value:trackingAvailable&&userId?played:"—"},...(size!=="small"?[{label:"Playable games",value:ARCADE_GAMES.length},{label:"Not completed",value:trackingAvailable&&userId?ARCADE_GAMES.length-played:"—"}]:[])]} onAction={()=>setShortcutPanel("categories")} action="Browse games" note={size==="large"?"Counts distinct games with at least one recorded completion.":undefined}/>;}
   if(id==="surprise")return <DiscoveryWidget title="Surprise Me" icon="gamepad" size={size} choices={ARCADE_GAMES.map(game=>({id:game.key,title:game.title,href:game.href,group:game.category,detail:game.category}))} action="Play"/>;
