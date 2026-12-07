@@ -14,6 +14,6 @@ export default async function Notifications(){
  const {data,error}=await db.from("member_notifications").select("id,title,body,href,created_at,read_at").eq("user_id",user.id).order("created_at",{ascending:false}).limit(100);
  return <main className={styles.page}><Link href="/account">← My Account</Link><WorkspaceHeader section="MY ACCOUNT" title="Notifications" description="Updates that matter to your hobby."/>
  <PushNotificationSettings publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY||""} enabled={pushConfigured()&&await isAdminAuthenticated()}/>
- {error?<p role="alert">Your inbox is temporarily unavailable.</p>:!data?.length?<p>You're all caught up.</p>:data.map(n=><article className={styles.card} key={n.id}><small>{n.read_at?"Read":"New"} · {new Date(n.created_at).toLocaleDateString("en-CA")}</small><h2>{n.title}</h2><p>{n.body}</p><Link href={n.href}>View species →</Link>{!n.read_at&&<form action={markNotificationRead}><input type="hidden" name="id" value={n.id}/><button type="submit">Mark read</button></form>}</article>)}
+ {error?<p role="alert">Your inbox is temporarily unavailable.</p>:!data?.length?<p>You&apos;re all caught up.</p>:data.map(n=><article className={styles.card} key={n.id}><small>{n.read_at?"Read":"New"} · {new Date(n.created_at).toLocaleDateString("en-CA")}</small><h2>{n.title}</h2><p>{n.body}</p><Link href={n.href}>View species →</Link>{!n.read_at&&<form action={markNotificationRead}><input type="hidden" name="id" value={n.id}/><button type="submit">Mark read</button></form>}</article>)}
  </main>
 }
