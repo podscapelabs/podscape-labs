@@ -2,9 +2,10 @@
  * A widget is an interactive or glanceable unit, not a route shortcut.
  * Keep existing saved IDs stable. Groups organize libraries, not storage.
  */
-export type WidgetPortal="home"|"manager"|"species"|"fun-zone"|"shop"|"index"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
+export type WidgetPortal="analytics"|"home"|"manager"|"species"|"fun-zone"|"shop"|"index"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
 type Placement={group:string;purpose:string;placement:"required"|"optional"};
 export const widgetPlacement={
+ analytics:{accounts:{group:"Accounts",purpose:"Registered and confirmed accounts and recent growth",placement:"optional"},keeper:{group:"Keeper community",purpose:"Population, bins, logs and saved collections",placement:"optional"},growth:{group:"Growth",purpose:"Online presence and daily registration trend",placement:"optional"},operations:{group:"Operations",purpose:"Profiles, testers and confirmation rate",placement:"optional"}},
  home:{
   shopRecent:{group:"Discover",purpose:"Recent published product updates",placement:"optional"},
   newVendors:{group:"Discover",purpose:"Most recently approved vendors",placement:"optional"},
@@ -83,6 +84,7 @@ export const portalWidgetGroups={
  manager:["Essentials","Your Colonies","Care & Activity"],
  species:["Essentials","Identification","Care & Biology","Explore Further","My Species"],
  index:["Discover","My Species"],
+ analytics:["Accounts","Keeper community","Growth","Operations"],
  "owner-studio":["Desks","Analytics","QA tools"],
  colonies:["Maintain","Monitor","Prepare"],
  colony:["Care","Colony records","Keeper tools"],
