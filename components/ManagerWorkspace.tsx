@@ -42,13 +42,13 @@ const library:Tool[]=[
  {id:"add",label:"Add bin",href:"/keeper/new",icon:"bin"},
  {id:"care",label:"Quick Care",href:"/keeper/scan?manual=1",icon:"droplet"},
  {id:"bulkcare",label:"Multi-care",href:"/keeper/scan?manual=1",icon:"community"},
- {id:"population",label:"Population",href:"/keeper?view=colonies",icon:"community"},
+ {id:"population",label:"Population",href:"/keeper/collection",icon:"community"},
  {id:"schedule",label:"Schedule",href:"/keeper?view=care&workflow=schedule",icon:"calendar"},
  {id:"notes",label:"Add note",href:"/keeper/collection?intent=notes",icon:"note"},
- {id:"colonies",label:"My Colonies",href:"/keeper?view=colonies",icon:"jar"},
+ {id:"colonies",label:"My Colonies",href:"/keeper/collection",icon:"jar"},
  {id:"history",label:"Care history",href:"/keeper?view=history",icon:"note"},
- {id:"archived",label:"Archived bins",href:"/keeper?view=colonies&collection=archived",icon:"bin"},
- {id:"saved",label:"Saved species",href:"/keeper?view=colonies&collection=saved",icon:"bookmark"},
+ {id:"archived",label:"Archived bins",href:"/keeper/collection?view=archived",icon:"bin"},
+ {id:"saved",label:"Saved species",href:"/keeper/collection?view=saved",icon:"bookmark"},
  {id:"species",label:"Species in Index",href:"/ledger",icon:"leaf"},
  {id:"ledger",label:"Index",href:"/ledger",icon:"leaf"},
  {id:"guides",label:"Care Guides",href:"/field-guide",icon:"book"},
@@ -56,7 +56,7 @@ const library:Tool[]=[
  {id:"photos",label:"Species photos",href:"/ledger",icon:"camera"}
 ];
 type Layout={order:Section[];visible:Section[];tools:string[]};
-const initial:Layout={order:defaults,visible:["hero","tools","care","enclosures"],tools:["care","colonies","add","scan","notes","history"]};
+const initial:Layout={order:defaults,visible:["hero","tools","care","activity"],tools:["care","colonies","scan","bulkcare","schedule","history"]};
 const detailed:Layout={order:defaults,visible:[...defaults],tools:[...initial.tools]};
 function normalize(value:unknown):Layout{
  if(!value||typeof value!=="object")return initial;
