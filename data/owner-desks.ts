@@ -2,6 +2,7 @@ import type { PodscapeIconName } from "@/components/PodscapeLineIcon";
 
 /** Owner-only destinations shared by Account and the full Owner Tools hub. */
 export const ownerDesks = [
+  { title: "Market Insights", label: "Research", icon: "shop" as PodscapeIconName, description: "Monitor regional pricing evidence and research coverage.", href: "/account/owner-tools/market-insights", symbol: "" },
   { title: "Photo Contributions", label: "Index", icon: "camera" as PodscapeIconName, description: "Approve member-submitted photos and attribution.", href: "/admin/photo-contributions", symbol: "" },
   { title: "Species Requests", label: "Index", icon: "leaf" as PodscapeIconName, description: "See which species members would like added.", href: "/account/owner-tools/species-requests", symbol: "" },
   { title: "Spotlight Desk", label: "Homepage", icon: "creative" as PodscapeIconName, description: "Curate homepage highlights and their order.", href: "/admin/spotlight", symbol: "✧" },
