@@ -6,13 +6,9 @@ import styles from "./VisualWidgetGallery.module.css";
 export type VisualWidgetEntry={id:string;title:string;description:string;icon:PodscapeIconName;group:string;added:boolean;size:WidgetSize;options:readonly WidgetSize[];render:(size:WidgetSize)=>ReactNode;onSize:(size:WidgetSize)=>void;onToggle:()=>void;unavailable?:boolean};
 const sizeLabel:Record<WidgetSize,string>={small:"Small · short strip",medium:"Medium · square",large:"Large · detailed panel"};
 function Preview({entry,size,detail=false}:{entry:VisualWidgetEntry;size:WidgetSize;detail?:boolean}){
- const ref=useRef<HTMLDivElement>(null),frame=useRef<HTMLDivElement>(null);
- const [scale,setScale]=useState(1);
- const [visible,setVisible]=useState(detail);
- useEffect(()=>{if(detail){setVisible(true);return}const node=ref.current;if(!node)return;if(typeof IntersectionObserver==="undefined"){setVisible(true);return}const observer=new IntersectionObserver(([record])=>setVisible(record.isIntersecting),{rootMargin:"80px"});observer.observe(node);return()=>observer.disconnect()},[detail]);
- useEffect(()=>{if(detail||!visible||entry.unavailable)return;const host=ref.current,inner=frame.current;if(!host||!inner)return;const fit=()=>{const w=inner.offsetWidth,h=inner.offsetHeight;setScale(w&&h?Math.min(1,Math.max(0,host.clientWidth-4)/w,Math.max(0,host.clientHeight-4)/h):1)};fit();if(typeof ResizeObserver==="undefined")return;const observer=new ResizeObserver(fit);observer.observe(host);observer.observe(inner);return()=>observer.disconnect()},[detail,visible,entry.unavailable,size]);
- return <div ref={ref} data-gallery-preview={detail?"detail":"thumbnail"} className={styles.preview} data-preview-footprint={size} aria-hidden="true" inert>
-  {visible&&!entry.unavailable?<div ref={frame} className={styles.previewFrame} style={detail?undefined:{width:size==="medium"?170:340,transform:"translate(-50%, -50%) scale("+scale+")"}}><WidgetGrid preview={detail?"detail":"thumbnail"}><div data-widget-size={size} data-workspace-block={entry.id}><div data-widget-content>{entry.render(size)}</div></div></WidgetGrid></div>:<div className={styles.placeholder}><PodscapeLineIcon name={entry.icon}/><strong>{entry.title}</strong>{entry.unavailable?<small>Not available for this species</small>:null}</div>}
+
+ return <div data-gallery-preview={detail?"detail":"thumbnail"} className={styles.preview} data-preview-footprint={size} aria-hidden="true" inert>
+  {detail&&!entry.unavailable?<div className={styles.previewFrame}><WidgetGrid preview={detail?"detail":"thumbnail"}><div data-widget-size={size} data-workspace-block={entry.id}><div data-widget-content>{entry.render(size)}</div></div></WidgetGrid></div>:<div className={styles.placeholder}><PodscapeLineIcon name={entry.icon}/><strong>{entry.title}</strong>{!entry.unavailable?<small>{sizeLabel[size]}</small>:null}{entry.unavailable?<small>Not available for this species</small>:null}</div>}
  </div>;
 }
 function preferredSize(entry:VisualWidgetEntry){return entry.added&&entry.options.includes(entry.size)?entry.size:entry.options.includes("medium")?"medium":entry.options.includes("small")?"small":entry.options[0]||"large"}
