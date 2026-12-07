@@ -100,7 +100,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     .filter((record) => {
       if(mode==="catalogue" && collectionOnly && !saved.has(record.id))return false;
       if(mode==="catalogue" && wishlistOnly && (!wished.has(record.id)||saved.has(record.id)))return false;
-      const haystack = `${speciesDisplayName(record)} ${speciesScientificName(record)} ${record.genus} ${record.species} ${record.morph} ${record.catalogueNumber} ${record.tags.join(" ")}`.toLowerCase();
+      const haystack = !searchTerm ? "" : `${speciesDisplayName(record)} ${speciesScientificName(record)} ${record.genus} ${record.species} ${record.morph} ${record.catalogueNumber} ${record.tags.join(" ")}`.toLowerCase();
       return (organism === "all" || speciesOrganismGroup(record)===organism)
         && (genus === "all" || record.genus === genus)
         && (care === "all" || record.careLevel === care)
@@ -123,13 +123,13 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   };
   useEffect(()=>{
     if(mode!=="catalogue"||!restorationReady||!scrollRestored)return;
-    let pendingFrame:number|null=null;
+    let pendingFrame:ReturnType<typeof setTimeout>|null=null;
     const save=()=>{
       try{sessionStorage.setItem(LEDGER_EXPLORER_STATE_KEY,JSON.stringify({query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,scrollY:window.scrollY} satisfies LedgerExplorerSnapshot));}catch{}
     };
     const queueSave=()=>{
       if(pendingFrame!==null)return;
-      pendingFrame=requestAnimationFrame(()=>{pendingFrame=null;save()});
+      pendingFrame=setTimeout(()=>{pendingFrame=null;save()},200);
     };
     window.addEventListener("scroll",queueSave,{passive:true});
     window.addEventListener("pagehide",save);
@@ -137,7 +137,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     return ()=>{
       window.removeEventListener("scroll",queueSave);
       window.removeEventListener("pagehide",save);
-      if(pendingFrame!==null)cancelAnimationFrame(pendingFrame);
+      if(pendingFrame!==null){clearTimeout(pendingFrame);save();}
     };
   },[mode,query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,restorationReady,scrollRestored]);
   useEffect(()=>{
