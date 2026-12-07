@@ -84,6 +84,8 @@ export async function replaceProductRecord(
   const index = records.findIndex((record) => record.id === nextRecord.id);
   if (index === -1) throw new Error("Product record not found.");
   if (records.some((record, recordIndex) => recordIndex !== index && record.slug === nextRecord.slug)) throw new Error("That URL slug is already in use.");
+  const previous=records[index];
+  nextRecord={...nextRecord,firstPublishedAt:previous.firstPublishedAt||(previous.status!=="published"&&nextRecord.status==="published"?new Date().toISOString():undefined)};
   const supabase = getWritableSupabaseAdmin();
   if (supabase) {
     const variants = (nextRecord.variants || []).map((variant, index) => ({
@@ -244,6 +246,7 @@ export async function getProductManagementData(record: ProductRecord): Promise<{
 }
 
 export async function appendProductRecord(record: ProductRecord) {
+  record={...record,firstPublishedAt:record.status==="published"?new Date().toISOString():undefined};
   const supabase = getWritableSupabaseAdmin();
   if (supabase) {
     const { error } = await supabase.from("product_records").insert({ id: record.id, slug: record.slug, record, updated_at: record.updatedAt });
