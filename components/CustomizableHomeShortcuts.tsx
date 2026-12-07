@@ -9,7 +9,7 @@ import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import {useHomeCanvasEditing} from "./HomeCanvasEditContext";
 import styles from "./PodscapeHome.module.css";
 
-export function CustomizableHomeShortcuts({isOwner=false,userId=null}:{isOwner?:boolean;userId?:string|null}){
+export function CustomizableHomeShortcuts({isOwner=false,userId=null,unreadCount=0}:{isOwner?:boolean;userId?:string|null;unreadCount?:number}){
   const router=useRouter();
   const {ids,change,reset,ready}=useNavigationPreferences("home",isOwner,userId);
   const canvasEditing=useHomeCanvasEditing();
@@ -52,7 +52,7 @@ export function CustomizableHomeShortcuts({isOwner=false,userId=null}:{isOwner?:
         className={`${styles.shortcut} ${styles[item.tone]} ${editing?styles.jiggling:""} ${editing&&selected===index?styles.shortcutSelected:""}`}
         aria-label={editing?`Choose or drag ${item.label}`:`${item.label}${isPortalChoice(item.id)?" portal":" shortcut"}`}
         aria-description="Press and hold to rearrange or replace. Keyboard: F2." key={item.id} style={editing?{animationDelay:`${index*-75}ms`}:undefined} {...handlers(index)} onKeyDown={e=>{if(e.key==="F2"&&!canvasEditing){e.preventDefault();setSelected(index);setEditing(true)}}} onClick={event=>{handlers(index).onClick(event);if(!event.defaultPrevented&&!editing&&!canvasEditing)router.push(item.href)}}>
-        <span className={styles.shortcutIcon}><PodscapeLineIcon name={item.icon}/></span><span title={item.label}>{shortcutDisplayLabel(item.label)}</span>
+        <span className={styles.shortcutIcon} style={{position:"relative"}}><PodscapeLineIcon name={item.icon}/>{item.id==="inbox"&&unreadCount>0&&<small style={{position:"absolute",right:-4,top:-4,borderRadius:12,background:"var(--accent)",color:"var(--background)",padding:"1px 4px"}}>{unreadCount>99?"99+":unreadCount}</small>}</span><span title={item.label}>{shortcutDisplayLabel(item.label)}</span>
       </button>)}
     </nav>
   </section>;

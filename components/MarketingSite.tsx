@@ -1,3 +1,4 @@
+import {NotificationBell} from "./NotificationBell";
 import Image from "next/image";
 import {getSpeciesPhotoGallery} from "@/lib/member-photo-gallery";
 import Link from "next/link";
@@ -35,18 +36,21 @@ export async function MarketingSite(){
  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
  const {data:profile}=user&&db?await db.from("customer_profiles").select("display_name").eq("id",user.id).maybeSingle():{data:null};
  const name=(profile?.display_name||user?.user_metadata?.display_name||user?.user_metadata?.full_name||"").trim().split(/\s+/)[0]||undefined;
+ let unreadCount=0;
  let colony:HomeColony=null;
  let ownedPins:PinOption[]=[];
  let progress:HomeProgress=null;
  let collectionSummary:HomeCollectionSummary=null;
  let careBinIds:string[]|null=null;
  if(user&&db){
-  const [progressResult,ownedResult,collectionResult,wishlistResult]=await Promise.all([
+  const [progressResult,ownedResult,collectionResult,wishlistResult,unreadResult]=await Promise.all([
     db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle(),
     db.from("keeper_enclosures").select("id,name,species_id,quantity").eq("user_id",user.id).eq("is_archived",false).order("updated_at",{ascending:false}),
     db.from("member_species_collection").select("species_id").eq("user_id",user.id),
-    db.from("member_species_wishlist").select("species_id").eq("user_id",user.id)
+    db.from("member_species_wishlist").select("species_id").eq("user_id",user.id),
+    db.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null)
   ]);
+  unreadCount=unreadResult.count||0;
   if(!ownedResult.error)careBinIds=(ownedResult.data||[]).map(entry=>entry.id);
   if(!ownedResult.error&&!collectionResult.error&&!wishlistResult.error){
     const collected=new Set((collectionResult.data||[]).map(entry=>entry.species_id));
@@ -113,8 +117,8 @@ export async function MarketingSite(){
  const latestCommunity=recentEntries.filter(entry=>entry.href.startsWith("/community")&&entry.details!==undefined&&Number.isFinite(Date.parse(entry.updatedAt))).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt))[0]||null;
  return <div className={styles.site}><a className="skip-link" href="#platform-main">Skip to content</a><Header/><main id="platform-main" className={styles.main}>
  <HomeWidgets shopProducts={products.filter(p=>p.status==="published"&&!p.archivedAt).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,8).map(p=>({title:p.title,description:p.category,href:"/shop/"+p.slug,image:p.image,label:formatProductPrice(p),meta:productAvailabilityLabel(p.availability)}))} newestVendors={(vendorResult.data||[]).filter(v=>v.reviewed_at).map(v=>({title:v.business_name,description:v.tagline||"Approved vendor",href:"/shop/vendors",image:v.logo_path&&admin?admin.storage.from("vendor-logos").getPublicUrl(v.logo_path).data.publicUrl:null,imageFit:"contain" as const,label:v.location_label||"Approved vendor"}))} recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} latestCommunity={latestCommunity?{title:latestCommunity.title,description:latestCommunity.description,href:latestCommunity.href}:null} pinOptions={pinOptions} userId={user?.id||null}
-  greeting={<Link href="/account"><HomeGreeting name={name}/></Link>} search={<HomeSearch/>}
-  shortcuts={<CustomizableHomeShortcuts isOwner={isOwner} userId={user?.id||null}/>}
+  greeting={<div style={{display:"flex",alignItems:"flex-start",gap:8,width:"100%"}}><Link style={{flex:1,minWidth:0}} href="/account"><HomeGreeting name={name}/></Link>{user&&<NotificationBell count={unreadCount}/>}</div>} search={<HomeSearch/>}
+  shortcuts={<CustomizableHomeShortcuts isOwner={isOwner} userId={user?.id||null} unreadCount={unreadCount}/>}
   spotlight={featured.length ? <SpotlightCarousel>{featured.map(item=><TileCard item={item} key={item.href}/>)}</SpotlightCarousel> : null}
  />
  <ShortcutWelcomeTip userId={user?.id||null} isOwner={isOwner}/><InstallPodscape/>

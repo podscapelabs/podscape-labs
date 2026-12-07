@@ -11,6 +11,7 @@ export const navigationChoices:NavChoice[]=[
   {id:"home",label:"Home",href:"/app",icon:"home",tone:"sage",group:"Main",description:"Your PodScape homepage"},
   {id:"menu",label:"Menu",href:"/menu",icon:"menu",tone:"sand",group:"Main",description:"Explore all PodScape features"},
   {id:"search",label:"Search",href:"/search",icon:"search",tone:"sage",group:"Main",description:"Find species, products, guides and more"},
+  {id:"inbox",label:"Inbox",href:"/account/notifications",icon:"note",tone:"sage",group:"Main",description:"Your personal notifications"},
   {id:"account",label:"Account",href:"/account",icon:"community",tone:"sage",group:"Main",description:"Your profile, rewards and account settings"},
   {id:"shop",label:"Shop",href:"/shop",icon:"shop",tone:"sand",group:"Discover",description:"Browse the PodScape shop"},
   {id:"ledger",label:"Index",href:"/ledger",icon:"leaf",tone:"sage",group:"Discover",description:"Explore species in the Index"},
