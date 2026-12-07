@@ -39,7 +39,7 @@ export async function saveMarketImport(raw:string,reviewed:boolean,speciesId?:st
  if(reviewed!==true)throw new Error("Confirm evidence review before importing");
  const {parseMarketImport}=await import("@/lib/market-quick-import");
  const {getSpeciesRecords}=await import("@/lib/species-store");
- const rows=parseMarketImport(raw,(await getSpeciesRecords()).filter(r=>!r.archivedAt&&r.status==="published"&&r.kind==="species"&&(!speciesId||r.id===speciesId)));
+ const rows=parseMarketImport(raw,(await getSpeciesRecords()).filter(r=>!r.archivedAt&&r.status==="published"&&r.kind==="species"&&(!speciesId||r.id===speciesId)),Boolean(speciesId));
  const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
  const {error}=await db.rpc("import_reviewed_market_evidence",{p_rows:rows});if(error)throw new Error("Import failed; database setup or evidence conflict");
  revalidatePath("/account/owner-tools/market-insights");return "Submitted "+rows.length+" reviewed observations. Existing identical observations are retained without duplication.";
