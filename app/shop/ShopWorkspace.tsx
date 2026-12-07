@@ -19,7 +19,7 @@ import styles from "./shop-home.module.css";
 export type ShopWidgetId=keyof typeof shopWidgetNames;
 type Layout={order:ShopWidgetId[];visible:ShopWidgetId[]};
 const order:ShopWidgetId[]=["featured","categories","recent","vendors","availability","budget","history"];
-const defaults:ShopWidgetId[]=["featured","categories","recent","vendors"];
+const defaults:ShopWidgetId[]=["featured","recent","vendors","budget"];
 const icons:Record<ShopWidgetId,PodscapeIconName>={featured:"creative",categories:"grid",recent:"news",vendors:"vendor",availability:"shop",budget:"shop",history:"note"};
 const initial=():Layout=>({order:[...order],visible:[...defaults]});
 function readLayout(key:string):Layout{
