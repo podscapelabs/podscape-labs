@@ -12,11 +12,15 @@ import {PortalShortcutDock} from "@/components/PortalShortcutDock";
 import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
 import {shopWidgetNames} from "@/components/workspace-widget-labels";
 import {compareProductPublication,formatProductPrice,isProductActive,productCategories,productAvailabilityLabel,type ProductRecord,type ProductAvailability} from "@/data/products";
+import {MysteryPackWidget,type MysteryCandidate} from "@/components/MysteryPackWidget";
+import {getSpeciesRecords} from "@/lib/species-store";
+import {speciesOrganismGroup,isSpeciesRecordActive} from "@/data/species";
+import {getMemberCollectionState} from "@/lib/member-collection";
 import {getProductRecords} from "@/lib/product-store";
 import {customerSupabase} from "@/lib/customer-auth/server";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {ShopWorkspace,type ShopWidgetId} from "./ShopWorkspace";
-import {BudgetFinderWidget,CategoryBrowseWidget} from "@/components/InteractiveWidgets";
+import {CategoryBrowseWidget} from "@/components/InteractiveWidgets";
 import {WidgetMetric,WidgetBulletin,type WidgetSize} from "@/components/WidgetGrid";
 import styles from "./shop-home.module.css";
 
@@ -57,11 +61,13 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  const view=["products","categories","featured","recent","vendors","cart","history"].includes(param(params.view))?param(params.view):"";
  const maxPrice=[10,25,50,100,250].includes(Number(params.maxPrice))?Number(params.maxPrice):null;
  const browsing=!!(view||query||category||availability||maxPrice);
- const [raw,db,vendors]=await Promise.all([getProductRecords(),customerSupabase(),browsing?Promise.resolve(null):vendorPreview()]);
+ const [raw,db,vendors,speciesRecords,collection]=await Promise.all([getProductRecords(),customerSupabase(),browsing?Promise.resolve(null):vendorPreview(),browsing?Promise.resolve([]):getSpeciesRecords().catch(()=>[]),browsing?Promise.resolve(null):getMemberCollectionState().catch(()=>null)]);
  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
  const products=raw.filter(isProductActive).filter(product=>product.status==="published");
  const priceOf=(p:ProductRecord)=>{const prices=p.variants?.filter(v=>v.isActive).map(v=>v.priceCents)||[];return prices.length?Math.min(...prices):p.priceCents};
- const budgetProducts=products.map(p=>({id:p.id,title:p.title,href:"/shop/"+p.slug,priceCents:priceOf(p)}));
+ const speciesById=new Map(speciesRecords.filter(s=>s.kind==="species"&&isSpeciesRecordActive(s)).map(s=>[s.id,s]));
+ const mysteryProducts:MysteryCandidate[]=products.flatMap(p=>{const species=p.speciesRecordId?speciesById.get(p.speciesRecordId):undefined;if(!species||p.availability!=="in-stock"||p.category!=="Isopods & Springtails")return [];const base={slug:p.slug,title:p.title,group:speciesOrganismGroup(species),speciesId:species.id};if(p.variants?.length)return p.variants.filter(v=>v.isActive&&v.inventoryTracked&&v.inventoryQuantity>0&&v.priceCents>0&&p.variants!.filter(x=>x.isActive&&x.title===v.title).length===1).map(v=>({...base,variant:v.title,priceCents:v.priceCents}));return (p.stockQuantity??0)>0&&p.priceCents>0?[{...base,variant:"",priceCents:p.priceCents}]:[]});
+ const ownedIds=collection?.ids||[];
  const featured=products.filter(product=>product.featured);
  const recent=[...products].sort(compareProductPublication);
  const categoryCounts=new Map(productCategories.map(item=>[item,products.filter(product=>product.category===item).length]));
@@ -71,7 +77,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  const purchaseHistory=<WidgetMetric title="Purchase History" icon="note" metrics={[{label:"Order history",value:"Not connected"}]} href="/shop?view=history" action="History"/>;
  const fullWidgets:Record<ShopWidgetId,ReactNode>={
   history:purchaseHistory,
-  budget:<BudgetFinderWidget products={budgetProducts} size="large"/>,
+  budget:<MysteryPackWidget scope={user?.id||"guest"} products={mysteryProducts} ownedIds={ownedIds} size="large"/>,
   featured:<ShopPanel title={shopWidgetNames.featured} action={<Link href="/shop?view=featured">View all →</Link>}><ProductGrid scope={user?.id||"guest"} products={featured.slice(0,4)} empty="Featured products will appear as they are published."/></ShopPanel>,
   categories:<ShopPanel title={shopWidgetNames.categories}>{categoryGrid}</ShopPanel>,
   recent:<ShopPanel title={shopWidgetNames.recent} action={<Link href="/shop?view=recent">View all →</Link>}><ProductGrid scope={user?.id||"guest"} products={recent.slice(0,4)} empty="No published products yet."/></ShopPanel>,
@@ -80,7 +86,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  };
  const widgets:Record<ShopWidgetId,Record<WidgetSize,ReactNode>>={
   history:{small:purchaseHistory,medium:purchaseHistory,large:purchaseHistory},
-  budget:{large:fullWidgets.budget,medium:<BudgetFinderWidget products={budgetProducts} size="medium"/>,small:<BudgetFinderWidget products={budgetProducts} size="medium"/>},
+  budget:{large:fullWidgets.budget,medium:<MysteryPackWidget scope={user?.id||"guest"} products={mysteryProducts} ownedIds={ownedIds} size="medium"/>,small:<MysteryPackWidget scope={user?.id||"guest"} products={mysteryProducts} ownedIds={ownedIds} size="small"/>},
   featured:{large:fullWidgets.featured,small:<WidgetMetric title="Featured Products" icon="creative" metrics={[{label:"Featured listings",value:featured.length}]} href="/shop?view=featured" action="Browse"/>,medium:<ShopPanel title="Featured Products" action={<Link href="/shop?view=featured">View all</Link>}><div className={styles.featuredCompact}><ProductGrid scope={user?.id||"guest"} products={featured.slice(0,1)} empty="No featured listings yet."/></div></ShopPanel>},
   recent:{large:fullWidgets.recent,small:<WidgetMetric title="Recently Added" icon="news" metrics={[{label:"Published listings",value:recent.length}]} href="/shop?view=recent" action="Browse"/>,medium:<WidgetBulletin title="Recently Added" icon="news" headline={recent[0]?.title||"No published products"} label={recent[0]?formatProductPrice(recent[0]):undefined} href="/shop?view=recent" action="Browse"/>},
   categories:{large:fullWidgets.categories,small:<WidgetMetric title="Shop Categories" icon="grid" metrics={[{label:"Categories",value:productCategories.length}]} href="/shop?view=categories" action="Browse"/>,medium:<CategoryBrowseWidget size="medium" categories={productCategories.map(name=>({name,count:categoryCounts.get(name)||0,href:href({view:"products",category:name})}))}/>},
