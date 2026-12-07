@@ -49,14 +49,13 @@ const library:Tool[]=[
  {id:"colonies",label:"My Colonies",href:"/keeper/collection",icon:"jar"},
  {id:"history",label:"Care history",href:"/keeper?workflow=history",icon:"note"},
  {id:"archived",label:"Archived bins",href:"/keeper/collection?view=archived",icon:"bin"},
- {id:"saved",label:"Saved species",href:"/keeper/collection?view=saved",icon:"bookmark"},
  {id:"ledger",label:"Index",href:"/ledger",icon:"leaf"},
  {id:"guides",label:"Care Guides",href:"/field-guide",icon:"book"},
  {id:"import",label:"Import bins",href:"/keeper/import",icon:"grid"},
 
 ];
 type Layout={order:Section[];visible:Section[];tools:string[]};
-const initial:Layout={order:defaults,visible:["hero","tools","care","activity"],tools:["care","colonies","scan","bulkcare","schedule","history"]};
+const initial:Layout={order:defaults,visible:["hero","tools","care","quickBin","activity","substrate"],tools:["care","colonies","scan","bulkcare","schedule","history"]};
 const detailed:Layout={order:defaults,visible:[...defaults],tools:[...initial.tools]};
 function normalize(value:unknown):Layout{
  if(!value||typeof value!=="object")return initial;
