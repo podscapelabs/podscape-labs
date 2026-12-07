@@ -4,7 +4,7 @@ import Link from "next/link";
 import {PreferredPrice} from "./PreferredPrice";
 import type {ProductRecord} from "@/data/products";
 export type CartProduct=Pick<ProductRecord,"slug"|"priceCents"|"currency"|"availability"|"variants">;
-function currentPrice(item:Item,products:CartProduct[]):number|null{const p=products.find(p=>p.slug===item.slug);if(!p||p.availability!=="in-stock")return null;const variants=(p.variants||[]).filter(v=>v.isActive);if(variants.length||item.variant){const matches=variants.filter(v=>v.title===item.variant);return matches.length===1?matches[0].priceCents:null}return p.priceCents;}
+function currentPrice(item:Item,products:CartProduct[]):number|null{const p=products.find(p=>p.slug===item.slug);if(!p||p.availability!=="in-stock")return null;const variants=(p.variants||[]).filter(v=>v.isActive);if(variants.length||item.variant){const matches=variants.filter(v=>v.title===item.variant);return matches.length===1&&(!matches[0].inventoryTracked||matches[0].inventoryQuantity>=item.quantity)?matches[0].priceCents:null}return p.priceCents;}
 type Item={slug:string;title:string;variant:string;quantity:number};
 const CART_CHANGED="podscape-preview-cart-changed";
 const keyFor=(scope:string)=>"podscape-preview-cart-v1:"+scope;
