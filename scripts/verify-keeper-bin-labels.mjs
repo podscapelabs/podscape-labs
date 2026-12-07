@@ -48,7 +48,7 @@ assert.match(workspace,/bin\.scientificName/,"Manager live search must show taxo
 assert.match(care,/bin\.displayName/,"Due-care cards must use morph labels");
 assert.match(picker,/item\.displayName/,"Quick Care picker must use morph labels");
 assert.match(picker,/item\.scientificName/,"Quick Care picker must show taxonomy");
-assert.match(colony,/<PortalShell title=\{colony\.species\} icon="jar" description=\{\[colony\.scientificName/,"Colony page must share title hierarchy");
+assert.match(colony,/<PortalShell title=\{colony\.species\} icon="jar" destination=\{<><h1>/,"Colony page must share title hierarchy");
 assert.match(legacy,/g\.scientific/,"Legacy collection hub must also show scientific names");
 const quickAdd=read("components/QuickAddBin.tsx");
 const keeperEditor=read("components/KeeperWorkspace.tsx");

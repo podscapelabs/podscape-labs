@@ -1,7 +1,7 @@
 "use client";
 import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {isStandaloneAccessRoute} from "@/lib/interface-route-policy";
-import {usePathname,useRouter} from "next/navigation";
+import {usePathname,useRouter,useSearchParams} from "next/navigation";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {choiceById,availableNavigationChoices,navigationGroups,moveNavigationSlot,swapNavigationSlot} from "./navigation-customization";
 import {useNavigationPreferences} from "./useNavigationPreferences";
@@ -11,6 +11,7 @@ import styles from "./KeeperMobileNav.module.css";
 
 export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;userId?:string|null}){
   const pathname=usePathname();
+  const searchParams=useSearchParams();
   const router=useRouter();
   const {ids,change,reset}=useNavigationPreferences("bottom",isOwner,userId);
   const {editing,selected,setSelected,handlers,done}=useShortcutEditor(ids,change);
@@ -22,7 +23,15 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   const accessibleChoices=availableNavigationChoices(isOwner);
   const items=ids.map(id=>choiceById.get(id)).filter((x):x is NonNullable<typeof x>=>Boolean(x));
   const selectedItem=items[selected]||items[0];
-  const activeFor=(href:string)=>href==="/app"?pathname==="/app":href==="/menu"?pathname==="/menu":pathname===href||pathname.startsWith(href+"/");
+  const activeFor=(href:string)=>{
+    const [path,query]=href.split("?");
+    if(path==="/keeper"){
+      if(query){return pathname==="/keeper"&&Array.from(new URLSearchParams(query)).every(([key,value])=>searchParams.get(key)===value);}
+      return (pathname==="/keeper"&&searchParams.get("view")!=="colonies")||(pathname.startsWith("/keeper/")&&pathname!=="/keeper/collection");
+    }
+    if(query)return pathname===path&&Array.from(new URLSearchParams(query)).every(([key,value])=>searchParams.get(key)===value);
+    return path==="/app"||path==="/menu"?pathname===path:pathname===path||pathname.startsWith(path+"/");
+  };
   return <>
     {editing&&<div className={styles.editor} role="region" aria-label="Customize bottom navigation">
       <div className={styles.editorHeading}>

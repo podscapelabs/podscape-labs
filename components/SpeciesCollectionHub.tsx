@@ -4,6 +4,7 @@ import Link from "next/link";
 import {CollectionButton} from "./CollectionButton";
 import {ManagerInlineCare} from "./ManagerInlineCare";
 import {QuickAddBin} from "./QuickAddBin";
+import {managerCollectionHref} from "@/lib/manager-views";
 import {binDisplayName} from "@/lib/bin-identity";
 import styles from "./SpeciesCollectionHub.module.css";
 type Bin={id:string;name:string;label:string;quantity:number;isArchived:boolean};
@@ -11,7 +12,7 @@ export function SpeciesCollectionHub({speciesId,speciesName,collected,signedIn,b
  const active=bins.filter(bin=>!bin.isArchived),archived=bins.filter(bin=>bin.isArchived);
  const [selected,setSelected]=useState(active[0]?.id||"");
  const bin=active.find(item=>item.id===selected)||active[0];
- const collectionUrl="/keeper/collection?species="+encodeURIComponent(speciesId);
+ const collectionUrl=managerCollectionHref({species:speciesId});
  return <section id="your-species" className={styles.hub} aria-label="Your collection and bins">
   <div className={styles.heading}><strong>Your collection</strong><CollectionButton speciesId={speciesId} speciesName={speciesName} initialCollected={collected} signedIn={signedIn}/></div>
   {!signedIn?<p><Link href="/account/login">Sign in to save this species and manage your bins →</Link></p>:<>
@@ -21,7 +22,7 @@ export function SpeciesCollectionHub({speciesId,speciesName,collected,signedIn,b
     {bin?<><Link href={"/keeper/"+bin.id}>Open bin</Link><ManagerInlineCare key={bin.id} binId={bin.id} binName={speciesName} compact/></>:null}
     {!unavailable?<QuickAddBin speciesId={speciesId} speciesName={speciesName} existingNames={bins.map(bin=>bin.name)}/>:null}
     <Link href={collectionUrl+"#colonies"}>My Colonies</Link>
-    {archived.length?<Link href={collectionUrl+"&view=archived#colonies"}>Archived bins ({archived.length})</Link>:null}
+    {archived.length?<Link href={managerCollectionHref({species:speciesId,view:"archived"})+"#colonies"}>Archived bins ({archived.length})</Link>:null}
    </div>
   </>}
  </section>;

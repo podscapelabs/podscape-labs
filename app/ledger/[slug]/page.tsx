@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import {SubstrateCalculatorWidget} from "@/components/InteractiveWidgets";
 import { SpeciesCompactWidget } from "@/components/SpeciesCompactWidget";
 import { SpeciesDashboardWorkspace } from "@/components/SpeciesDashboardWorkspace";
+import {managerCollectionHref} from "@/lib/manager-views";
+import {binDisplayName} from "@/lib/bin-identity";
+import {QuickAddBin} from "@/components/QuickAddBin";
 import {SpeciesCollectionHub} from "@/components/SpeciesCollectionHub";
 import {MemberPhotoGallery} from "@/components/MemberPhotoGallery";
 import {getSpeciesPhotoGallery} from "@/lib/member-photo-gallery";
@@ -141,6 +144,15 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
           </div>
         </header>
         </SpeciesProfileNavigator>
+        {!previewRequested&&record.kind==="species"&&record.status==="published"&&member.signedIn?<section className={styles.profileBinAccess} aria-label="Your bins for this species">
+          <header><h2>Your bins <span>{binsUnavailable?"":speciesBins.filter(bin=>!bin.isArchived).length}</span></h2><Link href={managerCollectionHref({species:record.id})}>My Colonies →</Link></header>
+          {binsUnavailable?<p>Your bin records are temporarily unavailable.</p>:<>
+          {speciesBins.filter(bin=>!bin.isArchived).slice(0,4).map(bin=><Link className={styles.profileBinRow} href={"/keeper/"+bin.id} key={bin.id}><span>{binDisplayName(bin,displayName)}<small>{bin.quantity.toLocaleString()} recorded</small></span><PodscapeLineIcon name="arrow-right"/></Link>)}
+          {speciesBins.filter(bin=>!bin.isArchived).length>4?<details><summary>Show all {speciesBins.filter(bin=>!bin.isArchived).length} bins</summary>{speciesBins.filter(bin=>!bin.isArchived).slice(4).map(bin=><Link className={styles.profileBinRow} href={"/keeper/"+bin.id} key={bin.id}><span>{binDisplayName(bin,displayName)}<small>{bin.quantity.toLocaleString()} recorded</small></span><PodscapeLineIcon name="arrow-right"/></Link>)}</details>:null}
+          {!speciesBins.some(bin=>!bin.isArchived)?<p>No active bins for this species yet.</p>:null}
+          <div className={styles.profileBinActions}><QuickAddBin speciesId={record.id} speciesName={displayName} existingNames={speciesBins.map(bin=>bin.name)}/>{speciesBins.some(bin=>bin.isArchived)?<Link href={managerCollectionHref({view:"archived",species:record.id})}>Archived bins →</Link>:null}</div>
+          </>}
+        </section>:null}
         {!previewRequested&&record.kind==="species"&&record.status==="published"?<div className={styles.dashboardPersonalActions}><PinToHome pin={{kind:"species",id:record.slug}} userId={user?.id||null}/></div>:null}
         <div className={styles.dashboardBody}>
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{

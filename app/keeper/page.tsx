@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import {managerWidgetNames} from "@/components/workspace-widget-labels";
+import {ColoniesPortal} from "@/components/ColoniesPortal";
+import {resolveManagerView,managerCollectionHref} from "@/lib/manager-views";
+import {resolveCollectionView} from "@/lib/collection-views";
 import Image from "next/image";
 import Link from "next/link";
 import { PlatformShell } from "@/components/PlatformShell";
@@ -22,7 +24,7 @@ import styles from "./page.module.css";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Manager | PodScape Labs", robots: { index: false, follow: false } };
 
-export default async function KeeperIndex({ searchParams }: { searchParams: Promise<{ species?: string;workflow?:string }> }) {
+export default async function KeeperIndex({ searchParams }: { searchParams: Promise<{ species?: string;workflow?:string;view?:string;collection?:string;focus?:string;q?:string;intent?:string }> }) {
   const member = await getMemberCollectionState();
   const options=await searchParams;
   const [speciesResult,enclosureResult,activityResult]=member.signedIn?await Promise.allSettled([getSpeciesRecords(),listEnclosures(),listManagerActivity(30)] as const):[{status:"fulfilled" as const,value:[]},{status:"fulfilled" as const,value:[]},{status:"fulfilled" as const,value:[]}];
@@ -32,6 +34,10 @@ export default async function KeeperIndex({ searchParams }: { searchParams: Prom
   const activity=activityResult.status==="fulfilled"?activityResult.value:[];
   const activityAvailable=activityResult.status==="fulfilled";
   const requestedWorkflow=(["care","notes","population","bulk","add","schedule","history","colonies"] as string[]).includes(options.workflow||"")?options.workflow as ManagerWorkflow:undefined;
+  const workspaceView=resolveManagerView(options.view,options.workflow);
+  const collectionView=resolveCollectionView(options.collection,options.focus,enclosures);
+  const collectionRecords=species.filter(record=>record.kind==="species"&&(isSpeciesRecordActive(record)||enclosures.some(bin=>bin.speciesId===record.id)));
+  const collectionQuery=typeof options.q==="string"?options.q.trim().slice(0,200):"";
   const selected = options.species;
   const selectedRecord = species.find((record) => record.id === selected && record.kind === "species");
   const speciesById = new Map(species.map((record) => [record.id, record]));
@@ -61,12 +67,12 @@ export default async function KeeperIndex({ searchParams }: { searchParams: Prom
           <Link href="/account/login">Member sign in →</Link>
         </section> : unavailable ? <section className={styles.empty} role="alert"><h2>Manager is temporarily unavailable.</h2><p>The Keeper database connection could not be reached.</p></section> : <>
           {speciesResult.status==="rejected"?<p role="status" className={styles.managerModuleFine}>Species details are temporarily unavailable. Existing bin records remain accessible.</p>:null}
-          <ManagerWorkspace scope={member.userId || "guest"} primaryHref={firstBinHref} requestedWorkflow={requestedWorkflow} speciesOptions={speciesOptions} bins={managerBins} events={activity} activityAvailable={activityAvailable} stats={<div className={styles.metrics} role="group" aria-label="Manager collection snapshot">
-            <Link href="/keeper/collection"><PodscapeLineIcon name="leaf" /><strong>{uniqueSpecies}</strong><span>Species</span><b>›</b></Link>
-            <Link href="/keeper/collection"><PodscapeLineIcon name="bin" /><strong>{active.length}</strong><span>Bins</span><b>›</b></Link>
-            <Link href="/keeper/collection"><PodscapeLineIcon name="community" /><strong>{totalPopulation}</strong><span>Recorded population</span><b>›</b></Link>
+          <ManagerWorkspace key={[workspaceView,collectionView,options.focus,collectionQuery,options.intent,requestedWorkflow].join(":")} workspaceView={workspaceView} collection={workspaceView==="colonies"?<ColoniesPortal scope={member.userId||"guest"} bins={enclosures} records={collectionRecords} collectedIds={member.ids} initialView={collectionView} initialQuery={collectionQuery} initialSpecies={options.focus} intent={options.intent==="notes"?"notes":undefined} embedded/>:null} scope={member.userId || "guest"} primaryHref={firstBinHref} requestedWorkflow={requestedWorkflow==="colonies"?undefined:requestedWorkflow??(workspaceView==="care"?"care":workspaceView==="history"?"history":undefined)} speciesOptions={speciesOptions} bins={managerBins} events={activity} activityAvailable={activityAvailable} stats={<div className={styles.metrics} role="group" aria-label="Manager collection snapshot">
+            <Link href={managerCollectionHref()}><PodscapeLineIcon name="leaf" /><strong>{uniqueSpecies}</strong><span>Species</span><b>›</b></Link>
+            <Link href={managerCollectionHref()}><PodscapeLineIcon name="bin" /><strong>{active.length}</strong><span>Bins</span><b>›</b></Link>
+            <Link href={managerCollectionHref()}><PodscapeLineIcon name="community" /><strong>{totalPopulation}</strong><span>Recorded population</span><b>›</b></Link>
           </div>} enclosures={<section className={styles.section}>
-            <header><h2>Recent bins</h2><Link href="/keeper/collection?view=active">View all <span>→</span></Link></header>
+            <header><h2>Recent bins</h2><Link href={managerCollectionHref({view:"active"})}>View all <span>→</span></Link></header>
             {recent.length ? <div className={styles.attentionList}>{recent.map(enclosure => {
               const record = speciesById.get(enclosure.speciesId);
               return <div className={styles.directBinRow} key={enclosure.id}>

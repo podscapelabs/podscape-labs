@@ -54,9 +54,9 @@ export function ManagerCareOverview({bins,onCare,onSchedule,size="large"}:{size?
 }
 
 export function ManagerActivityFeed({events,available=true,size="large"}:{events:ManagerEvent[];available?:boolean;size?:WidgetSize}){
- if(size!=="large")return <WidgetMetric title="Recent Care" icon="note" metrics={available&&events.length?events.slice(0,size==="small"?1:2).map(event=>({label:event.enclosureName,value:event.kind.replaceAll("-"," ")})):[{label:available?"No recent logs":"Unavailable",value:"—"}]} href="/keeper/activity" action="History"/>;
+ if(size!=="large")return <WidgetMetric title="Recent Care" icon="note" metrics={available&&events.length?events.slice(0,size==="small"?1:2).map(event=>({label:event.enclosureName,value:event.kind.replaceAll("-"," ")})):[{label:available?"No recent logs":"Unavailable",value:"—"}]} href="/keeper?view=history" action="History"/>;
  return <section className={styles.managerModule} aria-label={managerWidgetNames.activity}>
-  <header><div><h2>{managerWidgetNames.activity}</h2></div><Link href="/keeper/activity">View activity →</Link></header>
+  <header><div><h2>{managerWidgetNames.activity}</h2></div><Link href="/keeper?view=history">View activity →</Link></header>
   {!available?<p className={styles.managerModuleEmpty}>Recent activity is not available right now. Your existing logs are unchanged.</p>
    :events.length?<div className={styles.managerModuleList}>{events.slice(0,5).map(event=><Link key={event.id} href={"/keeper/"+event.enclosureId+"/history"}><span><strong>{event.kind.replaceAll("-"," ")}</strong><small>{event.enclosureName}{event.note?" · "+event.note:""}</small></span><em>{displayDate(event.createdAt)}</em></Link>)}</div>
    :<p className={styles.managerModuleEmpty}>No care logs yet. Scan a bin or open an enclosure to record your first activity.</p>}
@@ -68,9 +68,9 @@ export function ManagerInsights({bins,events,available=true,size="large"}:{bins:
  const records=events.filter(event=>event.quantityChange!==null&&event.quantityChange!==0).length;
  const knownBreeding=bins.filter(bin=>bin.breeding&&bin.breeding!=="unknown").length;
  const zeroCount=bins.filter(bin=>bin.quantity===0).length;
- if(size!=="large")return <WidgetMetric title="Colony Insights" icon="leaf" metrics={[{label:"Breeding reported",value:breeding},...(size==="medium"?[{label:"Population changes",value:available?records:"—"},{label:"Zero recorded",value:zeroCount}]:[])]} href="/keeper/collection" action="Colonies"/>;
+ if(size!=="large")return <WidgetMetric title="Colony Insights" icon="leaf" metrics={[{label:"Breeding reported",value:breeding},...(size==="medium"?[{label:"Population changes",value:available?records:"—"},{label:"Zero recorded",value:zeroCount}]:[])]} href="/keeper?view=colonies" action="Colonies"/>;
  return <section className={styles.managerModule} aria-label={managerWidgetNames.insights}>
-  <header><div><h2>{managerWidgetNames.insights}</h2></div><Link href="/keeper/collection">Explore bins →</Link></header>
+  <header><div><h2>{managerWidgetNames.insights}</h2></div><Link href="/keeper?view=colonies">Explore bins →</Link></header>
   <div className={styles.managerInsightGrid}>
    <div><strong>{breeding}</strong><span>Bins with breeding reported</span></div>
    <div><strong>{available?records:"—"}</strong><span>Population changes in recent logs</span></div>

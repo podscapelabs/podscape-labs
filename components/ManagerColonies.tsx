@@ -112,6 +112,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
     (!lowered || matching([speciesDisplayName(record),record.morph||"", speciesScientificName(record), record.catalogueNumber,...(binsBySpecies.get(record.id)||[]).flatMap(bin=>[bin.name,bin.label])].join(" ")))
   ).sort((a,b) => (sort === "name" || sort === "bin-name") ? compareColonyNames(organismDisplayName(a),organismDisplayName(b)) : sort === "scientific" ? compareColonyNames(speciesScientificName(a),speciesScientificName(b))||compareColonyNames(organismDisplayName(a),organismDisplayName(b)) : sort === "count" ?
     (speciesTotals.get(b.id)||0) - (speciesTotals.get(a.id)||0) : recentFor(b)-recentFor(a));
+  if(initialSpecies){const position=visibleSpecies.findIndex(record=>record.id===initialSpecies);if(position>0)visibleSpecies.unshift(...visibleSpecies.splice(position,1));}
   const visibleBins = bins.filter(bin => {
     const record = speciesMap.get(bin.speciesId);
     return !lowered || matching([bin.name,bin.label,record?.morph||"",record?speciesDisplayName(record):"",record?speciesScientificName(record):""].join(" "));
@@ -148,17 +149,17 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
           </span>
           <span className={styles.expandArrow} aria-hidden="true">{open?"⌃":"⌄"}</span>
         </button>
+        {record.status==="published"&&!record.archivedAt?<Link className={styles.profileLink} href={"/ledger/"+record.slug}>Species profile →</Link>:null}
         {savedView&&!owned.length&&saved.has(record.id)?<div className={styles.savedSpeciesAction}><span>Saved without a bin · You can remove this species without creating an enclosure.</span><CollectionButton speciesId={record.id} speciesName={speciesDisplayName(record)} initialCollected signedIn detail/></div>:null}
         {open?<div id={"species-bins-"+record.id} className={styles.groupDetails}>
           {owned.length?owned.map(bin=><div className={styles.groupBin} key={bin.id}>
             <Link href={binHref(bin.id)}><strong>{binCardIdentity(bin,record).title}</strong><small>{binCardIdentity(bin,record).scientific}</small><small>{binCardSummary(bin,record)}</small></Link>
-            {!archivedView?<Link href={"/keeper/scan?bin="+bin.id+"&mode=care"} className={styles.quickCare} aria-label={"Quick Care for "+binCardIdentity(bin,record).title}><PodscapeLineIcon name="droplet"/> Care</Link>:null}
+            {!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
           </div>):<p className={styles.noBins}>This species is saved for reference. No enclosure has been created.</p>}
 
           <div className={styles.groupActions}>
           {!archivedView?<QuickAddBin speciesId={record.id} speciesName={speciesDisplayName(record)} existingNames={owned.map(bin=>bin.name)}/>:null}
           {!archivedView&&owned.length>1?<SpeciesQuickCare bins={owned.map(({id,name,label})=>({id,name,label}))} speciesName={speciesDisplayName(record)}/>:null}
-          {record.status==="published"&&!record.archivedAt?<Link href={"/ledger/"+record.slug}>Species reference</Link>:null}
           {!archivedView&&!savedView?<CollectionButton speciesId={record.id} speciesName={speciesDisplayName(record)} initialCollected={saved.has(record.id)} signedIn compact/>:null}
           </div>
         </div>:null}
@@ -170,7 +171,8 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
           <span className={styles.binRowPhoto}>{record?.image?<Image src={record.image} alt="" fill sizes="65px" style={{objectFit:"cover"}}/>:<PodscapeLineIcon name="bin"/>}</span>
           <span className={styles.binRowDetails}><strong>{binCardIdentity(bin,record).title}</strong><small>{binCardIdentity(bin,record).scientific}</small><small>{binCardSummary(bin,record)}</small></span><span aria-hidden="true" className={styles.arrow}>›</span>
         </Link>
-        {!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
+        <div className={styles.binRowActions}>{!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
+        {record?.status==="published"&&!record.archivedAt?<Link className={styles.profileLink} href={"/ledger/"+record.slug}>Species profile →</Link>:null}</div>
       </div>;
     })}
     {((tab==="species" && !visibleSpecies.length)||(tab==="bins"&&!visibleBins.length))&&<div className={styles.empty}><p>{(tab==="bins"?bins.length:entries.length)?"No matching records.":savedView?"No saved species without bins. Save a species from Leaf Ledger to find it here.":archivedView?"No archived bins.":"No active colonies yet. Add a bin for a saved species to get started."}</p>{(tab==="bins"?bins.length:entries.length)?<button onClick={reset} type="button">Clear filters</button>:<Link href={savedView?"/ledger":"/keeper/collection?view=saved"}>{savedView?"Browse Leaf Ledger →":"View saved species →"}</Link>}</div>}

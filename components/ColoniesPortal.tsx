@@ -19,7 +19,7 @@ import type {Enclosure} from "@/lib/keeper";
 import type {SpeciesRecord} from "@/data/species";
 import shell from "./PortalShell.module.css";
 
-export function ColoniesPortal({scope,bins,records,collectedIds,initialView,initialQuery="",initialSpecies,intent}:{scope:string;bins:Enclosure[];records:SpeciesRecord[];collectedIds:string[];initialView?:CollectionView;initialQuery?:string;initialSpecies?:string;intent?:"notes"}){
+export function ColoniesPortal({scope,bins,records,collectedIds,initialView,initialQuery="",initialSpecies,intent,embedded=false}:{scope:string;bins:Enclosure[];records:SpeciesRecord[];collectedIds:string[];initialView?:CollectionView;initialQuery?:string;initialSpecies?:string;intent?:"notes";embedded?:boolean}){
  const [workflow,setWorkflow]=useState<ManagerWorkflow|null>(null);
  const [view,setView]=useState<CollectionView|null>(initialView??"active");
  const [query,setQuery]=useState(initialQuery);
@@ -39,7 +39,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const population=active.reduce((sum,b)=>sum+b.quantity,0);
  const byId=new Map(records.map(r=>[r.id,r]));
  const recent=[...active].sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:[b.name,b.label,b.quantity+" recorded"].filter(Boolean).join(" · "),href:"/keeper/"+b.id}));
- const allHref="/keeper/collection?view=active";
+ const allHref="/keeper?view=colonies";
  const managerBins:ManagerBin[]=active.map(b=>{const r=byId.get(b.speciesId),identity=binCardIdentity(b,r);return {...b,species:r?speciesDisplayName(r):"Species",displayName:identity.title,scientificName:identity.scientific,binDetail:identity.binName}});
  const speciesOptions=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)).map(r=>({id:r.id,name:speciesDisplayName(r),scientific:speciesScientificName(r),existingNames:bins.filter(b=>b.speciesId===r.id).map(b=>b.name)})).sort((a,b)=>a.name.localeCompare(b.name));
  const open=(mode:ManagerWorkflow)=>{if(workflow===mode||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setWorkflow(mode);scrollPanel()};
@@ -54,13 +54,13 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
  ];
  return <>
-  <PortalShell title="My Colonies" icon="grid" description="Your bins, species and collection tools."  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse(view??"active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","add","care","saved","archived","manager"]} features={[
+  <PortalShell title={embedded?"Colonies":"My Colonies"} icon="grid" description="Your bins, species and collection tools."  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse(view??"active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","add","care","saved","archived","manager"]} features={[
    {id:"bins",label:"All bins",icon:"jar",onClick:()=>browse("active")},
    {id:"add",label:"Add bin",icon:"bin",onClick:()=>open("add")},
    {id:"care",label:"Quick Care",icon:"droplet",onClick:()=>open("care")},
    {id:"saved",label:"Saved species",icon:"bookmark",onClick:()=>browse("saved")},
    {id:"archived",label:"Archived",icon:"bin",onClick:()=>browse("archived")},
-   {id:"manager",label:"Manager",icon:"manager",href:"/keeper"},
+   {id:"manager",label:"Overview",icon:"manager",href:"/keeper"},
    {id:"population",label:"Population",icon:"community",onClick:()=>open("population")},
    {id:"notes",label:"Add note",icon:"note",onClick:()=>open("notes")},
    {id:"import",label:"Import",icon:"note",href:"/keeper/import"},
