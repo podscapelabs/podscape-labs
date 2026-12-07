@@ -118,3 +118,5 @@
 .shopPanel .products[data-product-count="1"] .product{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
 .shopPanel .products[data-product-count="1"] .photo{aspect-ratio:1.2}
 .shopBrowse>.shopPanel{padding:12px;border:0;background:transparent}
+
+.featuredCompact{min-width:0}.shopPanel .featuredCompact .products[data-product-count="1"] .product{display:block}.featuredCompact .photo{aspect-ratio:2;max-height:90px}.featuredCompact .productBody{overflow-wrap:anywhere}.shopPanel .vendorRows a{min-width:0}.shopPanel .vendorRows small{overflow-wrap:anywhere}.shopBrowse .categories{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}.shopBrowse .category{min-height:76px}
