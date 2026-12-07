@@ -19,7 +19,7 @@ import type {Enclosure} from "@/lib/keeper";
 import type {SpeciesRecord} from "@/data/species";
 import shell from "./PortalShell.module.css";
 
-export function ColoniesPortal({scope,bins,records,collectedIds,initialView,initialQuery="",initialSpecies,intent,embedded=false}:{scope:string;bins:Enclosure[];records:SpeciesRecord[];collectedIds:string[];initialView?:CollectionView;initialQuery?:string;initialSpecies?:string;intent?:"notes";embedded?:boolean}){
+export function ColoniesPortal({scope,bins,records,collectedIds,initialView,initialQuery="",initialSpecies,intent,speciesView=false,embedded=false}:{scope:string;bins:Enclosure[];records:SpeciesRecord[];collectedIds:string[];initialView?:CollectionView;initialQuery?:string;initialSpecies?:string;intent?:"notes";speciesView?:boolean;embedded?:boolean}){
  const [workflow,setWorkflow]=useState<ManagerWorkflow|null>(null);
  const [view,setView]=useState<CollectionView|null>(initialView??"active");
  const [query,setQuery]=useState(initialQuery);
@@ -54,7 +54,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
  ];
  return <>
-  <PortalShell title={embedded?"Colonies":"My Colonies"} icon="grid" description="Your bins, species and collection tools."  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse(view??"active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","add","care","saved","archived","manager"]} features={[
+  <PortalShell title="Colony Manager" icon="grid" actions={<button type="button" onClick={()=>open("add")}>+ Add bin</button>}  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse(view??"active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={embedded?null:<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","add","care","saved","archived","manager"]} features={[
    {id:"bins",label:"All bins",icon:"jar",onClick:()=>browse("active")},
    {id:"add",label:"Add bin",icon:"bin",onClick:()=>open("add")},
    {id:"care",label:"Quick Care",icon:"droplet",onClick:()=>open("care")},
@@ -68,11 +68,12 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   ]}/>}/>
   {view||workflow?<div ref={panel} id="colony-portal-workflow">
    {view&&!workflow?<section className={browser.panel} aria-label="Browse collection">
-    <div className={browser.controls}><nav aria-label="Collection views">{(["active","saved","archived"] as const).map(item=><button type="button" key={item} aria-pressed={view===item} onClick={()=>browse(item)}>{item==="active"?"All bins":item==="saved"?"Saved":"Archived"}</button>)}</nav><button type="button" data-ps-action="icon" aria-label="Close collection" onClick={closePanel}><PodscapeLineIcon name="close"/></button></div>
-    <ManagerColonies key={view+":"+(speciesFocus||"")} scope={scope} explicitView records={records} bins={bins.filter(b=>view==="archived"?b.isArchived:!b.isArchived)} allBins={bins} collectedIds={collectedIds} initialSpecies={speciesFocus} externalQuery={query} onQueryChange={setQuery} intent={browseIntent} archivedView={view==="archived"} savedView={view==="saved"}/>
+    <div className={browser.controls}><nav aria-label="Collection views">{(speciesView||view==="saved"?["active","saved","archived"] as const:["active","archived"] as const).map(item=><button type="button" key={item} aria-pressed={view===item} onClick={()=>browse(item)}>{item==="active"?"Active":item==="saved"?"Saved":"Archived"}</button>)}</nav>{!embedded&&<button type="button" data-ps-action="icon" aria-label="Close collection" onClick={closePanel}><PodscapeLineIcon name="close"/></button>}</div>
+    <ManagerColonies key={view+":"+(speciesFocus||"")} scope={scope} explicitView records={records} bins={bins.filter(b=>view==="archived"?b.isArchived:!b.isArchived)} allBins={bins} collectedIds={collectedIds} initialSpecies={speciesFocus} fixedMode={embedded?(speciesView||view==="saved"||speciesFocus?"species":"bins"):undefined} externalQuery={query} onQueryChange={setQuery} intent={browseIntent} archivedView={view==="archived"} savedView={view==="saved"}/>
    </section>:null}
    {workflow?<ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}
+  <a href="/keeper?view=overview" onClick={event=>{if(!canLeaveInlineWorkflow())event.preventDefault()}}>My dashboard →</a>
   <PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population","saved","archived"]}/>
  </>;
 }

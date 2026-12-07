@@ -18,11 +18,11 @@ const sortOptions=["recent","name","scientific","bin-name","count"] as const;
 type SortOption=typeof sortOptions[number];
 function isSortOption(value:unknown):value is SortOption{return sortOptions.includes(value as SortOption);}
 
-export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",explicitView=false,externalQuery,onQueryChange }: {
+export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",fixedMode,explicitView=false,externalQuery,onQueryChange }: {
   scope?:string;
   externalQuery?:string;
   onQueryChange?:(query:string)=>void;
-  explicitView?:boolean;
+  fixedMode?:"species"|"bins"; explicitView?:boolean;
   records: SpeciesRecord[];
   bins: Enclosure[];
   collectedIds: string[];
@@ -33,11 +33,12 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
   savedView?:boolean;
   allBins?:{speciesId:string;isArchived:boolean}[];
 }) {
-  const [tab, setTab] = useState<"species" | "bins">(savedView||Boolean(initialSpecies)?"species":"bins");
+  const [preferredTab, setTab] = useState<"species" | "bins">(savedView||Boolean(initialSpecies)?"species":"bins");
   const [storedQuery, setStoredQuery] = useState(initialQuery);
   const controlledSearch=externalQuery!==undefined;
   const query=externalQuery??storedQuery;
   const setQuery=onQueryChange??setStoredQuery;
+  const tab=fixedMode??preferredTab;
   const [expanded,setExpanded]=useState<string|null>(initialSpecies||null);
   const binHref=(id:string)=>"/keeper/"+id+(intent==="notes"?"?panel=observation#observation":"");
   const [genus, setGenus] = useState("all");
@@ -119,8 +120,8 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
   }).sort((a,b)=>sort==="name"||sort==="scientific"||sort==="bin-name"?compareBinIdentity(a,speciesMap.get(a.speciesId),b,speciesMap.get(b.speciesId),sort):sort==="count"?b.quantity-a.quantity:Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
   function reset(){setQuery("");setGenus("all");setCare("all");setSort("recent");}
   return <section id="colonies" className={styles.section} aria-label="My Colonies">
-    <div className={styles.titleRow}><div><h2>{savedView?"Saved for later":archivedView?"Archived bins":"Your bins"}</h2></div><span className={styles.browserCount}>{savedView?visibleSpecies.length:tab==="species"?visibleSpecies.length:visibleBins.length} {tab==="species"||savedView?"species":"bins"}</span></div>
-    {!savedView?<div className={styles.browseMode}><span>Group by</span><div className={styles.tabs} role="group" aria-label="Group collection by">
+    <div className={styles.titleRow}><div><h2>{savedView?"Saved for later":archivedView?"Archived bins":tab==="species"?"Your species":"Your bins"}</h2></div><span className={styles.browserCount}>{savedView?visibleSpecies.length:tab==="species"?visibleSpecies.length:visibleBins.length} {tab==="species"||savedView?"species":"bins"}</span></div>
+    {!fixedMode&&!savedView?<div className={styles.browseMode}><span>Group by</span><div className={styles.tabs} role="group" aria-label="Group collection by">
       <button type="button" className={tab==="species"?styles.selected:""} aria-pressed={tab==="species"} onClick={()=>{setTab("species");setGenus("all");setCare("all");if(sort==="bin-name")setSort("name");}}>Species</button>
       <button type="button" className={tab==="bins"?styles.selected:""} aria-pressed={tab==="bins"} onClick={()=>{setTab("bins");setGenus("all");setCare("all");}}>Bins</button>
     </div></div>:null}

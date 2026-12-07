@@ -1,7 +1,7 @@
-export type ManagerView="overview"|"colonies"|"care"|"history";
+export type ManagerView="overview"|"species"|"colonies"|"care"|"history";
 export function resolveManagerView(view?:string,workflow?:string):ManagerView{
- if(view==="colonies"||view==="care"||view==="history"||view==="overview")return view;
- return workflow==="colonies"?"colonies":"overview";
+ if(view==="species"||view==="colonies"||view==="care"||view==="history"||view==="overview")return view;
+ return workflow && workflow!=="colonies" ? "overview" : "colonies";
 }
 export function managerCollectionHref(options:{view?:string;species?:string;q?:string;intent?:string}={}){
  const params=new URLSearchParams({view:"colonies"});
