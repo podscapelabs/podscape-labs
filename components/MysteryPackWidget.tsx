@@ -1,0 +1,17 @@
+"use client";
+import {useEffect,useState} from "react";
+import Link from "next/link";
+import {readCurrency,convertCurrency,formatCurrency,type Currency,type ExchangeRates} from "@/lib/currency";
+import {loadExchangeRates} from "@/lib/currency-client";
+import {addPreviewBundle} from "./ShopPreviewCart";
+export type MysteryCandidate={slug:string;title:string;variant:string;priceCents:number;group:"isopod"|"springtail"};
+export function MysteryPackWidget({scope,products,size}:{scope:string;products:MysteryCandidate[];size:string}){
+ const [budget,setBudget]=useState(50),[group,setGroup]=useState("both"),[currency,setCurrency]=useState<Currency>("CAD"),[rates,setRates]=useState<ExchangeRates|null>(null),[bundle,setBundle]=useState<MysteryCandidate[]>([]),[notice,setNotice]=useState("");
+ useEffect(()=>{const sync=()=>{setCurrency(readCurrency(scope));setBundle([])};sync();window.addEventListener("podscape-workspace-layout-changed",sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener("podscape-workspace-layout-changed",sync);window.removeEventListener("storage",sync)}},[scope]);
+ useEffect(()=>{let active=true;if(currency!=="CAD")void loadExchangeRates().then(q=>{if(active)setRates(q)});return()=>{active=false}},[currency]);
+ const limit=currency==="CAD"?budget:rates?convertCurrency(budget,currency,"CAD",rates):null;
+ const total=bundle.reduce((sum,p)=>sum+p.priceCents,0)/100;
+ const displayed=currency==="CAD"?total:rates?convertCurrency(total,"CAD",currency,rates):null;
+ function generate(){setNotice("");if(limit===null)return;const pool=products.filter(p=>(group==="both"||p.group===group)&&p.priceCents>0);for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}let remaining=Math.floor(limit*100);const selected:MysteryCandidate[]=[];for(const p of pool){if(p.priceCents<=remaining&&!selected.some(x=>x.slug===p.slug)){selected.push(p);remaining-=p.priceCents}}setBundle(selected);if(!selected.length)setNotice("No available cultures fit this budget.")}
+ return <section style={{display:"grid",gap:8,minWidth:0}}><h3>Mystery Pack</h3><label>Budget ({currency}) <input type="number" min={1} max={100000} value={budget} onChange={e=>{setBudget(Math.max(1,Math.min(100000,Number(e.target.value)||1)));setBundle([])}} style={{maxWidth:"100%"}}/></label><label>Organisms <select value={group} onChange={e=>{setGroup(e.target.value);setBundle([])}}><option value="both">Both</option><option value="isopod">Isopods</option><option value="springtail">Springtails</option></select></label><button type="button" disabled={limit===null} onClick={generate}>{bundle.length?"Reroll":"Generate pack"}</button>{limit===null?<small>Exchange rates unavailable.</small>:null}{bundle.length?<><strong>{bundle.length} cultures · {displayed===null?formatCurrency(total,"CAD"):(currency!=="CAD"?"≈ ":"")+formatCurrency(displayed,currency)}</strong>{size==="large"?<ul>{bundle.map(p=><li key={p.slug}>{p.title}{p.variant?" · "+p.variant:""}</li>)}</ul>:null}<button type="button" onClick={()=>{const ok=addPreviewBundle(scope,bundle.map(p=>({slug:p.slug,title:p.title,variant:p.variant,quantity:1})));setNotice(ok?"Bundle added to preview cart.":"Cart could not be updated.");if(ok)setBundle([])}}>Add bundle to cart</button><Link href="/shop?view=cart">View cart</Link></>:null}<small role="status">{notice||"Preview only. Shipping and taxes excluded; stock is not reserved."}</small></section>
+}
