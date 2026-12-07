@@ -19,3 +19,17 @@ export async function setSourceApproval(form:FormData){
  const {error}=await db.from("market_sources").update({approved}).eq("id",id);if(error)throw new Error("Unable to update source");
  revalidatePath("/account/owner-tools/market-insights");
 }
+
+export async function approveListingMatch(form:FormData){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ const source=String(form.get("source")||""),url=String(form.get("url")||""),title=String(form.get("title")||""),species=String(form.get("species")||"");
+ const {data:listing}=await db.from("market_listing_inbox").select("title").eq("source_id",source).eq("listing_url",url).eq("title",title).limit(1).maybeSingle();
+ if(!listing)throw new Error("Listing changed");
+ const {getSpeciesRecords}=await import("@/lib/species-store");
+ const {isSpeciesRecordActive}=await import("@/data/species");
+ if(!(await getSpeciesRecords()).some(r=>r.id===species&&isSpeciesRecordActive(r)))throw new Error("Invalid Index record");
+ const {error}=await db.from("market_listing_matches").upsert({source_id:source,listing_url:url,title,species_id:species},{onConflict:"source_id,listing_url,title"});if(error)throw new Error("Unable to save match");
+ const {error:record}=await db.rpc("record_verified_market_listings",{p_source:source});if(record)throw new Error("Unable to record observations");
+ revalidatePath("/account/owner-tools/market-insights");
+}
