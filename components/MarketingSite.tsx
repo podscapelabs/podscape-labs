@@ -29,10 +29,10 @@ import styles from "./PodscapeHome.module.css";
 type Tile={title:string;label:string;description:string;href:string;image?:string|null;alt?:string};
 function TileCard({item}:{item:Tile}){return <Link href={item.href} className={styles.tile} data-spotlight-photo={item.label==="SPECIES"&&item.image?"true":undefined}><div className={styles.tileVisual}>{item.image?<Image src={item.image} alt={item.alt||item.title} fill unoptimized={item.image.includes("/storage/v1/object/sign/")} sizes="(max-width: 720px) 40vw, 400px"/>:<span className={styles.tilePlaceholder}><PodscapeLineIcon name={item.label==="GUIDE"?"book":item.label==="SHOP"?"shop":"podbound"}/></span>}<span className={styles.tileTag}>{item.label}</span></div><div className={styles.tileCopy}><strong>{item.title}</strong><small>{item.description}</small><span className={styles.tileArrow} aria-hidden="true">→</span></div></Link>}
 export async function MarketingSite(){
- const [records,products,guides,spotlights,isOwner]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated()]);
+ const admin=getSupabaseAdmin();
+ const [records,products,guides,spotlights,isOwner,db,announcements,vendorResult]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated(),customerSupabase(),getPublishedUpdates(),admin?admin.from("vendor_profiles").select("id,business_name,tagline,reviewed_at,location_label,logo_path").eq("status","approved").order("reviewed_at",{ascending:false}).limit(20):Promise.resolve({data:null,error:null})]);
  const recordsById=new Map(records.map(record=>[record.id,record]));
  const species=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)&&r.image).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
- const db=await customerSupabase();
  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
  const {data:profile}=user&&db?await db.from("customer_profiles").select("display_name").eq("id",user.id).maybeSingle():{data:null};
  const name=(profile?.display_name||user?.user_metadata?.display_name||user?.user_metadata?.full_name||"").trim().split(/\s+/)[0]||undefined;
@@ -80,11 +80,7 @@ export async function MarketingSite(){
  const featured:Tile[]=await Promise.all(spotlights.map(async item=>{const record=item.label==="SPECIES"?records.find(r=>"/ledger/"+r.slug===item.href):undefined;const approved=record&&!item.image? (await getSpeciesPhotoGallery(record.id)).find(photo=>photo.status==="approved"):undefined;return {...item,image:item.image||approved?.url||null,alt:item.alt||(approved?item.title+" — Photo: "+approved.credit:undefined)}}));
  // Automatic catalogue activity stays separate from manually curated platform announcements.
  // All updates must be published before they are eligible for the Home feed.
- const admin=getSupabaseAdmin();
- const [announcements,vendorResult]=await Promise.all([
-  getPublishedUpdates(),
-  admin?admin.from("vendor_profiles").select("id,business_name,tagline,reviewed_at,location_label,logo_path").eq("status","approved").order("reviewed_at",{ascending:false}).limit(20):Promise.resolve({data:null,error:null})
- ]);
+
  type Entry={category:RecentGroup["category"];title:string;description:string;href:string;updatedAt:string;details?:string[];image?:string|null};
  const recentEntries:Entry[]=[
   ...records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r))
