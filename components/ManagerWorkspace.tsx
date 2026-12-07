@@ -45,18 +45,18 @@ const library:Tool[]=[
  {id:"population",label:"Population",href:"/keeper?view=colonies",icon:"community"},
  {id:"schedule",label:"Schedule",href:"/keeper?view=care&workflow=schedule",icon:"calendar"},
  {id:"notes",label:"Add note",href:"/keeper/collection?intent=notes",icon:"note"},
- {id:"colonies",label:"My bins",href:"/keeper?view=colonies",icon:"jar"},
+ {id:"colonies",label:"My Colonies",href:"/keeper?view=colonies",icon:"jar"},
  {id:"history",label:"Care history",href:"/keeper?view=history",icon:"note"},
  {id:"archived",label:"Archived bins",href:"/keeper?view=colonies&collection=archived",icon:"bin"},
  {id:"saved",label:"Saved species",href:"/keeper?view=colonies&collection=saved",icon:"bookmark"},
- {id:"species",label:"Species",href:"/keeper?view=species",icon:"leaf"},
+ {id:"species",label:"Species in Index",href:"/ledger",icon:"leaf"},
  {id:"ledger",label:"Index",href:"/ledger",icon:"leaf"},
  {id:"guides",label:"Care Guides",href:"/field-guide",icon:"book"},
  {id:"import",label:"Import bins",href:"/keeper/import",icon:"grid"},
  {id:"photos",label:"Species photos",href:"/ledger",icon:"camera"}
 ];
 type Layout={order:Section[];visible:Section[];tools:string[]};
-const initial:Layout={order:defaults,visible:["hero","tools","care","enclosures"],tools:["care","colonies","species","notes","add","history"]};
+const initial:Layout={order:defaults,visible:["hero","tools","care","enclosures"],tools:["care","colonies","add","scan","notes","history"]};
 const detailed:Layout={order:defaults,visible:[...defaults],tools:[...initial.tools]};
 function normalize(value:unknown):Layout{
  if(!value||typeof value!=="object")return initial;
@@ -234,7 +234,7 @@ export function ManagerWorkspace({stats,enclosures,bins,events,activityAvailable
     
    </div>
   </dialog>:null}
-  {workspaceView!=="overview"&&<nav className={styles.managerViewNav} aria-label="Manager views">{([{id:"colonies",label:"Bins",href:managerCollectionHref()},{id:"species",label:"Species",href:"/keeper?view=species"},{id:"care",label:"Care",href:"/keeper?view=care"},{id:"history",label:"History",href:"/keeper?view=history"}] as const).map(item=><button type="button" key={item.id} aria-current={workspaceView===item.id?"page":undefined} onClick={()=>{if(workspaceView!==item.id&&canLeaveInlineWorkflow())router.push(item.href)}}>{item.label}</button>)}</nav>}
+  {workspaceView!=="overview"&&<button type="button" data-ps-action="text" onClick={()=>{if(canLeaveInlineWorkflow())router.push("/keeper")}}>← Manager</button>}
   {workspaceView==="species"||workspaceView==="colonies"?collection:workspaceView==="overview"?<>{sections.hero}{sections.tools}
   <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="manager" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={labels[id]} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={required.includes(id)} onMove={move} onRemove={id=>update({...layout,visible:layout.visible.filter(v=>v!==id)})} begin={begin} move={dragMove} stop={stop} interactiveChildren={id==="tools"} onLongPress={()=>enterCanvas(id)}>{sections[id]}</WorkspaceEditBlock>)}</WidgetGrid>
   {sizes.notice?<p role="status">{sizes.notice}</p>:null}
