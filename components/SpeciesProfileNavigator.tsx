@@ -64,7 +64,7 @@ export function SpeciesProfileNavigator({currentSlug,catalogue,children}:{
    <button type="button" onClick={()=>navigate(prev)} disabled={!prev} aria-label={prev?"Previous species: "+prev.name:"No previous species"} className={styles.profileBrowseArrow}>←</button>
    <div className={styles.profileBrowseProgress}>
     <strong>{index>=0?index+1:1} of {browseSlugs.length}</strong>
-    <span>Swipe the species header to explore</span>
+
    </div>
    <button type="button" onClick={()=>navigate(next)} disabled={!next} aria-label={next?"Next species: "+next.name:"No next species"} className={styles.profileBrowseArrow}>→</button>
   </nav>:null}

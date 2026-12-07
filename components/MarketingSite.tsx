@@ -1,4 +1,5 @@
 import Image from "next/image";
+import {getSpeciesPhotoGallery} from "@/lib/member-photo-gallery";
 import Link from "next/link";
 import { Header } from "./Header";
 import { HomeGreeting } from "./HomeGreeting";
@@ -25,7 +26,7 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import styles from "./PodscapeHome.module.css";
 
 type Tile={title:string;label:string;description:string;href:string;image?:string|null;alt?:string};
-function TileCard({item}:{item:Tile}){return <Link href={item.href} className={styles.tile}><div className={styles.tileVisual}>{item.image?<Image src={item.image} alt={item.alt||item.title} fill sizes="(max-width: 720px) 100vw, 400px"/>:<span className={styles.tilePlaceholder}><PodscapeLineIcon name={item.label==="GUIDE"?"book":item.label==="SHOP"?"shop":"podbound"}/></span>}<span className={styles.tileTag}>{item.label}</span></div><div className={styles.tileCopy}><strong>{item.title}</strong><small>{item.description}</small><span className={styles.tileArrow} aria-hidden="true">→</span></div></Link>}
+function TileCard({item}:{item:Tile}){return <Link href={item.href} className={styles.tile} data-spotlight-photo={item.label==="SPECIES"&&item.image?"true":undefined}><div className={styles.tileVisual}>{item.image?<Image src={item.image} alt={item.alt||item.title} fill unoptimized={item.image.includes("/storage/v1/object/sign/")} sizes="(max-width: 720px) 40vw, 400px"/>:<span className={styles.tilePlaceholder}><PodscapeLineIcon name={item.label==="GUIDE"?"book":item.label==="SHOP"?"shop":"podbound"}/></span>}<span className={styles.tileTag}>{item.label}</span></div><div className={styles.tileCopy}><strong>{item.title}</strong><small>{item.description}</small><span className={styles.tileArrow} aria-hidden="true">→</span></div></Link>}
 export async function MarketingSite(){
  const [records,products,guides,spotlights,isOwner]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated()]);
  const recordsById=new Map(records.map(record=>[record.id,record]));
@@ -72,7 +73,7 @@ export async function MarketingSite(){
   ...ownedPins,
   ...ARCADE_GAMES.map(game=>({kind:"game" as const,id:game.key,title:game.title,description:game.description,href:game.href}))
  ];
- const featured:Tile[]=spotlights.map(item=>({title:item.title,label:item.label,description:item.description,href:item.href,image:item.image,alt:item.alt})).sort((a,b)=>Number(Boolean(b.image))-Number(Boolean(a.image)));
+ const featured:Tile[]=await Promise.all(spotlights.map(async item=>{const record=item.label==="SPECIES"?records.find(r=>"/ledger/"+r.slug===item.href):undefined;const approved=record&&!item.image? (await getSpeciesPhotoGallery(record.id)).find(photo=>photo.status==="approved"):undefined;return {...item,image:item.image||approved?.url||null,alt:item.alt||(approved?item.title+" — Photo: "+approved.credit:undefined)}}));
  // Automatic catalogue activity stays separate from manually curated platform announcements.
  // All updates must be published before they are eligible for the Home feed.
  const admin=getSupabaseAdmin();

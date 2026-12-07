@@ -56,3 +56,6 @@
 @media(max-width:780px){.directoryFilters{grid-template-columns:repeat(2,minmax(0,1fr))}.directoryFilters .searchField{grid-column:1/-1}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.directoryFilters{grid-template-columns:1fr;padding:13px}.directoryFilters .searchField{grid-column:auto}.cards{grid-template-columns:1fr}.card{gap:12px;padding:17px}.cardHead>img,.card .fallback{width:58px;height:58px}.destinationChooser{align-items:stretch;flex-wrap:wrap}.destinationChooser select{flex:1 1 200px}.destinationChooser button{flex:1}}
 @media(prefers-reduced-motion:reduce){.vendorDetails summary svg{transition:none}}
+
+/* Fill the square without distorting uploaded artwork. */
+.cardHead>img{object-fit:cover;object-position:center;display:block;box-sizing:border-box}

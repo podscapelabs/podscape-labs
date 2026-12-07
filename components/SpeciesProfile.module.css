@@ -589,3 +589,6 @@
  .speciesWorkspace{gap:9px}
  .speciesWorkspace .ledgerSearchBar{margin:0}
 }
+
+/* Quiet, compact species navigation with accessible touch targets. */
+.profileBrowseBar{width:auto;max-width:none;justify-self:center;grid-template-columns:44px auto 44px;gap:10px;padding:0;border:0;background:transparent;box-shadow:none}.profileBrowseArrow{min-width:44px;min-height:44px;border:0;background:transparent;box-shadow:none}.profileBrowseProgress strong{font-size:.7rem;font-weight:550;color:var(--text-secondary)}.profileBrowse{gap:2px}
