@@ -25,6 +25,8 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
  const selected=record ? records.find(r=>r.id===record) : records[0];
  const summaries=db && selected ? await db.from("market_price_summary").select("*")
    .eq("species_id",selected.id).order("country").order("quantity") : null;
+ const units=db && selected ? await db.from("market_unit_summary").select("country,currency,unit_price,vendors,listings")
+   .eq("species_id",selected.id).order("country") : null;
  const evidence=db && selected ? await db.from("market_observations")
    .select("id,source_id,listing_url,quantity,price,available,observed_at")
    .eq("species_id",selected.id).order("observed_at",{ascending:false}).order("id").limit(20) : null;
@@ -44,7 +46,13 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
      </aside>
      {selected ? <section className={`admin-record-editor ${desk.editor}`} key={selected.id}>
        <header className="admin-record-editor-head"><div><p className="admin-kicker">{selected.catalogueNumber}</p><h2>{selected.commonName}</h2><p>{selected.scientificName} · {selected.morph}</p></div></header>
-       <section className={desk.quickImportPanel}><h3>Current market prices</h3>
+       <section className={desk.quickImportPanel}><h3>Collection value per pod</h3>
+         {units?.error || !units ? <p>Per-pod pricing is unavailable.</p> : units.data.length ? <>
+           {units.data.map(u=><div key={u.country}><strong>{u.country} · {u.currency} {Number(Number(u.unit_price).toPrecision(4))} per pod</strong>
+             <p>{u.listings} current offers · {u.vendors} {u.vendors===1?"seller":"sellers"}</p></div>)}
+           <p>Collection value uses the average of sellers’ per-pod averages across singles and packs.</p>
+         </> : <p>No current per-pod estimate.</p>}
+         <h3>Current market prices by pack</h3>
          {(!summaries || summaries.error) ? <p>Pricing data is unavailable.</p> : summaries.data.length ? summaries.data.map(s=><div key={s.country+"-"+s.quantity}>
            <strong>{s.country} · {s.quantity} individuals · {s.currency} {Number(s.average).toFixed(2)} average</strong>
            <p>{s.listings} listings · {s.vendors} vendors · {s.confidence} confidence · Updated {new Date(s.last_observed).toLocaleDateString("en-CA",{timeZone:"UTC"})}</p>
