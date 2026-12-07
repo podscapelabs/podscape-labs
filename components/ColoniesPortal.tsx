@@ -20,6 +20,7 @@ import type {SpeciesRecord} from "@/data/species";
 import shell from "./PortalShell.module.css";
 
 export function ColoniesPortal({scope,bins,records,collectedIds,initialView,initialQuery="",initialSpecies,intent,embedded=false}:{scope:string;bins:Enclosure[];records:SpeciesRecord[];collectedIds:string[];initialView?:CollectionView;initialQuery?:string;initialSpecies?:string;intent?:"notes";speciesView?:boolean;embedded?:boolean}){
+ const [anchor,setAnchor]=useState<string|null>(null);
  const [workflow,setWorkflow]=useState<ManagerWorkflow|null>(null);
  const [view,setView]=useState<CollectionView|null>(initialView??null);
  const [query,setQuery]=useState(initialQuery);
@@ -29,7 +30,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const scrollPanel=()=>requestAnimationFrame(()=>panel.current?.scrollIntoView({block:"nearest"}));
  function browse(next:CollectionView,search=""){
   if(!canLeaveInlineWorkflow())return;
-  setWorkflow(null);setSpeciesFocus(undefined);setBrowseIntent(undefined);setQuery(search);setView(next);scrollPanel();
+  setAnchor(null);setWorkflow(null);setSpeciesFocus(undefined);setBrowseIntent(undefined);setQuery(search);setView(next);scrollPanel();
  }
  function closePanel(){if(!canLeaveInlineWorkflow())return;setView(null);setWorkflow(null);setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);}
 
@@ -43,15 +44,15 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
  const allHref="/keeper/collection?view=active";
  const managerBins:ManagerBin[]=active.map(b=>{const r=byId.get(b.speciesId),identity=binCardIdentity(b,r);return {...b,species:r?speciesDisplayName(r):"Species",displayName:identity.title,scientificName:identity.scientific,binDetail:identity.binName}});
  const speciesOptions=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)).map(r=>({id:r.id,name:speciesDisplayName(r),scientific:speciesScientificName(r),existingNames:bins.filter(b=>b.speciesId===r.id).map(b=>b.name)})).sort((a,b)=>a.name.localeCompare(b.name));
- const open=(mode:ManagerWorkflow)=>{if(workflow===mode||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setView(null);setWorkflow(mode);scrollPanel()};
+ const open=(mode:ManagerWorkflow,origin:string|null=null)=>{if(workflow===mode||!canLeaveInlineWorkflow())return;setQuery("");setSpeciesFocus(undefined);setBrowseIntent(undefined);setView(null);setAnchor(origin);setWorkflow(mode);scrollPanel()};
  const acquired=[...active].sort((a,b)=>Date.parse(b.acquiredOn||b.createdAt)-Date.parse(a.acquiredOn||a.createdAt)).map(b=>({id:b.id,title:binCardIdentity(b,byId.get(b.speciesId)).title,detail:b.acquiredOn||"Added "+b.createdAt.slice(0,10),href:"/keeper/"+b.id}));
  const widgets:PortalGridWidget[]=[
   {id:"watch",title:"Colony Watch",icon:"jar",render:size=><ColonyWatchWidget bins={managerBins} scope={scope} size={size}/>},
-  {id:"overview",title:"Collection Overview",icon:"jar",render:size=><WidgetMetric title="Collection Overview" icon="jar" metrics={[{label:"Active bins",value:active.length},{label:"Recorded pods",value:population},...(size==="small"?[]:[{label:"Collected species",value:collectedIds.length},{label:"Archived",value:archived.length}])]} onAction={()=>browse("active")} action="Browse colonies"/>},
+  {id:"overview",title:"Collection Overview",icon:"jar",render:size=><WidgetMetric title="Collection Overview" icon="jar" metrics={[{label:"Active bins",value:active.length},{label:"Recorded pods",value:population},...(size==="small"?[]:[{label:"Collected species",value:collectedIds.length},{label:"Archived",value:archived.length}])]} href="/keeper/collection?view=active" action="Browse colonies"/>},
   {id:"recent",title:"Recent Colonies",icon:"jar",render:size=> <LatestReadingWidget title="Recent Colonies" icon="jar" entries={recent.slice(0,size==="small"?1:size==="medium"?2:5)} allHref={allHref} empty="No active colonies yet. Add a bin to get started."/>},
-  {id:"population",title:"Population Tracking",icon:"community",render:()=> <WidgetMetric title="Population Tracking" icon="community" metrics={[{label:"Recorded population",value:population},{label:"Bins with recorded pods",value:active.filter(b=>b.quantity>0).length}]} onAction={()=>open("population")} action="Update population"/>},
+  {id:"population",title:"Population Tracking",icon:"community",render:()=> <WidgetMetric title="Population Tracking" icon="community" metrics={[{label:"Recorded population",value:population},{label:"Bins with recorded pods",value:active.filter(b=>b.quantity>0).length}]} onAction={()=>open("population","population")} action="Update population"/>},
   {id:"saved",title:"Saved Species",icon:"bookmark",render:size=> <LatestReadingWidget title="Saved Species" icon="bookmark" entries={savedEntries.slice(0,size==="small"?1:size==="medium"?2:4)} allHref="/keeper/collection?view=saved" empty="No saved species without bins."/>},
-  {id:"archived",title:"Archived Bins",icon:"bin",render:()=> <WidgetMetric title="Archived Bins" icon="bin" metrics={[{label:"Archived bins",value:archived.length}]} onAction={()=>browse("archived")} action="Browse archive"/>},
+  {id:"archived",title:"Archived Bins",icon:"bin",render:()=> <WidgetMetric title="Archived Bins" icon="bin" metrics={[{label:"Archived bins",value:archived.length}]} href="/keeper/collection?view=archived" action="Browse archive"/>},
   {id:"acquired",title:"Recently Acquired",icon:"calendar",render:size=> <LatestReadingWidget title="Recently Acquired" icon="calendar" entries={acquired.slice(0,size==="small"?1:size==="medium"?2:5)} allHref={allHref} empty="No active colonies yet."/>},
   {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
  ];
@@ -68,7 +69,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
    {id:"import",label:"Import",icon:"note",href:"/keeper/import"},
    {id:"index",label:"Index",icon:"leaf",href:"/ledger"}
   ]}/>}/>
-  {view||workflow?<div ref={panel} id="colony-portal-workflow">
+  {view||workflow&&!anchor?<div ref={panel} id="colony-portal-workflow">
    {view&&!workflow?<section className={browser.panel} aria-label="Browse collection">
     <div className={browser.controls}><nav aria-label="Collection views">{(["active","saved","archived"] as const).map(item=><button type="button" data-ps-action="secondary" key={item} aria-pressed={view===item} onClick={()=>browse(item)}>{item==="active"?"Active":item==="saved"?"Saved":"Archived"}</button>)}</nav>{!embedded&&<button type="button" data-ps-action="icon" aria-label="Close collection" onClick={closePanel}><PodscapeLineIcon name="close"/></button>}</div>
     <ManagerColonies key={view+":"+(speciesFocus||"")} scope={scope} explicitView records={records} bins={bins.filter(b=>view==="archived"?b.isArchived:!b.isArchived)} allBins={bins} collectedIds={collectedIds} initialSpecies={speciesFocus} fixedMode={view==="saved"||speciesFocus?"species":undefined} externalQuery={query} onQueryChange={setQuery} intent={browseIntent} archivedView={view==="archived"} savedView={view==="saved"}/>
@@ -76,6 +77,6 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
    {workflow?<ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}
 
-  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population"]}/>}
+  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","recent","population"]} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow} mode={workflow} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
  </>;
 }
