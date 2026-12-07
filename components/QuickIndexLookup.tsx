@@ -33,7 +33,7 @@ function CareAnswer({record, topic}: {record: SpeciesRecord; topic: Topic}) {
     const legacy = [record.moisture, record.moistureNote].filter(Boolean).join(" · ");
     return <MoistureAndHumidityWidget record={record} empty={legacy ? <p>{legacy}</p> : missing}/>;
   }
-  if (topic === "Feeding" && record.organismGroup !== "springtail") return <div><p>Leaf litter · Decaying wood · Protein · Calcium</p><a href={"/ledger/"+record.slug}>Species profile →</a></div>;
+  if (topic === "Feeding" && record.organismGroup !== "springtail") return <div><ul>{["Leaf litter","Decaying wood","Protein","Calcium"].map(food=><li key={food}>{food}</li>)}</ul><a href={"/ledger/"+record.slug}>Species profile →</a></div>;
   const fields = {
     Temperature: [record.temperature, record.temperatureNote],
     Ventilation: [record.ventilation, record.ventilationNote],
@@ -44,9 +44,9 @@ function CareAnswer({record, topic}: {record: SpeciesRecord; topic: Topic}) {
   return values.length ? <div>{values.map(value => <p key={value}>{value}</p>)}</div> : missing;
 }
 
-export function IndexSpeciesPicker({records, children}: {records: SpeciesRecord[]; children: (record?: SpeciesRecord) => ReactNode}) {
-  const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState("");
+export function IndexSpeciesPicker({records, children, initialId="", onSelect}: {records: SpeciesRecord[]; children: (record?: SpeciesRecord) => ReactNode; initialId?:string; onSelect?:(record?:SpeciesRecord)=>void}) {
+  const [query, setQuery] = useState(()=>{const record=records.find(r=>r.id===initialId);return record?speciesDisplayName(record):""});
+  const [selectedId, setSelectedId] = useState(initialId);
   const catalogue = useMemo(() => records
     .filter(r => r.kind === "species" && r.status === "published" && isSpeciesRecordActive(r))
     .map(record => ({
@@ -65,13 +65,13 @@ export function IndexSpeciesPicker({records, children}: {records: SpeciesRecord[
   const matches = suggested ? candidates.filter(entry => terms.every(term => entry.names.some(word => word.includes(term) || similar(term, word)))) : exact;
   return <>
     <input type="search" aria-label="Search the species Index" placeholder="Search a species or morph…" maxLength={80}
-      value={query} onChange={event => { setQuery(event.target.value); setSelectedId(""); }}/>
+      value={query} onChange={event => { setQuery(event.target.value); setSelectedId(""); onSelect?.(); }}/>
     {selected ? <>
       <small>{speciesScientificName(selected)}</small>
     </> : tokens.length > 0 ? <>
       {suggested && matches.length > 0 && <small>Similar names</small>}
       {matches.slice(0, 6).map(({record}) => <button key={record.id} type="button" onClick={() => {
-        setSelectedId(record.id); setQuery(speciesDisplayName(record));
+        setSelectedId(record.id); setQuery(speciesDisplayName(record)); onSelect?.(record);
       }}>{speciesDisplayName(record)} · {speciesScientificName(record)}</button>)}
       {matches.length > 6 && <small>Showing 6 of {matches.length}. Type more to narrow the list.</small>}
       {matches.length === 0 && <p role="status">No matching Index profiles.</p>}
