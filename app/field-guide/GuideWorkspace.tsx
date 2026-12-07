@@ -18,5 +18,5 @@ export function GuideWorkspace({scope,guides}:{scope:string;guides:Guide[]}){
  {id:"discover",title:"Discover a Guide",icon:"book",render:size=><DiscoveryWidget title="Discover a Guide" icon="book" size={size} choices={latest.map(g=>({id:g.id,title:g.title,href:href(g),group:g.category,detail:g.summary}))} action="Read"/>},
  {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget size={size}/>}
  ];
- return <PortalWidgetWorkspace portal="field-guide" title="Guides" scope={scope} widgets={widgets} defaults={["featured","topics","latest"]}/>;
+ return <PortalWidgetWorkspace portal="field-guide" title="Guides" scope={scope} widgets={widgets} defaults={["featured","latest","discover"]}/>;
 }
