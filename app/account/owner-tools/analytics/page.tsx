@@ -1,3 +1,5 @@
+import {AnalyticsWorkspace} from "./AnalyticsWorkspace";
+import {customerSupabase} from "@/lib/customer-auth/server";
 import Link from "next/link";
 import {OwnerDeskHeader} from "@/components/OwnerDeskFoundation";
 import { redirect } from "next/navigation";
@@ -15,7 +17,8 @@ const format = (value:number|null) => value === null ? "—" : value.toLocaleStr
 
 export default async function OwnerAnalyticsPage() {
   if (!(await isAdminAuthenticated())) redirect("/admin");
-  const stats = await getOwnerAnalyticsStats();
+  const [stats,db]=await Promise.all([getOwnerAnalyticsStats(),customerSupabase()]);
+  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
   const keeper=stats.keeper;
   const date=new Date(stats.snapshotAt).toLocaleDateString("en-CA",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
   const shareLines=[`PodScape community snapshot · ${date} (UTC)`,...(keeper?[`🪲 ${format(keeper.isopods)} recorded isopods`,`🌱 ${format(keeper.springtails)} recorded springtails`,`${format(keeper.population)} total recorded organisms`,`${format(keeper.activeBins)} active bins across ${format(keeper.keepers)} keeper accounts`,`${format(keeper.speciesRepresented)} species/morph records represented`,...(keeper.unclassified?[`${format(keeper.unclassified)} organisms awaiting classification`]:[])]:[]),...(stats.careRecords!==null?[`${format(stats.careRecords)} keeper log entries`]:[]),"Keeper-entered counts across active bins; includes owner/test records. Not a live census."];
@@ -29,7 +32,7 @@ export default async function OwnerAnalyticsPage() {
   return <main className={styles.page}><div className={styles.wrap}>
     <OwnerDeskHeader area="Analytics" title="Platform pulse" description="A clear view of the community and the activity behind PodScape." icon="community"/>
 
-    <section className={styles.section} aria-labelledby="overview-title">
+    <AnalyticsWorkspace scope={user?.id||"owner"} accounts={<>     <section className={styles.section} aria-labelledby="overview-title">
       <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>OVERVIEW</p><h2 id="overview-title">At a glance</h2></div><span className={styles.detail}>Live database snapshot</span></div>
       <div className={styles.statsGrid}>
         {metrics.map(item=><article className={styles.metric} key={item.label}>
@@ -41,7 +44,8 @@ export default async function OwnerAnalyticsPage() {
       {stats.accountError ? <p role="status" className={styles.notice}>Some account statistics are temporarily unavailable; “—” means unverified, not zero.</p> : null}
     </section>
 
-    <section className={styles.section} aria-labelledby="keeper-totals-title">
+ </>}
+keeper={<>     <section className={styles.section} aria-labelledby="keeper-totals-title">
       <div className={styles.sectionHeading}><h2 id="keeper-totals-title">Keeper community</h2><span className={styles.detail}>Active bins</span></div>
       <div className={styles.populationHero}><div><span>Recorded isopods</span><strong>{format(keeper?.isopods??null)}</strong><small>Keeper-entered population estimates</small></div><PodscapeLineIcon name="leaf"/></div>
       <div className={styles.secondaryGrid}>
@@ -53,7 +57,8 @@ export default async function OwnerAnalyticsPage() {
       {keeper?<OwnerAnalyticsShare summary={shareLines.filter(line=>!line.includes("— recorded")).join("\n")}/>:<p role="status" className={styles.notice}>Population summary is temporarily unavailable. No partial totals are presented.</p>}
     </section>
 
-    <section className={styles.bottomGrid} aria-label="Activity and registration trend">
+ </>}
+growth={<>     <section className={styles.bottomGrid} aria-label="Activity and registration trend">
       <div className={styles.panel}>
         <div className={styles.panelHead}><div><p className={styles.eyebrow}>PRESENCE</p><h2>Online now</h2></div><span className={styles.panelSymbol}><PodscapeLineIcon name="community"/></span></div>
         <OnlineNow />
@@ -71,7 +76,8 @@ export default async function OwnerAnalyticsPage() {
       </div>
     </section>
 
-    <section className={styles.section} aria-labelledby="activity-title">
+ </>}
+operations={<>     <section className={styles.section} aria-labelledby="activity-title">
       <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>OPERATIONS</p><h2 id="activity-title">Community and access</h2></div></div>
       <div className={styles.secondaryGrid}>
         {[
@@ -83,5 +89,6 @@ export default async function OwnerAnalyticsPage() {
       </div>
       <p className={styles.privacy}><PodscapeLineIcon name="lock"/> Private owner summary. No member email addresses or individual browsing histories are shown. Bin totals include owner and test records. Share only the aggregate snapshot above.</p>
     </section>
+ </>} />
   </div></main>;
 }
