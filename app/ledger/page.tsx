@@ -12,12 +12,11 @@ export const metadata: Metadata = { title: "Index | PodScape Labs", robots: { in
 export const dynamic = "force-dynamic";
 
 export default async function LedgerPage() {
-  const [speciesRecords, member] = await Promise.all([getSpeciesRecords(), getMemberCollectionState()]);
+  const [speciesRecords, member, wishlistIds] = await Promise.all([getSpeciesRecords(), getMemberCollectionState(), getMemberWishlistIds()]);
   const records = speciesRecords.filter(record =>
     isSpeciesRecordActive(record) && record.kind === "species" && record.status === "published" &&
     record.identityStatus !== "unassigned" && Boolean(record.commonName.trim() || record.scientificName.trim())
   );
-  const wishlistIds=await getMemberWishlistIds();
   const approvedPhotosById=await getApprovedSpeciesPhotos(records.map(record=>record.id));
   // Only showcase genuine, existing species photos; no placeholder or AI-generated media.
   const featured = records.find(record => record.kind === "species" && record.status === "published" && !!record.image && (record.image.startsWith("/") || record.image.startsWith("https://")));
