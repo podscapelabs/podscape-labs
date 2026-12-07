@@ -15,7 +15,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  "owner-studio":{community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},
  "field-guide":{featured:compact,latest:large,topics:wide,discover:wide,overview:compact,substrate:all},
  podbound:{overview:all,artwork:wide,latest:compact,categories:wide,species:wide,product:compact,game:large,studio:compact},
- colonies:{overview:all,recent:wide,population:all,saved:compact,archived:compact,substrate:all,acquired:wide,watch:wide},
+ colonies:{care:all,activity:all,insights:all,overview:all,recent:wide,population:all,saved:compact,archived:compact,substrate:all,acquired:wide,watch:wide},
  colony:{care:all,population:all,environment:all,observations:all,activity:all,substrate:all,photos:compact},
  community:{socials:wide,welcome:large,roadmap:large}
 };
