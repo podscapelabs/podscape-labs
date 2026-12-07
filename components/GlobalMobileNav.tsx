@@ -25,7 +25,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   const selectedItem=items[selected]||items[0];
   const activeFor=(href:string)=>{
     const [path,query]=href.split("?");
-    if(path==="/keeper/collection"&&!query)return pathname==="/keeper"||pathname.startsWith("/keeper/");
+    if(path==="/keeper/collection"&&!query)return (pathname==="/keeper"||pathname.startsWith("/keeper/"))&&!items.some(other=>other.href!==href&&other.href.split("?")[0]===pathname&&other.href.includes("?")&&Array.from(new URLSearchParams(other.href.split("?")[1])).every(([key,value])=>searchParams.get(key)===value))&&!items.some(other=>other.href!==href&&other.href===pathname);
     if(path==="/keeper"){
       if(query){return pathname==="/keeper"&&Array.from(new URLSearchParams(query)).every(([key,value])=>searchParams.get(key)===value);}
       return (pathname==="/keeper"&&searchParams.get("view")!=="colonies")||(pathname.startsWith("/keeper/")&&pathname!=="/keeper/collection");
@@ -61,7 +61,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
              aria-current={!editing&&activeFor(item.href)?"page":undefined}
              aria-label={title} className={classes}
              style={editing?{animationDelay:`${index*-70}ms`}:undefined}
-             {...gesture} onClick={event=>{gesture.onClick(event);if(editing)event.preventDefault();}}>
+             {...gesture} onClick={event=>{gesture.onClick(event);if(editing||!canLeaveInlineWorkflow())event.preventDefault();}}>
              {contents}
            </a>
          : <button type="button" data-shortcut-index={index} key={item.id} style={editing?{animationDelay:`${index*-70}ms`}:undefined}

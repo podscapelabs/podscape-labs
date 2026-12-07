@@ -24,6 +24,7 @@ export function HabitatPlanner({records,mode="all",size="large",scope="local"}:{
  const [draft,setDraft]=useState<Setup|null>(null);
  const [target,setTarget]=useState("Shared");
  const [newName,setNewName]=useState("");
+ const [error,setError]=useState("");
  useEffect(()=>{const refresh=()=>setStore(load(key));refresh();window.addEventListener(eventName,refresh);window.addEventListener("storage",refresh);return()=>{window.removeEventListener(eventName,refresh);window.removeEventListener("storage",refresh)}},[key]);
  const selected=store.links[mode]||"Shared",setup=store.setups[selected]||blank;
  const species=records.find(r=>r.id===setup.speciesId);
@@ -39,8 +40,8 @@ export function HabitatPlanner({records,mode="all",size="large",scope="local"}:{
  const unitLabel=setup.unit==="metric"?"cm":"in";
  const foods=["Leaf litter","Decaying wood","Protein","Calcium"];
  const isIsopod=species&&speciesOrganismGroup(species)==="isopod";
- const open=()=>{setTarget(selected);setNewName("");setDraft({...setup})};
- const save=()=>{if(!draft)return;const name=target==="__new"?newName.trim():target;if(!name||name==="__new")return;const current=load(key);if(target==="__new"&&Object.hasOwn(current.setups,name))return;const next={setups:{...current.setups,[name]:draft},links:{...current.links,[mode]:name}};try{localStorage.setItem(key,JSON.stringify(next))}catch{return}setStore(next);setDraft(null);window.dispatchEvent(new Event(eventName))};
+ const open=()=>{setError("");setTarget(selected);setNewName("");setDraft({...setup})};
+ const save=()=>{if(!draft)return;const name=target==="__new"?newName.trim():target;if(!name||name==="__new")return;const current=load(key);if(target==="__new"&&Object.hasOwn(current.setups,name))return;const next={setups:{...current.setups,[name]:draft},links:{...current.links,[mode]:name}};try{localStorage.setItem(key,JSON.stringify(next))}catch{setError("Could not save habitat on this device. Please try again.");return}setStore(next);setDraft(null);window.dispatchEvent(new Event(eventName))};
  const metric=(label:string,value:string)=><div className={h.metric}><small>{label}</small><strong>{value}</strong></div>;
  const gradient=coverage!==null&&<><div className={h.gradient} role="img" aria-label={coverage+"% moist area"}><span style={{width:(100-coverage)+"%"}}/><span style={{width:coverage+"%"}}/></div>{size!=="small"&&validLength&&<div className={h.ends}><small>{(length*(100-coverage)/100).toFixed(1)} {unitLabel} dry</small><small>{(length*coverage/100).toFixed(1)} {unitLabel} moist</small></div>}</>;
  return <section className={styles.panel+" "+h.widget} data-tool-size={size} aria-label={titles[mode]}>
@@ -59,6 +60,7 @@ export function HabitatPlanner({records,mode="all",size="large",scope="local"}:{
  <label>Units<select value={draft.unit} onChange={e=>{const unit=e.target.value as SubstrateUnit;setDraft({...draft,unit,length:dimensionDisplay({text:draft.length,unit:draft.unit},unit),width:dimensionDisplay({text:draft.width,unit:draft.unit},unit),depth:dimensionDisplay({text:draft.depth,unit:draft.unit},unit)})}}><option value="metric">Centimetres / litres</option><option value="imperial">Inches / US quarts</option></select></label>
  <div className={h.inputs}>{(["length","width","depth"] as const).map(field=><label key={field}>{field==="depth"?"Substrate depth":field==="length"?"Inside length":"Inside width"}<input type="number" min="0" step="any" value={draft[field]} placeholder={field==="depth"?"Index depth":""} onChange={e=>setDraft({...draft,[field]:e.target.value})}/></label>)}</div>
  <label>Measured humidity (%)<input type="number" min="0" max="100" value={draft.reading} onChange={e=>setDraft({...draft,reading:e.target.value})}/></label>
+ {error&&<p role="alert">{error}</p>}
  <button type="button" data-ps-action="primary" disabled={target==="__new"&&(!newName.trim()||newName.trim()==="__new"||Object.hasOwn(store.setups,newName.trim()))} onClick={save}>Save habitat</button></div>
  </PodscapeInfoDialog>}
  </section>;
