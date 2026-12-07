@@ -1,7 +1,22 @@
-import {redirect} from "next/navigation";
-import {managerCollectionHref} from "@/lib/manager-views";
+import type {Metadata} from "next";
+import Link from "next/link";
+import {PlatformShell} from "@/components/PlatformShell";
+import {ColoniesPortal} from "@/components/ColoniesPortal";
+import {getMemberCollectionState} from "@/lib/member-collection";
+import {listEnclosures} from "@/lib/keeper";
+import {getSpeciesRecords} from "@/lib/species-store";
+import {isSpeciesRecordActive} from "@/data/species";
+import {resolveCollectionView} from "@/lib/collection-views";
+import styles from "../page.module.css";
 export const dynamic="force-dynamic";
-// Preserve existing bookmarks, QR workflows and custom shortcuts.
+export const metadata:Metadata={title:"My Colonies | PodScape Labs",robots:{index:false,follow:false}};
 export default async function MyColoniesPage({searchParams}:{searchParams:Promise<{intent?:string;species?:string;view?:string;q?:string}>}){
- redirect(managerCollectionHref(await searchParams));
+ const member=await getMemberCollectionState();
+ const options=await searchParams;
+ if(!member.signedIn)return <PlatformShell><main className={styles.page}><section className={styles.empty}><h2>Your collection is private.</h2><Link href="/account/login">Member sign in →</Link></section></main></PlatformShell>;
+ const [recordsResult,binsResult]=await Promise.allSettled([getSpeciesRecords(),listEnclosures()]);
+ if(binsResult.status==="rejected")return <PlatformShell><main className={styles.page}><section className={styles.empty} role="alert">Your colonies are temporarily unavailable.</section></main></PlatformShell>;
+ const bins=binsResult.value;
+ const records=(recordsResult.status==="fulfilled"?recordsResult.value:[]).filter(record=>record.kind==="species"&&(isSpeciesRecordActive(record)||bins.some(bin=>bin.speciesId===record.id)));
+ return <PlatformShell><main className={styles.page}><div className={styles.dashboard}>{recordsResult.status==="rejected"?<p role="status">Species details are temporarily unavailable.</p>:null}<ColoniesPortal scope={member.userId||"guest"} bins={bins} records={records} collectedIds={member.ids} initialView={resolveCollectionView(options.view,options.species,bins)} initialQuery={options.q?.trim().slice(0,200)} initialSpecies={options.species} intent={options.intent==="notes"?"notes":undefined}/></div></main></PlatformShell>;
 }
