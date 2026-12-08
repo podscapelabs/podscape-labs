@@ -1,12 +1,14 @@
 "use client";
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import {WidgetGrid,type WidgetSize} from "./WidgetGrid";
 import styles from "./VisualWidgetGallery.module.css";
 export type VisualWidgetEntry={id:string;title:string;description:string;icon:PodscapeIconName;group:string;added:boolean;size:WidgetSize;options:readonly WidgetSize[];render:(size:WidgetSize)=>ReactNode;onSize:(size:WidgetSize)=>void;onToggle:()=>void;unavailable?:boolean};
 const sizeLabel:Record<WidgetSize,string>={small:"Small · short strip",medium:"Medium · square",large:"Large · detailed panel"};
 function Preview({entry,size}:{entry:VisualWidgetEntry;size:WidgetSize}){
- return <div data-gallery-preview="detail" className={styles.preview} data-preview-footprint={size} aria-hidden="true" inert>
+ const previewRef=useRef<HTMLDivElement>(null);
+ useLayoutEffect(()=>{const node=previewRef.current;const grid=node?.closest("[data-workspace-root]")?.querySelector<HTMLElement>("[data-widget-grid]:not([data-widget-preview-mode])");if(!node||!grid)return;const measure=()=>{const css=getComputedStyle(grid);const columns=css.gridTemplateColumns.split(/\s+/).map(parseFloat).filter(Number.isFinite);const gap=parseFloat(css.columnGap)||0;const width=size==="medium"?columns[0]:size==="small"&&columns.length===4?columns[0]+columns[1]+gap:size==="large"&&columns.length===4?columns[0]+columns[1]+gap:grid.getBoundingClientRect().width;if(width>0){node.style.setProperty("--preview-width",width+"px");node.style.setProperty("--preview-square",Math.min(170,Math.max(148,(grid.getBoundingClientRect().width-gap)/2))+"px")}};measure();const observer=new ResizeObserver(measure);observer.observe(grid);return()=>observer.disconnect()},[size]);
+ return <div ref={previewRef} data-gallery-preview="detail" className={styles.preview} data-preview-footprint={size} aria-hidden="true" inert>
   {entry.unavailable?<div className={styles.placeholder}><PodscapeLineIcon name={entry.icon}/><small>Not available for this species</small></div>:
     <WidgetGrid preview="detail"><div data-widget-size={size} data-workspace-block={entry.id}><div data-widget-content>{entry.render(size)}</div></div></WidgetGrid>}
  </div>;
