@@ -1,0 +1,2 @@
+# Architecture
+Next.js application with Supabase backend and Vercel deployment. Application source: app-development. Marketing site: main. Shared portal widgets use PortalWidgetWorkspace, WidgetGrid, VisualWidgetGallery and workspace-widget-policy. PodBound simulator lives under app/podbound/play. Market Insights is under app/account/owner-tools/market-insights. Preserve separation of app and marketing deployments.
