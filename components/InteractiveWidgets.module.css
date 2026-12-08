@@ -33,7 +33,7 @@
 .panel header{align-items:flex-start}.panel h2{min-width:0;overflow-wrap:anywhere}.panel header>svg{flex:none}
 .panel .actions{min-width:0;flex-wrap:wrap}.panel .actions>*{max-width:100%;overflow-wrap:anywhere}
 .panel :is(input,select,textarea){max-width:100%;box-sizing:border-box}
-.panel .rotationContent{overflow:visible;min-width:0}.rotationCopy{overflow-wrap:anywhere}
+.panel .rotationContent{overflow:hidden;min-width:0}.rotationCopy{overflow-wrap:anywhere}
 .panel .rotationDescription{overflow-wrap:anywhere}
 .panel .task label{min-width:0}.panel .task label span{overflow-wrap:anywhere}
 
@@ -62,8 +62,8 @@
 
 /* Compact rotating cards: reserve text width and keep essential metadata visible. */
 :global([data-widget-size="medium"]) .rotating .rotationLead{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:center}
-:global([data-widget-size="medium"]) .rotating .rotationLead:has(.rotationThumbnail){grid-template-columns:36px minmax(0,1fr)}
-:global([data-widget-size="medium"]) .rotating .rotationThumbnail{width:36px;max-width:100%}
+:global([data-widget-size="medium"]) .rotating .rotationLead:has(.rotationThumbnail){grid-template-columns:minmax(48px,36%) minmax(0,1fr)}
+:global([data-widget-size="medium"]) .rotating .rotationThumbnail{width:100%;max-width:72px}
 :global([data-widget-size="medium"]) .rotating .rotationCopy{gap:2px}
 :global([data-widget-size="medium"]) .rotating .rotationCopy small{font-size:.63rem;line-height:1.15;overflow-wrap:anywhere}
 :global([data-widget-size="medium"]) .rotating .rotationHeadline{font-size:.76rem!important;line-height:1.2}
