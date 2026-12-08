@@ -21,7 +21,7 @@ export function RotatingSpeciesPhoto({
  const isOfficial=Boolean(official)&&active===0;
  const community=approved[official?active-1:active];
  const sharedStyle:React.CSSProperties={
-  objectFit:mode==="hero"?(isOfficial?"contain":"cover"):"cover",
+  objectFit:"cover",
   objectPosition:isOfficial?`${positionX}% ${positionY}%`:"center",
   transform:isOfficial?`scale(${zoom})`:"none",
  };
