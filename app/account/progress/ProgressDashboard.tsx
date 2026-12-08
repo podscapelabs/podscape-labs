@@ -71,6 +71,8 @@ export default function ProgressDashboard({
     total:achievements.filter(a=>achievementCategory(a.key)===group.id&&a.status==="available").length,
     earned:achievements.filter(a=>achievementCategory(a.key)===group.id&&Boolean(a.unlockedAt)).length
   })).filter(group=>group.items.length>0);
+  const [expandedChains,setExpandedChains]=useState<Set<string>>(new Set());
+  const genusChain=(a:Achievement)=>{const m=/^collection_([a-z]+)_(1|3|5|10|20)$/.exec(a.key);return m&&a.description.includes("different")&&a.description.includes("profiles")&&!["springtail","genera"].includes(m[1])?m[1]:null;};
   const selectedAchievement = achievements.find(a => a.key === selected);
 
   return <main className={styles.page}><div className={styles.inner}>
@@ -138,8 +140,9 @@ export default function ProgressDashboard({
           <div><span className={styles.categoryHeadingIcon}><PodscapeLineIcon name={group.icon}/></span><h3>{group.title}</h3></div>
           <span>{group.earned} of {group.total} unlocked</span>
         </div>
+        {group.id==="exploration"&&expandedChains.size>0?<button type="button" onClick={()=>setExpandedChains(new Set())}>Collapse mastery chains</button>:null}
         <div className={styles.achievementGrid}>
-         {group.items.map(a => <button type="button" key={a.key} className={styles.achievementTile} data-earned={Boolean(a.unlockedAt)} onClick={()=>setSelected(a.key)} aria-label={(a.hidden&&!a.unlockedAt?"Secret achievement":a.title) + (a.unlockedAt ? a.hidden?", previously hidden, unlocked":", unlocked" : a.status === "planned" ? ", coming later" : ", not yet unlocked") + ". View details."}>
+         {group.items.map(a => {const chain=genusChain(a);const members=chain?group.items.filter(item=>genusChain(item)===chain):[];if(chain&&members.length>1&&!expandedChains.has(chain)){if(members[0].key!==a.key)return null;const earned=members.filter(item=>item.unlockedAt).length;return <button type="button" key={"chain-"+chain} className={styles.achievementTile} onClick={()=>setExpandedChains(prev=>new Set([...prev,chain]))}><span className={styles.medallion}><PodscapeLineIcon name="leaf"/></span><span className={styles.tileCopy}><strong>{chain[0].toUpperCase()+chain.slice(1)} Mastery</strong><span className={styles.tileDescription}>{earned} / {members.length} milestones unlocked in this view</span><span className={styles.tileReward}>View milestones →</span></span></button>;}return <button type="button" key={a.key} className={styles.achievementTile} data-earned={Boolean(a.unlockedAt)} onClick={()=>setSelected(a.key)} aria-label={(a.hidden&&!a.unlockedAt?"Secret achievement":a.title) + (a.unlockedAt ? a.hidden?", previously hidden, unlocked":", unlocked" : a.status === "planned" ? ", coming later" : ", not yet unlocked") + ". View details."}>
           <span className={styles.medallion} data-earned={Boolean(a.unlockedAt)} aria-hidden="true">
             <span className={styles.medallionRing}>{a.hidden&&!a.unlockedAt?"?":<PodscapeLineIcon name={achievementMark(a.key)}/>}</span>
             {!a.unlockedAt ? <span className={styles.lockMark}><PodscapeLineIcon name="lock" /></span> : null}
@@ -148,7 +151,7 @@ export default function ProgressDashboard({
             <strong>{a.hidden&&!a.unlockedAt?"Secret Achievement":a.title}</strong><span className={styles.tileDescription}>{a.hidden&&!a.unlockedAt?"A little surprise for curious keepers.":a.description}</span>
             {(a.status==="available"&&(!a.hidden||Boolean(a.unlockedAt))) ? <span className={styles.tileReward}>{a.key.startsWith("ranking_")?"Podium achievement · EXP awarded per placement":`+${a.exp} EXP`}</span> : <span className={styles.tileRewardMuted}>{a.hidden&&!a.unlockedAt?"Secret reward": "Rewards not finalized"}</span>}</span>
 
-         </button>)}
+         </button>})}
         </div>
       </div>)}
       </div>
