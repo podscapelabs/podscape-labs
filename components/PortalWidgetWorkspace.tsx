@@ -13,7 +13,7 @@ import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "./workspace-layou
 import {widgetGroup,widgetPurpose,portalWidgetGroups} from "./workspace-widget-policy";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import home from "./PodscapeHome.module.css";
-type Portal="analytics"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
+type Portal="achievements"|"analytics"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
 export type PortalGridWidget={id:string;title:string;icon:PodscapeIconName;description?:string;group?:string;render:(size:WidgetSize)=>ReactNode};
 type Layout={order:string[];visible:string[]};
 export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,introducedDefaults=[],legacyStorageKey,retiredWidgetAliases,inlineAfter,inlineContent}:{portal:Portal;title:string;scope:string;widgets:PortalGridWidget[];defaults:string[];introducedDefaults?:string[];legacyStorageKey?:string;retiredWidgetAliases?:Record<string,string>;inlineAfter?:string|null;inlineContent?:ReactNode}){

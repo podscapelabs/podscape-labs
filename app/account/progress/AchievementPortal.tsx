@@ -1,0 +1,39 @@
+"use client";
+import {useEffect,useState} from "react";
+import {keeperPrestige,MOLT_EXP} from "@/lib/achievement-engine/prestige";
+import {PortalShell} from "@/components/PortalShell";
+import {PortalShortcutDock,type PortalShortcut} from "@/components/PortalShortcutDock";
+import {PortalWidgetWorkspace,type PortalGridWidget} from "@/components/PortalWidgetWorkspace";
+import {WidgetMetric,WidgetBulletin} from "@/components/WidgetGrid";
+
+const shortcuts:PortalShortcut[]=[
+ {id:"library",label:"Library",icon:"book",href:"#achievement-library"},
+ {id:"index",label:"Index",icon:"leaf",href:"/ledger"},
+ {id:"keeper",label:"Colonies",icon:"manager",href:"/keeper"},
+ {id:"games",label:"Fun Zone",icon:"gamepad",href:"/fun-zone"},
+ {id:"home",label:"Home",icon:"home",href:"/app"},
+ {id:"community",label:"Community",icon:"community",href:"/community"}
+];
+export default function AchievementPortal({scope,exp,count,recent,classified,nearby,mastery,showcaseOptions}:{showcaseOptions:{key:string;title:string}[];nearby:{title:string;value:number;target:number}[];mastery:{title:string;earned:number;total:number}[];classified:{title:string;percentage:number;rarity:string}[];scope:string;exp:number;level:number;count:number;recent:{title:string;description:string}|null}){
+ const storageKey="podscape-achievement-showcase:"+scope;
+ const [selection,setSelection]=useState<{scope:string;keys:string[]}>({scope:"",keys:[]});
+ useEffect(()=>{try{const raw=JSON.parse(localStorage.getItem(storageKey)||"[]");setSelection({scope,keys:Array.isArray(raw)?raw.filter((k:unknown)=>typeof k==="string").slice(0,3):[]})}catch{setSelection({scope,keys:[]})}},[scope,storageKey]);
+ const selected=selection.scope===scope?selection.keys:[];
+ const choose=(index:number,key:string)=>{const next=[...selected];next[index]=key;const keys=[...new Set(next.filter(k=>showcaseOptions.some(a=>a.key===k)))].slice(0,3);setSelection({scope,keys});try{localStorage.setItem(storageKey,JSON.stringify(keys))}catch{}};
+ const prestige=keeperPrestige(exp);
+ const start=100*(prestige.level-1)**2,end=prestige.level===50?MOLT_EXP:100*prestige.level**2;
+ const bands=["common","uncommon","rare","epic","legendary","mythic"];
+ const widgets:PortalGridWidget[]=[
+ {id:"showcase",title:"Personal Showcase",icon:"trophy",render:()=> <WidgetMetric title="Personal Showcase" icon="trophy" metrics={[]} note="Choose up to three earned achievements. Saved on this device.">{[0,1,2].map(i=><label key={i} style={{display:"block",minWidth:0}}><small>Badge {i+1}</small><select aria-label={"Showcase badge "+(i+1)} style={{width:"100%",minWidth:0}} value={selected[i]??""} onChange={e=>choose(i,e.target.value)}><option value="">Choose an achievement</option>{showcaseOptions.filter(a=>!selected.includes(a.key)||selected[i]===a.key).map(a=><option key={a.key} value={a.key}>{a.title}</option>)}</select></label>)}</WidgetMetric>},
+ {id:"molt",title:"Molt Progression",icon:"achievement",render:size=><WidgetMetric title="Molt Progression" icon="achievement" metrics={[{label:"Molt",value:prestige.molt},{label:"Cycle level",value:prestige.level}]} progress={size==="small"?undefined:{value:prestige.cycleExp,max:MOLT_EXP,label:prestige.toNextMolt.toLocaleString("en-CA")+" EXP to next Molt"}}/>},
+ {id:"nearby",title:"Almost There",icon:"challenge",render:()=> <WidgetMetric title="Almost There" icon="challenge" metrics={[]} note={nearby.length?undefined:"No tracked milestones in progress yet."}>{nearby.map(a=><div key={a.title}><small>{a.title} · {a.value}/{a.target}</small><progress style={{width:"100%"}} aria-label={a.title} value={a.value} max={a.target}/></div>)}</WidgetMetric>},
+ {id:"mastery",title:"Mastery Progress",icon:"book",render:()=> <WidgetMetric title="Mastery Progress" icon="book" metrics={[]}>{mastery.map(a=><div key={a.title}><small>{a.title} · {a.earned}/{a.total}</small><progress style={{width:"100%"}} aria-label={a.title} value={a.earned} max={a.total}/></div>)}</WidgetMetric>},
+ {id:"rarity",title:"Rarity Breakdown",icon:"achievement",render:size=><WidgetMetric title="Rarity Breakdown" icon="achievement" metrics={classified.length?bands.map(b=>({label:b,value:classified.filter(a=>a.rarity===b).length})).filter(b=>size==="large"||b.value>0):[{label:"Classified",value:0}]} note={classified.length?undefined:"Not enough rarity data yet."}/>},
+ {id:"rarest",title:"Rarest Achievement",icon:"trophy",render:()=> <WidgetBulletin title="Rarest Achievement" icon="trophy" headline={classified[0]?.title??"Awaiting rarity data"} detail={classified[0]?classified[0].rarity+" · "+classified[0].percentage+"% unlocked":undefined} href="/account/progress#achievement-library" action="View achievements"/>},
+ {id:"level",title:"Keeper Level",icon:"achievement",render:size=><WidgetMetric title="Keeper Level" icon="achievement" metrics={[{label:"Level",value:prestige.level}]} progress={size==="small"?undefined:{value:Math.max(0,prestige.cycleExp-start),max:end-start,label:(Math.max(0,end-prestige.cycleExp)).toLocaleString("en-CA")+(prestige.level===50?" EXP to next Molt":" EXP to next level")}}/>},
+ {id:"experience",title:"Lifetime EXP",icon:"arrow-up",render:()=> <WidgetMetric title="Lifetime EXP" icon="arrow-up" metrics={[{label:"EXP earned",value:exp.toLocaleString("en-CA")}]}/>},
+ {id:"unlocks",title:"Achievement Count",icon:"trophy",render:()=> <WidgetMetric title="Achievement Count" icon="trophy" metrics={[{label:"Unlocked",value:count.toLocaleString("en-CA")}]}/>},
+ {id:"recent",title:"Recent Unlocks",icon:"calendar",render:size=><WidgetBulletin title="Recent Unlocks" icon="calendar" headline={recent?.title??"Your journey begins"} description={size==="large"?recent?.description:undefined} href="/account/progress#achievement-library" action="View achievements"/>}
+ ];
+ return <section aria-label="Achievement portal"><PortalShell title="Achievements" icon="achievement" description="Your keeping journey, one milestone at a time." search={null} shortcuts={<PortalShortcutDock portal="achievements" scope={scope} label="Achievement shortcuts" defaults={shortcuts.map(s=>s.id)} features={shortcuts}/>}/><PortalWidgetWorkspace portal="achievements" title="Achievements" scope={scope} defaults={["level","experience","unlocks","recent"]} widgets={widgets}/></section>;
+}
