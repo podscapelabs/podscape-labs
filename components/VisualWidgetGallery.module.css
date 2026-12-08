@@ -50,3 +50,7 @@
 
 .stage .preview,.stage .preview[data-preview-footprint="medium"]{width:var(--preview-width,100%);max-width:100%;overflow:visible}
 .stage .preview[data-preview-footprint="medium"]{width:var(--preview-width,170px)}
+/* Keep the preview stage independently measurable, even when the workspace is empty. */
+.detailScroll>.stage{flex:0 0 auto;grid-template-columns:minmax(0,1fr);width:100%;box-sizing:border-box;min-height:180px;align-items:center;margin-block:12px}
+.stage .preview{min-width:0;box-sizing:border-box}
+.stage .preview[data-preview-footprint="medium"]{min-width:min(120px,100%)}
