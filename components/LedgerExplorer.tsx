@@ -83,7 +83,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
         if(typeof saved.care==="string"&&(saved.care==="all"||records.some(item=>item.careLevel===saved.care)))setCare(saved.care);
         if(["catalogue","common","scientific"].includes(saved.sort||""))setSort(saved.sort as SortMode);
         if(typeof saved.filtersOpen==="boolean")setFiltersOpen(saved.filtersOpen);
-        if(typeof saved.scrollY==="number"&&Number.isFinite(saved.scrollY)){pendingScrollRef.current=Math.max(0,saved.scrollY);if(saved.scrollY>0)setVisibleLimit(records.length);}
+        if(typeof saved.scrollY==="number"&&Number.isFinite(saved.scrollY)){pendingScrollRef.current=Math.max(0,saved.scrollY);if(saved.scrollY>0)setVisibleLimit(Math.min(records.length,Math.max(36,typeof saved.visibleLimit==="number"&&Number.isFinite(saved.visibleLimit)?Math.ceil(saved.visibleLimit/36)*36:36)));}
       }
     }catch{}
     hydratedRef.current=true;
@@ -119,7 +119,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
   const saveBrowseContext=()=>{
     if(mode!=="catalogue")return;
     try{
-      const snapshot:LedgerExplorerSnapshot={query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,scrollY:window.scrollY};
+      const snapshot:LedgerExplorerSnapshot={query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,scrollY:window.scrollY,visibleLimit};
       sessionStorage.setItem(LEDGER_EXPLORER_STATE_KEY,JSON.stringify(snapshot));
       sessionStorage.setItem(LEDGER_BROWSE_ORDER_KEY,JSON.stringify({slugs:results.map(item=>item.slug)}));
     }catch{}
@@ -128,7 +128,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     if(mode!=="catalogue"||!restorationReady||!scrollRestored)return;
     let pendingFrame:ReturnType<typeof setTimeout>|null=null;
     const save=()=>{
-      try{sessionStorage.setItem(LEDGER_EXPLORER_STATE_KEY,JSON.stringify({query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,scrollY:window.scrollY} satisfies LedgerExplorerSnapshot));}catch{}
+      try{sessionStorage.setItem(LEDGER_EXPLORER_STATE_KEY,JSON.stringify({query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,scrollY:window.scrollY,visibleLimit} satisfies LedgerExplorerSnapshot));}catch{}
     };
     const queueSave=()=>{
       if(pendingFrame!==null)return;
@@ -142,7 +142,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
       window.removeEventListener("pagehide",save);
       if(pendingFrame!==null){clearTimeout(pendingFrame);save();}
     };
-  },[mode,query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,restorationReady,scrollRestored]);
+  },[mode,query,genus,care,sort,organism,filtersOpen,collectionOnly,wishlistOnly,restorationReady,scrollRestored,visibleLimit]);
   useEffect(()=>{
     if(mode!=="catalogue"||!restorationReady||restoredRef.current)return;
     let second=0;
