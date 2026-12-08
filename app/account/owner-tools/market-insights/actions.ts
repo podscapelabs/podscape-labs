@@ -44,3 +44,28 @@ export async function saveMarketImport(raw:string,reviewed:boolean,speciesId?:st
  const {error}=await db.rpc("import_reviewed_market_evidence",{p_rows:rows});if(error)throw new Error("Import failed; database setup or evidence conflict");
  revalidatePath("/account/owner-tools/market-insights");return "Submitted "+rows.length+" reviewed observations. Existing identical observations are retained without duplication.";
 }
+
+export async function importMarketVendors(raw:string){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ if(typeof raw!=="string"||raw.length>200000)throw new Error("Maximum 200,000 characters");
+ const input=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,""));
+ if(input?.schemaVersion!==1||!Array.isArray(input.vendors)||!input.vendors.length||input.vendors.length>500)throw new Error("Expected schemaVersion 1 and 1–500 vendors");
+ const rows=new Map<string,{name:string;vendor_key:string;country:string;currency:string;feed_url:string;access_notes:string;approved:boolean}>();
+ for(const v of input.vendors){
+  if(!v||typeof v.name!=="string"||!v.name.trim()||v.name.length>150||typeof v.country!=="string"||!Object.prototype.hasOwnProperty.call(markets,v.country)||typeof v.url!=="string"||v.url.length>2048)throw new Error("Invalid vendor entry");
+  const u=new URL(v.url);if(u.protocol!=="https:"||u.username||u.password||u.port)throw new Error("HTTPS vendor URLs required");
+  u.hash="";const host=u.hostname.replace(/^www\./,"");
+  const seller=v.marketplaceSellerId;
+  if(seller!==undefined&&(typeof seller!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(seller)))throw new Error("Invalid marketplace seller identifier");
+  const key=host+(seller?":"+seller:"");
+  const notes=typeof v.notes==="string"?v.notes.trim():"";
+  if(notes.length>2000)throw new Error("Vendor notes too long");
+  const feed=seller?u.href:u.origin;
+  rows.set([key,v.country,feed].join("|"),{name:v.name.trim(),vendor_key:key,country:v.country,currency:markets[v.country as keyof typeof markets],feed_url:feed,access_notes:notes,approved:false});
+ }
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ const {error}=await db.from("market_sources").upsert(Array.from(rows.values()),{onConflict:"vendor_key,country,feed_url",ignoreDuplicates:true});
+ if(error)throw new Error("Vendor import failed");
+ revalidatePath("/account/owner-tools/market-insights");
+ return "Submitted "+rows.size+" unique vendor leads. Existing sources and approvals were preserved; new sources require review.";
+}
