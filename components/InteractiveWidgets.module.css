@@ -59,3 +59,15 @@
 .offerRow s { color: var(--ps-text-secondary, var(--muted)); }
 .deskLink { display: flex; align-items: center; gap: 6px; min-width: 0; text-decoration: none; }
 .deskLink svg { width: 18px; height: 18px; flex: none; }
+
+/* Compact rotating cards: reserve text width and keep essential metadata visible. */
+:global([data-widget-size="medium"]) .rotating .rotationLead{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-content:center}
+:global([data-widget-size="medium"]) .rotating .rotationLead:has(.rotationThumbnail){grid-template-columns:36px minmax(0,1fr)}
+:global([data-widget-size="medium"]) .rotating .rotationThumbnail{width:36px;max-width:100%}
+:global([data-widget-size="medium"]) .rotating .rotationCopy{gap:2px}
+:global([data-widget-size="medium"]) .rotating .rotationCopy small{font-size:.63rem;line-height:1.15;overflow-wrap:anywhere}
+:global([data-widget-size="medium"]) .rotating .rotationHeadline{font-size:.76rem!important;line-height:1.2}
+:global([data-widget-size="small"]) .rotating .rotationDescription{display:none}
+:global([data-widget-size="small"]) .rotating .rotationThumbnail{width:34px}
+:global([data-widget-size="small"]) .rotating .rotationCopy{gap:1px}
+:global([data-widget-size="small"]) .rotating .rotationHeadline{-webkit-line-clamp:1}
