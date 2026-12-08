@@ -153,20 +153,7 @@ export async function deleteProductRecordPermanently(id: string) {
     .delete().eq("id", id);
   if (legacyDeleteError) throw new Error(`Unable to remove product record: ${legacyDeleteError.message}`);
 
-  // Product image uploads use a directory dedicated to this product ID.
-  // Storage cleanup is best-effort and cannot restore a deleted DB record.
-  const { data: photos, error: listError } = await supabase.storage.from("product-photos")
-    .list(id, { limit: 100 });
-  if (listError) {
-    console.warn("Product record deleted, but photo cleanup could not be listed.", listError);
-  } else if (photos?.length) {
-    const objectPaths = photos.filter((photo) => !!photo.name && photo.id)
-      .map((photo) => `${id}/${photo.name}`);
-    if (objectPaths.length) {
-      const { error: photoError } = await supabase.storage.from("product-photos").remove(objectPaths);
-      if (photoError) console.warn("Product record deleted, but photo cleanup failed.", photoError);
-    }
-  }
+  // Official photos may be referenced by other records. Keep storage objects intact.
   return legacy.slug as string;
 }
 
