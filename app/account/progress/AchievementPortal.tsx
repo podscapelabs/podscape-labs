@@ -12,9 +12,12 @@ const shortcuts:PortalShortcut[]=[
  {id:"home",label:"Home",icon:"home",href:"/app"},
  {id:"community",label:"Community",icon:"community",href:"/community"}
 ];
-export default function AchievementPortal({scope,exp,level,count,recent}:{scope:string;exp:number;level:number;count:number;recent:{title:string;description:string}|null}){
+export default function AchievementPortal({scope,exp,level,count,recent,classified}:{classified:{title:string;percentage:number;rarity:string}[];scope:string;exp:number;level:number;count:number;recent:{title:string;description:string}|null}){
  const start=100*(level-1)**2,end=100*level**2;
+ const bands=["common","uncommon","rare","epic","legendary","mythic"];
  const widgets:PortalGridWidget[]=[
+ {id:"rarity",title:"Rarity Breakdown",icon:"achievement",render:size=><WidgetMetric title="Rarity Breakdown" icon="achievement" metrics={classified.length?bands.map(b=>({label:b,value:classified.filter(a=>a.rarity===b).length})).filter(b=>size==="large"||b.value>0):[{label:"Classified",value:0}]} note={classified.length?undefined:"Not enough rarity data yet."}/>},
+ {id:"rarest",title:"Rarest Achievement",icon:"trophy",render:()=> <WidgetBulletin title="Rarest Achievement" icon="trophy" headline={classified[0]?.title??"Awaiting rarity data"} detail={classified[0]?classified[0].rarity+" · "+classified[0].percentage+"% unlocked":undefined} href="/account/progress#achievement-library" action="View achievements"/>},
  {id:"level",title:"Keeper Level",icon:"achievement",render:size=><WidgetMetric title="Keeper Level" icon="achievement" metrics={[{label:"Level",value:level}]} progress={size==="small"?undefined:{value:exp-start,max:end-start,label:(Math.max(0,end-exp)).toLocaleString("en-CA")+" EXP to next level"}}/>},
  {id:"experience",title:"Lifetime EXP",icon:"arrow-up",render:()=> <WidgetMetric title="Lifetime EXP" icon="arrow-up" metrics={[{label:"EXP earned",value:exp}]}/>},
  {id:"unlocks",title:"Achievement Count",icon:"trophy",render:()=> <WidgetMetric title="Achievement Count" icon="trophy" metrics={[{label:"Unlocked",value:count}]}/>},
