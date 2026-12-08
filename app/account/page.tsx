@@ -8,65 +8,18 @@ import {AppearancePreference} from "@/components/AppearancePreference";
 import {InstallPodscape} from "@/components/InstallPodscape";
 import {isAdminAuthenticated} from "@/lib/admin-auth";
 import styles from "./account-dashboard.module.css";
-import hub from "./my-podscape.module.css";
-import { PodscapeLineIcon } from "@/components/PodscapeLineIcon";
-import { AccountPanelLink } from "./AccountPanelLink";
-import {WorkspaceHeader,WorkspaceSectionHeader} from "@/components/PodscapeWorkspaceUI";
-
+import AccountPortal from "./AccountPortal";
 export const dynamic="force-dynamic";
-
-export default async function CustomerAccountPage({searchParams}:{searchParams:Promise<{verified?:string}>}){
- const db=await customerSupabase();
- if(!db)redirect("/account/login");
- const {data:{user}}=await db.auth.getUser();
- if(!user)redirect("/account/login");
- const [profileResult,progressResult]=await Promise.all([
-  db.from("customer_profiles").select("display_name,created_at").eq("id",user.id).maybeSingle(),
-  db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle()
- ]);
+export default async function CustomerAccountPage({searchParams}:{searchParams:Promise<{verified?:string;view?:string;q?:string}>}){
+ const db=await customerSupabase();if(!db)redirect("/account/login");
+ const {data:{user}}=await db.auth.getUser();if(!user)redirect("/account/login");
+ const [profileResult,progressResult,notificationResult,owner,params]=await Promise.all([
+ db.from("customer_profiles").select("display_name,created_at").eq("id",user.id).maybeSingle(),
+ db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle(),
+ db.from("member_notifications").select("title").eq("user_id",user.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
+ isAdminAuthenticated(),searchParams]);
  const profile=profileResult.data;
- const exp=Math.max(0,Number(progressResult.data?.total_exp||0));
- const level=Math.floor(Math.sqrt(exp/100))+1;
- const levelStart=100*(level-1)**2;
- const levelEnd=100*level**2;
- const pct=Math.min(100,Math.max(0,100*(exp-levelStart)/(levelEnd-levelStart)));
- const displayName=profile?.display_name||"Keeper";
- const joined=new Date(profile?.created_at||user.created_at).toLocaleDateString("en-CA",{month:"long",year:"numeric"});
- const isOwner=await isAdminAuthenticated();
- const {verified}=await searchParams;
- return <main className={styles.page}><div className={styles.inner}>
-  <WorkspaceHeader section="PODSCAPE LABS / YOUR ACCOUNT" title="My Account" description="Your profile, progress and preferences." aside={<span className={styles.accountMark} aria-hidden="true"><PodscapeLineIcon name="community"/></span>}/>
-  {verified==="1"?<p role="status" className={styles.notice}>Email confirmed. Welcome to PodScape.</p>:null}
-  <section className={styles.accountSummary} aria-label="Your membership">
-   <div className={styles.accountSummaryTop}>
-    <div><small>WELCOME BACK</small><h2>Hello, {displayName.trim().split(/\s+/)[0]}!</h2><p>PodScape member since {joined}</p></div>
-    <Link href="/account/progress" className={styles.accountLevel}>Level <strong>{level}</strong></Link>
-   </div>
-   <div className={styles.accountProgressLabels}><span>{(exp-levelStart).toLocaleString("en-CA")} / {(levelEnd-levelStart).toLocaleString("en-CA")} EXP to next level</span><Link href="/account/progress">My Progress →</Link></div>
-   <div className={hub.track} role="progressbar" aria-label="Progress to next level" aria-valuemin={levelStart} aria-valuemax={levelEnd} aria-valuenow={exp}><span style={{width:pct+"%"}}/></div>
-   <div className={styles.accountBalances}><span><PodscapeLineIcon name="achievement" /> {exp.toLocaleString("en-CA")} EXP</span></div>
-  </section>
-  <section className={styles.accountActions} aria-label="Account sections">
-   <Link href="/account/notifications"><span aria-hidden="true"><PodscapeLineIcon name="menu"/></span><strong>Notifications</strong><small>Your personal updates</small><b aria-hidden="true">↗</b></Link>
-   <Link href="/app?onboarding=1"><span aria-hidden="true"><PodscapeLineIcon name="grid" /></span><strong>My Starting Layout</strong><small>Replay the welcome tour</small><b aria-hidden="true">↗</b></Link>
-   <AccountPanelLink href="#account-preferences"><span aria-hidden="true"><PodscapeLineIcon name="menu" /></span><strong>Preferences</strong><small>Appearance & app</small><b aria-hidden="true">↘</b></AccountPanelLink>
-   <AccountPanelLink href="#account-personal"><span aria-hidden="true"><PodscapeLineIcon name="community" /></span><strong>Personal Info</strong><small>Profile & security</small><b aria-hidden="true">↘</b></AccountPanelLink>
-   <Link href="/account/progress"><span aria-hidden="true"><PodscapeLineIcon name="creative" /></span><strong>My Progress</strong><small>Levels & achievements</small><b aria-hidden="true">↗</b></Link>
-  </section>
-  {isOwner?<section className={styles.accountOwner} aria-label="Owner administration">
-   <details id="owner-tools">
-    <summary><span className={styles.accountOwnerMark} aria-hidden="true"><PodscapeLineIcon name="manager" /></span><span><strong>Owner Tools</strong><small>Your private PodScape workspace</small></span><span className={styles.chevron} aria-hidden="true">⌄</span></summary>
-    <div className={styles.accountOwnerBody}>
-     <Link data-ps-action="primary" href="/account/owner-tools" className={styles.ownerStudioLink}><PodscapeLineIcon name="grid"/> Open Owner Studio <PodscapeLineIcon name="arrow-right"/></Link>
-    </div>
-   </details>
-  </section>:null}
-  <section className={styles.accountSettings} aria-label="Account settings">
-   <WorkspaceSectionHeader title="Settings" description="Appearance, account details, security and installation."/>
-   <div className={styles.accordions}>
-    <details id="account-preferences"><summary><span className={styles.symbol}><PodscapeLineIcon name="menu" /></span><span><strong>Preferences</strong><small>Appearance and app installation</small></span><span className={styles.chevron}>⌄</span></summary><div className={styles.panel}><AppearancePreference/><CurrencyPreference scope={user.id}/><p><Link href="/app?onboarding=1">Replay welcome tour and choose a starter layout →</Link></p><InstallPodscape variant="settings"/></div></details>
-    <details id="account-personal"><summary><span className={styles.symbol}><PodscapeLineIcon name="community" /></span><span><strong>Personal Information</strong><small>Username, email and account security</small></span><span className={styles.chevron}>⌄</span></summary><div className={styles.panel}><p className={styles.label}>Username</p><CustomerAccountForm kind="profile" initialName={profile?.display_name||""}/><p className={styles.label}>Email</p><p>{user.email}</p><h3>Account security</h3><Link href="/account/change-password">Change password →</Link><Link href="/account/forgot-password">Password recovery →</Link><form action={signOutCustomer}><button data-ps-action="secondary" type="submit" className={styles.signout}>Sign out</button></form></div></details>
-   </div>
-  </section>
- </div></main>;
+ const preferences=<div className={styles.panel}><AppearancePreference/><CurrencyPreference scope={user.id}/><p><Link href="/app?onboarding=1">Replay welcome tour and choose a starter layout →</Link></p><InstallPodscape variant="settings"/></div>;
+ const personal=<div className={styles.panel}><p className={styles.label}>Username</p><CustomerAccountForm kind="profile" initialName={profile?.display_name||""}/><p className={styles.label}>Email</p><p>{user.email}</p><h3>Account security</h3><Link href="/account/change-password">Change password →</Link><Link href="/account/forgot-password">Password recovery →</Link><form action={signOutCustomer}><button data-ps-action="secondary" type="submit" className={styles.signout}>Sign out</button></form></div>;
+ return <AccountPortal scope={user.id} name={profile?.display_name||"Keeper"} joined={new Date(profile?.created_at||user.created_at).toLocaleDateString("en-CA",{month:"long",year:"numeric"})} exp={Math.max(0,Number(progressResult.data?.total_exp||0))} confirmed={Boolean(user.email_confirmed_at)} owner={owner} notification={notificationResult.data?.title??null} preferences={preferences} personal={personal} appearance={<AppearancePreference/>} view={params.view==="preferences"||params.view==="personal"?params.view:""} query={typeof params.q==="string"?params.q.trim().slice(0,100):""} verified={params.verified==="1"}/>;
 }
