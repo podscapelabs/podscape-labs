@@ -26,9 +26,10 @@ export async function GET(request:NextRequest){
  const admin=getSupabaseAdmin();
  const rarities=new Map<string,{rarity:string;percentage:number}>();
  if(admin){const keys=[...new Set(catalog.map(a=>a.key).concat([...earned.keys()]))];for(let i=0;i<keys.length;i+=100){const result=await admin.from("universal_achievement_rarity").select("achievement_key,rarity,percentage").in("achievement_key",keys.slice(i,i+100));for(const r of result.data??[])rarities.set(r.achievement_key,{rarity:r.rarity,percentage:Number(r.percentage)});}}
- const rows=legacyLibraryRows(catalog,earned,rewards,rarities,filter);
+ const family=p.get("family"),subject=p.get("subject");
+ const rows=family?[]:legacyLibraryRows(catalog,earned,rewards,rarities,filter);
  const labels=new Map<string,string>(records.map(r=>[r.id,r.commonName+" ("+r.scientificName+")"+(r.morph?" · "+r.morph:"")]));
- const families=Object.keys(familyCategories).filter(k=>!filter.category||familyCategories[k]===filter.category);
+ const families=Object.keys(familyCategories).filter(k=>(!family||k===family)&&(!filter.category||familyCategories[k]===filter.category));
  const dynamicRows:ReturnType<typeof dynamicLibraryRows>=[];
  let dynamicIncluded=families.length===0;
  if(admin&&families.length){
@@ -36,7 +37,7 @@ export async function GET(request:NextRequest){
   let cursor=filter.after??"";
   const target=(filter.limit??24)+1;
   for(let batchNumber=0;dynamicRows.length<target&&batchNumber<5;batchNumber++){
-   const result=await admin.rpc("query_dynamic_achievement_library_search",{p_query:(filter.query??"").normalize("NFKC").toLowerCase(),p_user_id:user.id,p_families:families,p_status:filter.status??"all",p_rarity:filter.rarity??null,p_after:cursor,p_limit:101});
+   const result=await admin.rpc("query_dynamic_achievement_library_search",{p_query:(filter.query??"").normalize("NFKC").toLowerCase(),p_user_id:user.id,p_families:families,p_subjects:subject?[subject]:null,p_status:filter.status??"all",p_rarity:filter.rarity??null,p_after:cursor,p_limit:101});
    if(result.error){console.error("Dynamic library unavailable",result.error.code);dynamicIncluded=false;break;}
    dynamicIncluded=true;
    const batch=(result.data??[]) as DynamicLibraryRow[];
