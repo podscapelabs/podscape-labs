@@ -113,4 +113,8 @@ export const achievementCatalog: AchievementDefinition[] = [
   { key:"collection_twenty_five_species", title:"The Leaf Collector", description:"Add twenty-five different species to your collection.", exp:175, icon:"✿", href:"/ledger", status:"available" },
   { key:"secret_arcade_variety", title:"Curious by Nature", description:"Complete puzzles in four different Fun Zone games.", exp:45, icon:"◇", href:"/fun-zone", status:"available", hidden:true },
   { key:"secret_burrow_streak", title:"Just One More", description:"Complete puzzles on three different UTC days.", exp:40, icon:"✧", href:"/fun-zone", status:"available", hidden:true },
+  {"key":"wishlist_first","title":"Make a Wish","description":"Save your first species to your wishlist.","exp":15,"icon":"❧","href":"/ledger","status":"available"},
+  {"key":"wishlist_ten","title":"Dream Collection","description":"Have ten different species on your wishlist.","exp":50,"icon":"❧","href":"/ledger","status":"available"},
+  {"key":"breeding_first","title":"Tiny Footsteps","description":"Record your first breeding observation.","exp":30,"icon":"❧","href":"/keeper","status":"available"},
+  {"key":"breeding_five","title":"Baby Boom","description":"Record breeding observations on five different UTC days.","exp":100,"icon":"❧","href":"/keeper","status":"available"},
 ];
