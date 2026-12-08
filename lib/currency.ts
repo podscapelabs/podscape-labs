@@ -1,4 +1,4 @@
-export const currencies=["CAD","USD","GBP","EUR","AUD","PHP","THB","JPY","SGD","MYR"] as const;
+export const currencies=["CAD","USD","GBP","EUR","AUD","PHP","THB","JPY","SGD","MYR","NZD","CHF","SEK","NOK","DKK","PLN","CZK","HUF","IDR","KRW","TWD","HKD","MXN","BRL","ZAR","INR"] as const;
 export type Currency=typeof currencies[number];
 export function isCurrency(value:unknown):value is Currency{return typeof value==="string"&&(currencies as readonly string[]).includes(value)}
 export const currencyStorageKey=(id?:string|null)=>"podscape-currency-v1:"+(id||"guest");
