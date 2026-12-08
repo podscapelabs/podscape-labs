@@ -47,3 +47,6 @@
 }
 .cardIcon svg { width: 18px; height: 18px; }
 .libraryCard:focus-visible { outline: 2px solid var(--ps-focus, var(--forest)); outline-offset: -2px; }
+
+.stage .preview,.stage .preview[data-preview-footprint="medium"]{width:var(--preview-width,100%);max-width:100%;overflow:visible}
+.stage .preview[data-preview-footprint="medium"]{width:var(--preview-width,170px)}
