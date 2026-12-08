@@ -1,0 +1,32 @@
+name: Achievement database validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [integration/achievements-app-20261208]
+    paths: ['supabase/migrations/**', '.github/workflows/achievement-db-validation.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.72.7
+      - name: Initialize isolated local database
+        run: |
+          test -f supabase/config.toml || supabase init
+          supabase start
+      - name: Verify baseline and migration replay
+        env:
+          PGURL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          set -euo pipefail
+          psql "$PGURL" -v ON_ERROR_STOP=1 -c "select 'public.member_progress'::regclass, 'public.member_achievements'::regclass, 'public.member_progress_events'::regclass, 'public.keeper_enclosures'::regclass;"
+          psql "$PGURL" -v ON_ERROR_STOP=1 -c "select 'public.achievement_reward_rules'::regclass, 'public.dynamic_achievement_definitions'::regclass;"
+          psql "$PGURL" -v ON_ERROR_STOP=1 -c "select count(*) from public.achievement_reward_rules;"
+      - name: Stop local database
+        if: always()
+        run: supabase stop --no-backup
