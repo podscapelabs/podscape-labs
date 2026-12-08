@@ -14,6 +14,7 @@ export type LedgerExplorerSnapshot={
  collectionOnly?:boolean;
  wishlistOnly?:boolean;
  scrollY:number;
+ visibleLimit?:number;
 };
 export type LedgerBrowseOrder={
  slugs:string[];
