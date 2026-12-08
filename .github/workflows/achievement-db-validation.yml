@@ -47,7 +47,7 @@ jobs:
             first_credit bigint;
             second_credit bigint;
           begin
-            insert into auth.users(id,email) values(uid,uid::text||'@example.invalid');
+            insert into auth.users(id,email,raw_user_meta_data) values(uid,uid::text||'@example.invalid',jsonb_build_object('display_name','test_'||left(replace(uid::text,'-',''),19)));
             insert into public.member_progress(user_id,total_exp,pod_coins) values(uid,1000,0)
               on conflict(user_id) do update set total_exp=1000;
             insert into public.member_achievements(user_id,achievement_key) values(uid,'ledger_ten_species') on conflict do nothing;
