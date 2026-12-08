@@ -30,15 +30,14 @@ export async function GET(request:NextRequest){
  const labels=new Map<string,string>(records.map(r=>[r.id,r.commonName+" ("+r.scientificName+")"+(r.morph?" · "+r.morph:"")]));
  const families=Object.keys(familyCategories).filter(k=>!filter.category||familyCategories[k]===filter.category);
  const dynamicRows:ReturnType<typeof dynamicLibraryRows>=[];
- let dynamicIncluded=false;
+ let dynamicIncluded=families.length===0;
  if(admin&&families.length){
-  // Scan bounded database pages until enough matching entries are found.
-  // Search is applied after title formatting; a dedicated indexed search projection is still needed.
+  // Database search narrows candidates before display formatting.
   let cursor=filter.after??"";
   const target=(filter.limit??24)+1;
-  while(dynamicRows.length<target){
-   const result=await admin.rpc("query_dynamic_achievement_library",{p_user_id:user.id,p_families:families,p_status:filter.status??"all",p_rarity:filter.rarity??null,p_after:cursor,p_limit:101});
-   if(result.error){console.error("Dynamic library unavailable",result.error.code);break;}
+  for(let batchNumber=0;dynamicRows.length<target&&batchNumber<5;batchNumber++){
+   const result=await admin.rpc("query_dynamic_achievement_library_search",{p_query:(filter.query??"").normalize("NFKC").toLowerCase(),p_user_id:user.id,p_families:families,p_status:filter.status??"all",p_rarity:filter.rarity??null,p_after:cursor,p_limit:101});
+   if(result.error){console.error("Dynamic library unavailable",result.error.code);dynamicIncluded=false;break;}
    dynamicIncluded=true;
    const batch=(result.data??[]) as DynamicLibraryRow[];
    dynamicRows.push(...dynamicLibraryRows(batch,labels,filter));
@@ -46,6 +45,7 @@ export async function GET(request:NextRequest){
    const next=batch[batch.length-1].achievement_key;
    if(next<=cursor)break;
    cursor=next;
+   if(batchNumber===4&&dynamicRows.length<target)dynamicIncluded=false;
   }
  }
  return NextResponse.json({...mergeLibraryPages(rows,dynamicRows,filter),dynamicIncluded},{headers:{"Cache-Control":"private, no-store"}});
