@@ -35,7 +35,7 @@ function ShopProductCard({product,scope}:{product:ProductRecord;scope:string}){
  const amount=(activePrices.length?Math.min(...activePrices):product.priceCents)/100;
  const from=new Set(activePrices).size>1;
  return <ProductQuickView priceAmount={amount} priceCurrency={product.currency} priceFrom={from} slug={product.slug} title={product.title} summary={product.summary||""} price={formatProductPrice(product)} availability={productAvailabilityLabel(product.availability)} image={product.image} alt={product.imageAlt||product.title} variants={(product.variants||[]).filter(v=>v.isActive).map(v=>({id:v.id,title:v.title}))} available={product.availability==="in-stock"} scope={scope} className={styles.product}>
-  <div className={styles.photo}>{product.image?<img src={product.image} alt={product.imageAlt||product.title} loading="lazy" style={{objectPosition:`${product.imagePositionX}% ${product.imagePositionY}%`,transform:`scale(${product.imageZoom})`}}/>:<span>Photo pending</span>}</div>
+  <div className={styles.photo}>{product.image?<img src={product.image} alt={product.imageAlt||product.title} loading="eager" style={{objectPosition:`${product.imagePositionX}% ${product.imagePositionY}%`,transform:`scale(${product.imageZoom})`}}/>:<span>Photo pending</span>}</div>
   <div className={styles.productBody}><small>{product.category}</small><strong>{product.title}</strong><b><PreferredPrice scope={scope} amount={amount} currency={product.currency} original={formatProductPrice(product)} from={from}/></b><small>{productAvailabilityLabel(product.availability)}</small></div>
  </ProductQuickView>
 }
