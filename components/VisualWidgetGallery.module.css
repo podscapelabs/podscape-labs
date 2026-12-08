@@ -50,3 +50,8 @@
 
 .stage .preview,.stage .preview[data-preview-footprint="medium"]{width:var(--preview-width,100%);max-width:100%;overflow:visible}
 .stage .preview[data-preview-footprint="medium"]{width:var(--preview-width,170px)}
+
+/* Never collapse a preview when the dashboard grid is hidden behind the library. */
+.detailScroll>.stage{flex:0 0 auto;min-height:0;width:100%;grid-template-columns:minmax(0,1fr);padding-block:18px;align-items:start}
+.stage .preview[data-preview-footprint="medium"]{width:min(100%,var(--preview-width,170px));min-width:min(120px,100%)}
+.stage .preview:not([data-preview-footprint="medium"]){width:min(100%,var(--preview-width,100%))}
