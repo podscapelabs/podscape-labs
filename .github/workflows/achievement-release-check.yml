@@ -25,4 +25,5 @@ jobs:
       - run: node scripts/audit-achievement-names.mjs
       - run: pnpm test:extended-achievements
       - run: pnpm test:exchange-achievements
+      - run: node --experimental-strip-types scripts/verify-achievement-prestige.mjs
       - run: pnpm check:release
