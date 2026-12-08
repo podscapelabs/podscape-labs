@@ -79,3 +79,16 @@ export async function setCanonicalSeller(form:FormData){
  if(error)throw new Error("Unable to save seller identity");
  revalidatePath("/account/owner-tools/market-insights");revalidatePath("/market");
 }
+
+export async function recordMarketResearchCheck(form:FormData){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const source=String(form.get("source")||""),species=String(form.get("species")||""),outcome=String(form.get("outcome")||""),notes=String(form.get("notes")||"").trim();
+ const url=new URL(String(form.get("evidence")||""));
+ if(!["offers_found","no_matching_stock","inaccessible","inconclusive"].includes(outcome)||notes.length>2000||url.protocol!=="https:"||url.username||url.password||url.href.length>2048)throw new Error("Invalid research check");
+ const {getSpeciesRecords}=await import("@/lib/species-store");
+ if(!(await getSpeciesRecords()).some(r=>r.id===species&&!r.archivedAt&&r.status==="published"&&r.kind==="species"))throw new Error("Invalid species");
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ const {error}=await db.from("market_research_checks").insert({source_id:source,species_id:species,outcome,evidence_url:url.href,notes});
+ if(error)throw new Error("Unable to record research check");
+ revalidatePath("/account/owner-tools/market-insights");
+}
