@@ -1,3 +1,4 @@
+import {isAdminAuthenticated} from "@/lib/admin-auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PlatformShell } from "@/components/PlatformShell";
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
 
 export default async function PodBoundHome({searchParams}:{searchParams:Promise<{view?:string}>}) {
   const {view}=await searchParams;
+  const canPlay=await isAdminAuthenticated();
   const [speciesRecords, productRecords,db,rawCards] = await Promise.all([getSpeciesRecords(), getProductRecords(),customerSupabase(),getPodBoundCards().catch(()=>null)]);
   const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
   const published=rawCards?.filter(c=>c.status==="published").sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at))??null;
@@ -58,7 +60,7 @@ export default async function PodBoundHome({searchParams}:{searchParams:Promise<
 
 
       <nav className={styles.portalLinks}><Link href="/podbound">← PodBound portal</Link><Link href="/podbound/cards">Card catalogue →</Link></nav></>:<>
-      <PodBoundWorkspace scope={user?.id||"guest"} cards={published?.map(c=>({id:c.id,title:c.title,category:c.category,set:c.set_name,updatedAt:c.updated_at}))??null} artwork={artwork} species={linkedSpecies} product={product?{title:product.title,href:"/shop/"+product.slug,price:formatProductPrice(product)+" CAD"}:null}/>
+      <PodBoundWorkspace canPlay={canPlay} scope={user?.id||"guest"} cards={published?.map(c=>({id:c.id,title:c.title,category:c.category,set:c.set_name,updatedAt:c.updated_at}))??null} artwork={artwork} species={linkedSpecies} product={product?{title:product.title,href:"/shop/"+product.slug,price:formatProductPrice(product)+" CAD"}:null}/>
       </>}
     </main>
   </div></PlatformShell>;
