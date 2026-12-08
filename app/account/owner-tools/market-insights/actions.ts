@@ -69,3 +69,13 @@ export async function importMarketVendors(raw:string){
  revalidatePath("/account/owner-tools/market-insights");
  return "Submitted "+rows.size+" unique vendor leads. Existing sources and approvals were preserved; new sources require review.";
 }
+
+export async function setCanonicalSeller(form:FormData){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const id=String(form.get("id")||""),key=String(form.get("sellerKey")||"").trim().toLowerCase();
+ if(!/^[0-9a-f-]{36}$/i.test(id)||key&&!/^[a-z0-9][a-z0-9._:-]{0,149}$/.test(key)||form.get("verified")!=="on")throw new Error("Confirm verified seller identity");
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ const {error}=await db.from("market_sources").update({canonical_seller_key:key||null}).eq("id",id);
+ if(error)throw new Error("Unable to save seller identity");
+ revalidatePath("/account/owner-tools/market-insights");revalidatePath("/market");
+}
