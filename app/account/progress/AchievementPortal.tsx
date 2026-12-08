@@ -7,7 +7,7 @@ import {PortalWidgetWorkspace,type PortalGridWidget} from "@/components/PortalWi
 import {WidgetMetric,WidgetBulletin} from "@/components/WidgetGrid";
 
 const shortcuts:PortalShortcut[]=[
- {id:"library",label:"Library",icon:"book",href:"#achievement-library"},
+ {id:"library",label:"Achievements",icon:"book",href:"#achievement-library"},
  {id:"index",label:"Index",icon:"leaf",href:"/ledger"},
  {id:"keeper",label:"Colonies",icon:"manager",href:"/keeper"},
  {id:"games",label:"Fun Zone",icon:"gamepad",href:"/fun-zone"},
@@ -35,5 +35,5 @@ export default function AchievementPortal({scope,exp,count,recent,classified,nea
  {id:"unlocks",title:"Achievement Count",icon:"trophy",render:()=> <WidgetMetric title="Achievement Count" icon="trophy" metrics={[{label:"Unlocked",value:count.toLocaleString("en-CA")}]}/>},
  {id:"recent",title:"Recent Unlocks",icon:"calendar",render:size=><WidgetBulletin title="Recent Unlocks" icon="calendar" headline={recent?.title??"Your journey begins"} description={size==="large"?recent?.description:undefined} href="/account/progress#achievement-library" action="View achievements"/>}
  ];
- return <section aria-label="Achievement portal"><PortalShell title="Achievements" icon="achievement" description="Your keeping journey, one milestone at a time." search={null} shortcuts={<PortalShortcutDock portal="achievements" scope={scope} label="Achievement shortcuts" defaults={shortcuts.map(s=>s.id)} features={shortcuts}/>}/><PortalWidgetWorkspace portal="achievements" title="Achievements" scope={scope} defaults={["level","experience","unlocks","recent"]} widgets={widgets}/></section>;
+ return <section aria-label="My Progress portal"><PortalShell title="My Progress" icon="achievement" description="Track your level, milestones and achievements." search={null} shortcuts={<PortalShortcutDock portal="achievements" scope={scope} label="Progress shortcuts" defaults={shortcuts.map(s=>s.id)} features={shortcuts}/>}/><PortalWidgetWorkspace portal="achievements" title="My Progress" scope={scope} defaults={["level","experience","unlocks","recent"]} widgets={widgets}/></section>;
 }
