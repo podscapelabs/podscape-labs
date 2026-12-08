@@ -126,6 +126,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         {previewRequested ? <div className={styles.ownerPreviewBanner}><span>Private owner preview · {record.status}</span><Link href={`/admin/species?record=${encodeURIComponent(record.id)}`}>← Return to Ledger Desk</Link></div> : null}
         <div className={styles.profileTopline}>
           <Link href="/ledger" className={styles.ledgerBack}>← Index</Link>
+          {member.signedIn&&!previewRequested?<Link className={styles.ledgerBack} href={`/account/progress?view=mastery&q=${encodeURIComponent(displayName)}`}><PodscapeLineIcon name="achievement"/> Achievements</Link>:null}
           <span className={styles.catalogueLabel}>{record.catalogueNumber}</span>
         </div>
 
