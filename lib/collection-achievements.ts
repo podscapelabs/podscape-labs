@@ -2,10 +2,12 @@ import {achievementCatalog,type AchievementDefinition} from "@/data/achievement-
 import type {SpeciesRecord} from "@/data/species";
 
 export const GENUS_COLLECTION_SCALE=[[1,15,"First Profile"],[3,25,"Explorer"],[5,40,"Keeper"],[10,75,"Specialist"],[20,125,"Curator"]] as const;
-/** Every genus in the Ledger gets the same ladder. Existing badge keys and rewards stay intact. */
+/** Show attainable genus milestones and retain previously earned milestones. */
 export function collectionAchievementCatalog(records:Pick<SpeciesRecord,"kind"|"genus">[], earnedKeys:ReadonlySet<string>=new Set()):AchievementDefinition[]{
  const existing=new Set(achievementCatalog.map(badge=>badge.key));
  const genera=[...new Set(records.filter(record=>record.kind==="species").map(record=>record.genus.trim().toLowerCase()).filter(genus=>/^[a-z]+$/.test(genus)))].sort();
+ for(const key of earnedKeys){const match=/^collection_([a-z]+)_(1|3|5|10|20)$/.exec(key);if(match&&!existing.has(key)&&!genera.includes(match[1]))genera.push(match[1]);}
+ genera.sort();
  const counts=new Map<string,number>();
  for(const record of records){if(record.kind!=="species")continue;const genus=record.genus.trim().toLowerCase();counts.set(genus,(counts.get(genus)||0)+1);}
  const generated=genera.flatMap(genus=>GENUS_COLLECTION_SCALE.flatMap(([count,exp,title])=>{
