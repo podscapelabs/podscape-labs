@@ -68,6 +68,29 @@ jobs:
           end $test$;
           rollback;
           SQL
+      - name: Verify dynamic awards and activation
+        env:
+          PGURL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          psql "$PGURL" -v ON_ERROR_STOP=1 <<'SQL'
+          begin;
+          do $test$
+          declare uid uuid := gen_random_uuid(); a record; b record;
+          begin
+            insert into auth.users(id,email,raw_user_meta_data) values(uid,uid::text||'@example.invalid',jsonb_build_object('display_name','test_'||left(replace(uid::text,'-',''),19)));
+            insert into public.member_progress(user_id,total_exp) values(uid,249990) on conflict(user_id) do update set total_exp=249990;
+            insert into public.dynamic_achievement_definitions(achievement_key,family_key,subject_id,version,threshold,exp,evidence) values
+            ('test:population','collection_population','account',1,123456789,25,'keeper-reported'),
+            ('test:value','collection_value_cad_cents','account',1,123456789,25,'market-estimate');
+            perform public.activate_supported_achievement_families();
+            if exists(select 1 from public.dynamic_achievement_definitions where achievement_key='test:value' and enabled) then raise exception 'Market reward activated'; end if;
+            insert into public.dynamic_achievement_eligibility(user_id,family_key,subject_id) values(uid,'collection_population','account');
+            select * into a from public.award_dynamic_achievement_milestones(uid,'collection_population','account',123456789);
+            select * into b from public.award_dynamic_achievement_milestones(uid,'collection_population','account',123456789);
+            if a.awarded_exp<>25 or b.awarded_exp<>0 or (select total_exp from public.member_progress where user_id=uid)<>250015 then raise exception 'Dynamic reward or lifetime EXP mismatch'; end if;
+          end $test$;
+          rollback;
+          SQL
       - name: Stop local database
         if: always()
         run: supabase stop --no-backup
