@@ -37,6 +37,7 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
  const [layout,setLayout]=useState<Layout>(initial);
  const [ready,setReady]=useState(false);
  const [editing,setEditing]=useState(false);
+ const [expandedBudget,setExpandedBudget]=useState(false);
  const [libraryOpen,setLibraryOpen]=useState(false);
  const [libraryView,setLibraryView]=useState<WidgetLibraryView>("available");
  const [widgetQuery,setWidgetQuery]=useState("");
@@ -83,7 +84,8 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
 
  return <div className={styles.shopWorkspace} data-workspace-root="shop" onPointerMove={event=>{if(editing)dragMove(event)}} onPointerUp={()=>{if(editing)stop()}} onPointerCancel={()=>{if(editing)stop()}}>
   {editing?<WorkspaceEditToolbar title="Arrange Shop" description="Move widgets using the handles or arrows." onAdd={()=>{finishCanvas();openLibrary()}} onReset={reset} onDone={finishCanvas}/>:null}
-  <WidgetGrid>{active.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="shop" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={shopWidgetNames[id]} index={index} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={begin} move={dragMove} stop={stop} onLongPress={()=>enterCanvas(id)}>{widgets[id][sizes.sizeFor(id)]}</WorkspaceEditBlock>)}</WidgetGrid>
+  <WidgetGrid>{active.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="shop" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={shopWidgetNames[id]} index={index} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={begin} move={dragMove} stop={stop} onLongPress={()=>enterCanvas(id)}>{id==="budget"&&sizes.sizeFor(id)!=="large"?<button type="button" data-ps-action="secondary" style={{width:"100%",height:"100%",textAlign:"left",padding:12}} onClick={()=>setExpandedBudget(v=>!v)} aria-expanded={expandedBudget}><strong>Mystery Pack</strong><p>Build a pack within your budget</p><span>{expandedBudget?"Close":"Choose cultures →"}</span></button>:widgets[id][sizes.sizeFor(id)]}</WorkspaceEditBlock>)}</WidgetGrid>
+  {expandedBudget&&!editing&&active.includes("budget")&&sizes.sizeFor("budget")!=="large"?<section className={styles.shopPanel} aria-label="Mystery Pack"><div className={styles.panelTitle}><h2>Build a mystery pack</h2><button type="button" data-ps-action="secondary" onClick={()=>setExpandedBudget(false)}>Done</button></div>{widgets.budget.large}</section>:null}
   {sizes.notice?<p role="status" className={styles.previewNotice}>{sizes.notice}</p>:null}
   {notice?<p role="status" className={styles.previewNotice}>{notice}</p>:null}
   {ready&&!editing?<div className={home.addWidgetFooter}><button type="button" className={home.addWidgetButton} onClick={openLibrary}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
