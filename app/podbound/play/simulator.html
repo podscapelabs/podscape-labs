@@ -376,9 +376,203 @@ main,#setupScreen,.setup-grid,.setup-card,.setup-forecast-panel{min-height:0;max
 
 .player-watermark{position:fixed;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));z-index:30;pointer-events:none;user-select:none;padding:6px 9px;border:1px solid rgba(255,255,255,.3);border-radius:7px;background:rgba(16,19,15,.68);color:rgba(255,248,237,.82);font-size:.64rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase;backdrop-filter:blur(5px)}
 </style>
+<style id="podscape-native-theme">
+:root {--theme-background: #e9e4d2;
+--theme-background-secondary: #e0ddcb;
+--theme-surface: #f5f0df;
+--theme-surface-secondary: #e5e1ce;
+--theme-surface-raised: #fff9e9;
+--theme-text-primary: #17241c;
+--theme-text-secondary: #4f5a51;
+--theme-text-muted: #74796f;
+--theme-border: #d4cbb7;
+--theme-border-strong: #9c9d83;
+--theme-accent: #314f1d;
+--theme-accent-hover: #203711;
+--theme-portal-hero-start: #17382a;
+--theme-portal-hero-end: #335541;
+--theme-portal-hero-glow: #56765d;
+--theme-portal-hero-text: #f6f1e5;
+--theme-portal-hero-muted: #dce4d8;
+--theme-portal-hero-soft: #bbd0b7;
+--theme-portal-hero-button-bg: #f6f1e5;
+--theme-portal-hero-button-text: #17382a;
+--theme-accent-contrast: #fffaf0;
+--theme-focus: #b57418;
+--theme-ledger: #39591e;
+--theme-podbound: #174d77;
+--theme-guide: #08746f;
+--theme-shop: #76517f;
+--theme-creative: #9f4f32;
+--theme-directory: #7e6828;
+--theme-lab: #b46c0c;
+--theme-radius-small: 12px;
+--theme-radius-medium: 18px;
+--theme-radius-large: 26px;
+--theme-shadow-soft: 0 10px 32px rgba(32,43,34,.09);
+--theme-control-height: 44px;
+--theme-status-neutral-bg: #e7e1d3;
+--theme-status-positive-bg: #e0e9d4;
+--theme-status-warning-bg: #f0e3c9;
+--theme-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;}
+:root[data-theme="dark"] {--theme-background: #0d1915;
+--theme-background-secondary: #12221b;
+--theme-surface: #1b2b22;
+--theme-surface-secondary: #23392c;
+--theme-surface-raised: #304534;
+--theme-text-primary: #e8dfc4;
+--theme-text-secondary: #b8b49f;
+--theme-text-muted: #8f9486;
+--theme-border: #3a5141;
+--theme-border-strong: #55684d;
+--theme-accent: #9db26f;
+--theme-accent-hover: #b7c98b;
+--theme-portal-hero-start: #10261d;
+--theme-portal-hero-end: #274737;
+--theme-portal-hero-glow: #44634e;
+--theme-portal-hero-text: #f6f1e5;
+--theme-portal-hero-muted: #d4dfd0;
+--theme-portal-hero-soft: #b8cbb0;
+--theme-portal-hero-button-bg: #f6f1e5;
+--theme-portal-hero-button-text: #17382a;
+--theme-accent-contrast: #102319;
+--theme-focus: #e3a641;
+--theme-ledger: #7fa04d;
+--theme-podbound: #4d8fc4;
+--theme-guide: #47aaa5;
+--theme-shop: #ae82b5;
+--theme-creative: #c9795d;
+--theme-directory: #b39a4a;
+--theme-lab: #df9a2d;
+--theme-shadow-soft: 0 10px 32px rgba(0,0,0,.25);
+--theme-status-neutral-bg: #1c3026;
+--theme-status-positive-bg: #263d29;
+--theme-status-warning-bg: #3b3020;}
+:root[data-theme="woodland"]{--theme-background: #1b1512;
+--theme-background-secondary: #251c17;
+--theme-surface: #30251f;
+--theme-surface-secondary: #403128;
+--theme-surface-raised: #47362b;
+--theme-text-primary: #f3e6d3;
+--theme-text-secondary: #d0bbaa;
+--theme-text-muted: #ac9887;
+--theme-border: #655044;
+--theme-border-strong: #957660;
+--theme-accent: #d6ac76;
+--theme-accent-hover: #ebc38e;
+--theme-accent-contrast: #261a13;
+--theme-focus: #edbf77;
+--theme-ledger: #c8ad82;
+--theme-podbound: #c7a0a5;
+--theme-guide: #b6ba8b;
+--theme-shop: #c6a0bb;
+--theme-creative: #e1ad88;
+--theme-directory: #dbc087;
+--theme-lab: #deb17d;
+--theme-portal-hero-start: #3a291f;
+--theme-portal-hero-end: #6a4735;
+--theme-portal-hero-glow: #9a7156;
+--theme-portal-hero-text: #faecda;
+--theme-portal-hero-muted: #e4cbb6;
+--theme-portal-hero-soft: #e1b899;
+--theme-portal-hero-button-bg: #f3e3ca;
+--theme-portal-hero-button-text: #3b261c;
+--theme-status-neutral-bg: #403127;
+--theme-status-positive-bg: #384032;
+--theme-status-warning-bg: #58402a;
+--theme-shadow-soft: 0 10px 32px rgba(12,7,5,.32);}
+:root[data-theme="lilac"]{--theme-background: #ebe0f1;
+--theme-background-secondary: #e4d4eb;
+--theme-surface: #f4e7f6;
+--theme-surface-secondary: #e6d1ed;
+--theme-surface-raised: #e9d3ee;
+--theme-text-primary: #33223e;
+--theme-text-secondary: #685970;
+--theme-text-muted: #81718b;
+--theme-border: #c7afd0;
+--theme-border-strong: #b99bc8;
+--theme-accent: #70418b;
+--theme-accent-hover: #593174;
+--theme-accent-contrast: #fffaff;
+--theme-focus: #8f55aa;
+--theme-ledger: #8266a2;
+--theme-podbound: #945b9c;
+--theme-guide: #93719b;
+--theme-shop: #8a5293;
+--theme-creative: #ae6293;
+--theme-directory: #8163a6;
+--theme-lab: #a36c97;
+--theme-portal-hero-start: #eadbf3;
+--theme-portal-hero-end: #c6a7d9;
+--theme-portal-hero-glow: #ddc1e9;
+--theme-portal-hero-text: #33223e;
+--theme-portal-hero-muted: #5e4a6b;
+--theme-portal-hero-soft: #70418b;
+--theme-portal-hero-button-bg: #70418b;
+--theme-portal-hero-button-text: #fffaff;
+--theme-status-neutral-bg: #ede3f3;
+--theme-status-positive-bg: #e0e9de;
+--theme-status-warning-bg: #f5e5dd;
+--theme-shadow-soft: 0 10px 32px rgba(67,42,84,.1);}
+:root[data-theme="ember"]{--theme-background: #f7e5d1;
+--theme-background-secondary: #f3d9bf;
+--theme-surface: #fbead8;
+--theme-surface-secondary: #f2d7b9;
+--theme-surface-raised: #f0cfb0;
+--theme-text-primary: #3e281d;
+--theme-text-secondary: #705a4e;
+--theme-text-muted: #866d5e;
+--theme-border: #d9b08e;
+--theme-border-strong: #c7926d;
+--theme-accent: #a64c21;
+--theme-accent-hover: #873d1b;
+--theme-accent-contrast: #fffaf3;
+--theme-focus: #b05a25;
+--theme-ledger: #aa6432;
+--theme-podbound: #b66c43;
+--theme-guide: #b07b45;
+--theme-shop: #af632f;
+--theme-creative: #bf744c;
+--theme-directory: #a95737;
+--theme-lab: #b87341;
+--theme-portal-hero-start: #f6dfc5;
+--theme-portal-hero-end: #e7ac75;
+--theme-portal-hero-glow: #f5bd80;
+--theme-portal-hero-text: #3e281d;
+--theme-portal-hero-muted: #654833;
+--theme-portal-hero-soft: #a64c21;
+--theme-portal-hero-button-bg: #a64c21;
+--theme-portal-hero-button-text: #fffaf3;
+--theme-status-neutral-bg: #f6e7d7;
+--theme-status-positive-bg: #e8e8d7;
+--theme-status-warning-bg: #fbe1bd;
+--theme-shadow-soft: 0 10px 32px rgba(94,49,27,.1);}
+:root{--paper:var(--theme-background);--paper-2:var(--theme-surface);--ink:var(--theme-text-primary);--muted:var(--theme-text-secondary);--forest:var(--theme-accent);--forest-dark:var(--theme-accent-contrast);--copper:var(--theme-creative);--moss:var(--theme-text-secondary);--stone:var(--theme-border);--line:var(--theme-border);--gold:var(--theme-accent);--shadow:var(--theme-shadow-soft);--radius:14px}
+body{background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+.app-header,.result-hero{background:linear-gradient(135deg,var(--theme-portal-hero-start),var(--theme-portal-hero-end));color:var(--theme-portal-hero-text);border-radius:18px}
+.app-header p,.app-header .eyebrow{color:var(--theme-portal-hero-muted)}
+.app-header h1,.panel h2,.game-top h1,.colony-head h2,.decision-panel h3,.result-hero h1,.bot-action-card h2{font-family:inherit;font-weight:750;letter-spacing:-.025em}
+.panel,.colony-board,.decision-panel,.breakdown-card,.table-wrap,.bot-action-card{background:var(--paper-2);border-color:var(--stone);border-radius:14px;box-shadow:var(--shadow)}
+.forecast-card,.rule-card,.game-meta span,.state-grid div,.action-button,.payment-option,.round-entry,.bot-action-line,select,input,textarea{background:var(--theme-surface-raised);color:var(--ink);border-color:var(--stone)}
+.custom-grid,.priority-display,.stat-row span,.behavior-box,.playtest-details,.payment-summary,.notice,th{background:var(--theme-surface-secondary);color:var(--ink);border-color:var(--stone)}
+.forecast-card.current,.action-button:hover,.round-entry.live,.species-rule-note{background:var(--theme-surface-secondary);border-color:var(--copper)}
+.btn.primary,.score-orb,.bot-action-badge,.brand-mark{background:var(--forest);color:var(--theme-accent-contrast)}
+.btn.secondary{background:var(--theme-surface-raised);color:var(--ink);border:1px solid var(--stone)}
+.btn.copper{background:var(--forest);color:var(--theme-accent-contrast)}
+.btn{border-radius:12px;min-height:44px;font-weight:700}
+.notice.good,.cultivate-status.good{background:var(--theme-status-positive-bg);color:var(--ink)}
+.notice.warn,.cultivate-status.warn{background:var(--theme-status-warning-bg);color:var(--ink)}
+.notice.bad{background:var(--theme-status-neutral-bg);color:var(--ink);border-color:var(--bad)}
+.cultivate-status span{background:var(--theme-surface);color:var(--ink)}
+th,td{border-color:var(--stone)}
+:focus-visible{outline-color:var(--theme-focus);box-shadow:none}
+.pb-portal-return{display:inline-flex;align-items:center;min-height:44px;color:var(--forest);font-weight:700;text-decoration:none;font-size:.85rem;margin-bottom:6px}
+</style>
+<script>(function(){try{var t=localStorage.getItem("podscape-theme");if(!["light","dark","woodland","ember","lilac"].includes(t))t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=["dark","woodland"].includes(t)?"dark":"light"}catch(e){}})();</script>
 </head>
 <body>
 <div class="app-shell">
+<a class="pb-portal-return" href="/podbound">← PodBound portal</a>
   <header class="app-header">
     <div class="brand-row"><div class="brand-mark">PB</div><div><span class="eyebrow">Playable simulator</span><h1>PodBound Field</h1><p>Play a verified ten-round game against the V42 bot and capture a clean playtest report.</p></div></div>
     <div class="header-actions"><span id="healthBadge" class="health-badge">Checking engine…</span><button class="btn secondary" id="rulesToggle">Quick rules</button></div>
