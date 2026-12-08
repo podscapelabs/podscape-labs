@@ -31,6 +31,7 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
    .select("id,source_id,listing_url,quantity,price,available,observed_at")
    .eq("species_id",selected.id).order("observed_at",{ascending:false}).order("id").limit(20) : null;
  const sourceById=new Map(sources?.data?.map(source=>[source.id,source]));
+ const vendors=(sources?.data||[]).map(({name,country,feed_url})=>({name,country,feed_url}));
  const ready=Boolean(sources&&!sources.error&&observations&&!observations.error);
  return <main className={`admin-shell admin-ledger-desk ${desk.ownerSpeciesPage}`}>
    <OwnerDeskHeader area="Market Insights" title="Market Desk" description="Review pricing and import listings for an Index species." icon="book"/>
@@ -69,12 +70,12 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
            })}
          </> : <p>No observations saved for this species yet.</p>}</div>
        </details>
-       <QuickImport records={[selected]} scoped/>
+       <QuickImport records={[selected]} scoped vendors={vendors}/>
      </section> : <p>{records.length ? "Select a published species to open its market record." : "No published Index species available."}</p>}
    </div>
-   <details className={desk.optionalSection}><summary>Batch import</summary><QuickImport records={records}/></details>
-   <details className={desk.optionalSection}><summary>Sources and research tools</summary><article className={styles.card}><h2>Research status</h2><p>{ready?"Database connected. Automated collection is not configured.":"Research database setup pending."}</p><p>Approved sources: {ready?sources?.data?.filter(s=>s.approved).length:"Unavailable"}</p><p>Historical observations: {ready?observations?.count:"Unavailable"}</p></article>
- <article className={styles.card}><h2>Regional markets</h2>{Object.entries(markets).map(([country,currency])=><p key={country}>{country} · {currency} · {ready?sources?.data?.filter(s=>s.country===country&&s.approved).length+" approved sources":"Setup pending"}</p>)}</article>
+   <details className={desk.optionalSection}><summary>Batch import</summary><QuickImport records={records} vendors={vendors}/></details>
+   <details className={desk.optionalSection}><summary>Vendor Registry and research tools</summary><article className={styles.card}><h2>Research status</h2><p>{ready?"Database connected. Automated collection is not configured.":"Research database setup pending."}</p><p>Approved sources: {ready?sources?.data?.filter(s=>s.approved).length:"Unavailable"}</p><p>Historical observations: {ready?observations?.count:"Unavailable"}</p></article>
+ <article className={styles.card}><h2>Regional vendor coverage</h2>{Object.entries(markets).map(([country,currency])=><p key={country}>{country} · {currency} · {ready?sources?.data?.filter(s=>s.country===country).length+" registered sources":"Setup pending"}</p>)}</article>
  {ready&&<><article className={styles.card}><h2>Register source</h2><form action={registerMarketSource}><label>Vendor name<input name="name" required maxLength={150}/></label><label>Independent vendor identifier<input name="vendor" required maxLength={150}/></label><label>Market<select name="country">{Object.keys(markets).map(c=><option key={c}>{c}</option>)}</select></label><label>Source URL<input name="url" type="url" required/></label><label>Access permission notes<textarea name="notes" required maxLength={2000}/></label><button>Register for review</button></form></article><article className={styles.card}><h2>Source registry</h2>{sources?.data?.map(s=><section key={s.id}><h3>{s.name} · {s.country}</h3><p>{s.feed_url}</p><p>{s.access_notes}</p><form action={setSourceApproval}><input type="hidden" name="id" value={s.id}/><input type="hidden" name="approved" value={String(!s.approved)}/><button>{s.approved?"Suspend source":"Approve permitted access"}</button></form></section>)}</article></>}
  <article className={styles.card}><h2>Listing review</h2>{inbox?.error||matches?.error?<p>Ingestion database setup pending.</p>:pending.length?pending.map(i=><form key={i.source_id+i.listing_url+i.quantity} action={approveListingMatch}><p>{i.title} · {i.quantity} individuals · {i.price}</p><p>{i.listing_url}</p><input type="hidden" name="source" value={i.source_id}/><input type="hidden" name="url" value={i.listing_url}/><input type="hidden" name="title" value={i.title}/><label>Exact Index record ID<input name="species" required/></label><button>Verify match</button></form>):<p>No pending listings in the latest batch.</p>}</article>
  <article className={styles.card}><h2>Research standards</h2><p>Target: 10 current listings from at least five independent vendors per species, region and culture size. Exact verified matches only. No automatic international fallback.</p></article></details></main>;
