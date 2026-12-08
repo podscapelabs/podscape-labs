@@ -40,7 +40,7 @@ export default async function ProgressPage() {
   const exp = Math.max(0,Number(progress?.total_exp||0));
   const level = Math.floor(Math.sqrt(exp/100))+1;
   const earned = new Map((achievements||[]).map(item=>[item.achievement_key,item.unlocked_at]));
-  const achievementCatalog=collectionAchievementCatalog(await getSpeciesRecords());
+  const achievementCatalog=collectionAchievementCatalog(await getSpeciesRecords(),new Set(earned.keys()));
   const legacyObserver = earned.get("field_observer");
   if (legacyObserver && !earned.has("ledger_five_species")) earned.set("ledger_five_species",legacyObserver);
 
