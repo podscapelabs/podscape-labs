@@ -4,6 +4,7 @@ import {getSpeciesRecords} from "@/lib/species-store";
 import { customerSupabase } from "@/lib/customer-auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import ProgressDashboard from "./ProgressDashboard";
+import AchievementPortal from "./AchievementPortal";
 
 export const dynamic = "force-dynamic";
 export default async function ProgressPage() {
@@ -48,11 +49,12 @@ export default async function ProgressPage() {
   const legacyObserver = earned.get("field_observer");
   if (legacyObserver && !earned.has("ledger_five_species")) earned.set("ledger_five_species",legacyObserver);
 
-  return <ProgressDashboard exp={exp} level={level}
+  const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
+  return <><AchievementPortal scope={user.id} exp={exp} level={level} count={new Set([...earned.keys()].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={recent?{title:recent.title,description:recent.description}:null}/><div id="achievement-library"><ProgressDashboard exp={exp} level={level}
     levelStart={100*(level-1)**2} levelEnd={100*level**2}
     error={Boolean(achievementsError)||syncError}
     discoveries={speciesViews??0} collectionSpecies={collectionSpecies??0} puzzleCompletions={puzzleCountError?null:puzzleCount??0}
     achievements={achievementCatalog.map(entry=>({
       ...entry, exp:rewardMap.get(entry.key)??entry.exp, unlockedAt:earned.get(entry.key)||null,
-    }))}/>;
+    }))}/></div></>;
 }
