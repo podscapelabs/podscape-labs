@@ -7,7 +7,32 @@ export type VisualWidgetEntry={id:string;title:string;description:string;icon:Po
 const sizeLabel:Record<WidgetSize,string>={small:"Small · short strip",medium:"Medium · square",large:"Large · detailed panel"};
 function Preview({entry,size}:{entry:VisualWidgetEntry;size:WidgetSize}){
  const previewRef=useRef<HTMLDivElement>(null);
- useLayoutEffect(()=>{const node=previewRef.current;const grid=node?.closest("[data-workspace-root]")?.querySelector<HTMLElement>("[data-widget-grid]:not([data-widget-preview-mode])");if(!node||!grid)return;const measure=()=>{const css=getComputedStyle(grid);const columns=css.gridTemplateColumns.split(/\s+/).map(parseFloat).filter(Number.isFinite);const gap=parseFloat(css.columnGap)||0;const width=size==="medium"?columns[0]:size==="small"&&columns.length===4?columns[0]+columns[1]+gap:size==="large"&&columns.length===4?columns[0]+columns[1]+gap:grid.getBoundingClientRect().width;if(width>0){node.style.setProperty("--preview-width",width+"px");node.style.setProperty("--preview-square",Math.min(170,Math.max(148,(grid.getBoundingClientRect().width-gap)/2))+"px")}};measure();const observer=new ResizeObserver(measure);observer.observe(grid);return()=>observer.disconnect()},[size]);
+ useLayoutEffect(()=>{
+  const node=previewRef.current;
+  if(!node)return;
+  const grid=node.closest("[data-workspace-root]")?.querySelector<HTMLElement>("[data-widget-grid]:not([data-widget-preview-mode])");
+  const stage=node.parentElement;
+  if(!stage)return;
+  const measure=()=>{
+   const available=stage.clientWidth;
+   if(available<100)return;
+   const css=grid?getComputedStyle(grid):null;
+   const columns=css?.gridTemplateColumns.split(/\s+/).map(parseFloat).filter(n=>Number.isFinite(n)&&n>=100)||[];
+   const gap=parseFloat(css?.columnGap||"10")||10;
+   const gridWidth=grid?.getBoundingClientRect().width||0;
+   const desktop=window.matchMedia("(min-width:900px)").matches;
+   const usable=gridWidth>=200?gridWidth:available;
+   const cell=columns[0]||((usable-gap*(desktop?3:1))/(desktop?4:2));
+   const desired=size==="medium"?cell:desktop?cell*2+gap:usable;
+   node.style.setProperty("--preview-width",Math.min(available,Math.max(size==="medium"?120:200,desired))+"px");
+   node.style.setProperty("--preview-square",css?.getPropertyValue("--widget-square").trim()==="170px"||desktop?"170px":window.innerWidth<=360?"156px":Math.min(170,Math.max(148,(usable-gap)/2))+"px");
+  };
+  measure();
+  const observer=new ResizeObserver(measure);
+  observer.observe(stage);
+  if(grid)observer.observe(grid);
+  return()=>observer.disconnect();
+ },[size]);
  return <div ref={previewRef} data-gallery-preview="detail" className={styles.preview} data-preview-footprint={size} aria-hidden="true" inert>
   {entry.unavailable?<div className={styles.placeholder}><PodscapeLineIcon name={entry.icon}/><small>Not available for this species</small></div>:
     <WidgetGrid preview="detail"><div data-widget-size={size} data-workspace-block={entry.id}><div data-widget-content>{entry.render(size)}</div></div></WidgetGrid>}
