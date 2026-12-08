@@ -24,6 +24,7 @@ export async function GET(req:NextRequest){
  return NextResponse.json({...result,activation:"staged"});
  }
  if(task!=="queue")return NextResponse.json({error:"Unknown task"},{status:400});
+ if(process.env.ACHIEVEMENT_REWARDS_ENABLED!=="true")return NextResponse.json({processed:0,activation:"staged"});
  let processed=0;const deadline=Date.now()+40000;
  while(processed<50&&Date.now()<deadline){const {data,error}=await db.rpc("process_dynamic_achievement_queue_item");if(error)throw error;if(!data)break;processed++}
  return NextResponse.json({processed});
