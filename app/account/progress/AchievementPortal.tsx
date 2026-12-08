@@ -1,4 +1,5 @@
 "use client";
+import {useEffect,useState} from "react";
 import {keeperPrestige,MOLT_EXP} from "@/lib/achievement-engine/prestige";
 import {PortalShell} from "@/components/PortalShell";
 import {PortalShortcutDock,type PortalShortcut} from "@/components/PortalShortcutDock";
@@ -13,11 +14,17 @@ const shortcuts:PortalShortcut[]=[
  {id:"home",label:"Home",icon:"home",href:"/app"},
  {id:"community",label:"Community",icon:"community",href:"/community"}
 ];
-export default function AchievementPortal({scope,exp,level,count,recent,classified,nearby,mastery}:{nearby:{title:string;value:number;target:number}[];mastery:{title:string;earned:number;total:number}[];classified:{title:string;percentage:number;rarity:string}[];scope:string;exp:number;level:number;count:number;recent:{title:string;description:string}|null}){
+export default function AchievementPortal({scope,exp,level,count,recent,classified,nearby,mastery,showcaseOptions}:{showcaseOptions:{key:string;title:string}[];nearby:{title:string;value:number;target:number}[];mastery:{title:string;earned:number;total:number}[];classified:{title:string;percentage:number;rarity:string}[];scope:string;exp:number;level:number;count:number;recent:{title:string;description:string}|null}){
+ const storageKey="podscape-achievement-showcase:"+scope;
+ const [selection,setSelection]=useState<{scope:string;keys:string[]}>({scope:"",keys:[]});
+ useEffect(()=>{try{const raw=JSON.parse(localStorage.getItem(storageKey)||"[]");setSelection({scope,keys:Array.isArray(raw)?raw.filter((k:unknown)=>typeof k==="string").slice(0,3):[]})}catch{setSelection({scope,keys:[]})}},[scope,storageKey]);
+ const selected=selection.scope===scope?selection.keys:[];
+ const choose=(index:number,key:string)=>{const next=[...selected];next[index]=key;const keys=[...new Set(next.filter(k=>showcaseOptions.some(a=>a.key===k)))].slice(0,3);setSelection({scope,keys});try{localStorage.setItem(storageKey,JSON.stringify(keys))}catch{}};
  const prestige=keeperPrestige(exp);
  const start=100*(level-1)**2,end=100*level**2;
  const bands=["common","uncommon","rare","epic","legendary","mythic"];
  const widgets:PortalGridWidget[]=[
+ {id:"showcase",title:"Personal Showcase",icon:"trophy",render:()=> <WidgetMetric title="Personal Showcase" icon="trophy" metrics={[]} note="Choose up to three earned achievements. Saved on this device.">{[0,1,2].map(i=><label key={i} style={{display:"block",minWidth:0}}><small>Badge {i+1}</small><select aria-label={"Showcase badge "+(i+1)} style={{width:"100%",minWidth:0}} value={selected[i]??""} onChange={e=>choose(i,e.target.value)}><option value="">Choose an achievement</option>{showcaseOptions.filter(a=>!selected.includes(a.key)||selected[i]===a.key).map(a=><option key={a.key} value={a.key}>{a.title}</option>)}</select></label>)}</WidgetMetric>},
  {id:"molt",title:"Molt Progression",icon:"achievement",render:size=><WidgetMetric title="Molt Progression" icon="achievement" metrics={[{label:"Molt",value:prestige.molt},{label:"Cycle level",value:prestige.level}]} progress={size==="small"?undefined:{value:prestige.cycleExp,max:MOLT_EXP,label:prestige.toNextMolt.toLocaleString("en-CA")+" EXP to next Molt"}}/>},
  {id:"nearby",title:"Almost There",icon:"challenge",render:()=> <WidgetMetric title="Almost There" icon="challenge" metrics={[]} note={nearby.length?undefined:"No tracked milestones in progress yet."}>{nearby.map(a=><div key={a.title}><small>{a.title} · {a.value}/{a.target}</small><progress style={{width:"100%"}} aria-label={a.title} value={a.value} max={a.target}/></div>)}</WidgetMetric>},
  {id:"mastery",title:"Mastery Progress",icon:"book",render:()=> <WidgetMetric title="Mastery Progress" icon="book" metrics={[]}>{mastery.map(a=><div key={a.title}><small>{a.title} · {a.earned}/{a.total}</small><progress style={{width:"100%"}} aria-label={a.title} value={a.earned} max={a.total}/></div>)}</WidgetMetric>},
