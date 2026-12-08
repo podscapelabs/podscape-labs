@@ -6,7 +6,7 @@ import desk from "@/app/admin/species/ledger-desk.module.css";
 import {redirect} from "next/navigation";
 import {isAdminAuthenticated} from "@/lib/admin-auth";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
-import {registerMarketSource,setSourceApproval,approveListingMatch,setCanonicalSeller} from "./actions";
+import {registerMarketSource,setSourceApproval,approveListingMatch,setCanonicalSeller,recordMarketResearchCheck} from "./actions";
 import {markets} from "@/lib/market-insights";
 import styles from "@/app/ledger/requests/requests.module.css";
 export const dynamic="force-dynamic";
@@ -31,6 +31,7 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
  const evidence=db && selected ? await db.from("market_observations")
    .select("id,source_id,listing_url,quantity,price,available,observed_at")
    .eq("species_id",selected.id).order("observed_at",{ascending:false}).order("id").limit(20) : null;
+ const checks=db&&selected?await db.from("market_research_checks").select("id,source_id,outcome,checked_at,evidence_url,notes").eq("species_id",selected.id).order("checked_at",{ascending:false}).limit(100):null;
  const sourceById=new Map(sources?.data?.map(source=>[source.id,source]));
  const vendors=(sources?.data||[]).map(({name,country,feed_url})=>({name,country,feed_url}));
  const ready=Boolean(sources&&!sources.error&&observations&&!observations.error);
@@ -71,7 +72,7 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
            })}
          </> : <p>No observations saved for this species yet.</p>}</div>
        </details>
-       <QuickImport records={[selected]} scoped vendors={vendors}/>
+       <details className={desk.optionalSection}><summary>Vendor research history</summary><div className={desk.quickImportPanel}>{checks?.error||!checks?<p>Research history setup pending.</p>:<><form action={recordMarketResearchCheck}><input type="hidden" name="species" value={selected.id}/><label>Vendor<select name="source" required>{sources?.data?.map(s=><option key={s.id} value={s.id}>{s.country} · {s.name}</option>)}</select></label><label>Outcome<select name="outcome"><option value="offers_found">Offers found</option><option value="no_matching_stock">No matching stock</option><option value="inaccessible">Website inaccessible</option><option value="inconclusive">Inconclusive</option></select></label><label>Evidence or attempted URL<input type="url" name="evidence" required/></label><label>Research notes<textarea name="notes" maxLength={2000}/></label><button disabled={!sources?.data?.length}>Record check</button></form><p>Latest 100 checks for this species; checks do not create pricing observations.</p>{checks.data.map(c=><div key={c.id}><strong>{sourceById.get(c.source_id)?.name||"Vendor"} · {c.outcome.replaceAll("_"," ")}</strong><p>{new Date(c.checked_at).toLocaleString("en-CA",{timeZone:"UTC"})} UTC · <a href={c.evidence_url} target="_blank" rel="noreferrer">Evidence</a></p><p>{c.notes}</p></div>)}</>}</div></details><QuickImport records={[selected]} scoped vendors={vendors}/>
      </section> : <p>{records.length ? "Select a published species to open its market record." : "No published Index species available."}</p>}
    </div>
    <details className={desk.optionalSection}><summary>Batch import</summary><QuickImport records={records} vendors={vendors}/></details>
