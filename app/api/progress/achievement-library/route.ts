@@ -5,7 +5,8 @@ import {getSpeciesRecords} from "@/lib/species-store";
 import {collectionAchievementCatalog} from "@/lib/collection-achievements";
 import {legacyLibraryRows} from "@/lib/achievement-engine/legacy-library";
 import {mergeLibraryPages,type LibraryFilter} from "@/lib/achievement-engine/library-query";
-import {libraryCategories,libraryPageSize,type LibraryCategory} from "@/lib/achievement-engine/library";
+import {dynamicLibraryRows,type DynamicLibraryRow} from "@/lib/achievement-engine/dynamic-library";
+import {familyCategories,libraryCategories,libraryPageSize,type LibraryCategory} from "@/lib/achievement-engine/library";
 export const dynamic="force-dynamic";
 export async function GET(request:NextRequest){
  const db=await customerSupabase();
@@ -26,5 +27,26 @@ export async function GET(request:NextRequest){
  const rarities=new Map<string,{rarity:string;percentage:number}>();
  if(admin){const keys=[...new Set(catalog.map(a=>a.key).concat([...earned.keys()]))];for(let i=0;i<keys.length;i+=100){const result=await admin.from("universal_achievement_rarity").select("achievement_key,rarity,percentage").in("achievement_key",keys.slice(i,i+100));for(const r of result.data??[])rarities.set(r.achievement_key,{rarity:r.rarity,percentage:Number(r.percentage)});}}
  const rows=legacyLibraryRows(catalog,earned,rewards,rarities,filter);
- return NextResponse.json({...mergeLibraryPages(rows,[],filter),dynamicIncluded:false},{headers:{"Cache-Control":"private, no-store"}});
+ const labels=new Map<string,string>(records.map(r=>[r.id,r.commonName+" ("+r.scientificName+")"+(r.morph?" · "+r.morph:"")]));
+ const families=Object.keys(familyCategories).filter(k=>!filter.category||familyCategories[k]===filter.category);
+ const dynamicRows:ReturnType<typeof dynamicLibraryRows>=[];
+ let dynamicIncluded=false;
+ if(admin&&families.length){
+  // Scan bounded database pages until enough matching entries are found.
+  // Search is applied after title formatting; a dedicated indexed search projection is still needed.
+  let cursor=filter.after??"";
+  const target=(filter.limit??24)+1;
+  while(dynamicRows.length<target){
+   const result=await admin.rpc("query_dynamic_achievement_library",{p_user_id:user.id,p_families:families,p_status:filter.status??"all",p_rarity:filter.rarity??null,p_after:cursor,p_limit:101});
+   if(result.error){console.error("Dynamic library unavailable",result.error.code);break;}
+   dynamicIncluded=true;
+   const batch=(result.data??[]) as DynamicLibraryRow[];
+   dynamicRows.push(...dynamicLibraryRows(batch,labels,filter));
+   if(batch.length<101)break;
+   const next=batch[batch.length-1].achievement_key;
+   if(next<=cursor)break;
+   cursor=next;
+  }
+ }
+ return NextResponse.json({...mergeLibraryPages(rows,dynamicRows,filter),dynamicIncluded},{headers:{"Cache-Control":"private, no-store"}});
 }
