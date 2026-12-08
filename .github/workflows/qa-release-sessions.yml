@@ -1,0 +1,48 @@
+name: PodScape isolated release verification
+on:
+  push:
+    branches: [qa/verify-d559367]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.72.7
+      - name: Initialize isolated local database
+        run: |
+          test -f supabase/config.toml || supabase init
+          # Normalize historical ordering only in the disposable CI checkout.
+          mv supabase/migrations/20261014_keeper_enclosures.sql supabase/migrations/20261014171053_keeper_enclosures.sql
+          mv supabase/migrations/20261022_member_progress.sql supabase/migrations/20261022063816_member_progress.sql
+          mv supabase/migrations/20261022_member_achievements.sql supabase/migrations/20261022063818_member_achievements.sql
+          # The consolidated enclosure creation already includes these three identical checks.
+          rm supabase/migrations/20261014171106_keeper_enclosure_constraints.sql
+          # Give the duplicate historical version a unique CI-only timestamp.
+          mv supabase/migrations/202611110010_retire_secondary_currency.sql supabase/migrations/20261111001001_retire_secondary_currency.sql
+          supabase start
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - name: Check isolation and cross-session preference sync
+        run: |
+          set -eu
+          supabase status -o env > "$RUNNER_TEMP/local-api.env"
+          set -a
+          source "$RUNNER_TEMP/local-api.env"
+          set +a
+          export SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_PUBLISHABLE_KEY="$ANON_KEY" SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
+          export NEXT_PUBLIC_SUPABASE_URL="$SUPABASE_URL" NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY"
+          pnpm dev --hostname 127.0.0.1 > "$RUNNER_TEMP/app.log" 2>&1 &
+          app_pid=$!
+          trap 'kill "$app_pid" || true' EXIT
+          for i in {1..60}; do curl -sf http://127.0.0.1:3000/account/login >/dev/null && break; sleep 2; done
+          node scripts/qa-release-sessions.mjs
