@@ -7,6 +7,8 @@ import type { SpeciesIdentityStatus, SpeciesRecord, SpeciesRecordKind, SpeciesSt
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { generateSpeciesSearchTags } from "@/lib/species-search-tags";
 import {flatSpeciesResearchFields,validateSpeciesResearchField} from "@/lib/species-research-fields";
+import {officialPhotoLibrary} from "@/lib/official-media";
+import {getProductRecords} from "@/lib/product-store";
 import { appendSpeciesRecord, getSpeciesRecords, replaceSpeciesRecord, saveSpeciesPhoto } from "@/lib/species-store";
 
 function field(formData: FormData, name: string, limit = 2000) {
@@ -110,6 +112,8 @@ export async function saveSpeciesRecord(formData: FormData) {
 
   let image = current.image;
   if (formData.get("removePhoto") === "yes") image = null;
+  const shared = String(formData.get("sharedPhoto")||"");
+  if(shared){const selected=officialPhotoLibrary(records,await getProductRecords()).find(p=>p.url===shared);if(!selected)studioRedirect(id,"error","Official photo not found",view);else image=selected.url;}
   const photo = formData.get("photo");
   try {
     if (photo instanceof File && photo.size > 0) image = await saveSpeciesPhoto(id, photo);
