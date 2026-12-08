@@ -47,7 +47,7 @@ const definitions:Record<WidgetId,WidgetDef>={
  todayPlan:{name:"My To-do List",description:"Personal reminders, not care logs.",icon:"note",group:"My Keeper Tools",preview:"Add and check off personal tasks",size:"compact"},
   collectionSummary:{name:homeWidgetNames.collectionSummary,description:"Your recorded bins, population, species and wishlist.",icon:"jar",group:"My Keeper Tools",preview:"Bins · Population · Collection · Wishlist",size:"wide"},
   spotlight:{name:"PodScape Spotlight",description:"Curated highlights from across PodScape.",icon:"leaf",group:"Discovery",preview:"Photography · Featured content",size:"wide"},
-  recent:{name:homeWidgetNames.recent,description:"The latest content, features and improvements, grouped into six categories.",icon:"news",group:"Discovery",preview:"Species · Improvements · Features · More",size:"wide"},
+  recent:{name:homeWidgetNames.recent,description:"Latest Index records, care guides, features and platform improvements.",icon:"news",group:"Discovery",preview:"Species · Improvements · Features · More",size:"wide"},
   guides:{name:homeWidgetNames.guides,description:"Jump into a recent care guide.",icon:"book",group:"Discovery",preview:"Continue discovering husbandry",size:"compact"},
   colony:{name:homeWidgetNames.colony,description:"Quick access to your most recently updated enclosure.",icon:"jar",group:"My Keeper Tools",preview:"Colony · Species · Recorded count",size:"compact"},
   progress:{name:homeWidgetNames.progress,description:"View your level and earned EXP at a glance.",icon:"achievement",group:"My Keeper Tools",preview:"Keeper level · Earned EXP",size:"compact"},
@@ -145,6 +145,10 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
   const optionsByKey=new Map(pinOptions.map(item=>[pinKey(item),item]));
   const activePins=pins.flatMap(p=>{const option=optionsByKey.get(pinKey(p));return option?[option]:[]});
   const removePin=(pin:HomePin)=>{const next=pins.filter(p=>pinKey(p)!==pinKey(pin));writeHomePins(userId,next);setPins(next)};
+  const homeRecentGroups=recentGroups.filter(group=>group.category!=="shop_vendors"&&group.category!=="fun_podbound");
+  const productTitles=new Set(shopProducts.map(item=>item.title.trim().toLocaleLowerCase()));
+  const newsWithoutProducts=podboundNews.filter(item=>!productTitles.has(item.title.trim().toLocaleLowerCase()));
+  const distinctNews=layout.visible.includes("shopRecent")&&newsWithoutProducts.length?newsWithoutProducts:podboundNews;
   const guide=recentGroups.find(group=>group.category==="field_guide")?.items[0];
   const compact=(id:WidgetId,icon:PodscapeIconName,eyebrow:string,title:string,description:string,href:string,cta:string)=>(
     <Link href={href} className={`${styles.widgetCard} ${styles.widgetActionCard}`} key={id} aria-label={`${definitions[id].name}: ${title}. ${description}. ${cta}`}>
@@ -155,16 +159,17 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
   );
  const renderWidget=(id:WidgetId,size:WidgetSize)=>{
 
-      if(id==="podbound"&&size==="large")return <LatestReadingWidget title="PodBound News" icon="podbound" entries={podboundNews.slice(0,3).map((item,i)=>({id:String(i),title:item.title,detail:item.description,href:item.href}))} allHref="/podbound" empty="Explore the PodBound card gallery"/>;
-      if(id==="podbound")return <RotatingUpdateWidget title="PodBound News" icon="podbound" items={podboundNews} href="/podbound" empty="Explore the PodBound card gallery"/>;
+      if(id==="podbound"&&size==="large")return <LatestReadingWidget title="PodBound News" icon="podbound" entries={distinctNews.slice(0,3).map((item,i)=>({id:String(i),title:item.title,detail:item.description,href:item.href}))} allHref="/podbound" empty="Explore the PodBound card gallery"/>;
+      if(id==="podbound")return <RotatingUpdateWidget title="PodBound News" icon="podbound" items={distinctNews} href="/podbound" empty="Explore the PodBound card gallery"/>;
       if(id==="todayPlan")return <TodayPlanWidget key={userId||"guest"} scope={userId||"guest"} size={size}/>;
       if(id==="collectionSummary"&&size!=="large")return <WidgetMetric title="My Collection" icon="jar" metrics={collectionSummary?(size==="small"?[{label:"Recorded pods",value:collectionSummary.population}]:[{label:"Recorded pods",value:collectionSummary.population},{label:"Bins",value:collectionSummary.bins},{label:"Species",value:collectionSummary.species}]):[{label:"Unavailable",value:"—"}]} href="/keeper" action="Manager"/>;
       if(id==="progress"&&size!=="large")return <WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Level",value:progress?.level??"—"},...(progress? [{label:"Lifetime EXP",value:progress.exp}]:[])]} href="/account/progress" action="Progress" progress={progress&&size!=="small"?{value:progress.exp-100*(progress.level-1)**2,max:100*progress.level**2-100*(progress.level-1)**2,label:`${Math.max(0,100*progress.level**2-progress.exp).toLocaleString("en-CA")} EXP to level ${progress.level+1}`}:undefined}/>;
       if(id==="colony"&&size==="small")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={[{label:colony?"Recorded pods":"No colony yet",value:colony?.quantity??"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
       if(id==="shopRecent"||id==="newVendors"){const items=id==="shopRecent"?shopProducts:newestVendors;const title=definitions[id].name;const href=id==="shopRecent"?"/shop?view=recent":"/shop/vendors";return size==="large"?<LatestReadingWidget title={title} icon={definitions[id].icon} entries={items.map((item,i)=>({id:String(i),title:item.title,detail:item.description,href:item.href}))} allHref={href} empty="No published entries yet."/>:<RotatingUpdateWidget title={title} icon={definitions[id].icon} items={items} href={href} empty="No published entries yet."/>}
       if(id==="recent"&&size!=="large"){
-        const items=[...recentGroups].sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt)).flatMap(group=>group.items.map(item=>({...item,category:group.category,label:group.category==="leaf_ledger"?"Index":updateCategoryById[group.category].label})));
-        return <RotatingUpdateWidget title="Recently Updated" icon="news" items={items} href="/updates" empty="No recent updates"/>;
+        const items=[...homeRecentGroups].sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt)).flatMap(group=>group.items.map(item=>({...item,category:group.category,label:group.category==="leaf_ledger"?"Index":updateCategoryById[group.category].label})));
+        const distinct=items.filter(item=>!productTitles.has(item.title.trim().toLocaleLowerCase()));
+        return <RotatingUpdateWidget title="Recently Updated" icon="news" items={layout.visible.includes("shopRecent")&&distinct.length?distinct:items} href="/updates" empty="No recent updates"/>;
       }
       if(id==="pins"&&size!=="large")return <WidgetMetric title="Favorites" icon="bookmark" metrics={[{label:"Pinned items",value:activePins.length},...(size==="medium"&&activePins[0]?[{label:"First favorite",value:activePins[0].title}]:[])]} href={activePins[0]?.href||"/menu"} action={activePins[0]?"Open favorite":"Explore"}/>;
       if(id==="colony"&&size==="medium")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={colony?[{label:"Recorded pods",value:colony.quantity},{label:"Species",value:colony.speciesName}]:[{label:"No colony yet",value:"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
@@ -188,8 +193,8 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
       </section>;
 
       if(id==="recent")return <section className={styles.section} key={id} aria-label={definitions.recent.name}>
-        <div className={styles.heading}><h2>{definitions.recent.name}</h2>{recentGroups.length>1?<span className={styles.spotlightHint}>Browse by category <span aria-hidden="true">↔</span></span>:null}</div>
-        {recentGroups.length?<RecentCategoryCards groups={recentGroups}/>:<FirstActionEmptyState icon="news" eyebrow={definitions.recent.name.toUpperCase()} title="There’s more to explore." description="New updates will appear here when published. In the meantime, discover species and keeper resources across PodScape." primary={{href:"/ledger",label:"Explore species"}} secondary={{href:"/field-guide",label:"Read guides"}} compact/>}
+        <div className={styles.heading}><h2>{definitions.recent.name}</h2>{homeRecentGroups.length>1?<span className={styles.spotlightHint}>Browse by category <span aria-hidden="true">↔</span></span>:null}</div>
+        {homeRecentGroups.length?<RecentCategoryCards groups={homeRecentGroups}/>:<FirstActionEmptyState icon="news" eyebrow={definitions.recent.name.toUpperCase()} title="There’s more to explore." description="New updates will appear here when published. In the meantime, discover species and keeper resources across PodScape." primary={{href:"/ledger",label:"Explore species"}} secondary={{href:"/field-guide",label:"Read guides"}} compact/>}
       </section>;
       if(id==="collectionSummary")return <section className={styles.summaryWidget} aria-label={definitions.collectionSummary.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.collectionSummary.name}</h2><PodscapeLineIcon name="jar"/></div>{collectionSummary?<div className={styles.summaryWidgetGrid}>{[{name:"Bins",value:collectionSummary.bins,href:"/keeper/collection"},{name:"Recorded pods",value:collectionSummary.population,href:"/keeper"},{name:"My species",value:collectionSummary.species,href:"/ledger?view=collection"},{name:"Wishlist",value:collectionSummary.wishlist,href:"/ledger?view=wishlist"}].map(item=><Link href={item.href} key={item.name}><strong>{item.value.toLocaleString("en-CA")}</strong><small>{item.name}</small></Link>)}</div>:<p>{userId?"Collection totals are unavailable right now.":"Sign in to see your own collection totals."} <Link href={userId?"/keeper":"/account/login"}>{userId?"Open Manager":"Sign in"} →</Link></p>}</section>;
       if(id==="marketNews")return <HomeMarketNews size={size}/>;
