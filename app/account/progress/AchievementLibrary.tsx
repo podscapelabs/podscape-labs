@@ -1,0 +1,34 @@
+"use client";
+import {useEffect,useState} from "react";
+import {libraryCategories,type LibraryEntry,type LibraryPage} from "@/lib/achievement-engine/library";
+import styles from "./achievement-library.module.css";
+export default function AchievementLibrary(){
+ const [draft,setDraft]=useState(""),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[rarity,setRarity]=useState(""),[status,setStatus]=useState("all");
+ const [rows,setRows]=useState<LibraryEntry[]>([]),[cursor,setCursor]=useState<string|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(""),[partial,setPartial]=useState(false),[more,setMore]=useState<string|null>(null),[retry,setRetry]=useState(0);
+ useEffect(()=>{const timer=setTimeout(()=>setQuery(draft.trim()),250);return()=>clearTimeout(timer)},[draft]);
+ useEffect(()=>{setMore(null);setRows([]);setCursor(null)},[query,category,rarity,status]);
+ useEffect(()=>{
+ const controller=new AbortController();
+ setBusy(true);setError("");
+ const params=new URLSearchParams({q:query,category,rarity,status,limit:"24"});
+ if(more)params.set("after",more);
+ fetch("/api/progress/achievement-library?"+params,{signal:controller.signal,cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("Could not load achievements.");return await r.json() as LibraryPage&{dynamicIncluded:boolean}}).then(data=>{
+ if(controller.signal.aborted)return;
+ setRows(old=>more?[...new Map([...old,...data.entries].map(a=>[a.key,a])).values()]:data.entries);setCursor(data.nextCursor);setPartial(!data.dynamicIncluded);
+ }).catch(e=>{if(!controller.signal.aborted)setError(e.message||"Could not load achievements.")}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});
+ return()=>controller.abort();
+ },[query,category,rarity,status,more,retry]);
+ return <section className={styles.library} aria-label="Unified achievement library">
+ <h2>Achievement Library</h2>
+ <input aria-label="Search achievements" placeholder="Search achievements or species…" value={draft} onChange={e=>setDraft(e.target.value)}/>
+ <div className={styles.filters}>
+ <select aria-label="Unlock status" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All achievements</option><option value="earned">Unlocked</option><option value="locked">Locked</option></select>
+ <select aria-label="Category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{libraryCategories.map(c=><option key={c}>{c}</option>)}</select>
+ <select aria-label="Rarity" value={rarity} onChange={e=>setRarity(e.target.value)}><option value="">All rarities</option>{["common","uncommon","rare","epic","legendary","mythic"].map(r=><option key={r} value={r}>{r}</option>)}</select>
+ </div>
+ {partial&&!busy&&<p>Showing available achievements. Dynamic milestones may not be available yet.</p>}
+ <div aria-live="polite">{error?<p role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Retry</button></p>:null}{busy?<p>Loading achievements…</p>:!rows.length&&!error?<p>No matching achievements.</p>:null}</div>
+ <div className={styles.results}>{rows.map(a=><details key={a.key} className={styles.entry}><summary><span><strong>{a.title}</strong><small>{a.category} · {a.rarity??"Unclassified"} · {a.unlockedAt?"Unlocked":"Locked"}</small></span><span className={styles.exp}>+{a.exp} EXP</span></summary><p>{a.description}</p>{a.percentage!==null&&<p>{a.percentage}% of active keepers unlocked this achievement.</p>}{a.unlockedAt&&<p>Earned {new Date(a.unlockedAt).toLocaleDateString()}</p>}</details>)}</div>
+ {cursor&&<button disabled={busy} onClick={()=>setMore(cursor)}>Load more achievements</button>}
+ </section>;
+}
