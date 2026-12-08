@@ -26,6 +26,8 @@ const species="test-"+randomUUID();
 ok(await admin.from("species_records").insert({id:species,slug:species,record:{kind:"species"}}));
 for(const [actor,session] of [[a,first],[b,other]]){
   ok(await session.db.from("member_species_collection").insert({user_id:actor.id,species_id:species}));
+  ok(await admin.from("member_species_views").upsert({user_id:actor.id,species_id:species}));
+  ok(await admin.from("member_progress_events").insert({user_id:actor.id,event_key:"qa-fixture",source:"qa"}));
   assert.ok(ok(await session.db.from("keeper_enclosures").select("id").eq("user_id",actor.id)).length);
 }
 async function sync(session,body,status){
@@ -47,8 +49,7 @@ for(const [member,session,foreign] of [[a,first,b],[b,other,a]]){
   for(const table of ["keeper_enclosures","member_species_collection","member_ui_preferences","member_progress_events","member_species_views"]){
     const rows=ok(await session.db.from(table).select("user_id").eq("user_id",foreign.id));
     assert.equal(rows.length,0,table);
-    if(["member_ui_preferences","keeper_enclosures","member_species_collection"].includes(table))
-      assert.ok(ok(await session.db.from(table).select("user_id").eq("user_id",member.id)).length,table);
+    assert.ok(ok(await session.db.from(table).select("user_id").eq("user_id",member.id)).length,table);
   }
 }
 console.log("Two confirmed member accounts isolated. Cross-session save, reload and stale revision checks passed.");
