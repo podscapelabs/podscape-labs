@@ -3,9 +3,9 @@ import {useEffect,useState} from "react";
 import {libraryCategories,type LibraryEntry,type LibraryPage} from "@/lib/achievement-engine/library";
 import MasteryLibrary from "./MasteryLibrary";
 import styles from "./achievement-library.module.css";
-export default function AchievementLibrary(){
- const [mode,setMode]=useState<"achievements"|"mastery">("achievements");
- const [draft,setDraft]=useState(""),[query,setQuery]=useState(""),[category,setCategory]=useState(""),[rarity,setRarity]=useState(""),[status,setStatus]=useState("all");
+export default function AchievementLibrary({initialMode="achievements",initialQuery=""}:{initialMode?:"achievements"|"mastery";initialQuery?:string}){
+ const [mode,setMode]=useState<"achievements"|"mastery">(initialMode);
+ const [draft,setDraft]=useState(initialQuery),[query,setQuery]=useState(initialQuery),[category,setCategory]=useState(""),[rarity,setRarity]=useState(""),[status,setStatus]=useState("all");
  const [rows,setRows]=useState<LibraryEntry[]>([]),[cursor,setCursor]=useState<string|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(""),[partial,setPartial]=useState(false),[more,setMore]=useState<string|null>(null),[retry,setRetry]=useState(0);
  useEffect(()=>{const timer=setTimeout(()=>setQuery(draft.trim()),250);return()=>clearTimeout(timer)},[draft]);
  useEffect(()=>{setMore(null);setRows([]);setCursor(null)},[query,category,rarity,status]);
@@ -24,7 +24,7 @@ export default function AchievementLibrary(){
  for(const a of rows){const key=a.family?JSON.stringify([a.family,a.subjectId]):a.key;const group=groups.get(key)??[];group.push(a);groups.set(key,group)}
  const renderEntry=(a:LibraryEntry)=><details key={a.key} className={styles.entry}><summary><span><strong>{a.title}</strong><small>{a.category} · {a.rarity??"Unclassified"} · {a.unlockedAt?"Unlocked":"Locked"}</small></span><span className={styles.exp}>+{a.exp} EXP</span></summary><p>{a.description}</p>{a.percentage!==null&&<p>{a.percentage}% of active keepers unlocked this achievement.</p>}{a.unlockedAt&&<p>Earned {new Date(a.unlockedAt).toLocaleDateString()}</p>}</details>;
  return <section className={styles.library} aria-label="Unified achievement library"><div className={styles.filters}><button aria-pressed={mode==="achievements"} onClick={()=>setMode("achievements")}>Achievements</button><button aria-pressed={mode==="mastery"} onClick={()=>setMode("mastery")}>Mastery</button></div>{mode==="mastery"?<MasteryLibrary/>:<>
- <h2>Achievement Library</h2>
+ 
  <input aria-label="Search achievements" placeholder="Search achievements or species…" value={draft} onChange={e=>setDraft(e.target.value)}/>
  <div className={styles.filters}>
  <select aria-label="Unlock status" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All achievements</option><option value="earned">Unlocked</option><option value="locked">Locked</option></select>
