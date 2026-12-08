@@ -1,4 +1,5 @@
 "use client";
+import {OfficialMediaPicker} from "@/components/OfficialMediaPicker";
 import {OwnerDeskNotice} from "@/components/OwnerDeskFoundation";
 import {OwnerDeskUnsavedGuard} from "@/components/OwnerDeskUnsavedGuard";
 import { useState } from "react";
@@ -101,7 +102,7 @@ export function ProductEditor({ officialPhotos=[], product, speciesOptions, vari
         <summary><span className={styles.stepNumber}>04</span><span>Product photos <small>Upload and adjust images</small></span><span className={styles.chevron}>⌄</span></summary>
         <fieldset className={styles.images} aria-label="Product photos">
         {!product.image&&category==="Isopods & Springtails"&&selectedSpecies?.referenceImage?<div className={styles.ledgerPreview}><img src={selectedSpecies.referenceImage} alt="Approved Index reference photograph" style={{width:100,height:100,objectFit:"cover",borderRadius:12}}/><div><strong>Index photograph selected automatically</strong><small>No upload needed. Upload your own photo below to override.</small></div></div>:null}
-        <label><span>Choose existing PodScape photo</span><select name="sharedPhoto" defaultValue=""><option value="">Keep current / automatic Index photo</option>{officialPhotos.map(p=><option key={p.url} value={p.url}>{p.label}</option>)}</select></label>
+        <OfficialMediaPicker photos={officialPhotos}/>
         <ProductPhotoEditor image={product.image} imagePositionX={product.imagePositionX} imagePositionY={product.imagePositionY} imageZoom={product.imageZoom} />
         {product.image ? <label className="admin-check-control"><input name="removePhoto" type="checkbox" value="yes" /><span>Remove this photograph when saving</span></label> : null}
         <label><span>Accessible image description</span><input name="imageAlt" defaultValue={product.imageAlt} maxLength={240} /></label>
