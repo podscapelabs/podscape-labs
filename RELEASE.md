@@ -1,0 +1,2 @@
+# Release procedure
+Verify Vercel project podscape-labs-preview (application), not podscape-labs (marketing). Build exact app-development SHA in preview with pnpm check:release. Require successful build and tests, manual mobile/desktop widget and theme checks, navigation, account isolation and sync verification. Review schema compatibility separately. Record approval, commit and rollback deployment; deploy approved SHA to application production and verify domains and runtime. Never mark pending checks as passed.
