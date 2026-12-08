@@ -184,3 +184,10 @@ button.bulletin{width:100%;text-align:left;cursor:pointer;font:inherit}
 .grid .levelProgress small{overflow-wrap:anywhere}
 .grid .metric>a,.grid .metric>button,.grid .bulletin .action{overflow-wrap:anywhere}
 .grid:not([data-widget-preview-mode])>[data-widget-size="medium"] .metric:has(.levelProgress){height:auto;min-height:100%}
+
+/* Detail previews share dashboard footprints, including natural large-panel height. */
+.grid[data-widget-preview-mode="detail"]>[data-widget-size="medium"]>[data-widget-content]{height:var(--preview-square,var(--widget-square));max-height:var(--preview-square,var(--widget-square))}
+.grid[data-widget-preview-mode="detail"]>[data-widget-size="large"]>[data-widget-content]{height:auto;max-height:none;overflow:visible}
+.grid[data-widget-preview-mode="detail"]>[data-widget-size="small"]>[data-widget-content]{height:var(--widget-strip);max-height:var(--widget-strip)}
+@media(min-width:900px){.grid[data-widget-preview-mode="detail"]>[data-widget-size="medium"]>[data-widget-content]{height:170px;max-height:170px}}
+@media(max-width:360px){.grid[data-widget-preview-mode="detail"]>[data-widget-size="medium"]>[data-widget-content]{height:156px;max-height:156px}}
