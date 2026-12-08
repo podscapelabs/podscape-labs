@@ -14,6 +14,14 @@ export async function GET(request:NextRequest){
  if(!admin)return NextResponse.json({error:"Mastery library unavailable"},{status:503});
  const p=request.nextUrl.searchParams,category=p.get("category");
  if(category&&!libraryCategories.includes(category as LibraryCategory))return NextResponse.json({error:"Invalid category"},{status:400});
+ const speciesMode=p.get("mode")==="species";
+ if(speciesMode){
+ const records=await getSpeciesRecords();
+ const q=(p.get("q")??"").trim().toLowerCase().slice(0,100);
+ const offset=Math.max(0,Math.min(100000,Number(p.get("offset"))||0));
+ const matches=records.filter(r=>[r.commonName,r.scientificName,r.morph].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.commonName.localeCompare(b.commonName)||a.id.localeCompare(b.id));
+ return NextResponse.json({species:matches.slice(offset,offset+24).map(r=>({id:r.id,name:r.commonName,scientificName:r.scientificName,morph:r.morph,image:r.image})),nextOffset:offset+24<matches.length?offset+24:null},{headers:{"Cache-Control":"private, no-store"}});
+ }
  const families=Object.keys(familyCategories).filter(k=>!category||familyCategories[k]===category);
  const [result,records]=await Promise.all([admin.rpc("list_achievement_mastery_families",{p_user_id:user.id,p_families:families,p_after_family:(p.get("family")??"").slice(0,128),p_after_subject:(p.get("subject")??"").slice(0,512),p_limit:25}),getSpeciesRecords()]);
  if(result.error)return NextResponse.json({error:"Mastery library unavailable"},{status:503});
