@@ -8,7 +8,7 @@ const compact=["small","medium"] as const;
 export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSize[]>>={
  account:{level:all,experience:all,member:all,profile:all,security:all,notifications:all,showcase:wide,appearance:large},
  achievements:{showcase:large,molt:all,level:all,experience:all,unlocks:all,recent:all,rarity:large,rarest:wide,nearby:large,mastery:large},
- analytics:{accounts:large,keeper:large,growth:large,operations:large,online:all,registered:all,confirmed:all,daily:all,weekly:all,monthly:all,isopods:all,springtails:all,population:all,keepers:all,bins:all,species:all,logs:all,recentLogs:all,collections:all,wishlists:all,average:all,profiles:all,testers:all,confirmation:all},
+ analytics:{accounts:all,keeper:all,growth:all,operations:all,online:all,registered:all,confirmed:all,daily:all,weekly:all,monthly:all,isopods:all,springtails:all,population:all,keepers:all,bins:all,species:all,logs:all,recentLogs:all,collections:all,wishlists:all,average:all,profiles:all,testers:all,confirmation:all},
  home:{spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact,todayPlan:all,podbound:compact,shopRecent:all,newVendors:all},
  manager:{stats:all,care:all,enclosures:all,activity:all,insights:all,quickBin:wide,substrate:all,watch:wide},
  "fun-zone":{progress:all,favourites:all,featured:large,categories:all,rankings:all,exchange:all,surprise:wide,gameCoverage:all},
@@ -24,6 +24,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
 };
 export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:portal==="owner-studio"&&id.startsWith("desk:")?compact:widgetSizePolicy[portal][id]??large}
 export function defaultWidgetSize(portal:GridPortal,id:string):WidgetSize{
+ if(portal==="analytics"&&["accounts","keeper","growth","operations"].includes(id))return "large";
  // Keep existing rich content by default. Compact sizes are deliberate user choices.
  if(portal==="owner-studio"&&id.startsWith("desk:"))return "medium";
  if((portal==="colony"||portal==="community"||portal==="field-guide"||portal==="podbound")&&supportedSizes(portal,id).includes("medium"))return "medium";
