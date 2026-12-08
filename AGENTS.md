@@ -1,0 +1,2 @@
+# PodScape agent instructions
+Use app-development as the application baseline. Fetch its latest SHA before edits. Never deploy main to the app; main is the marketing site. Start feature branches from app-development and reconcile them before release. Preserve user layouts, account isolation and data. Do not run migrations without review. Run pnpm check:release and record results; also verify mobile/desktop widgets, navigation, themes and sync in preview. Release only the tested commit with owner approval. See RELEASE.md and BRANCH_POLICY.md.
