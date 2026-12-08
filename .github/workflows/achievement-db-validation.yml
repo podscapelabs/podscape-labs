@@ -18,6 +18,10 @@ jobs:
       - name: Initialize isolated local database
         run: |
           test -f supabase/config.toml || supabase init
+          # Normalize historical ordering only in the disposable CI checkout.
+          mv supabase/migrations/20261014_keeper_enclosures.sql supabase/migrations/20261014171053_keeper_enclosures.sql
+          mv supabase/migrations/20261022_member_progress.sql supabase/migrations/20261022063816_member_progress.sql
+          mv supabase/migrations/20261022_member_achievements.sql supabase/migrations/20261022063818_member_achievements.sql
           supabase start
       - name: Verify baseline and migration replay
         env:
