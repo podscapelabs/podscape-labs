@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - fix/achievement-catalog-cleanup-20261208
+      - integration/achievements-app-20261208
   workflow_dispatch:
 permissions:
   contents: read
