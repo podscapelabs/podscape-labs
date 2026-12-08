@@ -18,6 +18,7 @@ import {MysteryPackWidget,type MysteryCandidate} from "@/components/MysteryPackW
 import {getSpeciesRecords} from "@/lib/species-store";
 import {speciesOrganismGroup,isSpeciesRecordActive} from "@/data/species";
 import {getMemberCollectionState} from "@/lib/member-collection";
+import {withProductReferenceImages} from "@/lib/product-reference-images";
 import {getProductRecords} from "@/lib/product-store";
 import {customerSupabase} from "@/lib/customer-auth/server";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
@@ -63,9 +64,9 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
  const view=["products","categories","featured","recent","vendors","cart","history","sale","mystery"].includes(param(params.view))?param(params.view):"";
  const maxPrice=[10,25,50,100,250].includes(Number(params.maxPrice))?Number(params.maxPrice):null;
  const browsing=!!(view||query||category||availability||maxPrice);
- const [raw,db,vendors,speciesRecords,collection]=await Promise.all([getProductRecords(),customerSupabase(),browsing?Promise.resolve(null):vendorPreview(),browsing?Promise.resolve([]):getSpeciesRecords().catch(()=>[]),browsing?Promise.resolve(null):getMemberCollectionState().catch(()=>null)]);
+ const [raw,db,vendors,speciesRecords,collection]=await Promise.all([getProductRecords(),customerSupabase(),browsing?Promise.resolve(null):vendorPreview(),getSpeciesRecords().catch(()=>[]),browsing?Promise.resolve(null):getMemberCollectionState().catch(()=>null)]);
  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
- const products=raw.filter(isProductActive).filter(product=>product.status==="published");
+ const products=withProductReferenceImages(raw.filter(isProductActive).filter(product=>product.status==="published"),speciesRecords);
  const priceOf=(p:ProductRecord)=>{const prices=p.variants?.filter(v=>v.isActive).map(v=>v.priceCents)||[];return prices.length?Math.min(...prices):p.priceCents};
  const speciesById=new Map(speciesRecords.filter(s=>s.kind==="species"&&s.status==="published"&&isSpeciesRecordActive(s)).map(s=>[s.id,s]));
  const mysteryProducts:MysteryCandidate[]=products.flatMap(p=>{const species=p.speciesRecordId?speciesById.get(p.speciesRecordId):undefined;if(!species||p.availability!=="in-stock"||p.category!=="Isopods & Springtails")return [];const base={slug:p.slug,title:p.title,group:speciesOrganismGroup(species),speciesId:species.id};if(p.variants?.length)return p.variants.filter(v=>v.isActive&&v.inventoryTracked&&v.inventoryQuantity>0&&v.priceCents>0&&p.variants!.filter(x=>x.isActive&&x.title===v.title).length===1).map(v=>({...base,variant:v.title,priceCents:v.priceCents}));return (p.stockQuantity??0)>0&&p.priceCents>0?[{...base,variant:"",priceCents:p.priceCents}]:[]});
