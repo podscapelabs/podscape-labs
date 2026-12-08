@@ -9,3 +9,57 @@ export function summarizeMarket(rows:Observation[],quantity:number,now=Date.now(
  const prices=[...vendors.values()].map(v=>median(v)!);
  return {listings:valid.length,vendors:vendors.size,median:median(prices),average:prices.length?prices.reduce((a,b)=>a+b,0)/prices.length:null,min:valid.length?Math.min(...valid.map(r=>r.price)):null,max:valid.length?Math.max(...valid.map(r=>r.price)):null,confidence:valid.length>=10&&vendors.size>=5?"high":valid.length>=5&&vendors.size>=3?"moderate":valid.length?"low":"unavailable"};
 }
+
+/** Prices must be converted to a common currency before calling this function. */
+export type ValuationObservation = Observation & { priceBasis?: "pack" | "perPod"; country?: string };
+export function estimateMarketValue(rows: ValuationObservation[], cultureSize: number, country?: string, now = Date.now()) {
+  if (!Number.isSafeInteger(cultureSize) || cultureSize < 1) throw new RangeError("Invalid culture size");
+  const latest = new Map<string, ValuationObservation>();
+  for (const row of rows) {
+    const date = Date.parse(row.observedAt);
+    if (!Number.isFinite(date) || date > now || !row.vendor.trim() || !row.listing.trim()) continue;
+    const key = JSON.stringify([row.vendor.trim().toLowerCase(), row.listing, row.quantity, row.country ?? ""]);
+    const old = latest.get(key);
+    if (!old || date > Date.parse(old.observedAt)) latest.set(key, row);
+  }
+  const eligible = [...latest.values()].filter(r => r.available && r.verified && r.retail &&
+    Number.isSafeInteger(r.quantity) && r.quantity > 0 && Number.isFinite(r.price) && r.price > 0 &&
+    now - Date.parse(r.observedAt) <= 180 * 86400000);
+  const local = country ? eligible.filter(r => r.country === country) : [];
+  const vendorKey = (r: ValuationObservation) => r.vendor.trim().toLowerCase();
+  const useLocal = !!country && new Set(local.map(vendorKey)).size >= 3;
+  const selected = useLocal ? local : eligible;
+  const groups = new Map<string, {value:number; weight:number}[]>();
+  for (const r of selected) {
+    const value = r.priceBasis === "perPod" ? r.price : r.price / r.quantity;
+    const age = (now - Date.parse(r.observedAt)) / 86400000;
+    const weight = Math.pow(0.5, age / 60) / (1 + Math.abs(Math.log2(r.quantity / cultureSize)));
+    const key = vendorKey(r);
+    const group = groups.get(key) ?? [];
+    group.push({value, weight});
+    groups.set(key, group);
+  }
+  const quantile = (values: {value:number;weight:number}[], q:number): number | null => {
+    if (!values.length) return null;
+    const sorted = [...values].sort((a,b)=>a.value-b.value);
+    const target = sorted.reduce((s,r)=>s+r.weight,0)*q;
+    let sum=0;
+    for (let i=0;i<sorted.length;i++) {
+      sum+=sorted[i].weight;
+      if (sum===target && i+1<sorted.length) return (sorted[i].value+sorted[i+1].value)/2;
+      if (sum>=target) return sorted[i].value;
+    }
+    return sorted[sorted.length-1].value;
+  };
+  // Each independent vendor contributes one estimate, regardless of SKU count.
+  const estimates = [...groups.values()].map(g=>({value:quantile(g,0.5)!,weight:1}));
+  const perPod = quantile(estimates,0.5);
+  const low = quantile(estimates,0.25), high = quantile(estimates,0.75);
+  const vendors = groups.size;
+  const recentVendors = new Set(selected.filter(r=>now-Date.parse(r.observedAt)<=60*86400000).map(vendorKey)).size;
+  return { perPod, total:perPod===null?null:perPod*cultureSize,
+    low:low===null?null:low*cultureSize, high:high===null?null:high*cultureSize,
+    averagePerPod:vendors?estimates.reduce((s,r)=>s+r.value,0)/vendors:null,
+    listings:selected.length, vendors, scope:useLocal?"local":"global",
+    confidence:vendors>=5&&recentVendors>=5&&selected.length>=10?"high":vendors>=3&&recentVendors>=2?"moderate":vendors?"low":"unavailable" };
+}
