@@ -17,7 +17,11 @@ export async function GET(req:NextRequest){
  if(task==="registry"){
  const records=await getSpeciesRecords();
  const result=await publishAchievementRegistry(records.filter(r=>r.status==='published'&&!r.archivedAt&&r.kind==='species'),{insertMissing:async rows=>{const {error}=await db.from("dynamic_achievement_definitions").upsert(rows,{onConflict:"achievement_key",ignoreDuplicates:true});if(error)throw error},refreshSearch:async rows=>{const {error}=await db.rpc("refresh_achievement_search_metadata",{p_rows:rows});if(error)throw error}});
- return NextResponse.json(result);
+ if(process.env.ACHIEVEMENT_REWARDS_ENABLED==="true"){
+ const {data,error}=await db.rpc("activate_supported_achievement_families");if(error)throw error;
+ return NextResponse.json({...result,activated:data});
+ }
+ return NextResponse.json({...result,activation:"staged"});
  }
  if(task!=="queue")return NextResponse.json({error:"Unknown task"},{status:400});
  let processed=0;const deadline=Date.now()+40000;
