@@ -18,6 +18,6 @@ export function legacyCategory(key:string):LibraryCategory{
  if(key.includes("personalized")||key.startsWith("customize_")||key==="onboarding_complete")return "Customization";
  return "Progression & Prestige";
 }
-export type LibraryEntry={key:string;title:string;description:string;category:LibraryCategory;family:string|null;subjectId:string|null;exp:number;unlockedAt:string|null;rarity:string|null;percentage:number|null;hidden:boolean};
+export type LibraryEntry={key:string;title:string;description:string;category:LibraryCategory;family:string|null;subjectId:string|null;exp:number;unlockedAt:string|null;rarity:string|null;percentage:number|null;hidden:boolean;progress?:{value:number;target:number;unit:string}|null};
 export type LibraryPage={entries:LibraryEntry[];nextCursor:string|null};
 export function libraryPageSize(value:number){return Number.isFinite(value)?Math.max(1,Math.min(100,Math.floor(value))):24}
