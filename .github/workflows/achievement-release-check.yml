@@ -4,6 +4,7 @@ on:
     branches:
       - fix/achievement-catalog-cleanup-20261208
       - integration/achievements-app-20261208
+      - feature/market-vendor-registry
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,4 +23,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node scripts/audit-achievement-names.mjs
+      - run: pnpm test:extended-achievements
+      - run: pnpm test:exchange-achievements
       - run: pnpm check:release
