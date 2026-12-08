@@ -78,7 +78,18 @@ export default function ProgressDashboard({
     earned:achievements.filter(a=>achievementCategory(a.key)===group.id&&Boolean(a.unlockedAt)).length
   })).filter(group=>group.items.length>0);
   const [expandedChains,setExpandedChains]=useState<Set<string>>(new Set());
-  const genusChain=(a:Achievement)=>{const m=/^collection_([a-z]+)_(1|3|5|10|20)$/.exec(a.key);return m&&a.description.includes("different")&&a.description.includes("profiles")&&!["springtail","genera"].includes(m[1])?m[1]:null;};
+  const masteryChain=(a:Achievement):string|null=>{
+    if(a.hidden&&!a.unlockedAt)return null;
+    const k=a.key;
+    if(/^collection_(first|three|five|ten|twenty|twenty_five|fifty|seventy_five|one_hundred)_species$/.test(k))return "Collection Mastery";
+    if(k.startsWith("collection_springtail_"))return "Springtail Mastery";
+    if(k.startsWith("ledger_"))return "Index Explorer";
+    if(/^collection_morphs_/.test(k))return "Morph Specialist";
+    if(/^collection_genera_/.test(k))return "Genus Diversity";
+    if(/^puzzle_(pathfinder|five|sixteen|twenty_four|all_thirty_two)$/.test(k))return "Puzzle Mastery";
+    const m=/^collection_([a-z]+)_(1|3|5|10|20)$/.exec(k);
+    return m&&a.description.includes("different")&&a.description.includes("profiles")?m[1][0].toUpperCase()+m[1].slice(1)+" Mastery":null;
+  };
   const selectedAchievement = achievements.find(a => a.key === selected);
 
   return <main className={styles.page}><div className={styles.inner}>
@@ -146,9 +157,9 @@ export default function ProgressDashboard({
           <div><span className={styles.categoryHeadingIcon}><PodscapeLineIcon name={group.icon}/></span><h3>{group.title}</h3></div>
           <span>{group.earned} of {group.total} unlocked</span>
         </div>
-        {group.id==="collection"&&expandedChains.size>0?<button type="button" onClick={()=>setExpandedChains(new Set())}>Collapse mastery chains</button>:null}
+        {group.items.some(a=>{const chain=masteryChain(a);return chain!==null&&expandedChains.has(chain);})?<button type="button" onClick={()=>setExpandedChains(new Set())}>Collapse mastery chains</button>:null}
         <div className={styles.achievementGrid}>
-         {group.items.map(a => {const chain=genusChain(a);const members=chain?group.items.filter(item=>genusChain(item)===chain):[];if(chain&&members.length>1&&!expandedChains.has(chain)){if(members[0].key!==a.key)return null;const earned=members.filter(item=>item.unlockedAt).length;return <button type="button" key={"chain-"+chain} className={styles.achievementTile} onClick={()=>setExpandedChains(prev=>new Set([...prev,chain]))}><span className={styles.medallion}><PodscapeLineIcon name="leaf"/></span><span className={styles.tileCopy}><strong>{chain[0].toUpperCase()+chain.slice(1)} Mastery</strong><span className={styles.tileDescription}>{earned} / {members.length} milestones unlocked in this view</span><span className={styles.tileReward}>View milestones →</span></span></button>;}return <button type="button" key={a.key} className={styles.achievementTile} data-earned={Boolean(a.unlockedAt)} onClick={()=>setSelected(a.key)} aria-label={(a.hidden&&!a.unlockedAt?"Secret achievement":a.title) + (a.unlockedAt ? a.hidden?", previously hidden, unlocked":", unlocked" : a.status === "planned" ? ", coming later" : ", not yet unlocked") + ". View details."}>
+         {group.items.map(a => {const chain=masteryChain(a);const members=chain?group.items.filter(item=>masteryChain(item)===chain):[];if(chain&&members.length>1&&!expandedChains.has(chain)){if(members[0].key!==a.key)return null;const earned=members.filter(item=>item.unlockedAt).length;return <button type="button" key={"chain-"+chain} className={styles.achievementTile} onClick={()=>setExpandedChains(prev=>new Set([...prev,chain]))}><span className={styles.medallion}><PodscapeLineIcon name={group.icon}/></span><span className={styles.tileCopy}><strong>{chain}</strong><span className={styles.tileDescription}>{earned} / {members.length} milestones unlocked in this view</span><span className={styles.tileReward}>View milestones →</span></span></button>;}return <button type="button" key={a.key} className={styles.achievementTile} data-earned={Boolean(a.unlockedAt)} onClick={()=>setSelected(a.key)} aria-label={(a.hidden&&!a.unlockedAt?"Secret achievement":a.title) + (a.unlockedAt ? a.hidden?", previously hidden, unlocked":", unlocked" : a.status === "planned" ? ", coming later" : ", not yet unlocked") + ". View details."}>
           <span className={styles.medallion} data-earned={Boolean(a.unlockedAt)} aria-hidden="true">
             <span className={styles.medallionRing}>{a.hidden&&!a.unlockedAt?"?":<PodscapeLineIcon name={achievementMark(a.key)}/>}</span>
             {!a.unlockedAt ? <span className={styles.lockMark}><PodscapeLineIcon name="lock" /></span> : null}
@@ -167,7 +178,7 @@ export default function ProgressDashboard({
 
     {view === "explore" ? <section className={styles.explore} aria-labelledby="explore-title"><div className={styles.sectionHeading}><h2 id="explore-title">Explore PodScape</h2><span>Find something new</span></div><p className={styles.caption}>These are suggested destinations, not EXP-earning quests yet.</p><div className={styles.exploreGrid}>{activities.map(a=><Link href={a.href} className={styles.exploreTile} key={a.href}><span className={styles.exploreIcon} aria-hidden="true"><PodscapeLineIcon name={a.icon} /></span><strong>{a.title}</strong><small>{a.description}</small><span className={styles.exploreArrow} aria-hidden="true">↗</span></Link>)}</div></section> : null}
 
-    {view === "stats" ? <section className={styles.stats} aria-labelledby="stats-title"><div className={styles.sectionHeading}><h2 id="stats-title">Your Journey</h2><span>Member overview</span></div><div className={styles.statsGrid}><div><small>Current level</small><strong>{level}</strong></div><div><small>Lifetime EXP</small><strong>{exp.toLocaleString("en-CA")}</strong></div><div><small>Recorded achievements</small><strong>{error ? "—" : unlockedCount}</strong></div><div><small>Species discovered</small><strong>{discoveries}</strong></div><div><small>Species collected</small><strong>{collectionSpecies}</strong></div><div><small>Fun Zone puzzles</small><strong>{puzzleCompletions===null?"—":`${puzzleCompletions} / 32`}</strong></div></div><p className={styles.caption}>Lifetime EXP is permanent and earned milestones remain in your achievement history.</p></section> : null}
+    {view === "stats" ? <section className={styles.stats} aria-labelledby="stats-title"><div className={styles.sectionHeading}><h2 id="stats-title">Your Journey</h2><span>Member overview</span></div><div className={styles.statsGrid}><div><small>Current level</small><strong>{level}</strong></div><div><small>Lifetime EXP</small><strong>{exp.toLocaleString("en-CA")}</strong></div><div><small>Recorded achievements</small><strong>{error ? "—" : unlockedCount}</strong></div><div><small>Species discovered</small><strong>{discoveries}</strong></div><div><small>Species collected</small><strong>{collectionSpecies}</strong></div><div><small>Fun Zone puzzles</small><strong>{puzzleCompletions===null?"—":puzzleCompletions.toLocaleString("en-CA")}</strong></div></div><p className={styles.caption}>Lifetime EXP is permanent and earned milestones remain in your achievement history.</p></section> : null}
 
 
     <p className={styles.footerNote}>Your lifetime EXP stays with you as your PodScape journey grows.</p>
