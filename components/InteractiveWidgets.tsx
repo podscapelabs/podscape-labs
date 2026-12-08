@@ -6,8 +6,8 @@ import type {WidgetSize} from "./WidgetGrid";
 import styles from "./InteractiveWidgets.module.css";
 import {indexDepths,dimensionDisplay,substrateLitres,substrateResult,SUBSTRATE_UNIT_KEY,CM_PER_INCH,type DimensionInput,type SubstrateUnit} from "@/lib/substrate-calculator";
 type Choice={id:string;title:string;href:string;detail?:string;group?:string};
-export function InteractiveWidgetPanel({title,icon,children}:{title:string;icon:PodscapeIconName;children:ReactNode}){
- return <section className={styles.panel} aria-label={title}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>{children}</section>;
+export function InteractiveWidgetPanel({title,icon,children,inline=false}:{title:string;icon:PodscapeIconName;children:ReactNode;inline?:boolean}){
+ return <section className={styles.panel+(inline?" "+styles.inlineTool:"")} aria-label={title}>{!inline&&<header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>}{children}</section>;
 }
 export function DiscoveryWidget({title,icon,choices,size,action="Explore"}:{title:string;icon:PodscapeIconName;choices:Choice[];size:WidgetSize;action?:string}){
  const [selected,setSelected]=useState(""),[group,setGroup]=useState("");
