@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  outputFileTracingIncludes: { "/podbound/play": ["./app/podbound/play/simulator.html"] },
   outputFileTracingRoot: process.cwd(),
   // Uploaded species photographs live in this public Supabase Storage bucket.
   // Next/Image must explicitly allow the remote hostname and public object path.
