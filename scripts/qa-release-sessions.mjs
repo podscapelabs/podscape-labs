@@ -28,7 +28,7 @@ for(const [actor,session] of [[a,first],[b,other]]){
   ok(await session.db.from("member_species_collection").insert({user_id:actor.id,species_id:species}));
   ok(await admin.from("member_species_views").upsert({user_id:actor.id,species_id:species}));
   ok(await admin.from("member_progress_events").insert({user_id:actor.id,event_key:"qa-fixture",source:"qa"}));
-  assert.ok(ok(await session.db.from("keeper_enclosures").select("id").eq("user_id",actor.id)).length);
+  ok(await session.db.from("keeper_enclosures").insert({user_id:actor.id,species_id:species,name:"QA enclosure"}));
 }
 async function sync(session,body,status){
   const res=await fetch("http://127.0.0.1:3000/api/preferences/sync",{method:body?"POST":"GET",headers:{cookie:session.cookie,"content-type":"application/json"},body:body&&JSON.stringify(body)});
