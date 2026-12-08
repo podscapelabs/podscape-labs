@@ -1,11 +1,12 @@
 export type WidgetSize="small"|"medium"|"large";
-export type GridPortal="achievements"|"analytics"|"home"|"manager"|"fun-zone"|"shop"|"species"|"index"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
+export type GridPortal="account"|"achievements"|"analytics"|"home"|"manager"|"fun-zone"|"shop"|"species"|"index"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
 const all=["small","medium","large"] as const;
 const wide=["medium","large"] as const;
 const large=["large"] as const;
 const compact=["small","medium"] as const;
 /** Explicit capabilities: complex content remains large until a compact renderer exists. */
 export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSize[]>>={
+ account:{level:all,experience:all,member:all,profile:all,security:all,notifications:all,showcase:wide,appearance:large},
  achievements:{showcase:large,molt:all,level:all,experience:all,unlocks:all,recent:all,rarity:large,rarest:wide,nearby:large,mastery:large},
  analytics:{accounts:large,keeper:large,growth:large,operations:large,online:all,registered:all,confirmed:all,daily:all,weekly:all,monthly:all,isopods:all,springtails:all,population:all,keepers:all,bins:all,species:all,logs:all,recentLogs:all,collections:all,wishlists:all,average:all,profiles:all,testers:all,confirmation:all},
  home:{spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact,todayPlan:all,podbound:compact,shopRecent:all,newVendors:all},
