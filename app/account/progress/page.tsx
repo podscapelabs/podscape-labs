@@ -3,7 +3,6 @@ import {collectionAchievementCatalog} from "@/lib/collection-achievements";
 import {getSpeciesRecords} from "@/lib/species-store";
 import { customerSupabase } from "@/lib/customer-auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import ProgressDashboard from "./ProgressDashboard";
 import AchievementPortal from "./AchievementPortal";
 import AchievementLibrary from "./AchievementLibrary";
 
@@ -57,11 +56,5 @@ export default async function ProgressPage() {
   const mastery=tracked.map(f=>({title:f.label,total:f.keys.length,earned:f.keys.filter(k=>earned.has(f.prefix+k+f.suffix)).length}));
   const nearby=tracked.flatMap(f=>f.keys.map((k,i)=>({entry:achievementCatalog.find(a=>a.key===f.prefix+k+f.suffix),target:f.thresholds[i],value:f.value}))).filter(x=>x.entry&&!x.entry.hidden&&!earned.has(x.entry.key)&&x.value!=null&&x.value>0&&x.value<x.target).map(x=>({title:x.entry!.title,value:x.value!,target:x.target})).sort((a,b)=>b.value/b.target-a.value/a.target).slice(0,3);
   const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
-  return <><AchievementPortal scope={user.id} showcaseOptions={achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title}))} classified={classified} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys()].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={recent?{title:recent.title,description:recent.description}:null}/><div id="achievement-library"><AchievementLibrary/><details><summary>Original achievement dashboard</summary><ProgressDashboard exp={exp} level={level}
-    levelStart={100*(level-1)**2} levelEnd={100*level**2}
-    error={Boolean(achievementsError)||syncError}
-    discoveries={speciesViews??0} collectionSpecies={collectionSpecies??0} puzzleCompletions={puzzleCountError?null:puzzleCount??0}
-    achievements={achievementCatalog.map(entry=>({
-      ...entry, exp:rewardMap.get(entry.key)??entry.exp, unlockedAt:earned.get(entry.key)||null,
-    }))}/></details></div></>;
+  return <><AchievementPortal scope={user.id} showcaseOptions={achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title}))} classified={classified} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys()].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={recent?{title:recent.title,description:recent.description}:null}/><div id="achievement-library"><AchievementLibrary/></div></>;
 }
