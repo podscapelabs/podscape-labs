@@ -16,7 +16,7 @@ export async function GET(req:NextRequest){
  const task=req.nextUrl.searchParams.get("task")??"queue";
  if(task==="registry"){
  const records=await getSpeciesRecords();
- const result=await publishAchievementRegistry(records,{insertMissing:async rows=>{const {error}=await db.from("dynamic_achievement_definitions").upsert(rows,{onConflict:"achievement_key",ignoreDuplicates:true});if(error)throw error},refreshSearch:async rows=>{const {error}=await db.rpc("refresh_achievement_search_metadata",{p_rows:rows});if(error)throw error}});
+ const result=await publishAchievementRegistry(records.filter(r=>r.status==='published'&&!r.archivedAt&&r.kind==='species'),{insertMissing:async rows=>{const {error}=await db.from("dynamic_achievement_definitions").upsert(rows,{onConflict:"achievement_key",ignoreDuplicates:true});if(error)throw error},refreshSearch:async rows=>{const {error}=await db.rpc("refresh_achievement_search_metadata",{p_rows:rows});if(error)throw error}});
  return NextResponse.json(result);
  }
  if(task!=="queue")return NextResponse.json({error:"Unknown task"},{status:400});
