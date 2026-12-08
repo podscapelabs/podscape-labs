@@ -28,14 +28,18 @@ export async function getApprovedSpeciesPhotos(speciesIds:string[]):Promise<Reco
   if(list.length<3){list.push(photo);chosen.set(photo.species_id,list)}
  }
  const result:Record<string,ApprovedSpeciesPhoto[]>={};
- await Promise.all([...chosen.entries()].map(async ([speciesId,photos])=>{
-  const signed=await Promise.all(photos.map(async photo=>{
-   const {data:link}=await db.storage.from("member-species-photos").createSignedUrl(photo.storage_path,3600);
-   if(!link?.signedUrl)return null;
-   return {url:link.signedUrl,credit:photo.credit_type==="anonymous"?"Anonymous keeper":photo.credit_name||"PodScape Keeper"};
-  }));
-  const ready=signed.filter((photo):photo is ApprovedSpeciesPhoto=>Boolean(photo));
+ // Batch signing avoids one storage request per photograph.
+ const paths=[...new Set([...chosen.values()].flat().map(photo=>photo.storage_path))];
+ const {data:links,error:signError}=await db.storage.from("member-species-photos").createSignedUrls(paths,3600);
+ if(signError||!links)return result;
+ const urls=new Map(links.filter(link=>link.path&&link.signedUrl&&!link.error).map(link=>[link.path,link.signedUrl]));
+ for(const [speciesId,photos] of chosen){
+  const ready:ApprovedSpeciesPhoto[]=[];
+  for(const photo of photos){
+   const url=urls.get(photo.storage_path);
+   if(url)ready.push({url,credit:photo.credit_type==="anonymous"?"Anonymous keeper":photo.credit_name||"PodScape Keeper"});
+  }
   if(ready.length)result[speciesId]=ready;
- }));
+ }
  return result;
 }
