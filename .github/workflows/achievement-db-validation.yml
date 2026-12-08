@@ -41,7 +41,7 @@ jobs:
         run: |
           psql "$PGURL" -v ON_ERROR_STOP=1 <<'SQL'
           begin;
-          do $
+          do $test$
           declare
             uid uuid := gen_random_uuid();
             first_credit bigint;
@@ -65,7 +65,7 @@ jobs:
             if not exists(select 1 from public.member_achievements where user_id=uid and achievement_key='ledger_ten_species') then
               raise exception 'Historical achievement missing';
             end if;
-          end $;
+          end $test$;
           rollback;
           SQL
       - name: Stop local database
