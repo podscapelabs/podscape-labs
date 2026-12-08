@@ -16,6 +16,8 @@ begin
  )
  select 'collection_population'::text as family_key,'account'::text as subject_id,
   coalesce(sum(population),0)::bigint as observed from grouped
+ union all select 'active_colony_count','account',count(*) from active
+ union all select 'active_species_diversity','account',count(*) from grouped
  union all select 'species_population',species_id,population from grouped
  union all select 'species_longevity',species_id,age_days from grouped where age_days is not null
  loop
