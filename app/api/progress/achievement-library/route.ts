@@ -49,5 +49,18 @@ export async function GET(request:NextRequest){
    if(batchNumber===4&&dynamicRows.length<target)dynamicIncluded=false;
   }
  }
- return NextResponse.json({...mergeLibraryPages(rows,dynamicRows,filter),dynamicIncluded},{headers:{"Cache-Control":"private, no-store"}});
+ const page=mergeLibraryPages(rows,dynamicRows,filter);
+ if(admin&&page.entries.some(a=>a.family)){
+  const metrics=await admin.rpc("read_achievement_progress",{p_user_id:user.id});
+  if(!metrics.error){
+   const values=new Map<string,number>((metrics.data||[]).map((m:{family_key:string;subject_id:string;observed:number|string})=>[JSON.stringify([m.family_key,m.subject_id]),Number(m.observed)]));
+   for(const a of page.entries){
+    if(!a.family||!a.subjectId)continue;
+    const value=values.get(JSON.stringify([a.family,a.subjectId]));
+    const target=Number(a.key.split(":").at(-1));
+    if(value!==undefined&&Number.isFinite(value)&&value>=0&&Number.isSafeInteger(target)&&target>0)a.progress={value,target,unit:["species_longevity","species_breeding","care_days"].includes(a.family)?"days":a.family==="active_colony_count"?"colonies":a.family==="active_species_diversity"?"species":"individuals"};
+   }
+  }
+ }
+ return NextResponse.json({...page,dynamicIncluded},{headers:{"Cache-Control":"private, no-store"}});
 }
