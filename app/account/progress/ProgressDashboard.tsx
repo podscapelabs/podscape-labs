@@ -24,17 +24,23 @@ function achievementMark(key:string):PodscapeIconName{
  return "achievement";
 }
 
-type AchievementCategory="exploration"|"fun-zone"|"customization"|"care"|"progression";
+type AchievementCategory="discovery"|"collection"|"fun-zone"|"exchange"|"rankings"|"customization"|"care"|"progression";
 const achievementCategories:{id:AchievementCategory;title:string;subtitle:string;icon:PodscapeIconName}[]=[
- {id:"exploration",title:"Exploration & Collection",subtitle:"Species discoveries and collection milestones",icon:"leaf"},
- {id:"fun-zone",title:"Fun Zone & Rankings",subtitle:"Puzzles, Pod Exchange, rankings and hidden arcade surprises",icon:"gamepad"},
+ {id:"discovery",title:"Discovery",subtitle:"Explore the Index and discover species",icon:"leaf"},
+ {id:"collection",title:"Collection & Mastery",subtitle:"Species, morphs and genus milestones",icon:"leaf"},
+ {id:"fun-zone",title:"Fun Zone",subtitle:"Puzzles and hidden arcade surprises",icon:"gamepad"},
+ {id:"exchange",title:"Pod Exchange",subtitle:"Fictional market milestones",icon:"gamepad"},
+ {id:"rankings",title:"Competitive Rankings",subtitle:"Verified arcade placements",icon:"trophy"},
  {id:"customization",title:"Customization & Navigation",subtitle:"Make PodScape yours, one workspace at a time",icon:"grid"},
  {id:"care",title:"Colony Care",subtitle:"Keeping and care milestones",icon:"manager"},
  {id:"progression",title:"Keeper Progression",subtitle:"Level milestones and future Molt achievements",icon:"trophy"}
 ];
 function achievementCategory(key:string):AchievementCategory{
- if(key.startsWith("ledger_")||key.startsWith("collection_"))return "exploration";
- if(key.startsWith("puzzle_")||key.startsWith("picture_")||key.startsWith("exchange_")||key.startsWith("ranking_")||
+ if(key.startsWith("ledger_"))return "discovery";
+ if(key.startsWith("collection_"))return "collection";
+ if(key.startsWith("exchange_"))return "exchange";
+ if(key.startsWith("ranking_"))return "rankings";
+ if(key.startsWith("puzzle_")||key.startsWith("picture_")||
     key.startsWith("secret_arcade_")||key.startsWith("secret_burrow_"))return "fun-zone";
  if(key.startsWith("care_")||key.startsWith("keeper_"))return "care";
  if(key.startsWith("level_"))return "progression";
@@ -42,7 +48,7 @@ function achievementCategory(key:string):AchievementCategory{
 }
 
 const activities: { icon: PodscapeIconName; title: string; description: string; href: string }[] = [
-  { icon: "leaf", title: "Explore the Ledger", description: "Discover new species", href: "/ledger" },
+  { icon: "leaf", title: "Explore the Index", description: "Discover new species", href: "/ledger" },
   { icon: "book", title: "Read a Guide", description: "Learn care essentials", href: "/field-guide" },
   { icon: "community", title: "Meet the Community", description: "Connect with keepers and makers", href: "/community" },
   { icon: "manager", title: "Update Your Colonies", description: "Keep your care notes", href: "/keeper" },
@@ -140,7 +146,7 @@ export default function ProgressDashboard({
           <div><span className={styles.categoryHeadingIcon}><PodscapeLineIcon name={group.icon}/></span><h3>{group.title}</h3></div>
           <span>{group.earned} of {group.total} unlocked</span>
         </div>
-        {group.id==="exploration"&&expandedChains.size>0?<button type="button" onClick={()=>setExpandedChains(new Set())}>Collapse mastery chains</button>:null}
+        {group.id==="collection"&&expandedChains.size>0?<button type="button" onClick={()=>setExpandedChains(new Set())}>Collapse mastery chains</button>:null}
         <div className={styles.achievementGrid}>
          {group.items.map(a => {const chain=genusChain(a);const members=chain?group.items.filter(item=>genusChain(item)===chain):[];if(chain&&members.length>1&&!expandedChains.has(chain)){if(members[0].key!==a.key)return null;const earned=members.filter(item=>item.unlockedAt).length;return <button type="button" key={"chain-"+chain} className={styles.achievementTile} onClick={()=>setExpandedChains(prev=>new Set([...prev,chain]))}><span className={styles.medallion}><PodscapeLineIcon name="leaf"/></span><span className={styles.tileCopy}><strong>{chain[0].toUpperCase()+chain.slice(1)} Mastery</strong><span className={styles.tileDescription}>{earned} / {members.length} milestones unlocked in this view</span><span className={styles.tileReward}>View milestones →</span></span></button>;}return <button type="button" key={a.key} className={styles.achievementTile} data-earned={Boolean(a.unlockedAt)} onClick={()=>setSelected(a.key)} aria-label={(a.hidden&&!a.unlockedAt?"Secret achievement":a.title) + (a.unlockedAt ? a.hidden?", previously hidden, unlocked":", unlocked" : a.status === "planned" ? ", coming later" : ", not yet unlocked") + ". View details."}>
           <span className={styles.medallion} data-earned={Boolean(a.unlockedAt)} aria-hidden="true">
