@@ -159,6 +159,7 @@ export async function saveSpeciesRecord(formData: FormData) {
     morph: field(formData, "morph", 120),
     catalogueNumber: field(formData, "catalogueNumber", 40) || current.catalogueNumber,
     image,
+    approvedShopReferenceImage: formData.get("approveShopReferenceImage")==="yes" && image && (image===current.image || current.approvedShopReferenceImage!==current.image) ? image : null,
     imageAlt: field(formData, "imageAlt", 240),
     imagePositionX: boundedNumber(formData, "imagePositionX", 0, 100, current.imagePositionX),
     imagePositionY: boundedNumber(formData, "imagePositionY", 0, 100, current.imagePositionY),
