@@ -19,6 +19,7 @@ export type SpeciesRecord = {
   morph: string;
   catalogueNumber: string;
   image: string | null;
+  approvedShopReferenceImage?: string | null;
   imageAlt: string;
   imagePositionX: number;
   imagePositionY: number;
