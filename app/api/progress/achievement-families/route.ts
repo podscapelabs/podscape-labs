@@ -22,6 +22,13 @@ export async function GET(request:NextRequest){
  const matches=records.filter(r=>[r.commonName,r.scientificName,r.morph].join(" ").toLowerCase().includes(q)).sort((a,b)=>a.commonName.localeCompare(b.commonName)||a.id.localeCompare(b.id));
  return NextResponse.json({species:matches.slice(offset,offset+24).map(r=>({id:r.id,name:r.commonName,scientificName:r.scientificName,morph:r.morph,image:r.image})),nextOffset:offset+24<matches.length?offset+24:null},{headers:{"Cache-Control":"private, no-store"}});
  }
+ const selected=p.get("speciesId");
+ if(selected){
+ const records=await getSpeciesRecords();const record=records.find(r=>r.id===selected);if(!record)return NextResponse.json({error:"Species not found"},{status:404});
+ const keys=["species_population","species_longevity","species_breeding","species_value_cad_cents","species_colony_value_cad_cents"];
+ // Fetch exact subject tiers through the existing library endpoint instead of scanning family pages.
+ return NextResponse.json({families:keys,subjectId:record.id},{headers:{"Cache-Control":"private, no-store"}});
+ }
  const families=Object.keys(familyCategories).filter(k=>!category||familyCategories[k]===category);
  const [result,records]=await Promise.all([admin.rpc("list_achievement_mastery_families",{p_user_id:user.id,p_families:families,p_after_family:(p.get("family")??"").slice(0,128),p_after_subject:(p.get("subject")??"").slice(0,512),p_limit:25}),getSpeciesRecords()]);
  if(result.error)return NextResponse.json({error:"Mastery library unavailable"},{status:503});
