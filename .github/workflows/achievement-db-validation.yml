@@ -87,7 +87,7 @@ jobs:
             insert into public.dynamic_achievement_eligibility(user_id,family_key,subject_id) values(uid,'collection_population','account');
             select * into a from public.award_dynamic_achievement_milestones(uid,'collection_population','account',123456789);
             select * into b from public.award_dynamic_achievement_milestones(uid,'collection_population','account',123456789);
-            if a.awarded_exp<>25 or b.awarded_exp<>0 or (select total_exp from public.member_progress where user_id=uid)<>250015 then raise exception 'Dynamic reward or lifetime EXP mismatch'; end if;
+            if a.awarded_exp<>25 or b.awarded_exp<>0 or (select total_exp from public.member_progress where user_id=uid)<>250015 then raise exception 'Dynamic reward mismatch: first %, repeat %, balance %',a.awarded_exp,b.awarded_exp,(select total_exp from public.member_progress where user_id=uid); end if;
           end $test$;
           rollback;
           SQL
