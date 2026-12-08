@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
-const manager=read("components/ManagerWorkspace.tsx"), workflow=read("components/ManagerWorkflowPanel.tsx"), page=read("app/keeper/page.tsx");
-assert.match(manager,/visible:\["hero","tools","care","enclosures","stats"\]/);
-assert.match(manager,/onCare=\{id=>openWorkflow\("care",id\)\}/);
-assert.match(page,/<ManagerCareLaunch binId=/);
+const manager=read("components/ManagerWorkspace.tsx"), workflow=read("components/ManagerWorkflowPanel.tsx"), page=read("app/keeper/collection/page.tsx"), legacyPage=read("app/keeper/page.tsx");
+assert.match(manager,/visible:\["hero","tools","care","quickBin","activity","substrate"\]/);
+assert.match(manager,/onCare=\{id=>openWorkflow\("care",id,"care"\)\}/);
+assert.match(legacyPage,/redirect\("\/keeper\/collection"/);
+assert.match(page,/<ColoniesPortal\b/);
+assert.match(page,/initialWorkflow=\{options\.workflow==="care"/);
+assert.match(manager,/initialBinId=\{workflowBin\}/);
 assert.match(workflow,/const initialBin=bins\.find\(item=>item\.id===initialBinId\);/);
 assert.match(workflow,/pendingTargets\.length>1/);
 assert.match(workflow,/hiddenSelected/);
