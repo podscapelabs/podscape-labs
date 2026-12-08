@@ -1,4 +1,5 @@
 "use client";
+import {keeperPrestige,MOLT_EXP} from "@/lib/achievement-engine/prestige";
 import {PortalShell} from "@/components/PortalShell";
 import {PortalShortcutDock,type PortalShortcut} from "@/components/PortalShortcutDock";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "@/components/PortalWidgetWorkspace";
@@ -13,9 +14,11 @@ const shortcuts:PortalShortcut[]=[
  {id:"community",label:"Community",icon:"community",href:"/community"}
 ];
 export default function AchievementPortal({scope,exp,level,count,recent,classified,nearby,mastery}:{nearby:{title:string;value:number;target:number}[];mastery:{title:string;earned:number;total:number}[];classified:{title:string;percentage:number;rarity:string}[];scope:string;exp:number;level:number;count:number;recent:{title:string;description:string}|null}){
+ const prestige=keeperPrestige(exp);
  const start=100*(level-1)**2,end=100*level**2;
  const bands=["common","uncommon","rare","epic","legendary","mythic"];
  const widgets:PortalGridWidget[]=[
+ {id:"molt",title:"Molt Progression",icon:"achievement",render:size=><WidgetMetric title="Molt Progression" icon="achievement" metrics={[{label:"Molt",value:prestige.molt},{label:"Cycle level",value:prestige.level}]} progress={size==="small"?undefined:{value:prestige.cycleExp,max:MOLT_EXP,label:prestige.toNextMolt.toLocaleString("en-CA")+" EXP to next Molt"}}/>},
  {id:"nearby",title:"Almost There",icon:"challenge",render:()=> <WidgetMetric title="Almost There" icon="challenge" metrics={[]} note={nearby.length?undefined:"No tracked milestones in progress yet."}>{nearby.map(a=><div key={a.title}><small>{a.title} · {a.value}/{a.target}</small><progress style={{width:"100%"}} aria-label={a.title} value={a.value} max={a.target}/></div>)}</WidgetMetric>},
  {id:"mastery",title:"Mastery Progress",icon:"book",render:()=> <WidgetMetric title="Mastery Progress" icon="book" metrics={[]}>{mastery.map(a=><div key={a.title}><small>{a.title} · {a.earned}/{a.total}</small><progress style={{width:"100%"}} aria-label={a.title} value={a.earned} max={a.total}/></div>)}</WidgetMetric>},
  {id:"rarity",title:"Rarity Breakdown",icon:"achievement",render:size=><WidgetMetric title="Rarity Breakdown" icon="achievement" metrics={classified.length?bands.map(b=>({label:b,value:classified.filter(a=>a.rarity===b).length})).filter(b=>size==="large"||b.value>0):[{label:"Classified",value:0}]} note={classified.length?undefined:"Not enough rarity data yet."}/>},
