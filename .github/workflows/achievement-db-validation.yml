@@ -79,6 +79,11 @@ jobs:
           begin
             insert into auth.users(id,email,raw_user_meta_data) values(uid,uid::text||'@example.invalid',jsonb_build_object('display_name','test_'||left(replace(uid::text,'-',''),19)));
             insert into public.member_progress(user_id,total_exp) values(uid,249990) on conflict(user_id) do update set total_exp=249990;
+            -- Initial high EXP legitimately unlocks the three legacy level badges (+500).
+            if (select total_exp from public.member_progress where user_id=uid)<>250490 then raise exception 'Legacy level rewards mismatch'; end if;
+            if (select count(*) from public.member_achievements where user_id=uid and achievement_key in ('level_ten','level_twenty_five','level_fifty'))<>3 then raise exception 'Legacy level badges missing'; end if;
+            -- Model an established keeper who already earned those badges, just below Molt.
+            update public.member_progress set total_exp=249990 where user_id=uid;
             insert into public.dynamic_achievement_definitions(achievement_key,family_key,subject_id,version,threshold,exp,evidence) values
             ('test:population','collection_population','account',1,123456789,25,'keeper-reported'),
             ('test:value','collection_value_cad_cents','account',1,123456789,25,'market-estimate');
