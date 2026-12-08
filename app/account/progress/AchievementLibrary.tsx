@@ -11,6 +11,7 @@ export default function AchievementLibrary({initialMode="achievements",initialQu
  useEffect(()=>{const timer=setTimeout(()=>setQuery(draft.trim()),250);return()=>clearTimeout(timer)},[draft]);
  useEffect(()=>{setMore(null);setRows([]);setCursor(null)},[query,category,rarity,status]);
  useEffect(()=>{
+ if(mode!=="achievements")return;
  const controller=new AbortController();
  setBusy(true);setError("");
  const params=new URLSearchParams({q:query,category,rarity,status,limit:"24"});
@@ -20,13 +21,13 @@ export default function AchievementLibrary({initialMode="achievements",initialQu
  setRows(old=>more?[...new Map([...old,...data.entries].map(a=>[a.key,a])).values()]:data.entries);setCursor(data.nextCursor);setPartial(!data.dynamicIncluded);
  }).catch(e=>{if(!controller.signal.aborted)setError(e.message||"Could not load achievements.")}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});
  return()=>controller.abort();
- },[query,category,rarity,status,more,retry]);
+ },[query,category,rarity,status,more,retry,mode]);
  const groups=new Map<string,LibraryEntry[]>();
  for(const a of rows){const key=a.family?JSON.stringify([a.family,a.subjectId]):a.key;const group=groups.get(key)??[];group.push(a);groups.set(key,group)}
  const renderEntry=(a:LibraryEntry)=><details key={a.key} className={styles.entry} data-rarity={a.rarity||"unclassified"} data-earned={Boolean(a.unlockedAt)}><summary><span className={styles.badgeHeading}><span className={styles.badgeArt} aria-hidden="true"><PodscapeLineIcon name={a.unlockedAt?"trophy":"achievement"}/></span><span><strong>{a.title}</strong><small>{a.category} · {a.rarity??"Unclassified"} · {a.unlockedAt?"Unlocked":"Locked"}</small></span></span><span className={styles.exp}>+{a.exp} EXP</span></summary><p>{a.description}</p>{a.progress&&<div className={styles.milestoneProgress}><small>Current progress · {a.progress.value.toLocaleString()} / {a.progress.target.toLocaleString()} {a.progress.unit}</small><progress aria-label={a.title+" current progress"} value={Math.min(a.progress.value,a.progress.target)} max={a.progress.target}/>{a.unlockedAt&&a.progress.value<a.progress.target&&<small>Previously earned — your badge is permanent.</small>}</div>}<p className={styles.unlockState}>{a.unlockedAt?"Achievement earned":"Unlock requirement: "+a.description}</p>{a.percentage!==null&&<p>{a.percentage}% of active keepers unlocked this achievement.</p>}{a.unlockedAt&&<p>Earned {new Date(a.unlockedAt).toLocaleDateString()}</p>}</details>;
- return <section className={styles.library} aria-label="Unified achievement library"><div className={styles.filters}><button aria-pressed={mode==="achievements"} onClick={()=>setMode("achievements")}>Achievements</button><button aria-pressed={mode==="mastery"} onClick={()=>setMode("mastery")}>Mastery</button></div>{mode==="mastery"?<MasteryLibrary initialQuery={draft}/>:<>
+ return <section className={styles.library} aria-label="Unified achievement library"><div className={styles.filters}><button aria-pressed={mode==="achievements"} onClick={()=>setMode("achievements")}>Achievements</button><button aria-pressed={mode==="mastery"} onClick={()=>setMode("mastery")}>Mastery</button></div>{mode==="mastery"?<MasteryLibrary initialQuery={draft} onQueryChange={setDraft}/>:<>
  
- <input aria-label="Search achievements" placeholder="Search achievements or species…" value={draft} onChange={e=>setDraft(e.target.value)}/>
+ <input type="search" maxLength={100} aria-label="Search achievements" placeholder="Search achievements or species…" value={draft} onChange={e=>setDraft(e.target.value)}/>
  <div className={styles.filters}>
  <select aria-label="Unlock status" value={status} onChange={e=>setStatus(e.target.value)}><option value="all">All achievements</option><option value="earned">Unlocked</option><option value="locked">Locked</option></select>
  <select aria-label="Category" value={category} onChange={e=>setCategory(e.target.value)}><option value="">All categories</option>{libraryCategories.map(c=><option key={c}>{c}</option>)}</select>
