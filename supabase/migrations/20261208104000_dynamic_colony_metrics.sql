@@ -6,9 +6,9 @@ begin
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(p_user_id::text||':dynamic-achievements',0));
  for m in
  with active as (
-  select species_id,quantity,acquired_on from public.keeper_colonies
-  where user_id=p_user_id and not is_archived
-    and colony_status not in ('planning','no-longer-kept')
+  select species_id,quantity,acquired_on from public.keeper_enclosures
+  where user_id=p_user_id and not is_archived and quantity>0
+    and status not in ('planning','no-longer-kept')
  ), grouped as (
   select species_id,sum(quantity)::bigint as population,
     max(current_date-acquired_on) filter(where acquired_on<=current_date)::bigint as age_days
