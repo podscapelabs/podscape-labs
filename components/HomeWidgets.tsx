@@ -78,7 +78,7 @@ function readLayout(userId?:string|null):Layout{
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
 
-export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colony,progress,collectionSummary,careBinIds,latestCommunity,pinOptions,userId,greeting,search,shortcuts,spotlight}:{shopProducts?:RecentItem[];newestVendors?:RecentItem[];recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestCommunity?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
+export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],recentGroups,colony,progress,collectionSummary,careBinIds,latestCommunity,pinOptions,userId,greeting,search,shortcuts,spotlight}:{podboundNews?:RecentItem[];shopProducts?:RecentItem[];newestVendors?:RecentItem[];recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestCommunity?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
   const [layout,setLayout]=useState<Layout>({order:defaultOrder,visible:defaultVisible});
   const sizes=useWidgetSizes("home",userId||"guest");
   const [editing,setEditing]=useState(false);
@@ -155,7 +155,7 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
   );
  const renderWidget=(id:WidgetId,size:WidgetSize)=>{
 
-      if(id==="podbound"){const item=recentGroups.flatMap(group=>group.items).find(item=>item.href==="/podbound"||item.href.startsWith("/podbound/"));return <WidgetBulletin title="PodBound News" icon="podbound" headline={item?.title||"No recent card or studio updates"} label={size==="medium"?"PodBound":undefined} href={item?.href||"/podbound/cards"} action="Explore"/>;}
+      if(id==="podbound")return <RotatingUpdateWidget title="PodBound News" icon="podbound" items={podboundNews} href="/podbound" empty="Explore the PodBound card gallery"/>;
       if(id==="todayPlan")return <TodayPlanWidget key={userId||"guest"} scope={userId||"guest"} size={size}/>;
       if(id==="collectionSummary"&&size!=="large")return <WidgetMetric title="My Collection" icon="jar" metrics={collectionSummary?(size==="small"?[{label:"Recorded pods",value:collectionSummary.population}]:[{label:"Recorded pods",value:collectionSummary.population},{label:"Bins",value:collectionSummary.bins},{label:"Species",value:collectionSummary.species}]):[{label:"Unavailable",value:"—"}]} href="/keeper" action="Manager"/>;
       if(id==="progress"&&size!=="large")return <WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Level",value:progress?.level??"—"},...(progress? [{label:"Lifetime EXP",value:progress.exp}]:[])]} href="/account/progress" action="Progress" progress={progress?{value:progress.exp-100*(progress.level-1)**2,max:100*progress.level**2-100*(progress.level-1)**2,label:`${Math.max(0,100*progress.level**2-progress.exp).toLocaleString("en-CA")} EXP to level ${progress.level+1}`}:undefined}/>;
@@ -167,7 +167,7 @@ export function HomeWidgets({shopProducts=[],newestVendors=[],recentGroups,colon
       }
       if(id==="pins"&&size!=="large")return <WidgetMetric title="Favorites" icon="bookmark" metrics={[{label:"Pinned items",value:activePins.length},...(size==="medium"&&activePins[0]?[{label:"First favorite",value:activePins[0].title}]:[])]} href={activePins[0]?.href||"/menu"} action={activePins[0]?"Open favorite":"Explore"}/>;
       if(id==="colony"&&size==="medium")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={colony?[{label:"Recorded pods",value:colony.quantity},{label:"Species",value:colony.speciesName}]:[{label:"No colony yet",value:"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"}/>;
-      if(id==="guides"&&size!=="large")return <WidgetBulletin title="Field Guide" icon="book" headline={guide?.title||"Explore husbandry guides"} href={guide?.href||"/field-guide"} action="Read guide"/>;
+      if(id==="guides"&&size!=="large")return <RotatingUpdateWidget title="Field Guide" icon="book" items={recentGroups.filter(group=>group.category==="field_guide").flatMap(group=>group.items)} href="/field-guide" empty="Explore husbandry guides"/>;
       if(id==="community"&&size!=="large")return <WidgetBulletin title="Community" icon="community" headline={latestCommunity?.title||"No community announcements yet"} href={latestCommunity?.href||"/community"} action="Explore"/>;
       if(id==="games"&&size!=="large"){const game=ARCADE_GAMES.filter(g=>g.category!=="Simulations")[0];return <WidgetBulletin title="Play a Little" icon="gamepad" headline={game?.title||"Explore games"} label={size==="medium"?game?.category:undefined} href={game?.href||"/fun-zone"} action="Play"/>;}
       if(id==="colony"&&size==="large")return <WidgetMetric title={colony?.name||"My Colony"} icon="jar" metrics={colony?[{label:"Recorded pods",value:colony.quantity},{label:"Species",value:colony.speciesName}]:[{label:"No colony yet",value:"—"}]} href={colony?"/keeper/"+colony.id:"/keeper/new"} action={colony?"Open bin":"Add bin"} note="Most recently updated enclosure."/>; 
