@@ -1,0 +1,2 @@
+# Widget registry
+Authoritative size policy: components/workspace-widget-policy.ts. Grid model: components/widget-grid-model.ts. Shared renderer: components/WidgetGrid.tsx. Preview: components/VisualWidgetGallery.tsx. Regression: pnpm test:widget-grid. Dynamic desk/game widgets must also be checked. Full visual inventory and per-size results remain pending; do not treat this document as a completed audit.
