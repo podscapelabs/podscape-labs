@@ -30,13 +30,16 @@ export default async function ProgressPage() {
     syncError = true;
   }
 
-  const [{data:progress},{data:achievements,error:achievementsError},{count:speciesViews},{count:collectionSpecies},{count:puzzleCount,error:puzzleCountError}] = await Promise.all([
+  const [{data:progress},{data:achievements,error:achievementsError},{count:speciesViews},{count:collectionSpecies},{count:puzzleCount,error:puzzleCountError},{data:rewardRules,error:rewardRulesError}] = await Promise.all([
     db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle(),
     db.from("member_achievements").select("achievement_key,unlocked_at").eq("user_id",user.id),
     db.from("member_species_views").select("species_id", {count:"exact",head:true}).eq("user_id",user.id),
     db.from("member_species_collection").select("species_id", {count:"exact",head:true}).eq("user_id",user.id),
     db.from("member_puzzle_completions").select("puzzle_id", {count:"exact",head:true}).eq("user_id",user.id),
+    db.from("achievement_reward_rules").select("achievement_key,exp"),
   ]);
+  const rewardMap=new Map<string,number>((rewardRules||[]).map(rule=>[rule.achievement_key,Number(rule.exp)]));
+  if(rewardRulesError) console.error("Achievement reward registry unavailable",rewardRulesError.code);
   const exp = Math.max(0,Number(progress?.total_exp||0));
   const level = Math.floor(Math.sqrt(exp/100))+1;
   const earned = new Map((achievements||[]).map(item=>[item.achievement_key,item.unlocked_at]));
@@ -49,6 +52,6 @@ export default async function ProgressPage() {
     error={Boolean(achievementsError)||syncError}
     discoveries={speciesViews??0} collectionSpecies={collectionSpecies??0} puzzleCompletions={puzzleCountError?null:puzzleCount??0}
     achievements={achievementCatalog.map(entry=>({
-      ...entry, unlockedAt:earned.get(entry.key)||null,
+      ...entry, exp:rewardMap.get(entry.key)??entry.exp, unlockedAt:earned.get(entry.key)||null,
     }))}/>;
 }
