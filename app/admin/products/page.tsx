@@ -5,6 +5,8 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { formatProductPrice, isProductLowStock, productCategories, productStockQuantity } from "@/data/products";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import {withProductReferenceImages} from "@/lib/product-reference-images";
+import {getSpeciesRecords} from "@/lib/species-store";
 import { getProductRecords } from "@/lib/product-store";
 import { createProductRecord } from "./actions";
 import styles from "./products.module.css";
@@ -17,7 +19,7 @@ type ProductDeskParams = { q?: string; category?: string; status?: string; sort?
 export default async function ProductDeskPage({ searchParams }: { searchParams: Promise<ProductDeskParams> }) {
   if (!(await isAdminAuthenticated())) redirect("/admin");
   const params = await searchParams;
-  const records = await getProductRecords();
+  const records = withProductReferenceImages(await getProductRecords(),await getSpeciesRecords());
   const query = (params.q || "").trim().toLocaleLowerCase("en-CA");
   const category = productCategories.includes(params.category as (typeof productCategories)[number]) ? params.category : "all";
   const status = ["all", "published", "draft", "archived", "low-stock"].includes(params.status || "") ? params.status : "all";
