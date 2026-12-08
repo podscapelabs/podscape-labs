@@ -6,7 +6,7 @@ const large=["large"] as const;
 const compact=["small","medium"] as const;
 /** Explicit capabilities: complex content remains large until a compact renderer exists. */
 export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSize[]>>={
- account:{level:all,experience:all,member:all,profile:all,security:all,notifications:all,showcase:wide,appearance:large},
+ account:{level:all,experience:all,member:all,profile:all,security:all,notifications:all,showcase:all,appearance:all},
  achievements:{showcase:large,molt:all,level:all,experience:all,unlocks:all,recent:all,rarity:large,rarest:wide,nearby:large,mastery:large},
  analytics:{accounts:all,keeper:all,growth:all,operations:all,online:all,registered:all,confirmed:all,daily:all,weekly:all,monthly:all,isopods:all,springtails:all,population:all,keepers:all,bins:all,species:all,logs:all,recentLogs:all,collections:all,wishlists:all,average:all,profiles:all,testers:all,confirmation:all},
  home:{spotlight:large,recent:all,pins:all,collectionSummary:all,colony:compact,progress:compact,schedule:all,guides:compact,games:all,marketNews:all,community:compact,todayPlan:all,podbound:compact,shopRecent:all,newVendors:all},
@@ -24,6 +24,8 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
 };
 export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:portal==="owner-studio"&&id.startsWith("desk:")?compact:widgetSizePolicy[portal][id]??large}
 export function defaultWidgetSize(portal:GridPortal,id:string):WidgetSize{
+ if(portal==="account"&&id==="appearance")return "large";
+ if(portal==="account"&&id==="showcase")return "medium";
  if(portal==="analytics"&&["accounts","keeper","growth","operations"].includes(id))return "large";
  // Keep existing rich content by default. Compact sizes are deliberate user choices.
  if(portal==="owner-studio"&&id.startsWith("desk:"))return "medium";
