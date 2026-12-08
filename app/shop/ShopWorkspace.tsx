@@ -31,7 +31,7 @@ function readLayout(key:string):Layout{
   return {order:[...saved,...order.filter(id=>!saved.includes(id))],visible:uniqueAllowed(value.visible,order)};
  }catch{return initial()}
 }
-export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopWidgetId,Record<WidgetSize,ReactNode>>}){
+export function ShopWorkspace({scope,widgets,inlineBudget}:{scope:string;widgets:Record<ShopWidgetId,Record<WidgetSize,ReactNode>>;inlineBudget:ReactNode}){
  const router=useRouter();
  const storageKey="podscape-shop-widgets-v1:"+scope;
  const sizes=useWidgetSizes("shop",scope);
@@ -85,7 +85,7 @@ export function ShopWorkspace({scope,widgets}:{scope:string;widgets:Record<ShopW
 
  return <div className={styles.shopWorkspace} data-workspace-root="shop" onPointerMove={event=>{if(editing)dragMove(event)}} onPointerUp={()=>{if(editing)stop()}} onPointerCancel={()=>{if(editing)stop()}}>
   {editing?<WorkspaceEditToolbar title="Arrange Shop" description="Move widgets using the handles or arrows." onAdd={()=>{finishCanvas();openLibrary()}} onReset={reset} onDone={finishCanvas}/>:null}
-  {expandedBudget&&!editing&&active.includes("budget")&&sizes.sizeFor("budget")==="small"?<PortalInlinePanel title="Build a mystery pack" onClose={()=>setExpandedBudget(false)}>{widgets.budget.large}</PortalInlinePanel>:null}
+  {expandedBudget&&!editing&&active.includes("budget")&&sizes.sizeFor("budget")==="small"?<PortalInlinePanel title="Build a mystery pack" onClose={()=>setExpandedBudget(false)}>{inlineBudget}</PortalInlinePanel>:null}
   <WidgetGrid>{active.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="shop" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={shopWidgetNames[id]} index={index} count={active.length} editing={editing} dragging={dragging===id} required={false} onMove={move} onRemove={remove} begin={begin} move={dragMove} stop={stop} onLongPress={()=>enterCanvas(id)}>{id==="budget"&&sizes.sizeFor(id)==="small"?<WidgetBulletin title="Mystery Pack" icon="shop" headline="Build a pack within your budget" href="/shop?view=mystery" action="Choose cultures" onAction={()=>setExpandedBudget(v=>!v)}/>:widgets[id][sizes.sizeFor(id)]}</WorkspaceEditBlock>)}</WidgetGrid>
   
   {sizes.notice?<p role="status" className={styles.previewNotice}>{sizes.notice}</p>:null}
