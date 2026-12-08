@@ -2,7 +2,7 @@ name: Achievement database validation
 on:
   workflow_dispatch:
   push:
-    branches: [integration/achievements-app-20261208]
+    branches: [integration/achievements-app-20261208, feature/market-vendor-registry]
     paths: ['supabase/migrations/**', '.github/workflows/achievement-db-validation.yml']
 permissions:
   contents: read
