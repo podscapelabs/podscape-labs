@@ -567,6 +567,24 @@ body{background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-s
 th,td{border-color:var(--stone)}
 :focus-visible{outline-color:var(--theme-focus);box-shadow:none}
 .pb-portal-return{display:inline-flex;align-items:center;min-height:44px;color:var(--forest);font-weight:700;text-decoration:none;font-size:.85rem;margin-bottom:6px}
+
+.pb-disclosure{border:1px solid var(--stone);border-radius:12px;padding:0 12px;margin:10px 0;background:var(--paper-2)}
+.pb-disclosure>summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;font-size:.85rem;color:var(--ink)}
+.pb-diagnostics{margin:0 0 12px;background:transparent}
+.pb-diagnostics>summary{color:var(--muted);font-size:.72rem;min-height:34px;padding:8px 0}
+.app-header{padding:16px;gap:12px;box-shadow:none}
+.app-header h1{font-size:clamp(1.65rem,4vw,2.2rem)}
+.brand-mark{width:44px;height:44px;flex:0 0 44px;border-radius:12px}
+.setup-card .two-col{grid-template-columns:repeat(2,minmax(0,1fr))}
+.setup-card .field label{letter-spacing:0;text-transform:none}
+.setup-card .field select{min-width:0}
+.setup-card .start-button{position:static;box-shadow:none}
+.setup-card .setup-random-buttons .btn{font-size:.78rem}
+.game-top h1{font-size:1.5rem}
+.action-button{min-height:94px}
+.action-button b{font-size:.95rem}
+.action-button span{margin:3px 0}
+@media(max-width:760px){.app-header{flex-direction:row;align-items:center}.app-header p{display:none}.header-actions{width:auto;display:flex}.brand-row{align-items:center}.brand-mark{display:none}.app-header .eyebrow{font-size:.62rem}.app-header .btn{font-size:.72rem}.setup-card .two-col{gap:8px}.setup-card .two-col select{padding:9px 5px}.action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.action-button,.action-button:nth-child(5){min-height:88px}.action-button:nth-child(5){grid-column:1/-1}}
 </style>
 <script>(function(){try{var t=localStorage.getItem("podscape-theme");if(!["light","dark","woodland","ember","lilac"].includes(t))t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=["dark","woodland"].includes(t)?"dark":"light"}catch(e){}})();</script>
 </head>
@@ -574,10 +592,10 @@ th,td{border-color:var(--stone)}
 <div class="app-shell">
 <a class="pb-portal-return" href="/podbound">← PodBound portal</a>
   <header class="app-header">
-    <div class="brand-row"><div class="brand-mark">PB</div><div><span class="eyebrow">Playable simulator</span><h1>PodBound Field</h1><p>Play a verified ten-round game against the V42 bot and capture a clean playtest report.</p></div></div>
-    <div class="header-actions"><span id="healthBadge" class="health-badge">Checking engine…</span><button class="btn secondary" id="rulesToggle">Quick rules</button></div>
+    <div class="brand-row"><div class="brand-mark">PB</div><div><span class="eyebrow">PodScape · Games</span><h1>PodBound</h1><p>Grow your colony. Outlast your opponent.</p></div></div>
+    <div class="header-actions"><button class="btn secondary" id="rulesToggle">Quick rules</button></div>
   </header>
-  <div id="healthDetail" class="hint" style="margin:0 5px 12px"></div>
+  <details class="pb-disclosure pb-diagnostics"><summary>Engine &amp; playtest status</summary><span id="healthBadge" class="health-badge">Checking engine…</span><div id="healthDetail" class="hint"></div></details>
 
   <section id="rulesPanel" class="panel rules-panel hidden">
     <div class="game-top"><div><span class="eyebrow">Quick reference</span><h2>One action per colony, every round</h2></div></div>
@@ -599,16 +617,10 @@ th,td{border-color:var(--stone)}
       </nav>
       <article class="panel setup-card">
         <span class="eyebrow">Game setup</span><h2>Choose your colonies</h2><p class="hint">You always control the left colony. All Stashes and the full Forecast are visible.</p>
-        <details class="playtest-details">
-          <summary>Playtest details <span>optional</span></summary>
-          <div class="two-col compact-fields">
-            <div class="field"><label>Test name</label><input id="testName" placeholder="Example: Ducky timing test"></div>
-            <div class="field"><label>Tester</label><input id="testerName" placeholder="Name or initials"></div>
-          </div>
-        </details>
+        
         <div class="two-col"><div class="field"><label>Your Species</label><select id="humanSpecies"></select></div><div class="field"><label>Bot Species</label><select id="botSpecies"></select></div></div>
         <div id="speciesFeedingNote" class="species-rule-note hidden"></div>
-        <div class="field"><label>Forecast source</label><select id="forecastMode"><option value="official">Official Affinity track</option><option value="balanced">Balanced random Forecast</option><option value="pure">Pure random Forecast</option><option value="custom">Custom ten-card Forecast</option></select></div>
+        <details class="pb-disclosure" open><summary>Environment forecast settings</summary><div class="field"><label>Forecast source</label><select id="forecastMode"><option value="official">Official Affinity track</option><option value="balanced">Balanced random Forecast</option><option value="pure">Pure random Forecast</option><option value="custom">Custom ten-card Forecast</option></select></div>
         <div id="officialRow" class="field"><label>Official track</label><select id="trackSelect"></select></div>
         <div class="button-row setup-random-buttons">
           <button type="button" class="btn secondary" id="randomizeTrack">Randomize Track</button>
@@ -616,12 +628,20 @@ th,td{border-color:var(--stone)}
           <button type="button" class="btn text hidden" id="restoreTrack">Restore Track Order</button>
         </div>
         <div id="customBuilder" class="custom-grid hidden"><select class="custom-env"></select><select class="custom-env"></select><select class="custom-env"></select><select class="custom-env"></select><select class="custom-env"></select><select class="custom-env"></select><select class="custom-env"></select><select class="custom-env"></select><select class="custom-env"></select><select class="custom-env"></select></div>
-        <div id="setupError" class="notice bad hidden"></div>
-        <button class="btn primary start-button" id="startGame">Start Verified Game</button>
+        </details>
+<div id="setupError" class="notice bad hidden"></div>
+        <button class="btn primary start-button" id="startGame">Start game</button>
         <details id="advancedSettings" class="advanced-settings">
           <summary>Advanced settings <span>bot, priority, scoring & seed</span></summary>
           <div class="two-col"><div class="field"><label>Bot policy</label><select id="botPolicy"></select></div><div class="field"><label>Opening Priority</label><select id="openingPriority"><option value="random">Random</option><option value="human">You</option><option value="bot">Bot</option></select></div></div>
           <div class="two-col"><div class="field"><label>Unstable scoring</label><select id="unstableMode"><option value="off">Off</option><option value="gt">−2 above Stability</option><option value="gte">−2 at or above Stability</option></select></div><div class="field"><label>Seed</label><input id="seed" value="PODBOUND-PLAYER-V42"></div></div>
+        </details>
+<details class="playtest-details">
+          <summary>Playtest details <span>optional</span></summary>
+          <div class="two-col compact-fields">
+            <div class="field"><label>Test name</label><input id="testName" placeholder="Example: Ducky timing test"></div>
+            <div class="field"><label>Tester</label><input id="testerName" placeholder="Name or initials"></div>
+          </div>
         </details>
       </article>
       <article class="panel setup-forecast-panel"><span class="eyebrow">Visible Forecast</span><h2>Ten rounds ahead</h2><p class="hint">Choose your Species with the complete track in view, just like the tabletop game. Official affinity orders are tuned for Species fit and healthy win rate—not the maximum possible mastery score.</p><div id="forecastOrderStatus" class="forecast-order-status"></div><div id="setupForecastPreview" class="forecast-grid"></div></article>
@@ -668,7 +688,7 @@ th,td{border-color:var(--stone)}
 
     <section id="resultScreen" class="hidden">
       <div id="resultHero" class="result-hero"></div><div id="resultMeta" class="game-meta" style="justify-content:center;margin:10px 0"></div><div id="integrityReport"></div>
-      <article class="panel feedback-panel">
+      <details class="panel feedback-panel pb-disclosure"><summary>Share playtest feedback (optional)</summary>
         <span class="eyebrow">Playtester feedback</span><h2>Quick post-game read</h2>
         <div class="feedback-grid">
           <div class="field"><label>Overall feel</label><select id="overallFeel"><option value="">Choose one</option><option>Fun</option><option>Promising</option><option>Mixed</option><option>Frustrating</option><option>Unclear</option></select></div>
@@ -680,12 +700,12 @@ th,td{border-color:var(--stone)}
           <div class="field"><label>Best or most interesting moment</label><textarea id="playtestHighlight" rows="4" placeholder="What worked especially well?"></textarea></div>
           <div class="field"><label>Confusing or frustrating moment</label><textarea id="playtestConfusion" rows="4" placeholder="What needs another look?"></textarea></div>
         </div>
-      </article>
+      </details>
       <div id="scoreBreakdowns" class="score-breakdowns"></div>
-      <article class="panel"><span class="eyebrow">Complete game audit</span><h2>Every round and action</h2><div id="finalAuditTable" class="table-wrap"></div><div id="replayResult"></div><div class="result-actions"><button class="btn primary" id="submitPlaytest">Submit report to Podscape Labs</button><button class="btn secondary" id="verifyReplay">Verify exact replay</button><button class="btn copper" id="playAgain">Rematch</button><button class="btn secondary" id="backSetup">New setup</button></div><div id="submitPlaytestStatus" aria-live="polite"></div></article>
+      <article class="panel"><details class="pb-disclosure"><summary>Complete game audit · every round and action</summary><div id="finalAuditTable" class="table-wrap"></div></details><div id="replayResult"></div><div class="result-actions"><button class="btn primary" id="submitPlaytest">Submit report to Podscape Labs</button><button class="btn secondary" id="verifyReplay">Verify exact replay</button><button class="btn copper" id="playAgain">Rematch</button><button class="btn secondary" id="backSetup">New setup</button></div><div id="submitPlaytestStatus" aria-live="polite"></div></article>
     </section>
   </main>
-  <footer class="footer-note">PodBound Field · V42.2 Ten-Round Playtest · desktop scroll + forecast grid · current V42 rules</footer>
+  <footer class="footer-note">PodBound · V42.2 playtest</footer>
 </div>
 
 <div class="player-watermark" id="playerWatermark" aria-label="Playtest session watermark"></div>
