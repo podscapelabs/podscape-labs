@@ -22,18 +22,22 @@ export async function saveOwnerVendor(form:FormData):Promise<Result>{
   return {success:false,message:"Check the business name, HTTPS links, shipping coverage and field lengths."};
  const db=getSupabaseAdmin();
  if(!db)return {success:false,message:"Vendor database is unavailable. Nothing was saved."};
+ if(id&&(!expected||!Number.isFinite(Date.parse(expected))))return{success:false,message:"Refresh this listing before editing."};
+ const logo=form.get("logo");let uploaded="";const remove=form.get("removeLogo")==="on";
+ if(logo instanceof File&&logo.size){if(logo.size>2097152)return{success:false,message:"Photo must be under 2 MB."};const b=new Uint8Array(await logo.arrayBuffer());const ext=logo.type==="image/png"&&[137,80,78,71,13,10,26,10].every((v,i)=>b[i]===v)?"png":logo.type==="image/jpeg"&&b[0]===255&&b[1]===216&&b[2]===255?"jpg":logo.type==="image/webp"&&String.fromCharCode(...b.slice(0,4))==="RIFF"&&String.fromCharCode(...b.slice(8,12))==="WEBP"?"webp":null;if(!ext)return{success:false,message:"Upload a valid PNG, JPG or WebP photo."};uploaded="owner/"+crypto.randomUUID()+"."+ext;const {error}=await db.storage.from("vendor-logos").upload(uploaded,b,{contentType:logo.type,upsert:false,cacheControl:"3600"});if(error)return{success:false,message:"Photo upload failed."};}
+ const cleanup=async()=>{if(uploaded)await db.storage.from("vendor-logos").remove([uploaded]);};
  const payload={business_name:name,tagline,description,location_label:location,country_code:country,
   shipping_mode:mode,shipping_countries:countries,shipping_notes:shippingNotes,live_animal_shipping:live,
   website_url:website,instagram_url:instagram,facebook_url:facebook,status,updated_at:new Date().toISOString(),
-  reviewed_at:status==="approved"?new Date().toISOString():null};
+  ...(uploaded||remove?{logo_path:uploaded}:{}),reviewed_at:status==="approved"?new Date().toISOString():null};
  if(id){
   if(!expected||!Number.isFinite(Date.parse(expected)))return{success:false,message:"Refresh this listing before editing."};
   const {data,error}=await db.from("vendor_profiles").update(payload).eq("id",id).is("user_id",null).eq("updated_at",expected).select("id").maybeSingle();
-  if(error)return{success:false,message:"Could not update the listing. Check that the database migration is applied."};
-  if(!data)return{success:false,message:"This listing has changed or is not owner-managed. Refresh and try again."};
+  if(error){await cleanup();return{success:false,message:"Could not update the listing. Check that the database migration is applied."};}
+  if(!data){await cleanup();return{success:false,message:"This listing has changed or is not owner-managed. Refresh and try again."};}
  }else{
-  const {error}=await db.from("vendor_profiles").insert({...payload,user_id:null,logo_path:""});
-  if(error)return{success:false,message:"Could not create this listing. Apply the owner-managed vendor database migration first."};
+  const {error}=await db.from("vendor_profiles").insert({...payload,user_id:null,logo_path:uploaded});
+  if(error){await cleanup();return{success:false,message:"Could not create this listing. Apply the owner-managed vendor database migration first."};}
  }
  revalidatePath("/admin/vendors");revalidatePath("/shop/vendors");revalidatePath("/shop");
  return{success:true,message:status==="approved"?"Vendor saved and published to the directory.":"Vendor saved as an unpublished draft."};
