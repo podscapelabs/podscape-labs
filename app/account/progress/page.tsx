@@ -49,8 +49,11 @@ export default async function ProgressPage() {
   const legacyObserver = earned.get("field_observer");
   if (legacyObserver && !earned.has("ledger_five_species")) earned.set("ledger_five_species",legacyObserver);
 
+  const rarityRows=admin&&earned.size?await admin.from("universal_achievement_rarity").select("achievement_key,percentage,rarity").in("achievement_key",[...earned.keys()].filter(k=>k!=="field_observer")):null;
+  const rarityByKey=new Map((rarityRows?.data||[]).map(r=>[r.achievement_key,r]));
+  const classified=achievementCatalog.filter(a=>earned.has(a.key)&&rarityByKey.has(a.key)).map(a=>({title:a.title,percentage:Number(rarityByKey.get(a.key)!.percentage),rarity:String(rarityByKey.get(a.key)!.rarity)})).sort((a,b)=>a.percentage-b.percentage);
   const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
-  return <><AchievementPortal scope={user.id} exp={exp} level={level} count={new Set([...earned.keys()].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={recent?{title:recent.title,description:recent.description}:null}/><div id="achievement-library"><ProgressDashboard exp={exp} level={level}
+  return <><AchievementPortal scope={user.id} classified={classified} exp={exp} level={level} count={new Set([...earned.keys()].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={recent?{title:recent.title,description:recent.description}:null}/><div id="achievement-library"><ProgressDashboard exp={exp} level={level}
     levelStart={100*(level-1)**2} levelEnd={100*level**2}
     error={Boolean(achievementsError)||syncError}
     discoveries={speciesViews??0} collectionSpecies={collectionSpecies??0} puzzleCompletions={puzzleCountError?null:puzzleCount??0}
