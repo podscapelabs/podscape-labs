@@ -195,3 +195,5 @@ button.bulletin{width:100%;text-align:left;cursor:pointer;font:inherit}
 
 /* Empty metric arrays are custom content, not an extra layout row. */
 .metrics[data-metric-count="0"]{display:none}.grid>[data-widget-size="small"] .metric:has(.metrics[data-metric-count="0"]){grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.grid>[data-widget-size="small"] .metric:has(.metrics[data-metric-count="0"])>div:not(.metrics){grid-column:2;grid-row:2;min-width:0}
+
+.grid>[data-widget-size] [data-widget-content] .metric,.grid>[data-widget-size] [data-widget-content] .bulletin{min-width:0}.grid .metrics>div{min-width:0}.grid .metrics strong{overflow-wrap:anywhere;max-width:100%}.grid>[data-widget-size="small"] .metric:has(.metrics[data-metric-count="0"])>div:not(.metrics){max-width:100%;overflow-wrap:anywhere}
