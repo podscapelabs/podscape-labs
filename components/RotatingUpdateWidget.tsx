@@ -7,7 +7,7 @@ import {createPortal} from "react-dom";
 import styles from "./InteractiveWidgets.module.css";
 import {useAutoRotation} from "./useAutoRotation";
 import {PortalMedia} from "./PortalMedia";
-function UpdateThumbnail({item,icon}:{item:RecentItem;icon:PodscapeIconName}){return <span className={styles.rotationThumbnail} aria-hidden="true"><PortalMedia src={item.image} alt="" icon={icon} kind={item.imageFit==="contain"?"logo":"thumbnail"}/></span>}
+function UpdateThumbnail({item,icon}:{item:RecentItem;icon:PodscapeIconName}){return <span className={styles.rotationThumbnail} aria-hidden="true"><PortalMedia src={item.image} eager alt="" icon={icon} kind={item.imageFit==="contain"?"logo":"thumbnail"}/></span>}
 export function RotatingUpdateWidget({title,icon,items,href,empty}:{title:string;icon:PodscapeIconName;items:RecentItem[];href:string;empty:string}){
  const [index,setIndex]=useState(0),[hover,setHover]=useState(false),[focused,setFocused]=useState(false),[touching,setTouching]=useState(false);
  const touch=useRef<{x:number;y:number}|null>(null),suppressClick=useRef(0);
@@ -15,7 +15,7 @@ export function RotatingUpdateWidget({title,icon,items,href,empty}:{title:string
  const count=items.length;
  const prepared=useRef(new Map<string,Promise<void>>()),request=useRef(0);
  const prepare=(src?:string|null)=>{if(!src)return Promise.resolve();const existing=prepared.current.get(src);if(existing)return existing;const pending=new Promise<void>(resolve=>{const img=new Image();img.onload=()=>{img.decode().catch(()=>{}).then(()=>resolve())};img.onerror=()=>resolve();img.src=src});prepared.current.set(src,pending);return pending};
- useEffect(()=>{if(count>1){void prepare(items[(index+1)%count]?.image);void prepare(items[(index+count-1)%count]?.image)}return ()=>{request.current++}},[items,index,count]);
+ useEffect(()=>{void prepare(items[index]?.image);if(count>1){void prepare(items[(index+1)%count]?.image);void prepare(items[(index+count-1)%count]?.image)}return ()=>{request.current++}},[items,index,count]);
  const advance=(delta:number)=>{if(count<2)return;const next=(index+delta+count)%count,token=++request.current;const src=items[next]?.image;void prepare(src).then(()=>{if(request.current===token)setIndex(next)})};
  useAutoRotation({enabled:count>1&&!active&&!hover&&!focused&&!touching,delay:5000,revision:index,onAdvance:()=>advance(1)});
  const item=items[index%Math.max(count,1)];
