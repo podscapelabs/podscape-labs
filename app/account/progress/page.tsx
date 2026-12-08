@@ -3,6 +3,7 @@ import {collectionAchievementCatalog} from "@/lib/collection-achievements";
 import {getSpeciesRecords} from "@/lib/species-store";
 import { customerSupabase } from "@/lib/customer-auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import {milestoneTitle} from "@/lib/achievement-engine/names";
 import AchievementPortal from "./AchievementPortal";
 
 
@@ -58,6 +59,21 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   const tracked=[{prefix:"ledger_",keys:["first","five","ten","twenty","fifty"],suffix:"_species",thresholds:[1,5,10,20,50],value:speciesViews,label:"Index Explorer"},{prefix:"collection_",keys:["first","three","five","ten","twenty","fifty","seventy_five","one_hundred"],suffix:"_species",thresholds:[1,3,5,10,20,50,75,100],value:collectionSpecies,label:"Collection Mastery"}];
   const mastery=tracked.map(f=>({title:f.label,total:f.keys.length,earned:f.keys.filter(k=>earned.has(f.prefix+k+f.suffix)).length}));
   const nearby=tracked.flatMap(f=>f.keys.map((k,i)=>({entry:achievementCatalog.find(a=>a.key===f.prefix+k+f.suffix),target:f.thresholds[i],value:f.value}))).filter(x=>x.entry&&!x.entry.hidden&&!earned.has(x.entry.key)&&x.value!=null&&x.value>0&&x.value<x.target).map(x=>({title:x.entry!.title,value:x.value!,target:x.target})).sort((a,b)=>b.value/b.target-a.value/a.target).slice(0,3);
+  const dynamicUnlocks=await db.from("dynamic_achievement_unlocks").select("achievement_key,unlocked_at").eq("user_id",user.id);
+  const dynamicKeys=(dynamicUnlocks.data||[]).map(a=>a.achievement_key);
+  const dynamicBadges:{key:string;title:string;description:string;unlockedAt:string}[]=[];
+  const records=await getSpeciesRecords();
+  const labels=new Map(records.map(r=>[r.id,r.commonName]));
+  if(admin)for(let i=0;i<dynamicKeys.length;i+=100){
+    const defs=await admin.from("dynamic_achievement_definitions").select("achievement_key,family_key,subject_id,threshold,exp,version,evidence").in("achievement_key",dynamicKeys.slice(i,i+100));
+    for(const d of defs.data||[]){
+      const unlockedAt=dynamicUnlocks.data?.find(a=>a.achievement_key===d.achievement_key)?.unlocked_at;
+      if(!unlockedAt)continue;
+      dynamicBadges.push({key:d.achievement_key,title:milestoneTitle({key:d.achievement_key,family:d.family_key,subjectId:d.subject_id,threshold:Number(d.threshold),exp:d.exp,version:d.version,evidence:d.evidence},labels.get(d.subject_id)||d.subject_id),description:"Dynamic milestone earned",unlockedAt});
+    }
+  }
   const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
-  return <AchievementPortal view={view} query={query} scope={user.id} showcaseOptions={achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title}))} classified={classified} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys()].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={recent?{title:recent.title,description:recent.description}:null}/>;
+  const newestDynamic=dynamicBadges.sort((a,b)=>b.unlockedAt.localeCompare(a.unlockedAt))[0];
+  const newest=newestDynamic&&(!recent||newestDynamic.unlockedAt>String(earned.get(recent.key)))?newestDynamic:recent;
+  return <AchievementPortal view={view} query={query} scope={user.id} showcaseOptions={[...achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title})),...dynamicBadges.map(a=>({key:a.key,title:a.title}))]} classified={classified} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys(),...dynamicKeys].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={newest?{title:newest.title,description:newest.description}:null}/>;
 }
