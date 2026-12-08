@@ -1,0 +1,1 @@
+drop policy if exists "Members can read their own application" on public.vendor_profiles;
