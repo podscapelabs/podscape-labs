@@ -23,7 +23,7 @@ export default function AchievementLibrary({initialMode="achievements",initialQu
  const groups=new Map<string,LibraryEntry[]>();
  for(const a of rows){const key=a.family?JSON.stringify([a.family,a.subjectId]):a.key;const group=groups.get(key)??[];group.push(a);groups.set(key,group)}
  const renderEntry=(a:LibraryEntry)=><details key={a.key} className={styles.entry}><summary><span><strong>{a.title}</strong><small>{a.category} · {a.rarity??"Unclassified"} · {a.unlockedAt?"Unlocked":"Locked"}</small></span><span className={styles.exp}>+{a.exp} EXP</span></summary><p>{a.description}</p>{a.percentage!==null&&<p>{a.percentage}% of active keepers unlocked this achievement.</p>}{a.unlockedAt&&<p>Earned {new Date(a.unlockedAt).toLocaleDateString()}</p>}</details>;
- return <section className={styles.library} aria-label="Unified achievement library"><div className={styles.filters}><button aria-pressed={mode==="achievements"} onClick={()=>setMode("achievements")}>Achievements</button><button aria-pressed={mode==="mastery"} onClick={()=>setMode("mastery")}>Mastery</button></div>{mode==="mastery"?<MasteryLibrary/>:<>
+ return <section className={styles.library} aria-label="Unified achievement library"><div className={styles.filters}><button aria-pressed={mode==="achievements"} onClick={()=>setMode("achievements")}>Achievements</button><button aria-pressed={mode==="mastery"} onClick={()=>setMode("mastery")}>Mastery</button></div>{mode==="mastery"?<MasteryLibrary initialQuery={draft}/>:<>
  
  <input aria-label="Search achievements" placeholder="Search achievements or species…" value={draft} onChange={e=>setDraft(e.target.value)}/>
  <div className={styles.filters}>
