@@ -4,10 +4,13 @@ import {getSpeciesRecords} from "@/lib/species-store";
 import { customerSupabase } from "@/lib/customer-auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import AchievementPortal from "./AchievementPortal";
-import AchievementLibrary from "./AchievementLibrary";
+
 
 export const dynamic = "force-dynamic";
-export default async function ProgressPage() {
+export default async function ProgressPage({searchParams}:{searchParams:Promise<{view?:string;q?:string}>}) {
+  const params=await searchParams;
+  const query=typeof params.q==="string"?params.q.trim().slice(0,100):"";
+  const view=params.view==="mastery"?"mastery":params.view==="achievements"||query?"achievements":"";
   const db = await customerSupabase();
   if (!db) redirect("/account/login");
   const {data:{user}} = await db.auth.getUser();
@@ -56,5 +59,5 @@ export default async function ProgressPage() {
   const mastery=tracked.map(f=>({title:f.label,total:f.keys.length,earned:f.keys.filter(k=>earned.has(f.prefix+k+f.suffix)).length}));
   const nearby=tracked.flatMap(f=>f.keys.map((k,i)=>({entry:achievementCatalog.find(a=>a.key===f.prefix+k+f.suffix),target:f.thresholds[i],value:f.value}))).filter(x=>x.entry&&!x.entry.hidden&&!earned.has(x.entry.key)&&x.value!=null&&x.value>0&&x.value<x.target).map(x=>({title:x.entry!.title,value:x.value!,target:x.target})).sort((a,b)=>b.value/b.target-a.value/a.target).slice(0,3);
   const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
-  return <><AchievementPortal scope={user.id} showcaseOptions={achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title}))} classified={classified} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys()].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={recent?{title:recent.title,description:recent.description}:null}/><div id="achievement-library"><AchievementLibrary/></div></>;
+  return <AchievementPortal view={view} query={query} scope={user.id} showcaseOptions={achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title}))} classified={classified} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys()].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={recent?{title:recent.title,description:recent.description}:null}/>;
 }
