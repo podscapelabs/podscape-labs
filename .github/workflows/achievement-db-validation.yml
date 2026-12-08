@@ -27,6 +27,39 @@ jobs:
           psql "$PGURL" -v ON_ERROR_STOP=1 -c "select 'public.member_progress'::regclass, 'public.member_achievements'::regclass, 'public.member_progress_events'::regclass, 'public.keeper_enclosures'::regclass;"
           psql "$PGURL" -v ON_ERROR_STOP=1 -c "select 'public.achievement_reward_rules'::regclass, 'public.dynamic_achievement_definitions'::regclass;"
           psql "$PGURL" -v ON_ERROR_STOP=1 -c "select count(*) from public.achievement_reward_rules;"
+      - name: Verify historical credit preservation and idempotency
+        env:
+          PGURL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: |
+          psql "$PGURL" -v ON_ERROR_STOP=1 <<'SQL'
+          begin;
+          do $
+          declare
+            uid uuid := gen_random_uuid();
+            first_credit bigint;
+            second_credit bigint;
+          begin
+            insert into auth.users(id,email) values(uid,uid::text||'@example.invalid');
+            insert into public.member_progress(user_id,total_exp,pod_coins) values(uid,1000,0)
+              on conflict(user_id) do update set total_exp=1000;
+            insert into public.member_achievements(user_id,achievement_key) values(uid,'ledger_ten_species') on conflict do nothing;
+            insert into public.member_progress_events(user_id,event_key,source,exp_delta,coin_delta)
+              values(uid,'achievement:ledger_ten_species','achievement',35,0)
+              on conflict(user_id,event_key) do update set exp_delta=35;
+            first_credit := public.apply_achievement_reward_credits(uid);
+            second_credit := public.apply_achievement_reward_credits(uid);
+            if first_credit <> 40 or second_credit <> 0 then
+              raise exception 'Unexpected credits: %, %',first_credit,second_credit;
+            end if;
+            if (select total_exp from public.member_progress where user_id=uid) <> 1040 then
+              raise exception 'Historical EXP was not preserved';
+            end if;
+            if not exists(select 1 from public.member_achievements where user_id=uid and achievement_key='ledger_ten_species') then
+              raise exception 'Historical achievement missing';
+            end if;
+          end $;
+          rollback;
+          SQL
       - name: Stop local database
         if: always()
         run: supabase stop --no-backup
