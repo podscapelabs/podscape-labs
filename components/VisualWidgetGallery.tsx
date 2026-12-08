@@ -5,10 +5,10 @@ import {WidgetGrid,type WidgetSize} from "./WidgetGrid";
 import styles from "./VisualWidgetGallery.module.css";
 export type VisualWidgetEntry={id:string;title:string;description:string;icon:PodscapeIconName;group:string;added:boolean;size:WidgetSize;options:readonly WidgetSize[];render:(size:WidgetSize)=>ReactNode;onSize:(size:WidgetSize)=>void;onToggle:()=>void;unavailable?:boolean};
 const sizeLabel:Record<WidgetSize,string>={small:"Small · short strip",medium:"Medium · square",large:"Large · detailed panel"};
-function Preview({entry,size,detail=false}:{entry:VisualWidgetEntry;size:WidgetSize;detail?:boolean}){
-
- return <div data-gallery-preview={detail?"detail":"thumbnail"} className={styles.preview} data-preview-footprint={size} aria-hidden="true" inert>
-  {detail&&!entry.unavailable?<div className={styles.previewFrame}><WidgetGrid preview={detail?"detail":"thumbnail"}><div data-widget-size={size} data-workspace-block={entry.id}><div data-widget-content>{entry.render(size)}</div></div></WidgetGrid></div>:<div className={styles.placeholder}><PodscapeLineIcon name={entry.icon}/><strong>{entry.title}</strong>{!entry.unavailable?<small>{sizeLabel[size]}</small>:null}{entry.unavailable?<small>Not available for this species</small>:null}</div>}
+function Preview({entry,size}:{entry:VisualWidgetEntry;size:WidgetSize}){
+ return <div data-gallery-preview="detail" className={styles.preview} data-preview-footprint={size} aria-hidden="true" inert>
+  {entry.unavailable?<div className={styles.placeholder}><PodscapeLineIcon name={entry.icon}/><small>Not available for this species</small></div>:
+    <WidgetGrid preview="detail"><div data-widget-size={size} data-workspace-block={entry.id}><div data-widget-content>{entry.render(size)}</div></div></WidgetGrid>}
  </div>;
 }
 function preferredSize(entry:VisualWidgetEntry){return entry.added&&entry.options.includes(entry.size)?entry.size:entry.options.includes("medium")?"medium":entry.options.includes("small")?"small":entry.options[0]||"large"}
@@ -28,7 +28,7 @@ export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
   <button ref={backRef} className={styles.back} type="button" onClick={goBack}><PodscapeLineIcon name="arrow-right"/> Back to widgets</button>
   <div className={styles.detailTitle}><h3>{entry.title}</h3><p>{entry.description}</p></div>
   <div className={styles.stage} onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)}}>
-   <Preview key={entry.id+":"+activeSize} entry={entry} size={activeSize} detail/>
+   <Preview key={entry.id+":"+activeSize} entry={entry} size={activeSize}/>
   </div>
   </div>
   <div className={styles.detailFooter}>
@@ -44,7 +44,11 @@ export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
  </div>;
  const groups=[...new Set(entries.map(item=>item.group))];
  const ordered=groups.flatMap(group=>entries.filter(item=>item.group===group));
- return <div ref={root} className={styles.gallery}><div className={styles.tiles}>{ordered.map(item=>{const size=preferredSize(item);return <article key={item.id} className={styles.tile} data-gallery-size={size}>
-  <Preview entry={item} size={size}/><div className={styles.tileCaption}><strong>{item.title}</strong><small>{item.added?"✓ Added · ":""}{item.options.map(size=>size[0].toUpperCase()).join(" · ")}</small></div><button type="button" data-gallery-tile={item.id} className={styles.openTile} aria-label={"Preview "+item.title+(item.added?", added":"")} onClick={()=>{scrollPosition.current=root.current?.parentElement?.scrollTop||0;setDraft(item.options.includes(item.size)?item.size:size);setSelected(item.id)}}/>
- </article>})}</div></div>;
+ return <div ref={root} className={styles.gallery}><div className={styles.tiles}>{ordered.map(item=>{const size=preferredSize(item);return <button key={item.id} type="button" data-gallery-tile={item.id} className={styles.libraryCard}
+   aria-label={["Preview "+item.title,item.added?"Added":"",item.unavailable?"Unavailable for this species":""].filter(Boolean).join(", ")}
+   onClick={()=>{scrollPosition.current=root.current?.parentElement?.scrollTop||0;setDraft(item.options.includes(item.size)?item.size:size);setSelected(item.id)}}>
+   <span className={styles.cardIcon}><PodscapeLineIcon name={item.icon}/></span>
+   <strong>{item.title}</strong>
+   <small>{item.options.map(option=>option[0].toUpperCase()).join(" · ")}{item.added?" · Added":""}{item.unavailable?" · Unavailable":""}</small>
+ </button>})}</div></div>;
 }
