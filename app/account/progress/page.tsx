@@ -73,6 +73,11 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
     }
   }
   const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
+  if(admin)for(let i=0;i<dynamicKeys.length;i+=100){
+    const rarity=await admin.from("dynamic_achievement_rarity").select("achievement_key,percentage,rarity").in("achievement_key",dynamicKeys.slice(i,i+100));
+    for(const r of rarity.data||[]){const badge=dynamicBadges.find(a=>a.key===r.achievement_key);if(badge)classified.push({title:badge.title,percentage:Number(r.percentage),rarity:String(r.rarity)});}
+  }
+  classified.sort((a,b)=>a.percentage-b.percentage);
   const newestDynamic=dynamicBadges.sort((a,b)=>b.unlockedAt.localeCompare(a.unlockedAt))[0];
   const newest=newestDynamic&&(!recent||newestDynamic.unlockedAt>String(earned.get(recent.key)))?newestDynamic:recent;
   return <AchievementPortal view={view} query={query} scope={user.id} showcaseOptions={[...achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title})),...dynamicBadges.map(a=>({key:a.key,title:a.title}))]} classified={classified} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys(),...dynamicKeys].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={newest?{title:newest.title,description:newest.description}:null}/>;
