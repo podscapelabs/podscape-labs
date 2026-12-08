@@ -1,5 +1,6 @@
 "use client";
 
+import {OfficialMediaPicker} from "@/components/OfficialMediaPicker";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 
@@ -31,7 +32,7 @@ export function AdminPhotoEditor({ image, imagePositionX, imagePositionY, imageZ
     </div>
     <div className="admin-photo-controls">
       <input name="removePhoto" type="hidden" value={removePhoto ? "yes" : ""} />
-      <label><span>Choose existing PodScape photo</span><select name="sharedPhoto" value={shared} onChange={e=>{const p=officialPhotos.find(p=>p.url===e.target.value);setShared(e.target.value);if(p){setPreview(p.url);setPositionX(p.positionX);setPositionY(p.positionY);setZoom(p.zoom);setRemovePhoto(false);if(fileInput.current)fileInput.current.value="";}else{setPreview(image);setPositionX(imagePositionX);setPositionY(imagePositionY);setZoom(imageZoom);}}}><option value="">Keep current / upload new</option>{officialPhotos.map(p=><option key={p.url} value={p.url}>{p.label}</option>)}</select></label>
+      <OfficialMediaPicker photos={officialPhotos} value={shared} onChange={url=>{const p=officialPhotos.find(p=>p.url===url);setShared(url);setRemovePhoto(false);if(fileInput.current)fileInput.current.value="";setPreview(p?.url??image);setPositionX(p?.positionX??imagePositionX);setPositionY(p?.positionY??imagePositionY);setZoom(p?.zoom??imageZoom);}}/>
       <label className="admin-photo-drop" htmlFor={inputId}><span>Choose or drop a photograph</span><small>JPG, PNG, or WebP · maximum 12 MB</small><input ref={fileInput} id={inputId} name="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) { setShared(""); setPreview(URL.createObjectURL(file)); setRemovePhoto(false); } }} /></label>
       {preview ? <button className="admin-photo-remove" type="button" onClick={() => { setShared(""); setPreview(null); setRemovePhoto(true); if (fileInput.current) fileInput.current.value = ""; }}>Remove photo</button> : null}
       {removePhoto ? <p className="admin-photo-removal-note" role="status">Photo marked for removal. Save the record to confirm.</p> : null}
