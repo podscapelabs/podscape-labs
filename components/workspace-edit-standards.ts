@@ -5,9 +5,10 @@ export const EDIT_CLICK_SUPPRESS_MS = 450;
 
 /** Confirmation text uses consistent, user-friendly boundaries and never implies data deletion. */
 export function confirmWorkspaceReset(
- area:"achievements"|"analytics"|"home"|"index"|"community"|"field-guide"|"podbound"|"colony"|"colonies"|"owner-studio"|"shop"|"fun-zone"|"manager"|"species"|"home-shortcuts"|"manager-shortcuts"|"bottom-navigation"|"portal-shortcuts"
+ area:"account"|"achievements"|"analytics"|"home"|"index"|"community"|"field-guide"|"podbound"|"colony"|"colonies"|"owner-studio"|"shop"|"fun-zone"|"manager"|"species"|"home-shortcuts"|"manager-shortcuts"|"bottom-navigation"|"portal-shortcuts"
 ):boolean {
  const messages:Record<typeof area,string>={
+  account:"Reset Account widgets? Your profile, security and progress stay unchanged.",
   index:"Reset Index widgets? Your species collection and wishlist stay unchanged.",
   "field-guide":"Reset Guides widgets? Your shortcuts and guide content stay unchanged.",
   colonies:"Reset My Colonies widgets? Your bins, records, and shortcuts stay unchanged.",
