@@ -10,7 +10,7 @@ import {widgetMatchesSearch} from "./widget-library-search";
 import {useWorkspaceEditorDialog} from "./useWorkspaceEditorDialog";
 import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "./workspace-layout";
-import {widgetGroup,widgetPurpose,widgetLibraryGroup,portalWidgetGroups} from "./workspace-widget-policy";
+import {widgetGroup,widgetPurpose,widgetLibraryGroup,widgetDiscoverable,portalWidgetGroups} from "./workspace-widget-policy";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import home from "./PodscapeHome.module.css";
 type Portal="market"|"account"|"achievements"|"analytics"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
@@ -40,7 +40,7 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,intro
  const finish=()=>{stop();setEditing(false)};
  const reset=()=>{if(confirmWorkspaceReset(portal)){stop();sizes.reset();save(initial())}};
  const toggle=(id:string)=>save({...layout,visible:layout.visible.includes(id)?layout.visible.filter(item=>item!==id):[...layout.visible,id]});
- const matchesWidget=(id:string)=>widgetMatchesView(layout.visible.includes(id),view)&&widgetMatchesSearch(widgetQuery,widgets.find(w=>w.id===id)?.title,widgets.find(w=>w.id===id)?.description,widgets.find(w=>w.id===id)?.group,widgetGroup(portal,id),widgetPurpose(portal,id));
+ const matchesWidget=(id:string)=>widgetDiscoverable(portal,id,layout.visible.includes(id))&&widgetMatchesView(layout.visible.includes(id),view)&&widgetMatchesSearch(widgetQuery,widgets.find(w=>w.id===id)?.title,widgets.find(w=>w.id===id)?.description,widgets.find(w=>w.id===id)?.group,widgetGroup(portal,id),widgetPurpose(portal,id));
  const widgetMatchCount=(widgets.map(w=>w.id)).filter(id=>matchesWidget(id)).length;
 
  return <section aria-label={title+" widgets"} className={home.portalWidgetWorkspace} data-workspace-root={portal} onPointerMove={e=>{if(editing)dragMove(e)}} onPointerUp={()=>{if(editing)stop()}} onPointerCancel={()=>{if(editing)stop()}}>
@@ -52,7 +52,7 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,intro
   {libraryOpen?<dialog data-widget-library-modal aria-labelledby={portal+"-widgets-title"} className={home.homeEditorOverlay} onPointerDown={e=>{if(e.target===e.currentTarget)setLibraryOpen(false)}}><div ref={dialog} className={home.widgetLibrary}>
    <WidgetLibraryHeading eyebrow={title} titleId={portal+"-widgets-title"} onDone={()=>setLibraryOpen(false)} arrangeLabel={"Arrange "+title} onArrange={()=>{setLibraryOpen(false);setEditing(true)}}/>
    
-   <WidgetLibraryFilter view={view} onChange={setView} added={active.length} total={widgets.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
+   <WidgetLibraryFilter view={view} onChange={setView} added={active.length} total={widgets.filter(w=>widgetDiscoverable(portal,w.id,layout.visible.includes(w.id))).length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={view} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
    <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={widgets.filter(w=>matchesWidget(w.id)).map(w=>({id:w.id,title:w.title,description:w.description||widgetPurpose(portal,w.id),icon:w.icon,group:widgetLibraryGroup(portal,w.id,layout.visible.includes(w.id)),added:layout.visible.includes(w.id),size:sizes.sizeFor(w.id),options:sizes.supported(w.id),render:w.render,onSize:size=>sizes.resize(w.id,size),onToggle:()=>toggle(w.id)}))}/></div>
    
