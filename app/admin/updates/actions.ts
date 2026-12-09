@@ -16,7 +16,7 @@ export async function savePlatformUpdate(form:FormData){
  const detailText=value(form,"details");
  const details=detailText.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
  if(!allowed.has(category)||title.length<3||title.length>100||summary.length<5||summary.length>240
-  ||details.length>12||(intent==="publish"&&details.length===0)||details.some(line=>line.length>220)||detailText.length>3000
+  ||(intent==="publish"&&details.length===0)||details.some(line=>line.length>220)||detailText.length>30000
   ||!validDestination(href)||!["draft","publish"].includes(intent)||Boolean(id&&!/^[\da-f-]{36}$/i.test(id)))
   redirect("/admin/updates?error=validation");
  const db=getWritableSupabaseAdmin();
