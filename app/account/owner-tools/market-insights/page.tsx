@@ -16,25 +16,27 @@ export const metadata={title:"Market Insights | PodScape Owner",robots:{index:fa
 export default async function MarketInsights({searchParams}:{searchParams:Promise<{record?:string}>}){
  if(!(await isAdminAuthenticated()))redirect("/admin");
  const db=getSupabaseAdmin();
- const [sources,observations]=db?await Promise.all([db.from("market_sources").select("id,currency,country,approved,name,vendor_key,feed_url,access_notes,canonical_seller_key,vendor_profile_id"),db.from("market_observations").select("id",{count:"exact",head:true})]):[null,null];
- const directory=db?await db.from("vendor_profiles").select("id,business_name,country_code,status").eq("status","approved").not("user_id","is",null).order("business_name").limit(1000):null;
- const inbox=db?await db.from("market_listing_inbox").select("*").order("observed_at",{ascending:false}).limit(50):null;
- const matches=db?await db.from("market_listing_matches").select("source_id,listing_url,title"):null;
+ const [sources,observations,directory,inbox,matches,speciesRecords,params]=await Promise.all([
+   db?db.from("market_sources").select("id,currency,country,approved,name,vendor_key,feed_url,access_notes,canonical_seller_key,vendor_profile_id"):null,
+   db?db.from("market_observations").select("id",{count:"exact",head:true}):null,
+   db?db.from("vendor_profiles").select("id,business_name,country_code,status").eq("status","approved").not("user_id","is",null).order("business_name").limit(1000):null,
+   db?db.from("market_listing_inbox").select("*").order("observed_at",{ascending:false}).limit(50):null,
+   db?db.from("market_listing_matches").select("source_id,listing_url,title"):null,
+   getSpeciesRecords(),searchParams
+ ]);
  const pending=(inbox?.data||[]).filter(i=>!matches?.data?.some(m=>m.source_id===i.source_id&&m.listing_url===i.listing_url&&m.title===i.title));
- const records=(await getSpeciesRecords())
+ const records=speciesRecords
    .filter(r=>!r.archivedAt && r.status==="published" && r.kind==="species")
    .sort((a,b)=>a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true}) || a.commonName.localeCompare(b.commonName))
    .map(({id,commonName,scientificName,morph,catalogueNumber})=>({id,commonName,scientificName,morph,catalogueNumber}));
- const {record}=await searchParams;
+ const {record}=params;
  const selected=record ? records.find(r=>r.id===record) : records[0];
- const summaries=db && selected ? await db.from("market_price_summary").select("*")
-   .eq("species_id",selected.id).order("country").order("quantity") : null;
- const units=db && selected ? await db.from("market_unit_summary").select("country,currency,unit_price,vendors,listings")
-   .eq("species_id",selected.id).order("country") : null;
- const evidence=db && selected ? await db.from("market_observations")
-   .select("id,source_id,listing_url,quantity,price,available,observed_at")
-   .eq("species_id",selected.id).order("observed_at",{ascending:false}).order("id").limit(20) : null;
- const checks=db&&selected?await db.from("market_research_checks").select("id,source_id,outcome,checked_at,evidence_url,notes").eq("species_id",selected.id).order("checked_at",{ascending:false}).limit(100):null;
+ const [summaries,units,evidence,checks]=await Promise.all([
+   db&&selected?db.from("market_price_summary").select("*").eq("species_id",selected.id).order("country").order("quantity"):null,
+   db&&selected?db.from("market_unit_summary").select("country,currency,unit_price,vendors,listings").eq("species_id",selected.id).order("country"):null,
+   db&&selected?db.from("market_observations").select("id,source_id,listing_url,quantity,price,available,observed_at").eq("species_id",selected.id).order("observed_at",{ascending:false}).order("id").limit(20):null,
+   db&&selected?db.from("market_research_checks").select("id,source_id,outcome,checked_at,evidence_url,notes").eq("species_id",selected.id).order("checked_at",{ascending:false}).limit(100):null
+ ]);
  const sourceById=new Map(sources?.data?.map(source=>[source.id,source]));
  const vendors=(sources?.data||[]).map(({name,country,feed_url})=>({name,country,feed_url}));
  const ready=Boolean(sources&&!sources.error&&observations&&!observations.error);
