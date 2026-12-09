@@ -1,11 +1,13 @@
 "use client";
 import {useEffect,useState} from "react";
+import {useRotationPreference,ROTATION_KEY,ROTATION_EVENT} from "./useAutoRotation";
 import styles from "./AppearancePreference.module.css";
 import {THEMES,SYSTEM_OPTION,THEME_STORAGE_KEY,type ThemePreference} from "@/lib/theme-registry";
 import {applyThemePreference,storedThemePreference,chooseThemePreference} from "@/lib/theme-runtime";
 
 const options=[...THEMES,SYSTEM_OPTION];
 export function AppearancePreference(){
+ const rotation=useRotationPreference();
  const [mode,setMode]=useState<ThemePreference>("system");
  useEffect(()=>{
   const initial=storedThemePreference();
@@ -30,5 +32,6 @@ export function AppearancePreference(){
    </button>)}
   </div>
   <p className={styles.help}>Your theme applies throughout PodScape on this device. System follows your device appearance.</p>
+  <div><p className={styles.heading}>Widget rotation</p><label><input type="checkbox" checked={rotation} onChange={e=>{try{localStorage.setItem(ROTATION_KEY,e.target.checked?"on":"off");window.dispatchEvent(new Event(ROTATION_EVENT))}catch{}}}/> Automatically rotate widgets</label><p className={styles.help}>Applies throughout PodScape on this device. Spotlight remains automatic. Manual navigation is unaffected.</p></div>
  </div>;
 }
