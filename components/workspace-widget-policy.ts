@@ -15,7 +15,7 @@ export const widgetPlacement={
   podbound:{group:"Play",purpose:"Latest published PodBound updates and card catalogue access",placement:"optional"},
   todayPlan:{group:"Personal",purpose:"Interactive personal to-do list with completed tasks, saved on this device",placement:"optional"},
   collectionSummary:{group:"Keep",purpose:"Recorded population, managed bins, collected species and wishlist totals with direct links",placement:"optional"},
-  spotlight:{group:"Discover",purpose:"Curated PodScape highlights and photography",placement:"optional"},
+  spotlight:{group:"Discover",purpose:"Curated PodScape highlights and photography",placement:"required"},
   recent:{group:"Discover",purpose:"Recently updated content across PodScape",placement:"optional"},
   guides:{group:"Discover",purpose:"Continue reading field guides",placement:"optional"},
   pins:{group:"Discover",purpose:"Your saved species, games and colonies",placement:"optional"},
