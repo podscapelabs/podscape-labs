@@ -17,6 +17,11 @@ export async function GET(request:NextRequest){
  const families=Object.keys(familyCategories).filter(k=>!category||familyCategories[k]===category);
  const records=await getSpeciesRecords();
  const query=(p.get("q")??"").slice(0,100).normalize("NFKC").toLowerCase().trim();
+ if(p.get("mode")==="species"){
+  const offset=Math.max(0,Math.min(100000,Math.floor(Number(p.get("offset"))||0)));
+  const matches=records.filter(r=>r.status==="published"&&!r.archivedAt&&r.kind!=="photo-test"&&[r.commonName,r.scientificName,r.morph].filter(Boolean).join(" ").normalize("NFKC").toLowerCase().includes(query)).sort((a,b)=>a.commonName.localeCompare(b.commonName)||a.id.localeCompare(b.id));
+  return NextResponse.json({species:matches.slice(offset,offset+24).map(r=>({id:r.id,name:r.commonName,scientificName:r.scientificName,morph:r.morph,image:r.image})),nextOffset:offset+24<matches.length?offset+24:null},{headers:{"Cache-Control":"private, no-store"}});
+ }
  const subjects=query?records.filter(r=>r.status==="published"&&!r.archivedAt&&r.kind!=="photo-test"&&[r.commonName,r.scientificName,r.morph].filter(Boolean).join(" ").normalize("NFKC").toLowerCase().includes(query)).map(r=>r.id):null;
  const result=await admin.rpc("search_achievement_mastery_families",{p_user_id:user.id,p_families:families,p_after_family:(p.get("family")??"").slice(0,128),p_after_subject:(p.get("subject")??"").slice(0,512),p_limit:25,p_subjects:subjects});
  if(result.error)return NextResponse.json({error:"Mastery library unavailable"},{status:503});
