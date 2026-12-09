@@ -1,4 +1,5 @@
 "use client";
+import {OfficialMediaPicker} from "@/components/OfficialMediaPicker";
 import {OwnerDeskNotice} from "@/components/OwnerDeskFoundation";
 import {OwnerDeskUnsavedGuard} from "@/components/OwnerDeskUnsavedGuard";
 import { useState } from "react";
@@ -11,7 +12,9 @@ import styles from "./ProductEditor.module.css";
 
 type SpeciesOption = { id: string; commonName: string; scientificName: string; genus: string; species: string; morph: string; summary: string; referenceImage?: string | null };
 
-export function ProductEditor({ product, speciesOptions, variants, adjustments, normalized, saved, created, error }: { product: ProductRecord; speciesOptions: SpeciesOption[]; variants: ProductVariantRecord[]; adjustments: ProductInventoryAdjustment[]; normalized: boolean; saved: boolean; created: boolean; error?: string }) {
+export function ProductEditor({ officialPhotos=[], product, speciesOptions, variants, adjustments, normalized, saved, created, error }: { officialPhotos?: {url:string;label:string;positionX?:number;positionY?:number;zoom?:number}[]; product: ProductRecord; speciesOptions: SpeciesOption[]; variants: ProductVariantRecord[]; adjustments: ProductInventoryAdjustment[]; normalized: boolean; saved: boolean; created: boolean; error?: string }) {
+  const [sharedPhoto,setSharedPhoto]=useState("");
+  const chosenPhoto=officialPhotos.find(p=>p.url===sharedPhoto);
   const [linkedSpeciesId, setLinkedSpeciesId] = useState(product.speciesRecordId || "");
   const [title, setTitle] = useState(product.title);
   const [summary, setSummary] = useState(product.summary);
@@ -101,7 +104,8 @@ export function ProductEditor({ product, speciesOptions, variants, adjustments, 
         <summary><span className={styles.stepNumber}>04</span><span>Product photos <small>Upload and adjust images</small></span><span className={styles.chevron}>⌄</span></summary>
         <fieldset className={styles.images} aria-label="Product photos">
         {!product.image&&category==="Isopods & Springtails"&&selectedSpecies?.referenceImage?<div className={styles.ledgerPreview}><img src={selectedSpecies.referenceImage} alt="Approved Index reference photograph" style={{width:100,height:100,objectFit:"cover",borderRadius:12}}/><div><strong>Index photograph selected automatically</strong><small>No upload needed. Upload your own photo below to override.</small></div></div>:null}
-        <ProductPhotoEditor image={product.image} imagePositionX={product.imagePositionX} imagePositionY={product.imagePositionY} imageZoom={product.imageZoom} />
+        <OfficialMediaPicker photos={officialPhotos} value={sharedPhoto} onChange={setSharedPhoto}/>
+        <ProductPhotoEditor key={sharedPhoto||"original"} image={chosenPhoto?.url??product.image} imagePositionX={chosenPhoto?.positionX??product.imagePositionX} imagePositionY={chosenPhoto?.positionY??product.imagePositionY} imageZoom={chosenPhoto?.zoom??product.imageZoom} />
         {product.image ? <label className="admin-check-control"><input name="removePhoto" type="checkbox" value="yes" /><span>Remove this photograph when saving</span></label> : null}
         <label><span>Accessible image description</span><input name="imageAlt" defaultValue={product.imageAlt} maxLength={240} /></label>
         </fieldset>
