@@ -12,7 +12,7 @@ import {widgetMatchesSearch} from "@/components/widget-library-search";
 import {useWorkspaceEditorDialog} from "@/components/useWorkspaceEditorDialog";
 import {confirmWorkspaceReset} from "@/components/workspace-edit-standards";
 import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "@/components/workspace-layout";
-import {portalWidgetGroups,widgetGroup,widgetPurpose,widgetAllowed} from "@/components/workspace-widget-policy";
+import {portalWidgetGroups,widgetGroup,widgetPurpose,widgetAllowed,widgetRecommended} from "@/components/workspace-widget-policy";
 import {shopWidgetNames} from "@/components/workspace-widget-labels";
 import home from "@/components/PodscapeHome.module.css";
 import styles from "./shop-home.module.css";
@@ -96,7 +96,7 @@ export function ShopWorkspace({scope,widgets,inlineBudget}:{scope:string;widgets
    
    <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={active.length} total={order.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={order.filter(matchesWidget).map(id=>({id,title:shopWidgetNames[id],description:widgetPurpose("shop",id),icon:icons[id],group:widgetGroup("shop",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>id==="budget"&&size==="small"?<WidgetBulletin title="Mystery Pack" icon="shop" headline="Build a pack within your budget" href="/shop?view=mystery" action="Choose cultures"/>:widgets[id][size],onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
+   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={order.filter(matchesWidget).map(id=>({id,title:shopWidgetNames[id],description:widgetPurpose("shop",id),icon:icons[id],group:widgetRecommended("shop",id)&&!layout.visible.includes(id)?"Recommended":widgetGroup("shop",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>id==="budget"&&size==="small"?<WidgetBulletin title="Mystery Pack" icon="shop" headline="Build a pack within your budget" href="/shop?view=mystery" action="Choose cultures"/>:widgets[id][size],onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
    
   </div></dialog>:null}
  </div>
