@@ -10,7 +10,7 @@ import {widgetMatchesSearch} from "./widget-library-search";
 import {useWorkspaceEditorDialog} from "./useWorkspaceEditorDialog";
 import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import {dropBlock,moveBlock,uniqueAllowed,visibleBlocks} from "./workspace-layout";
-import {widgetGroup,widgetPurpose,portalWidgetGroups} from "./workspace-widget-policy";
+import {widgetGroup,widgetPurpose,widgetRecommended,portalWidgetGroups} from "./workspace-widget-policy";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import home from "./PodscapeHome.module.css";
 type Portal="market"|"account"|"achievements"|"analytics"|"owner-studio"|"community"|"field-guide"|"podbound"|"colony"|"colonies";
@@ -53,7 +53,7 @@ export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,intro
    
    <WidgetLibraryFilter view={view} onChange={setView} added={active.length} total={widgets.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={view} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={widgets.filter(w=>matchesWidget(w.id)).map(w=>({id:w.id,title:w.title,description:w.description||widgetPurpose(portal,w.id),icon:w.icon,group:w.group||widgetGroup(portal,w.id)||"Other",added:layout.visible.includes(w.id),size:sizes.sizeFor(w.id),options:sizes.supported(w.id),render:w.render,onSize:size=>sizes.resize(w.id,size),onToggle:()=>toggle(w.id)}))}/></div>
+   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={widgets.filter(w=>matchesWidget(w.id)).map(w=>({id:w.id,title:w.title,description:w.description||widgetPurpose(portal,w.id),icon:w.icon,group:widgetRecommended(portal,w.id)&&!layout.visible.includes(w.id)?"Recommended":w.group||widgetGroup(portal,w.id)||"Other",added:layout.visible.includes(w.id),size:sizes.sizeFor(w.id),options:sizes.supported(w.id),render:w.render,onSize:size=>sizes.resize(w.id,size),onToggle:()=>toggle(w.id)}))}/></div>
    
   </div></dialog>:null}
  </section>
