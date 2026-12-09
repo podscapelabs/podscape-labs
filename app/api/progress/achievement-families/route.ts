@@ -22,7 +22,9 @@ export async function GET(request:NextRequest){
   const matches=records.filter(r=>r.status==="published"&&!r.archivedAt&&r.kind!=="photo-test"&&[r.commonName,r.scientificName,r.morph].filter(Boolean).join(" ").normalize("NFKC").toLowerCase().includes(query)).sort((a,b)=>a.commonName.localeCompare(b.commonName)||a.id.localeCompare(b.id));
   return NextResponse.json({species:matches.slice(offset,offset+24).map(r=>({id:r.id,name:r.commonName,scientificName:r.scientificName,morph:r.morph,image:r.image})),nextOffset:offset+24<matches.length?offset+24:null},{headers:{"Cache-Control":"private, no-store"}});
  }
- const subjects=query?records.filter(r=>r.status==="published"&&!r.archivedAt&&r.kind!=="photo-test"&&[r.commonName,r.scientificName,r.morph].filter(Boolean).join(" ").normalize("NFKC").toLowerCase().includes(query)).map(r=>r.id):null;
+ const selectedSpecies=p.get("speciesId");
+ if(selectedSpecies&&!records.some(r=>r.id===selectedSpecies&&r.status==="published"&&!r.archivedAt&&r.kind!=="photo-test"))return NextResponse.json({error:"Species not found"},{status:404});
+ const subjects=selectedSpecies?[selectedSpecies]:query?records.filter(r=>r.status==="published"&&!r.archivedAt&&r.kind!=="photo-test"&&[r.commonName,r.scientificName,r.morph].filter(Boolean).join(" ").normalize("NFKC").toLowerCase().includes(query)).map(r=>r.id):null;
  const result=await admin.rpc("search_achievement_mastery_families",{p_user_id:user.id,p_families:families,p_after_family:(p.get("family")??"").slice(0,128),p_after_subject:(p.get("subject")??"").slice(0,512),p_limit:25,p_subjects:subjects});
  if(result.error)return NextResponse.json({error:"Mastery library unavailable"},{status:503});
  const labels=new Map(records.map(r=>[r.id,[r.commonName,"("+r.scientificName+")",r.morph?"· "+r.morph:""].filter(Boolean).join(" ")]));
