@@ -68,7 +68,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
         return <button type="button" data-shortcut-index={index} key={item.id} style={editing?{animationDelay:`${index*-70}ms`}:undefined}
              aria-current={!editing&&activeFor(item.href)?"page":undefined}
              aria-label={title} aria-busy={pending&&destination===item.href} className={classes}
-             {...gesture} onClick={event=>{gesture.onClick(event);if(!event.defaultPrevented&&!editing&&!activeFor(item.href)&&canLeaveInlineWorkflow()){setDestination(item.href);startTransition(()=>router.push(item.href));}}}>
+             {...gesture} onClick={event=>{gesture.onClick(event);if(!event.defaultPrevented&&!editing&&!activeFor(item.href)&&canLeaveInlineWorkflow()){setDestination(item.href);if((pathname==="/ledger"||pathname.startsWith("/ledger/"))&&item.href.split("?")[0]!=="/ledger"){window.location.assign(item.href);return;}startTransition(()=>router.push(item.href));}}}>
              {contents}{pending&&destination===item.href&&<span className={styles.pendingDot} aria-hidden="true"/>}
            </button>;
       })}
