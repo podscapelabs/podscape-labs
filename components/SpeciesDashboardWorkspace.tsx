@@ -34,7 +34,7 @@ const descriptions:Record<SpeciesWidgetId,string>={
  habitatAdvanced:"Ventilation, substrate, enclosure and natural microhabitat",sources:"Original references and research scope",personal:"Pin this species for quick access on Home",navigation:"Legacy guide and catalogue links",substrate:"Estimate litres from enclosure dimensions and chosen depth"
 };
 const defaultOrder:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate"];
-const defaultVisible:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","about","traits"];
+const defaultVisible:SpeciesWidgetId[]=["care","collection","moisture","about","traits"];
 type Layout={order:SpeciesWidgetId[];visible:SpeciesWidgetId[]};
 const defaultLayout=():Layout=>({order:[...defaultOrder],visible:[...defaultVisible]});
 function normalize(value:unknown):Layout{
