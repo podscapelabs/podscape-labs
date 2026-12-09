@@ -117,3 +117,26 @@ export function widgetRequired(portal:WidgetPortal,id:string):boolean{
  const entries=widgetPlacement[portal] as Record<string,Placement>;
  return entries[id]?.placement==="required";
 }
+
+/** Discovery recommendations only; never modify a user's saved layout. */
+export const portalWidgetRecommendations:Record<WidgetPortal,readonly string[]>={
+ market:["speciesValue","marketRange","marketCoverage"],
+ account:["profile","level","showcase"],
+ achievements:["nearby","mastery","showcase"],
+ analytics:["accounts","keeper","growth"],
+ home:["collectionSummary","recent","todayPlan"],
+ manager:["enclosures","care","watch"],
+ species:["care","moisture","collection"],
+ index:["discover","collection","wishlist"],
+ "owner-studio":["myDesks","registrations","community"],
+ community:["roadmap"],
+ "field-guide":["featured","discover","substrate"],
+ podbound:["artwork","latest","species"],
+ colonies:["myBins","care","marketLeaders"],
+ colony:["care","population","environment"],
+ shop:["recent","vendors","sale"],
+ "fun-zone":["surprise","favourites","progress"]
+};
+export function widgetRecommended(portal:WidgetPortal,id:string):boolean{
+ return portalWidgetRecommendations[portal].includes(id);
+}
