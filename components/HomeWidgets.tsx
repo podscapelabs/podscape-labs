@@ -73,7 +73,7 @@ function readLayout(userId?:string|null):Layout{
   if(!value||!Array.isArray(value.order)||!Array.isArray(value.visible))throw Error("No saved layout");
   const oldOrder=uniqueAllowed(value.order as unknown[],defaultOrder);
   const order=legacy?uniqueAllowed([...defaultOrder.filter(id=>id==="greeting"||id==="shortcuts"||id==="spotlight"),...oldOrder,...defaultOrder],defaultOrder):[...oldOrder,...defaultOrder.filter(id=>!oldOrder.includes(id))];
-  const visible=uniqueAllowed(saved?value.visible:["spotlight",...value.visible],available);
+  const visible=uniqueAllowed(["spotlight",...value.visible],available);
   return {order,visible};
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
@@ -137,7 +137,7 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
     if(userId&&JSON.stringify(next)!==JSON.stringify(layout))void recordExperienceAction("home_personalized",{order:next.order,visible:next.visible});
   };
   const add=(id:WidgetId)=>update({...layout,order:layout.order.includes(id)?layout.order:[...layout.order,id],visible:[...layout.visible.filter(item=>item!==id),id]});
-  const remove=(id:WidgetId)=>update({...layout,visible:layout.visible.filter(item=>item!==id)});
+  const remove=(id:WidgetId)=>id==="spotlight"?undefined:update({...layout,visible:layout.visible.filter(item=>item!==id)});
   const move=(id:BlockId,direction:number)=>update({...layout,order:moveBlock(layout.order,layout.visible,id,direction)});
   const reorder=(from:BlockId,to:BlockId)=>update({...layout,order:dropBlock(layout.order,from,to)});
   const visible=visibleBlocks(layout.order,layout.visible,coreIds).filter(id=>!isCore(id));
@@ -205,7 +205,7 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
       return <section className={styles.summaryWidget} aria-label={definitions.community.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.community.name}</h2><Link href="/community">Community →</Link></div>{latestCommunity?<div className={styles.widgetMiniList}><Link href={latestCommunity.href}><PodscapeLineIcon name="community"/><span><strong>{latestCommunity.title}</strong><small>{latestCommunity.description}</small></span><PodscapeLineIcon name="arrow-right"/></Link></div>:<p>No community announcements yet. <Link href="/community">Community →</Link></p>}</section>;
     };
  const matchesWidget=(id:WidgetId)=>widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,definitions[id].name,definitions[id].description,definitions[id].preview,widgetGroup("home",id),widgetPurpose("home",id));
- const widgetMatchCount=(available).filter(id=>matchesWidget(id)).length;
+ const widgetMatchCount=available.filter(id=>id!=="spotlight"&&matchesWidget(id)).length;
 
   if(!hydrated||!sizes.ready)return <section className="ps-state" data-state-kind="loading" role="status" aria-busy="true"><span className="ps-state-skeleton" aria-hidden="true"/><strong>Opening Home…</strong></section>;
   return <HomeCanvasEditContext.Provider value={canvasEditing}><section className={`${styles.widgetArea} ${canvasEditing?styles.homeCanvasEditing:""}`} aria-label="Your customizable homepage" data-workspace-root="home" onPointerMove={event=>{if(canvasEditing)moveDrag(event)}} onPointerUp={()=>{if(canvasEditing)stopDrag()}} onPointerCancel={()=>{if(canvasEditing)stopDrag()}}>
@@ -215,14 +215,14 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
       <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef}>
         <WidgetLibraryHeading eyebrow="YOUR LITTLE WORLD, YOUR WAY" titleId="widget-library-title" onDone={close} arrangeLabel="Arrange Home" onArrange={()=>{close();setCanvasEditing(true)}}/>
         
-        <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
+        <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>id!=="spotlight"&&layout.visible.includes(id)).length} total={available.filter(id=>id!=="spotlight").length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
           {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-          <div className={styles.widgetLibraryGroups}><VisualWidgetGallery entries={available.filter(matchesWidget).map(id=>({id,title:definitions[id].name,description:widgetPurpose("home",id),icon:definitions[id].icon,group:widgetRecommended("home",id)&&!layout.visible.includes(id)?"Recommended":widgetGroup("home",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
+          <div className={styles.widgetLibraryGroups}><VisualWidgetGallery entries={available.filter(id=>id!=="spotlight"&&matchesWidget(id)).map(id=>({id,title:definitions[id].name,description:widgetPurpose("home",id),icon:definitions[id].icon,group:widgetRecommended("home",id)&&!layout.visible.includes(id)?"Recommended":widgetGroup("home",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
         
       </div>
     </dialog>}
     <PortalShell title="Home" icon="home" destination={greeting} search={search} shortcuts={shortcuts}/>
-    <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
+    <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)||id==="spotlight"} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
       {renderWidget(id as WidgetId,sizes.sizeFor(id))}
     </WorkspaceEditBlock>)}</WidgetGrid>
     {sizes.notice?<p role="status">{sizes.notice}</p>:null}
