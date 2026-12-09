@@ -10,7 +10,7 @@ import {PortalMedia} from "./PortalMedia";
 import {WidgetMetric} from "./WidgetGrid";
 import type {Enclosure} from "@/lib/keeper";
 
-export function CollectionMarketValue({bins,size,scope="guest",mode="value",names={},images={}}:{bins:Enclosure[];size:string;scope?:string;mode?:"value"|"coverage"|"leaders"|"evidence";names?:Record<string,string>;images?:Record<string,string|null>}){
+export function CollectionMarketValue({bins,size,scope="guest",mode="value",names={},images={},title={title}}:{bins:Enclosure[];size:string;scope?:string;mode?:"value"|"coverage"|"leaders"|"evidence";names?:Record<string,string>;images?:Record<string,string|null>;title?:string}){
  const [country,setCountry]=useState("CA"),[result,setResult]=useState<{value:number;covered:number;total:number;currency:string;failed:number;rows:{id:string;count:number;value:number;vendors:number;listings:number}[]}|null>(null);
  const [preferred,setPreferred]=useState<Currency>("CAD"),[rates,setRates]=useState<ExchangeRates|null>(null);
  useEffect(()=>{const sync=()=>setPreferred(readCurrency(scope));sync();window.addEventListener("podscape-workspace-layout-changed",sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener("podscape-workspace-layout-changed",sync);window.removeEventListener("storage",sync)}},[scope]);
