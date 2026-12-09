@@ -18,7 +18,7 @@ function UpdateForm({entry}:{entry?:UpdateRecord}){
    <label>Destination within PodScape<input name="href" type="text" maxLength={300} required pattern="/(?!/).*" placeholder="/updates?category=whats_improved" defaultValue={entry?.href||"/updates?category=whats_improved"}/></label>
    <label className={styles.full}>Headline<input name="title" required minLength={3} maxLength={100} placeholder="Smoother dashboard customization" defaultValue={entry?.title||""}/></label>
    <label className={styles.full}>Brief description <small>A quick preview for the Home dashboard, up to 240 characters.</small><textarea name="summary" rows={2} required minLength={5} maxLength={240} placeholder="A smoother and more polished PodScape experience." defaultValue={entry?.summary||""}/></label>
-   <label className={styles.full}>Fixes and improvements <small>One change per line, up to 12. At least one is required to publish; drafts can be incomplete.</small><textarea name="details" rows={6} maxLength={3000} placeholder={"Dashboard widgets are easier to rearrange\nImproved QR care logging\nRefined mobile navigation"} defaultValue={(entry?.details||[]).join("\n")}/></label>
+   <label className={styles.full}>Fixes and improvements <small>One change per line. At least one is required to publish; drafts can be incomplete.</small><textarea name="details" rows={10} maxLength={30000} placeholder={"Dashboard widgets are easier to rearrange\nImproved QR care logging\nRefined mobile navigation"} defaultValue={(entry?.details||[]).join("\n")}/></label>
   </div>
   <div className={styles.actions}>
    <button name="intent" value="draft" className={styles.secondary} type="submit">Save draft</button>
