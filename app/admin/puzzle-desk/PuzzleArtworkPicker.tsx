@@ -19,7 +19,7 @@ export function PuzzleArtworkPicker(){
    <div className={styles.artworkPickerTools}>
     <strong>{image?.name||"Choose an image to build your puzzle"}</strong>
     {image?<small>{(image.size/1024/1024).toFixed(2)} MB · Ready to preview</small>:<small>Artwork is only uploaded when you save the draft.</small>}
-    <input id="puzzle-upload" name="image" type="file" accept="image/png,image/jpeg,image/webp" required onChange={event=>setImage(event.target.files?.[0]||null)}/>
+    <input id="puzzle-upload" name="image" type="file" accept="image/*" required onChange={event=>setImage(event.target.files?.[0]||null)}/>
    </div>
   </div>
  </div>;
