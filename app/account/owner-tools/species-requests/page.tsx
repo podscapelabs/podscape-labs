@@ -20,7 +20,7 @@ export default async function SpeciesRequests({searchParams}:{searchParams:Promi
   {!result||result.error?<p role="alert">Requests are temporarily unavailable. Please try again.</p>:result.data.length?<>
    <p>Showing {result.data.length}{result.data.length===200?" most recent":""} {handled?"handled":"new"} requests.</p>
    {result.data.map(request=><article key={request.id} className={styles.card}><h2>{request.name}</h2><small>{new Date(request.created_at).toLocaleDateString("en-CA",{year:"numeric",month:"short",day:"numeric"})}</small>
-    {!handled&&<FulfillSpeciesRequest id={request.id} records={records}/>}
+    {!handled&&<FulfillSpeciesRequest id={request.id} records={records} requestName={request.name}/>}
     <form action={markSpeciesRequestHandled}><input type="hidden" name="id" value={request.id}/><input type="hidden" name="handled" value={String(!handled)}/><button>{handled?"Move back to new":"Mark handled"}</button></form>
    </article>)}
   </>:<p>No {handled?"handled":"new"} requests yet.</p>}
