@@ -1,18 +1,21 @@
 "use client";
 
+import {OfficialMediaPicker} from "@/components/OfficialMediaPicker";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState } from "react";
 
 type AdminPhotoEditorProps = {
+  officialPhotos?: {url:string;label:string;positionX:number;positionY:number;zoom:number}[];
   image: string | null;
   imagePositionX: number;
   imagePositionY: number;
   imageZoom: number;
 };
 
-export function AdminPhotoEditor({ image, imagePositionX, imagePositionY, imageZoom }: AdminPhotoEditorProps) {
+export function AdminPhotoEditor({ image, imagePositionX, imagePositionY, imageZoom, officialPhotos=[] }: AdminPhotoEditorProps) {
   const inputId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
+  const [shared,setShared]=useState("");
   const [preview, setPreview] = useState(image);
   const [removePhoto, setRemovePhoto] = useState(false);
   const [positionX, setPositionX] = useState(imagePositionX);
@@ -29,8 +32,9 @@ export function AdminPhotoEditor({ image, imagePositionX, imagePositionY, imageZ
     </div>
     <div className="admin-photo-controls">
       <input name="removePhoto" type="hidden" value={removePhoto ? "yes" : ""} />
-      <label className="admin-photo-drop" htmlFor={inputId}><span>Choose or drop a photograph</span><small>JPG, PNG, or WebP · maximum 12 MB</small><input ref={fileInput} id={inputId} name="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) { setPreview(URL.createObjectURL(file)); setRemovePhoto(false); } }} /></label>
-      {preview ? <button className="admin-photo-remove" type="button" onClick={() => { setPreview(null); setRemovePhoto(true); if (fileInput.current) fileInput.current.value = ""; }}>Remove photo</button> : null}
+      <OfficialMediaPicker photos={officialPhotos} value={shared} onChange={url=>{const p=officialPhotos.find(p=>p.url===url);setShared(url);setRemovePhoto(false);if(fileInput.current)fileInput.current.value="";setPreview(p?.url??image);setPositionX(p?.positionX??imagePositionX);setPositionY(p?.positionY??imagePositionY);setZoom(p?.zoom??imageZoom);}}/>
+      <label className="admin-photo-drop" htmlFor={inputId}><span>Choose or drop a photograph</span><small>JPG, PNG, or WebP · maximum 12 MB</small><input ref={fileInput} id={inputId} name="photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { const file = event.target.files?.[0]; if (file) { setShared(""); setPreview(URL.createObjectURL(file)); setRemovePhoto(false); } }} /></label>
+      {preview ? <button className="admin-photo-remove" type="button" onClick={() => { setShared(""); setPreview(null); setRemovePhoto(true); if (fileInput.current) fileInput.current.value = ""; }}>Remove photo</button> : null}
       {removePhoto ? <p className="admin-photo-removal-note" role="status">Photo marked for removal. Save the record to confirm.</p> : null}
       <label><span>Horizontal framing <output>{positionX}%</output></span><input name="imagePositionX" type="range" min="0" max="100" value={positionX} onChange={(event) => setPositionX(Number(event.target.value))} /></label>
       <label><span>Vertical framing <output>{positionY}%</output></span><input name="imagePositionY" type="range" min="0" max="100" value={positionY} onChange={(event) => setPositionY(Number(event.target.value))} /></label>
