@@ -69,8 +69,12 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
   // A draft may not be opened publicly, even when its direct slug is known.
   if ((unpublished || previewRequested) && !(previewRequested && await isAdminAuthenticated())) notFound();
 
-  const [member, db] = await Promise.all([getMemberCollectionState(), customerSupabase()]);
-  const { data: { user } } = db ? await db.auth.getUser() : { data: { user: null } };
+  const [member, user, communityPhotos, guides] = await Promise.all([
+    getMemberCollectionState(),
+    customerSupabase().then(async db=>db?(await db.auth.getUser()).data.user:null),
+    record.kind==="species"&&record.status==="published"?getSpeciesPhotoGallery(record.id):Promise.resolve([]),
+    getGuideRecords().catch(()=>[]),
+  ]);
   const catalogue = allRecords
     .filter(item => isSpeciesRecordActive(item) && item.kind === "species")
     .sort((a,b)=>a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true,sensitivity:"base"}))
@@ -79,7 +83,6 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
   let speciesBins:Awaited<ReturnType<typeof listEnclosures>>=[];
   let binsUnavailable=false;
   if(member.signedIn){try{speciesBins=await listEnclosures(record.id);}catch{binsUnavailable=true;}}
-  const communityPhotos=record.kind==="species"&&record.status==="published"?await getSpeciesPhotoGallery(record.id):[];
   const approvedPhotoRotation=communityPhotos.filter(photo=>photo.status==="approved").slice(0,3).map(photo=>({url:photo.url,credit:photo.credit}));
   const displayName = speciesDisplayName(record);
   const scientificName = speciesScientificName(record);
@@ -111,7 +114,6 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
   const notableTraits = [...new Set((record.notableTraits || []).map(trait => trait.trim()).filter(Boolean))].slice(0, 5);
   let relatedGuides: { slug: string; title: string; summary: string }[] = [];
   try {
-    const guides = await getGuideRecords();
     relatedGuides = guides.filter(guide => isGuideActive(guide) && guide.status === "published"
       && guide.relatedSpeciesSlugs.includes(record.slug))
       .map(guide => ({ slug: guide.slug, title: guide.title, summary: guide.summary }));
