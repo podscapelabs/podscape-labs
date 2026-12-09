@@ -19,7 +19,7 @@ type Layout={order:string[];visible:string[]};
 export function PortalWidgetWorkspace({portal,title,scope,widgets,defaults,introducedDefaults=[],legacyStorageKey,retiredWidgetAliases,inlineAfter,inlineContent}:{portal:Portal;title:string;scope:string;widgets:PortalGridWidget[];defaults:string[];introducedDefaults?:string[];legacyStorageKey?:string;retiredWidgetAliases?:Record<string,string>;inlineAfter?:string|null;inlineContent?:ReactNode}){
  const ids=widgets.map(w=>w.id);
  const curated:Partial<Record<typeof portal,readonly string[]>>={market:["speciesValue","marketRange","marketCoverage"],account:["profile","level","showcase","appearance"],achievements:["nearby","mastery","showcase","molt"],analytics:["accounts","keeper","growth","operations"],"owner-studio":["myDesks","registrations","community"],community:["roadmap"],"field-guide":["featured","latest","discover"],podbound:["artwork","latest","species"],colony:["care","population","environment","observations"],colonies:["myBins","care","overview","marketLeaders"]};
- const initial=():Layout=>{const preferred=curated[portal]?.filter(id=>ids.includes(id))||[];return {order:ids,visible:preferred.length?preferred:defaults.filter(id=>ids.includes(id))}};
+ const initial=():Layout=>{const preferred=curated[portal]?.filter(id=>ids.includes(id))||[];const visible=preferred.length?preferred:defaults.filter(id=>ids.includes(id));return {order:[...new Set([...visible,...ids])],visible}};
  const key="podscape-portal-widgets-v1:"+portal+":"+scope;
  const [layout,setLayout]=useState<Layout>(initial);
  const [loadedKey,setLoadedKey]=useState(""),[editing,setEditing]=useState(false),[libraryOpen,setLibraryOpen]=useState(false);
