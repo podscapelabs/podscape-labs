@@ -14,9 +14,9 @@ export function BrowseCountsWidget({title,icon,choices,size,noun}:{title:string;
  const item=choices.find(c=>c.id===selected)||choices[0];
  return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header><select aria-label={title+" category"} value={item?.id||""} onChange={e=>setSelected(e.target.value)}>{choices.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select><div className={styles.body}><strong className={styles.result} aria-live="polite">{item?.count??0}</strong><small>Published {noun}</small></div>{item?<Link href={item.href}>Browse {noun} →</Link>:null}{size==="large"?<small>Choose a category to explore its full published catalogue.</small>:null}</section>
 }
-export type ReadingEntry={id:string;title:string;detail:string;href:string};
+export type ReadingEntry={id:string;title:string;detail:string;href:string;image?:string|null;imageFit?:"contain"|"cover"};
 export function LatestReadingWidget({title,icon,entries,allHref,empty}:{title:string;icon:PodscapeIconName;entries:ReadingEntry[];allHref:string;empty:string}){
- return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header><div className={extra.readingList}>{entries.length?entries.slice(0,4).map(e=><Link href={e.href} key={e.id}><div><strong>{e.title}</strong><small>{e.detail}</small></div><PodscapeLineIcon name="arrow-right"/></Link>):<small>{empty}</small>}</div><Link href={allHref}>View all →</Link></section>
+ return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header><div className={extra.readingList}>{entries.length?entries.slice(0,4).map(e=><Link href={e.href} key={e.id}>{e.image?<span style={{width:44,height:44,flexShrink:0,overflow:"hidden",borderRadius:8}}><PortalMedia src={e.image} alt="" kind={e.imageFit==="contain"?"logo":"thumbnail"} icon={icon}/></span>:null}<div><strong>{e.title}</strong><small>{e.detail}</small></div><PodscapeLineIcon name="arrow-right"/></Link>):<small>{empty}</small>}</div><Link href={allHref}>View all →</Link></section>
 }
 export type ArtEntry={id:string;title:string;image:string;alt:string;artist:string;href:string};
 export function PublishedArtWidget({entries,size,title="Card Artwork",action="View card"}:{entries:ArtEntry[];size:WidgetSize;title?:string;action?:string}){
