@@ -6,6 +6,7 @@ import {PortalWidgetWorkspace,type PortalGridWidget} from "@/components/PortalWi
 import {PodscapeInfoDialog} from "@/components/PodscapeInfoDialog";
 import {PortalShell} from "@/components/PortalShell";
 import {PortalShortcutDock,type PortalShortcut} from "@/components/PortalShortcutDock";
+import {CollectionMarketValue} from "@/components/CollectionMarketValue";
 import {WidgetMetric,WidgetBulletin} from "@/components/WidgetGrid";
 import {SubstrateCalculatorWidget} from "@/components/InteractiveWidgets";
 import {widgetMatchesSearch} from "@/components/widget-library-search";
@@ -145,6 +146,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  {id:"schedule",label:"Schedule",icon:"calendar",onClick:()=>{if(colony.archived)navigate(scheduleUrl);else openInline("schedule")}},
  {id:"population",label:"Population",icon:"community",disabled:colony.archived,onClick:()=>openInline("population")},
  {id:"details",label:"Details",icon:"edit",onClick:()=>openInline("details")},
+ {id:"market",label:"Prices",icon:"market",disabled:!referenceUrl,onClick:()=>navigate("/market?species="+encodeURIComponent(colony.speciesId))},
  {id:"history",label:"History",icon:"calendar",onClick:()=>openInline("history")},
  {id:"species",label:"Species",icon:"leaf",disabled:!referenceUrl,onClick:()=>{if(referenceUrl)navigate(referenceUrl)}},
  {id:"photos",label:"Photos",icon:"camera",disabled:!photoGallery,onClick:openPhotos},
@@ -154,6 +156,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  ];
  const matchingBins=navigationBins.filter(bin=>widgetMatchesSearch(query,bin.name,bin.species,bin.label));
  const widgets:PortalGridWidget[]=[
+ ...(referenceUrl&&!colony.archived?[{id:"colonyMarketValue",title:"Colony Market Value",icon:"market" as const,render:(size:"small"|"medium"|"large")=><CollectionMarketValue bins={[entry]} size={size} scope={scope} title="Colony Market Value"/>}]:[]),
  {id:"care",title:"Care at a glance",icon:"droplet",render:size=>size==="large"?richWidgets.care:<WidgetMetric title="Care at a glance" icon="droplet" metrics={size==="small"?[{label:"Last misted",value:lastMisted?dayLabel(lastMisted):"Not logged"}]:[{label:"Last misted",value:lastMisted?dayLabel(lastMisted):"Not logged"},{label:"Last fed",value:lastFed?dayLabel(lastFed):"Not logged"}]} onAction={()=>openInline(colony.archived?"history":"care")} action={colony.archived?"History":"Care"}/>},
  {id:"population",title:"Population & breeding",icon:"jar",render:size=>size==="large"?richWidgets.population:<WidgetMetric title="Population & breeding" icon="jar" metrics={[{label:"Recorded population",value:"~"+colony.quantity.toLocaleString("en-CA")},...(size==="medium"?[{label:"Breeding",value:colony.breeding.replaceAll("-"," ")}]:[])]} href={colony.archived?detailsUrl:undefined} onAction={colony.archived?undefined:()=>openInline("population")} action={colony.archived?"Details":"Update"}/>},
  {id:"environment",title:"Enclosure & environment",icon:"leaf",render:size=>size==="large"?richWidgets.environment:<WidgetMetric title="Enclosure & environment" icon="leaf" metrics={[{label:"Enclosure",value:colony.enclosureType||"Not recorded"},...(size==="medium"?[{label:"Location",value:colony.label||"Not assigned"}]:[])]} onAction={()=>openInline("details")} action="Details"/>},
