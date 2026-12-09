@@ -15,7 +15,7 @@ import {useWorkspaceEditorDialog} from "@/components/useWorkspaceEditorDialog";
 import {confirmWorkspaceReset} from "@/components/workspace-edit-standards";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "@/components/WidgetLibraryFilter";
 import {widgetMatchesSearch} from "@/components/widget-library-search";
-import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose,widgetRecommended} from "@/components/workspace-widget-policy";
+import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose,widgetLibraryGroup} from "@/components/workspace-widget-policy";
 import {ARCADE_CATEGORIES,ARCADE_GAMES,ARCADE_GAME_KEYS,ARCADE_LAYOUT_KEY,GAME_FAVOURITES_KEY,categoryCounts,normaliseFavourites,type ArcadeCategory,type ArcadeGame} from "@/lib/fun-zone-arcade";
 import {FunZoneCarousel} from "./FunZoneCarousel";
 import {PodExchangeWatchlist} from "./PodExchangeWatchlist";
@@ -198,7 +198,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
     
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={defaultOrder.filter(id=>layout.visible.includes(id)).length} total={defaultOrder.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-          <div className={homeEditStyles.widgetLibraryGroups}><VisualWidgetGallery entries={defaultOrder.filter(matchesWidget).map(id=>({id,title:label(id),description:widgetPurpose("fun-zone",id)||ARCADE_GAMES.find(game=>id===`game:${game.key}`)?.description||"Play a game",icon:icon(id),group:widgetRecommended("fun-zone",id)&&!layout.visible.includes(id)?"Recommended":widgetGroup("fun-zone",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
+          <div className={homeEditStyles.widgetLibraryGroups}><VisualWidgetGallery entries={defaultOrder.filter(matchesWidget).map(id=>({id,title:label(id),description:widgetPurpose("fun-zone",id)||ARCADE_GAMES.find(game=>id===`game:${game.key}`)?.description||"Play a game",icon:icon(id),group:widgetLibraryGroup("fun-zone",id,layout.visible.includes(id)),added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
     
    </div>
   </dialog>:null}
