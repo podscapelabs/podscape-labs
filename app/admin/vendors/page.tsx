@@ -27,7 +27,7 @@ export default async function VendorReviewDesk(){
    <div className={ownerStyles.deskTitle}><h2>Manage your listings</h2><span>{vendors.filter(v=>v.user_id===null).length} manual entries</span></div>
    <div className={ownerStyles.entryList}>{vendors.filter(v=>v.user_id===null).map(v=><details key={v.id} className={ownerStyles.entry}>
     <summary><span>{v.business_name}</span><small>{v.status==="approved"?"Published":"Draft"}</small></summary>
-    <OwnerVendorForm listing={v as OwnerListing}/>
+    <OwnerVendorForm listing={v as OwnerListing} logoUrl={v.logo_path&&db?db.storage.from("vendor-logos").getPublicUrl(v.logo_path).data.publicUrl:undefined}/>
    </details>)}</div>
   </section>:null}
   <div className={ownerStyles.deskTitle}><h2>Community applications</h2><span>Separate from manually managed listings</span></div>
