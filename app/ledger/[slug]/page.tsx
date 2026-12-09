@@ -126,12 +126,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
       <div className="v2-container">
         {!previewRequested && member.signedIn && record.kind === "species" ? <SpeciesDiscoveryTracker speciesId={record.id} /> : null}
         {previewRequested ? <div className={styles.ownerPreviewBanner}><span>Private owner preview · {record.status}</span><Link href={`/admin/species?record=${encodeURIComponent(record.id)}`}>← Return to Ledger Desk</Link></div> : null}
-        <div className={styles.profileTopline}>
-          <Link href="/ledger" className={styles.ledgerBack}>← Index</Link>
-          {!unpublished&&!previewRequested?<Link className={styles.ledgerBack} href={"/market?species="+encodeURIComponent(record.id)}>Market prices →</Link>:null}
-          {member.signedIn&&!previewRequested?<Link className={styles.ledgerBack} href={`/account/progress?view=mastery&q=${encodeURIComponent(displayName)}`}><PodscapeLineIcon name="achievement"/> Achievements</Link>:null}
-          <span className={styles.catalogueLabel}>{record.catalogueNumber}</span>
-        </div>
+        
 
         <SpeciesProfileNavigator currentSlug={record.slug} catalogue={previewRequested ? [] : catalogue}>
         <header className={`${homeStyles.hero} ${styles.speciesHomeHero} ${record.image||approvedPhotoRotation.length ? styles.speciesHeroHasArt : styles.speciesHeroNoArt}`}>
@@ -145,6 +140,12 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         </header>
         </SpeciesProfileNavigator>
         <div className={styles.dashboardBody}>
+          <nav className={styles.profileTopline} aria-label="Species profile navigation">
+          <Link href="/ledger" className={styles.ledgerBack}>← Index</Link>
+          {!unpublished&&!previewRequested?<Link className={styles.ledgerBack} href={"/market?species="+encodeURIComponent(record.id)}>Market prices →</Link>:null}
+          {member.signedIn&&!previewRequested?<Link className={styles.ledgerBack} href={`/account/progress?view=mastery&q=${encodeURIComponent(displayName)}`}><PodscapeLineIcon name="achievement"/> Achievements</Link>:null}
+          <span className={styles.catalogueLabel}>{record.catalogueNumber}</span>
+        </nav>
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
             care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.slice(0,size==="small"?1:3).map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
