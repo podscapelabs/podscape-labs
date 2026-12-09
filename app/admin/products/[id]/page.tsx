@@ -1,3 +1,4 @@
+import {officialPhotoLibrary} from "@/lib/official-media";
 import Link from "next/link";
 import {OwnerDeskHeader} from "@/components/OwnerDeskFoundation";
 import { notFound, redirect } from "next/navigation";
@@ -19,6 +20,6 @@ export default async function ProductEditorPage({ params, searchParams }: { para
 
   return <main className={`admin-shell ${styles.shell}`}>
     <OwnerDeskHeader area="Commerce / Editor" title={product.title} description={"Last saved "+new Date(product.updatedAt).toLocaleString("en-CA",{dateStyle:"medium",timeStyle:"short"})} icon="shop" backHref="/admin/products" backLabel="Product Desk" actions={[{href:"/shop/"+product.slug,label:"Preview listing",icon:"shop",external:true}]} aside={<div className={styles.editorActions}><button type="submit" form="product-editor-form">Save product</button></div>}/>
-    <ProductEditor product={product} speciesOptions={speciesRecords.filter((record) => record.kind === "species" && !record.archivedAt).map((record) => ({ id: record.id, commonName: record.commonName, scientificName: record.scientificName, genus: record.genus, species: record.species, morph: record.morph, summary: record.summary, referenceImage: approvedReferenceImage(record) }))} variants={management.variants} adjustments={management.adjustments} normalized={management.normalized} saved={Boolean(messageParams.saved)} created={Boolean(messageParams.created)} error={messageParams.error} />
+    <ProductEditor officialPhotos={officialPhotoLibrary(speciesRecords,products)} product={product} speciesOptions={speciesRecords.filter((record) => record.kind === "species" && !record.archivedAt).map((record) => ({ id: record.id, commonName: record.commonName, scientificName: record.scientificName, genus: record.genus, species: record.species, morph: record.morph, summary: record.summary, referenceImage: approvedReferenceImage(record) }))} variants={management.variants} adjustments={management.adjustments} normalized={management.normalized} saved={Boolean(messageParams.saved)} created={Boolean(messageParams.created)} error={messageParams.error} />
   </main>;
 }
