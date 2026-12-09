@@ -9,3 +9,10 @@ assert.equal(summarizeMarket([...rows,row("b","4",10,{available:false,observedAt
 assert.equal(summarizeMarket([],10,now).average,null);
 assert.equal(Object.keys(markets).length,36);
 console.log("Market pricing regression cases passed");
+
+import {marketPopulation} from "../lib/market-population.ts";
+const bin=(speciesId,quantity,extra={})=>({speciesId,quantity,status:"active",isArchived:false,...extra});
+const bins=[bin("dairy",30),bin("dairy",20),bin("unknown",10),bin("dairy",100,{isArchived:true}),bin("dairy",100,{status:"planning"}),bin("dairy",100,{status:"no-longer-kept"}),bin("dairy",-1)];
+assert.deepEqual(marketPopulation(bins),{entries:[["dairy",50],["unknown",10]],total:60});
+assert.equal(marketPopulation([...bins,bin("dairy",10)]).entries[0][1],60);
+assert.equal(marketPopulation([]).total,0);
