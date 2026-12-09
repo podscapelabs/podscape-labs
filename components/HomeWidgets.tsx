@@ -63,7 +63,7 @@ const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
 const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound"];
-const defaultVisible:WidgetId[]=["spotlight","recent","progress","collectionSummary","shopRecent","newVendors"];
+const defaultVisible:WidgetId[]=["spotlight","recent","collectionSummary","todayPlan"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
 function readLayout(userId?:string|null):Layout{
