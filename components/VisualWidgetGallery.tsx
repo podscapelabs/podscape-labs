@@ -64,7 +64,7 @@ export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
   <div className={styles.detailActions}><button data-ps-action="primary" type="button" className={styles.primary} disabled={entry.added&&entry.size===activeSize} onClick={()=>{entry.onSize(activeSize);if(!entry.added)entry.onToggle();goBack()}}>{entry.added?(entry.size===activeSize?"Added":"Apply size"):"＋ Add Widget"}</button>{entry.added?<button data-ps-action="secondary" type="button" className={styles.remove} onClick={()=>{entry.onToggle();goBack()}}>Remove Widget</button>:null}</div>
  </div>
  </div>;
- const groups=[...new Set(entries.map(item=>item.group))];
+ const groups=[...new Set(entries.map(item=>item.group))].sort((a,b)=>Number(b==="Recommended")-Number(a==="Recommended"));
  return <div ref={root} className={styles.gallery}>{groups.map(group=><section key={group} aria-label={group}><h3>{group}</h3><div className={styles.tiles}>{entries.filter(item=>item.group===group).map(item=>{const size=preferredSize(item);return <button key={item.id} type="button" data-gallery-tile={item.id} className={styles.libraryCard}
    aria-label={["Preview "+item.title,item.added?"Added":"",item.unavailable?"Unavailable for this species":""].filter(Boolean).join(", ")}
    onClick={()=>{scrollPosition.current=root.current?.parentElement?.scrollTop||0;setDraft(item.options.includes(item.size)?item.size:size);setSelected(item.id)}}>
