@@ -13,7 +13,7 @@ export const navigationChoices:NavChoice[]=[
   {id:"search",label:"Search",href:"/search",icon:"search",tone:"sage",group:"Main",description:"Find species, products, guides and more"},
   {id:"inbox",label:"Inbox",href:"/account/notifications",icon:"note",tone:"sage",group:"Main",description:"Your personal notifications"},
   {id:"account",label:"Account",href:"/account",icon:"community",tone:"sage",group:"Main",description:"Your profile, rewards and account settings"},
-  {id:"market",label:"Market Insights",href:"/market",icon:"shop",tone:"sand",group:"Discover",description:"Compare real-world species prices by region"},
+  {id:"market",label:"Market Insights",href:"/market",icon:"market",tone:"sand",group:"Discover",description:"Compare real-world species prices by region"},
   {id:"shop",label:"Shop",href:"/shop",icon:"shop",tone:"sand",group:"Discover",description:"Browse the PodScape shop"},
   {id:"ledger",label:"Index",href:"/ledger",icon:"leaf",tone:"sage",group:"Discover",description:"Explore species in the Index"},
   {id:"guides",label:"Guides",href:"/field-guide",icon:"book",tone:"sage",group:"Discover",description:"Husbandry guides and resources"},
@@ -63,6 +63,7 @@ export const portalDirectory=[
  {id:"collection",purpose:"Manage your colonies, care and records."},
  {id:"community",purpose:"Connect with the hobby community."},
  {id:"fun-zone",purpose:"Play games and test your knowledge."},
+ {id:"market",purpose:"Compare regional species prices."},
  {id:"shop",purpose:"Browse products and supplies."},
  {id:"podbound",purpose:"Explore the original strategy card game."},
  {id:"guides",purpose:"Learn about husbandry and habitats."}
