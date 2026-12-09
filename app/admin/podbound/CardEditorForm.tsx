@@ -27,6 +27,7 @@ export function CardEditorForm({cardId,children,className}:{cardId:string;childr
       const storage=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{autoRefreshToken:false,persistSession:false}}).storage.from("podbound-art");
       for(const [kind,input] of queue){
         const file=input!.files![0];
+        if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error("This photo format is not supported yet. Choose a JPG, PNG, WebP or AVIF image from your library, or export the photo as JPEG first.");
         if(file.size>10*1024*1024)throw new Error("Artwork must be 10 MB or smaller.");
         const prepared=await preparePodBoundArtworkUpload(cardId,kind,file.type,file.size);
         if(prepared.error||!prepared.path||!prepared.token)throw new Error(prepared.error||"Unable to prepare artwork upload.");
