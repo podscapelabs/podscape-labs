@@ -1,4 +1,4 @@
-export type PodscapeIconName = "search"|"leaf"|"jar"|"shop"|"book"|"community"|"vendor"|"creative"|"podbound"|"home"|"scan"|"manager"|"menu"|"qr"|"bin"|"droplet"|"calendar"|"note"|"crossword"|"connections"|"letters"|"challenge"|"quiz"|"word-search"|"achievement"|"check"|"lock"|"arrow-right"|"close"|"edit"|"grid"|"trophy"|"grip"|"arrow-up"|"arrow-down"|"bookmark"|"news"|"gamepad"|"heart"|"filter"|"camera";
+export type PodscapeIconName = "market"|"search"|"leaf"|"jar"|"shop"|"book"|"community"|"vendor"|"creative"|"podbound"|"home"|"scan"|"manager"|"menu"|"qr"|"bin"|"droplet"|"calendar"|"note"|"crossword"|"connections"|"letters"|"challenge"|"quiz"|"word-search"|"achievement"|"check"|"lock"|"arrow-right"|"close"|"edit"|"grid"|"trophy"|"grip"|"arrow-up"|"arrow-down"|"bookmark"|"news"|"gamepad"|"heart"|"filter"|"camera";
 
 export function PodscapeLineIcon({name}:{name:PodscapeIconName}){
  const common={viewBox:"0 0 32 32",fill:"none",stroke:"currentColor",strokeWidth:1.65,strokeLinecap:"round" as const,strokeLinejoin:"round" as const,"aria-hidden":true};
@@ -8,6 +8,7 @@ export function PodscapeLineIcon({name}:{name:PodscapeIconName}){
  if(name==="home")return <svg {...common}><path d="m4 15 12-10 12 10M7 13v14h18V13M13 27v-9h6v9"/></svg>;
  if(name==="leaf")return <svg {...common}><path d="M26 5C15 6 7 12 7 21c0 3 2 5 5 5 9 0 14-10 14-21Z"/><path d="M6 28c4-7 9-12 17-18M12 22c1-3 1-6 1-9M16 18c3 0 5 1 7 2"/></svg>;
  if(name==="jar"||name==="manager")return <svg {...common}><path d="M10 4h12v4H10zM9 9h14l1 17H8L9 9Z"/><path d="M12 18c3-4 6-5 9-4-1 5-4 7-9 7M16 15v7"/></svg>;
+ if(name==="market")return <svg {...common}><path d="M5 5v22h23M10 22v-6h4v6M17 22V12h4v10M24 22V7h4v15"/></svg>;
  if(name==="shop")return <svg {...common}><path d="M7 12h18l-2 15H9L7 12Z"/><path d="M12 14V9a4 4 0 0 1 8 0v5"/></svg>;
  if(name==="book")return <svg {...common}><path d="M4 7c5-1 9 0 12 3v17c-3-3-7-4-12-3V7ZM28 7c-5-1-9 0-12 3v17c3-3 7-4 12-3V7Z"/><path d="M8 12h5M8 16h5M19 12h5M19 16h5"/></svg>;
  if(name==="community")return <svg {...common}><circle cx="16" cy="10" r="4"/><circle cx="7.5" cy="13" r="3"/><circle cx="24.5" cy="13" r="3"/><path d="M9 27v-3c0-4 3-7 7-7s7 3 7 7v3M2.5 27v-3c0-3 2-5 5-5M29.5 27v-3c0-3-2-5-5-5"/></svg>;
