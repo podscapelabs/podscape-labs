@@ -10,7 +10,10 @@ function Preview({entry,size}:{entry:VisualWidgetEntry;size:WidgetSize}){
  useLayoutEffect(()=>{
   const node=previewRef.current,stage=node?.parentElement;
   if(!node||!stage)return;
-  const grid=Array.from(document.querySelectorAll<HTMLElement>("[data-widget-grid]:not([data-widget-preview-mode])")).find(el=>el.clientWidth>100);
+  const selector="[data-widget-grid]:not([data-widget-preview-mode])";
+  const workspace=node.closest("[data-workspace-root]");
+  const visible=(el:HTMLElement)=>el.clientWidth>100&&el.getClientRects().length>0;
+  const grid=Array.from(workspace?.querySelectorAll<HTMLElement>(selector)||[]).find(visible)||Array.from(document.querySelectorAll<HTMLElement>(selector)).find(visible);
   const measure=()=>{
    const available=stage.clientWidth;if(available<100)return;
    const desktop=window.matchMedia("(min-width:900px)").matches;
