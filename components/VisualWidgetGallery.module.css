@@ -62,3 +62,8 @@
 .detailScroll>.stage{flex:0 0 auto;grid-template-columns:minmax(0,1fr);width:100%;box-sizing:border-box;min-height:180px;align-items:center;margin-block:12px}
 .stage .preview{min-width:0;box-sizing:border-box}
 .stage .preview[data-preview-footprint="medium"]{min-width:min(120px,100%)}
+
+/* Separate library categories without changing preview geometry. */
+.gallery{gap:18px}
+.gallery>section{gap:8px}
+.gallery>section>h3{padding-inline:2px}
