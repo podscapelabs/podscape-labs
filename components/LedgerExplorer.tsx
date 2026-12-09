@@ -21,8 +21,13 @@ import type {ApprovedSpeciesPhoto} from "@/lib/approved-species-photos";
 import { speciesDisplayName, speciesScientificName, speciesOrganismGroup, type SpeciesRecord } from "@/data/species";
 
 type SortMode = "catalogue" | "common" | "scientific" | "recent";
+const EMPTY_IDS: string[] = [];
+const EMPTY_SPECIES_PHOTOS: ApprovedSpeciesPhoto[] = [];
+const EMPTY_PHOTOS: Record<string,ApprovedSpeciesPhoto[]> = {};
+const EMPTY_ADDED_AT: Record<string,string> = {};
+const EMPTY_COLLECTION_DETAILS: Record<string,{quantity:number;colonyStatus:ColonyStatus;binCount?:number}> = {};
 
-export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], approvedPhotosById = {}, signedIn = false, mode = "catalogue", addedAtById = {}, collectionDetailsById = {}, featured, heroMode = false, userId = null }: {
+export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds = EMPTY_IDS, approvedPhotosById = EMPTY_PHOTOS, signedIn = false, mode = "catalogue", addedAtById = EMPTY_ADDED_AT, collectionDetailsById = EMPTY_COLLECTION_DETAILS, featured, heroMode = false, userId = null }: {
   records: SpeciesRecord[];
   collectedIds?: string[];
   wishlistIds?: string[];
@@ -114,7 +119,8 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
       return a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true,sensitivity:"base"});
     }), [addedAtById, care, collectionOnly, wishlistOnly, wished, genus, mode, organism, records, saved, searchTerm, sort]);
 
-  const visibleResults=heroMode&&mode==="catalogue"?results.slice(0,visibleLimit):results;
+  const visibleResults=useMemo(()=>heroMode&&mode==="catalogue"?results.slice(0,visibleLimit):results,[heroMode,mode,results,visibleLimit]);
+  const gallerySpecies=useMemo(()=>heroMode&&mode==="catalogue"&&signedIn?records.map(record=>({id:record.id,name:speciesDisplayName(record),scientific:speciesScientificName(record)})):[],[heroMode,mode,signedIn,records]);
   useEffect(()=>{if(!restorationReady||!scrollRestored)return;setVisibleLimit(limit=>Math.max(36,Math.min(limit,results.length)))},[results.length,restorationReady,scrollRestored]);
   const saveBrowseContext=()=>{
     if(mode!=="catalogue")return;
@@ -225,7 +231,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     
     {heroMode&&mode==="catalogue"?<div className={spotlight.shortcutStrip}>{catalogueToolbar}<div className={`v2-filter-bar ${styles.filterBar}`}>{filterOptions}</div></div>:null}
     {heroMode&&mode==="catalogue"&&signedIn?<SpeciesRequestButton launchSignal={requestLaunch} onLaunchConsumed={()=>setRequestLaunch(0)} hideTrigger/>:null}
-     {heroMode&&mode==="catalogue"&&signedIn?<div><MemberPhotoGallery launcherOnly compact species={records.map(record=>({id:record.id,name:speciesDisplayName(record),scientific:speciesScientificName(record)}))} launchSignal={photoLaunch}/></div>:null}
+     {heroMode&&mode==="catalogue"&&signedIn?<div><MemberPhotoGallery launcherOnly compact species={gallerySpecies} launchSignal={photoLaunch}/></div>:null}
     <div className={heroMode && mode === "catalogue" ? spotlight.content : undefined}>
     <div className={heroMode && mode === "catalogue" ? "v2-container" : undefined} id={heroMode && mode === "catalogue" ? "ledger-directory" : undefined}>
     <section className="v2-ledger-explorer" aria-labelledby="ledger-directory-title">
@@ -262,7 +268,7 @@ export function LedgerExplorer({ records, collectedIds = [], wishlistIds = [], a
     </div>
     {results.length ? (mode === "collection"
       ? <div className={collectionStyles.grid}>{results.map((record) => <CollectionSpeciesRow record={record} details={collectionDetailsById[record.id]} key={record.id} />)}</div>
-      : <div className="v2-species-grid" onClickCapture={event=>{if((event.target as HTMLElement).closest("a[href^=\"/ledger/\"]"))saveBrowseContext()}}>{visibleResults.map((record, index) => <LedgerSpeciesCard record={record} key={record.id} nativeNavigation={mode==="catalogue"} approvedPhotos={approvedPhotosById[record.id]||[]} showCollectionAction collected={saved.has(record.id)} wished={wished.has(record.id)} signedIn={signedIn} collectionDetails={collectionDetailsById[record.id]} />).flatMap((card, index) => {
+      : <div className="v2-species-grid" onClickCapture={event=>{if((event.target as HTMLElement).closest("a[href^=\"/ledger/\"]"))saveBrowseContext()}}>{visibleResults.map((record, index) => <LedgerSpeciesCard record={record} key={record.id} nativeNavigation={mode==="catalogue"} approvedPhotos={approvedPhotosById[record.id]||EMPTY_SPECIES_PHOTOS} showCollectionAction collected={saved.has(record.id)} wished={wished.has(record.id)} signedIn={signedIn} collectionDetails={collectionDetailsById[record.id]} />).flatMap((card, index) => {
         const insertSpotlight = !heroMode && index === 3 && !!featured && !filtersActive && !collectionOnly && !wishlistOnly;
         return insertSpotlight ? [card, <aside key="species-spotlight" className={spotlight.feature} aria-label="Featured species">
           {featured!.image ? <img className={spotlight.featurePhoto} src={featured!.image} alt="" loading="lazy" decoding="async" /> : <span className={spotlight.featureFallback} aria-hidden="true"><PodscapeLineIcon name="leaf"/></span>}
