@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { productCategories, type ProductAvailability, type ProductRecord, type ProductStatus, type ProductVariantRecord } from "@/data/products";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import {officialPhotoLibrary} from "@/lib/official-media";
 import { appendProductRecord, deleteProductRecordPermanently, getProductRecords, replaceProductRecord, saveProductPhoto } from "@/lib/product-store";
 import { getSpeciesRecords } from "@/lib/species-store";
 import { isLegacyGeneratedSku, productSlug, productSku, productSuggestedTags, uniqueProductSlug, uniqueSku } from "@/lib/product-identifiers";
@@ -72,6 +73,8 @@ export async function saveProductRecord(formData: FormData) {
   if (status === "published" && (!field(formData, "summary", 600) || priceCents <= 0)) studioRedirect(id, "error", "Published products need a summary and a price");
   let image = current.image;
   if (formData.get("removePhoto") === "yes") image = null;
+  const shared = String(formData.get("sharedPhoto")||"");
+  if(shared){const selected=officialPhotoLibrary(await getSpeciesRecords(),records).find(p=>p.url===shared);if(!selected)studioRedirect(id,"error","Official photo not found");else image=selected.url;}
   const photo = formData.get("photo");
   try { if (photo instanceof File && photo.size > 0) image = await saveProductPhoto(id, photo); } catch (error) { studioRedirect(id, "error", error instanceof Error ? error.message : "Unable to save product photo"); }
   const weightValue = field(formData, "weightGrams", 20);
