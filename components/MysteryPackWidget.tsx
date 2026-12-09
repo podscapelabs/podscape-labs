@@ -25,7 +25,7 @@ export function MysteryPackWidget({scope,products,size,ownedIds=[]}:{scope:strin
    if(ok)setBundle([]);
  }
  if(size==="small")return <WidgetBulletin title="Mystery Pack" icon="shop" headline="Build a pack within your budget" href="/shop?view=mystery" action="Choose cultures"/>;
- return <InteractiveWidgetPanel title="Mystery Pack" icon="shop">
+ return <InteractiveWidgetPanel title="Mystery Pack" icon="shop" inline={size==="inline"}>
    <div className={styles.packFields}>
      <label>Budget ({currency})<input type="number" min={1} max={100000} value={budget} onChange={e=>{setBudget(Math.max(1,Math.min(100000,Number(e.target.value)||1)));setBundle([])}}/></label>
      <label>Organisms<select value={group} onChange={e=>{setGroup(e.target.value);setBundle([])}}><option value="both">Both</option><option value="isopod">Isopods</option><option value="springtail">Springtails</option></select></label>
@@ -35,7 +35,7 @@ export function MysteryPackWidget({scope,products,size,ownedIds=[]}:{scope:strin
    {limit===null&&<small>Exchange rates unavailable.</small>}
    {bundle.length>0&&<>
      <strong className={styles.result}>{bundle.length} cultures · {displayed===null?formatCurrency(total,"CAD"):(currency!=="CAD"?"≈ ":"")+formatCurrency(displayed,currency)}</strong>
-     <details className={styles.bundleContents} open={size==="large"}><summary>Bundle contents</summary><ul>{bundle.map(p=><li key={p.slug}>{p.title}{p.variant?" · "+p.variant:""}</li>)}</ul></details>
+     <details className={styles.bundleContents} open={size==="large"||size==="inline"}><summary>Bundle contents</summary><ul>{bundle.map(p=><li key={p.slug}>{p.title}{p.variant?" · "+p.variant:""}</li>)}</ul></details>
      <div className={styles.actions}><button type="button" onClick={addBundle}>Add bundle to cart</button><Link href="/shop?view=cart">View cart</Link></div>
    </>}
    <small role="status">{notice||"Preview only. Shipping and taxes excluded. Stock is not reserved."}</small>
