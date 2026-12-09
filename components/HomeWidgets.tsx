@@ -27,7 +27,7 @@ import {HomeCareSummary} from "./HomeCareSummary";
 import {HomeMarketNews} from "./HomeMarketNews";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
 import {widgetMatchesSearch} from "./widget-library-search";
-import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose} from "./workspace-widget-policy";
+import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose,widgetRecommended} from "./workspace-widget-policy";
 
 export type HomeColony={id:string;name:string;quantity:number;speciesName:string}|null;
 export type HomeCollectionSummary={bins:number;population:number;species:number;wishlist:number}|null;
@@ -217,7 +217,7 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
         
         <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={available.filter(id=>layout.visible.includes(id)).length} total={available.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
           {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-          <div className={styles.widgetLibraryGroups}><VisualWidgetGallery entries={available.filter(matchesWidget).map(id=>({id,title:definitions[id].name,description:widgetPurpose("home",id),icon:definitions[id].icon,group:widgetGroup("home",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
+          <div className={styles.widgetLibraryGroups}><VisualWidgetGallery entries={available.filter(matchesWidget).map(id=>({id,title:definitions[id].name,description:widgetPurpose("home",id),icon:definitions[id].icon,group:widgetRecommended("home",id)&&!layout.visible.includes(id)?"Recommended":widgetGroup("home",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>renderWidget(id,size),onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
         
       </div>
     </dialog>}
