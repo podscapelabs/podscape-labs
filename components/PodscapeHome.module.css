@@ -1046,5 +1046,5 @@ dialog.homeEditorOverlay[data-widget-library-modal]>.widgetLibrary{display:flex;
 
 .heading[data-spotlight-heading]{min-height:34px;align-items:center}.spotlightControls button{min-width:30px}.spotlightControls button:last-child{min-width:48px}
 
-/* Species spotlight uses a photo-safe split card, not a panoramic stretch. */
-.tile[data-spotlight-photo="true"]{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:stretch;min-height:146px}.tile[data-spotlight-photo="true"] .tileVisual{height:100%;min-height:146px;position:relative}.tile[data-spotlight-photo="true"] .tileVisual img{object-fit:contain;background:var(--ps-surface-muted,var(--paper))}.tile[data-spotlight-photo="true"] .tileCopy{min-width:0;align-self:center;overflow-wrap:anywhere}
+/* Species spotlight fills the split photo panel without distorting the image. */
+.tile[data-spotlight-photo="true"]{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:stretch;min-height:146px}.tile[data-spotlight-photo="true"] .tileVisual{height:100%;min-height:146px;position:relative}.tile[data-spotlight-photo="true"] .tileVisual img{object-fit:cover;object-position:center;background:var(--ps-surface-muted,var(--paper))}.tile[data-spotlight-photo="true"] .tileCopy{min-width:0;align-self:center;overflow-wrap:anywhere}
