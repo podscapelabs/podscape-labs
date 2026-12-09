@@ -140,3 +140,22 @@ export const portalWidgetRecommendations:Record<WidgetPortal,readonly string[]>=
 export function widgetRecommended(portal:WidgetPortal,id:string):boolean{
  return portalWidgetRecommendations[portal].includes(id);
 }
+
+/** Existing compatible placements, retaining each portal's persisted widget ID. */
+export const companionWidgetPlacements={
+ substrate:{manager:"substrate",colonies:"substrate",colony:"substrate",species:"substrate","field-guide":"substrate"},
+ colonyWatch:{manager:"watch",colonies:"watch"},
+ vendorDiscovery:{home:"newVendors",shop:"vendors"},
+ achievementShowcase:{account:"showcase",achievements:"showcase"},
+ collectionOverview:{home:"collectionSummary",colonies:"overview"},
+ marketValue:{market:"speciesValue",colonies:"marketLeaders",colony:"colonyMarketValue"},
+ careActivity:{manager:"activity",colonies:"activity",colony:"activity"}
+} as const satisfies Record<string,Partial<Record<WidgetPortal,string>>>;
+export function widgetCompanion(portal:WidgetPortal,id:string):boolean{
+ return Object.values(companionWidgetPlacements).some(placements=>(placements as Partial<Record<WidgetPortal,string>>)[portal]===id);
+}
+export function widgetLibraryGroup(portal:WidgetPortal,id:string,added:boolean):string{
+ if(!added&&widgetRecommended(portal,id))return "Recommended";
+ if(!added&&widgetCompanion(portal,id))return "Companion widgets";
+ return widgetGroup(portal,id)||"Other";
+}
