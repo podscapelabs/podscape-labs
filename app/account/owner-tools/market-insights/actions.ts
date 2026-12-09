@@ -99,7 +99,7 @@ export async function linkDirectoryVendor(form:FormData){
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  if(!uuid.test(id)||(profile&&!uuid.test(profile))||form.get("verified")!=="on")throw new Error("Confirm directory identity");
  const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
- if(profile){const {data,error}=await db.from("vendor_profiles").select("id").eq("id",profile).maybeSingle();if(error||!data)throw new Error("Directory profile unavailable");}
+ if(profile){const {data,error}=await db.from("vendor_profiles").select("id").eq("id",profile).eq("status","approved").not("user_id","is",null).maybeSingle();if(error||!data)throw new Error("Directory profile unavailable");}
  const {error}=await db.from("market_sources").update({vendor_profile_id:profile||null}).eq("id",id);
  if(error)throw new Error("Unable to link directory profile");
  revalidatePath("/account/owner-tools/market-insights");
