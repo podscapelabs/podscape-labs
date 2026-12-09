@@ -92,3 +92,15 @@ export async function recordMarketResearchCheck(form:FormData){
  if(error)throw new Error("Unable to record research check");
  revalidatePath("/account/owner-tools/market-insights");
 }
+
+export async function linkDirectoryVendor(form:FormData){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const id=String(form.get("id")||""),profile=String(form.get("profile")||"");
+ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ if(!uuid.test(id)||(profile&&!uuid.test(profile))||form.get("verified")!=="on")throw new Error("Confirm directory identity");
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ if(profile){const {data,error}=await db.from("vendor_profiles").select("id").eq("id",profile).maybeSingle();if(error||!data)throw new Error("Directory profile unavailable");}
+ const {error}=await db.from("market_sources").update({vendor_profile_id:profile||null}).eq("id",id);
+ if(error)throw new Error("Unable to link directory profile");
+ revalidatePath("/account/owner-tools/market-insights");
+}
