@@ -159,3 +159,13 @@ export function widgetLibraryGroup(portal:WidgetPortal,id:string,added:boolean):
  if(!added&&widgetCompanion(portal,id))return "Companion widgets";
  return widgetGroup(portal,id)||"Other";
 }
+
+/** Superseded individual metrics remain available to existing layouts.
+ * Do not remove their IDs from the placement registry or saved layout normalization.
+ */
+const consolidatedWidgets:Partial<Record<WidgetPortal,readonly string[]>>={
+ analytics:["online","registered","confirmed","daily","weekly","monthly","isopods","springtails","population","keepers","bins","species","logs","recentLogs","collections","wishlists","average","profiles","testers","confirmation"],
+};
+export function widgetDiscoverable(portal:WidgetPortal,id:string,added:boolean):boolean{
+ return added||!consolidatedWidgets[portal]?.includes(id);
+}
