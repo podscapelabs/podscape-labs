@@ -1,23 +1,26 @@
 "use client";
-import {useState,useTransition,type FormEvent} from "react";
+import {useState,useTransition,useEffect,type FormEvent} from "react";
 import {useRouter} from "next/navigation";
 import {saveOwnerVendor} from "./owner-actions";
 import {vendorCountryOptions,vendorShippingModes,vendorCountryName,type VendorShippingMode} from "@/lib/vendor-regions";
 import styles from "./owner-vendors.module.css";
-export type OwnerListing={id:string;business_name:string;tagline:string;description:string;location_label:string;country_code:string;shipping_mode:string;shipping_countries:string[];shipping_notes:string;live_animal_shipping:string;website_url:string;instagram_url:string;facebook_url:string;status:string;updated_at:string;};
-export function OwnerVendorForm({listing}:{listing?:OwnerListing}){
+export type OwnerListing={id:string;business_name:string;tagline:string;description:string;location_label:string;country_code:string;shipping_mode:string;shipping_countries:string[];shipping_notes:string;live_animal_shipping:string;website_url:string;instagram_url:string;facebook_url:string;status:string;updated_at:string;logo_path?:string;};
+export function OwnerVendorForm({listing,logoUrl}:{listing?:OwnerListing;logoUrl?:string}){
  const router=useRouter();const [busy,start]=useTransition();const [notice,setNotice]=useState("");const [success,setSuccess]=useState(false);
  const [mode,setMode]=useState<VendorShippingMode>((listing?.shipping_mode||"not_specified") as VendorShippingMode);
  const [countries,setCountries]=useState<string[]>(listing?.shipping_countries||[]);const [candidate,setCandidate]=useState("");
  const [status,setStatus]=useState(listing?.status==="approved"?"approved":"pending");
+ const [photo,setPhoto]=useState<File|null>(null),[preview,setPreview]=useState(""),[remove,setRemove]=useState(false);
+ useEffect(()=>{if(!photo){setPreview("");return}const url=URL.createObjectURL(photo);setPreview(url);return()=>URL.revokeObjectURL(url)},[photo]);
  const submit=(e:FormEvent<HTMLFormElement>)=>{
   e.preventDefault();if(busy)return;const payload=new FormData(e.currentTarget);setNotice("");
-  start(async()=>{try{const response=await saveOwnerVendor(payload);setSuccess(response.success);setNotice(response.message);if(response.success)router.refresh();}
+  start(async()=>{try{const response=await saveOwnerVendor(payload);setSuccess(response.success);setNotice(response.message);if(response.success){setPhoto(null);setRemove(false);router.refresh();}}
    catch{setSuccess(false);setNotice("Unable to save the listing. Please try again.");}});
  };
  return <form className={styles.form} onSubmit={submit}>
   <input type="hidden" name="id" value={listing?.id||""}/><input type="hidden" name="expectedUpdatedAt" value={listing?.updated_at||""}/>
   <div className={styles.fields}>
+   <div className={styles.wide}>{(preview||(!remove&&logoUrl))&&<img src={preview||logoUrl} alt="Vendor photo preview" style={{width:96,height:96,objectFit:"contain",borderRadius:12}}/>}<label>Vendor photo or logo <input type="file" name="logo" accept="image/png,image/jpeg,image/webp" onChange={e=>{setPhoto(e.target.files?.[0]||null);setRemove(false)}}/></label>{logoUrl&&<label><input type="checkbox" name="removeLogo" checked={remove} onChange={e=>setRemove(e.target.checked)}/> Remove existing photo</label>}<small>PNG, JPG or WebP · up to 2 MB</small></div>
    <label>Business name <input name="businessName" required minLength={2} maxLength={80} defaultValue={listing?.business_name||""} placeholder="Business or breeder name"/></label>
    <label>Location <input name="location" maxLength={100} defaultValue={listing?.location_label||""} placeholder="City, province or region"/></label>
    <label>Home country <select name="countryCode" defaultValue={listing?.country_code||""}><option value="">Not specified</option>{vendorCountryOptions.map(v=><option key={v.value} value={v.value}>{v.label}</option>)}</select></label>
