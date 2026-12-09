@@ -10,6 +10,8 @@ import { NotableTraitPicker } from "@/components/NotableTraitPicker";
 import { SpecimenLeaf } from "@/components/SpecimenLeaf";
 import { speciesDisplayName, speciesRecordLabel, speciesScientificName } from "@/data/species";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import {officialPhotoLibrary} from "@/lib/official-media";
+import {getProductRecords} from "@/lib/product-store";
 import { getSpeciesRecords } from "@/lib/species-store";
 import { speciesReadiness } from "@/lib/species-readiness";
 import { createSpeciesRecord, saveSpeciesRecord, toggleSpeciesArchive } from "./actions";
@@ -25,6 +27,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
   if (!(await isAdminAuthenticated())) redirect("/admin");
   const params = await searchParams;
   const records = await getSpeciesRecords();
+  const officialPhotos=officialPhotoLibrary(records,await getProductRecords());
   const archivedView = params.view === "archived";
   // Catalogue order is consistent in both desktop navigation and mobile picker.
   // Numeric comparison keeps PL-SP-9 before PL-SP-10, even without zero-padding.
@@ -93,7 +96,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
           <fieldset id="ledger-status"><legend>Record control</legend><div className="admin-form-grid three"><label><span>Record type</span><select name="kind" defaultValue={selected.kind}><option value="species">Species record</option><option value="photo-test">Temporary photo test</option></select></label><label><span>Identity status</span><select name="identityStatus" defaultValue={selected.identityStatus}><option value="unassigned">Unassigned</option><option value="provisional">Provisional</option><option value="verified">Verified</option></select></label><label><span>Publication</span><select name="status" defaultValue={selected.archivedAt ? "archived" : selected.status}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label></div><div className="admin-form-grid two"><label><span>Catalogue number</span><input name="catalogueNumber" defaultValue={selected.catalogueNumber} /></label><label><span>URL slug</span><input name="slug" defaultValue={selected.slug} /></label></div></fieldset>
           </div>
           <div data-ledger-stage="photo" id="ledger-stage-photo">
-          <div id="ledger-photo" className={styles.workflowSection}><div className={styles.workflowSectionHeading}>Photography <small>Upload, crop, and describe the specimen</small></div><fieldset aria-label="Photography and summary"><AdminPhotoEditor key={selected.id} image={selected.image} imagePositionX={selected.imagePositionX} imagePositionY={selected.imagePositionY} imageZoom={selected.imageZoom} /><label className="admin-check-control"><input type="checkbox" name="approveShopReferenceImage" value="yes" defaultChecked={Boolean(selected.image&&selected.approvedShopReferenceImage===selected.image)}/><span>Allow this photograph in Shop listings (I own it or have commercial reuse permission). Review this choice when replacing the photo.</span></label><label><span>Accessible image description</span><input name="imageAlt" defaultValue={selected.imageAlt} placeholder="Describe the visible specimen without guessing its identity" /></label></fieldset></div>
+          <div id="ledger-photo" className={styles.workflowSection}><div className={styles.workflowSectionHeading}>Photography <small>Upload, crop, and describe the specimen</small></div><fieldset aria-label="Photography and summary"><AdminPhotoEditor officialPhotos={officialPhotos} key={selected.id} image={selected.image} imagePositionX={selected.imagePositionX} imagePositionY={selected.imagePositionY} imageZoom={selected.imageZoom} /><label className="admin-check-control"><input type="checkbox" name="approveShopReferenceImage" value="yes" defaultChecked={Boolean(selected.image&&selected.approvedShopReferenceImage===selected.image)}/><span>Allow this photograph in Shop listings (I own it or have commercial reuse permission). Review this choice when replacing the photo.</span></label><label><span>Accessible image description</span><input name="imageAlt" defaultValue={selected.imageAlt} placeholder="Describe the visible specimen without guessing its identity" /></label></fieldset></div>
           </div>
           <div data-ledger-stage="traits" id="ledger-stage-traits">
           <div id="ledger-traits" className={styles.workflowSection}>
