@@ -125,7 +125,7 @@ export const portalWidgetRecommendations:Record<WidgetPortal,readonly string[]>=
  achievements:["nearby","mastery","showcase"],
  analytics:["accounts","keeper","growth"],
  home:["collectionSummary","recent","todayPlan"],
- manager:["enclosures","care","watch"],
+ manager:["quickBin","care","substrate"],
  species:["care","moisture","collection"],
  index:["discover","collection","wishlist"],
  "owner-studio":["myDesks","registrations","community"],
