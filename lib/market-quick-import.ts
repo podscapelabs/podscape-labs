@@ -9,7 +9,7 @@ export function parseMarketImport(raw:string,records:Identity[],scoped=false){
  if(input?.schemaVersion!==1||!Array.isArray(input.species)||!input.species.length||input.species.length>100)throw new Error("Expected schemaVersion 1 and 1–100 species");
  const norm=(s:unknown)=>typeof s==="string"?s.normalize("NFKC").trim().toLowerCase().replace(/\s+/g," "):"";
  const url=(v:unknown)=>{if(typeof v!=="string"||v.length>2048)throw new Error("Invalid URL");const u=new URL(v);if(u.protocol!=="https:"||u.username||u.password||u.port)throw new Error("HTTPS URLs required");u.hash="";return u};
- const rows=[];const seen=new Set<string>();
+ const rows=[];const seen=new Map<string,string>();
  for(const s of input.species){
  if(scoped && (records.length!==1 || input.species.length!==1))throw new Error("Single-record import requires exactly one species");
  const selected=records[0];
@@ -26,7 +26,7 @@ export function parseMarketImport(raw:string,records:Identity[],scoped=false){
  if(packPrice>=1e10)throw new Error("Pack price exceeds the supported range");
  const date=Date.parse(l.observedAt);if(!Number.isFinite(date)||date>Date.now()||date<Date.now()-30*86400000)throw new Error("Observation must be within the past 30 days");
  const vendor=url(l.vendorUrl),listing=url(l.listingUrl);if(listing.pathname==="/"&&!listing.search)throw new Error("Direct product listing URL required");if(l.marketplaceSellerId!==undefined&&(typeof l.marketplaceSellerId!=="string"||!/^[a-zA-Z0-9_-]{1,80}$/.test(l.marketplaceSellerId)))throw new Error("Invalid marketplace seller identifier");const host=(u:URL)=>u.hostname.replace(/^www\./,"");if(host(vendor)!==host(listing))throw new Error("Vendor and listing host must match");
- const key=[host(vendor),l.country,listing.href,l.quantity].join("|");if(seen.has(key))throw new Error("Duplicate listing: "+l.listingTitle);seen.add(key);
+ const key=[matches[0].id,host(vendor),l.country,listing.href,l.quantity,host(vendor)==="kijiji.ca"?l.marketplaceSellerId||"":"",new Date(date).toISOString()].join("|");const signature=JSON.stringify([packPrice,l.available,l.currency]);const previous=seen.get(key);if(previous!==undefined){if(previous!==signature)throw new Error("Conflicting duplicate listing: "+l.listingTitle+" — review price or availability before importing.");continue;}seen.set(key,signature);
  rows.push({species_id:matches[0].id,name:l.vendorName.trim(),vendor_key:host(vendor)==="kijiji.ca"&&typeof l.marketplaceSellerId==="string"&&/^[a-zA-Z0-9_-]{1,80}$/.test(l.marketplaceSellerId)?host(vendor)+":"+l.marketplaceSellerId:host(vendor),country:l.country,currency:l.currency,feed_url:vendor.origin,listing_url:listing.href,title:l.listingTitle.trim(),price:packPrice,quantity:l.quantity,available:l.available,observed_at:new Date(date).toISOString()});
  }}
  if(!rows.length)throw new Error("No pricing listings found in the pasted JSON. Research actual vendor prices and paste a batch containing at least one listing.");return rows;
