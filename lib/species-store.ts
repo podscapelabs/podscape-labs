@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -36,7 +37,7 @@ async function seedCloudRecords(records: SpeciesRecord[]) {
   if (error) throw new Error(`Unable to seed species records: ${error.message}`);
 }
 
-export async function getSpeciesRecords() {
+async function readSpeciesRecords() {
   const supabase = getSupabaseAdmin();
   if (!supabase) return getLocalSpeciesRecords();
 
@@ -56,13 +57,19 @@ export async function getSpeciesRecords() {
   }
 }
 
+// Deduplicate catalogue reads within a single server render only. Writes always read fresh.
+const readSpeciesRecordsForRender = cache(readSpeciesRecords);
+export async function getSpeciesRecords() {
+  return (await readSpeciesRecordsForRender()).slice();
+}
+
 export async function getSpeciesRecord(slug: string) {
   const records = await getSpeciesRecords();
   return records.find((record) => record.slug === slug && isSpeciesRecordActive(record));
 }
 
 export async function replaceSpeciesRecord(nextRecord: SpeciesRecord) {
-  const records = await getSpeciesRecords();
+  const records = await readSpeciesRecords();
   const index = records.findIndex((record) => record.id === nextRecord.id);
   if (index === -1) throw new Error("Species record not found.");
   if (records.some((record, recordIndex) => recordIndex !== index && record.slug === nextRecord.slug)) {
