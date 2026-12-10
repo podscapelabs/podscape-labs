@@ -4,7 +4,7 @@ import {redirect} from "next/navigation";
 import {isAdminAuthenticated} from "@/lib/admin-auth";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
-import {updateFeedbackStatus} from "./actions";
+import {updateFeedbackStatus,resolveSelectedFeedback} from "./actions";
 import styles from "./feedback-desk.module.css";
 
 export const dynamic="force-dynamic";
@@ -62,8 +62,10 @@ export default async function FeedbackDesk({searchParams}:{searchParams:Promise<
    <div><strong>Type</strong><nav aria-label="Filter by feedback type">{categories.map(item=><Link aria-current={item===category?"page":undefined} key={item} href={linkFor(status,item)}>{item==="all"?"All":types[item]}</Link>)}</nav></div>
   </section>
   {!error?<section className={styles.list} aria-label="Feedback submissions">
+   {items.some(item=>item.status!=="resolved")?<form id="bulk-feedback" action={resolveSelectedFeedback}><button data-ps-action="secondary" type="submit">Resolve selected</button></form>:null}
    {items.map(item=><article className={styles.card} key={item.id}>
     <div className={styles.cardTop}><div className={styles.chips}><span className={styles.category} data-type={item.category}>{types[item.category]||"Feedback"}</span><span className={styles.state} data-state={item.status}>{stateNames[item.status]||"New"}</span></div><time dateTime={item.created_at}>{formattedDate(item.created_at)}</time></div>
+    {item.status!=="resolved"?<label><input type="checkbox" form="bulk-feedback" name="feedbackIds" value={item.id}/> Select for resolution</label>:null}
     <p className={styles.message}>{item.message}</p>
     <div className={styles.context}><span><PodscapeLineIcon name="community"/> {names[item.user_id]||"PodScape member"}</span><span><PodscapeLineIcon name="arrow-right"/> Submitted on <Link href={safePage(item.page_path)}>{safePage(item.page_path)}</Link></span></div>
     {item.device_info?<details className={styles.details}><summary>Device details</summary><p>{item.device_info}</p></details>:null}
