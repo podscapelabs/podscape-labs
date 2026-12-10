@@ -37,7 +37,7 @@ function passwordFrom(form: FormData): string {
 }
 
 function validNewPassword(password: string): boolean {
-  return password.length >= 12 && password.length <= 128;
+  return password.length >= 8 && password.length <= 128;
 }
 
 export async function signUpCustomer(_prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
@@ -59,7 +59,7 @@ export async function signUpCustomer(_prev: CustomerFormState, form: FormData): 
   const available = await usernameAvailable(db, displayName);
   if (available === null) return { error: "Username availability could not be checked. Please try again.", message: "" };
   if (!available) return { error: "That username is already taken. Please choose another.", message: "" };
-  if (!validNewPassword(password)) return { error: "Use a password of 12–128 characters.", message: "" };
+  if (!validNewPassword(password)) return { error: "Use a password of 8–128 characters.", message: "" };
   if (password !== confirmation) return { error: "Your passwords do not match.", message: "" };
 
   const { error } = await db.auth.signUp({
@@ -171,7 +171,7 @@ export async function changeCustomerPassword(_prev: CustomerFormState, form: For
   }
   const password = passwordFrom(form);
   const confirmation = String(form.get("confirmPassword") || "");
-  if (!validNewPassword(password)) return { error: "Use a password of 12–128 characters.", message: "" };
+  if (!validNewPassword(password)) return { error: "Use a password of 8–128 characters.", message: "" };
   if (password !== confirmation) return { error: "Your passwords do not match.", message: "" };
   const { error } = await db.auth.updateUser({ password });
   if (error) return { error: "Unable to update the password. Request a new link and try again.", message: "" };
@@ -220,7 +220,7 @@ export async function changeAuthenticatedCustomerPassword(_prev: CustomerFormSta
   const password = passwordFrom(form);
   const confirmation = String(form.get("confirmPassword") || "");
   if (!currentPassword) return { error: "Enter your current password.", message: "" };
-  if (!validNewPassword(password)) return { error: "Use a password of 12–128 characters.", message: "" };
+  if (!validNewPassword(password)) return { error: "Use a password of 8–128 characters.", message: "" };
   if (password !== confirmation) return { error: "Your new passwords do not match.", message: "" };
   if (currentPassword === password) return { error: "Choose a different password.", message: "" };
   const { data: verified, error } = await db.auth.signInWithPassword({ email: user.email, password: currentPassword });
