@@ -44,6 +44,6 @@ export async function getPodBoundArtworkUrls(paths:(string|null)[]){
  const urls=new Map<string,string>();const db=getSupabaseAdmin();
  if(!db||!unique.length)return urls;
  const {data,error}=await db.storage.from("podbound-art").createSignedUrls(unique,3600);
- if(!error)for(const item of data||[]){if(item.path&&item.signedUrl&&!item.error)urls.set(item.path,item.signedUrl)}
+ if(!error)for(const item of data||[]){if(item.path&&item.signedUrl)urls.set(item.path,item.signedUrl)}
  return urls;
 }
