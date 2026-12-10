@@ -1,8 +1,8 @@
 "use client";
-import {useMemo,useState} from "react";
+import {useMemo,useState,useEffect} from "react";
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import {VendorSocialIcon} from "@/components/VendorSocialIcon";
-import {vendorCountryName,vendorCountryOptions,vendorShippingLabel,type VendorShippingMode} from "@/lib/vendor-regions";
+import {formatVendorLocation,vendorCountryName,vendorCountryOptions,vendorShippingLabel,type VendorShippingMode} from "@/lib/vendor-regions";
 import styles from "./vendors.module.css";
 
 export type PublicVendor={
@@ -33,7 +33,7 @@ function VendorCard({vendor:v}:{vendor:PublicVendor}){
  return <article className={styles.card}>
   <div className={styles.cardHead}>
    {v.logo_url?<img src={v.logo_url} alt={v.business_name+" logo"} loading="lazy"/>:<span className={styles.fallback} aria-hidden="true"><PodscapeLineIcon name="vendor"/></span>}
-   <div><h2>{v.business_name}</h2><small>{[v.location_label,v.country_code?vendorCountryName(v.country_code):""].filter(Boolean).join(" · ")||"Location not provided"}</small></div>
+   <div><h2>{v.business_name}</h2><small>{formatVendorLocation(v.location_label,v.country_code)}</small></div>
   </div>
   {v.tagline?<p className={styles.tagline}>{v.tagline}</p>:null}
   <div className={styles.shippingSummary}>
@@ -50,6 +50,7 @@ function VendorCard({vendor:v}:{vendor:PublicVendor}){
 }
 export function VendorDirectoryBrowser({vendors}:{vendors:PublicVendor[]}){
  const [query,setQuery]=useState("");
+ useEffect(()=>{const id=new URLSearchParams(window.location.search).get("vendor");const match=vendors.find(v=>v.id===id);if(match)setQuery(match.business_name)},[vendors]);
  const [origin,setOrigin]=useState("");
  const [destination,setDestination]=useState("");
  const visible=useMemo(()=>{
