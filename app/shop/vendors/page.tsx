@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import Link from "next/link";
+import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import {PlatformShell} from "@/components/PlatformShell";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {VendorDirectoryBrowser,type PublicVendor} from "./VendorDirectoryBrowser";
@@ -23,7 +24,7 @@ export default async function VendorsPage(){
  return <PlatformShell><main className={styles.page}><div className={styles.wrap}>
   <header className={styles.hero}><p>SHOP · GLOBAL DIRECTORY</p><h1>Discover vendors worldwide.</h1>
    <span>Find independent isopod breeders, artists and hobby businesses by location and shipping coverage.</span>
-   <Link href="/shop/vendors/apply">List your business <span aria-hidden="true">→</span></Link>
+   <Link className={styles.vendorApply} href="/shop/vendors/apply"><PodscapeLineIcon name="vendor"/>List as a Vendor<PodscapeLineIcon name="arrow-right"/></Link>
   </header>
   {(!db||error)?<p className={styles.error}>Vendor listings are temporarily unavailable.</p>:
    <VendorDirectoryBrowser vendors={vendors}/>}
