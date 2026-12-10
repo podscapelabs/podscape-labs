@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import styles from "./AchievementToast.module.css";
@@ -15,11 +15,15 @@ export function announceAchievement(notice: AchievementNotice) {
 export function AchievementToast() {
   const [queue, setQueue] = useState<AchievementNotice[]>([]);
   const current = queue[0];
+  const seen = useRef(new Set<string>());
   useEffect(() => {
     const receive = (event: Event) => {
       const notice = (event as CustomEvent<AchievementNotice>).detail;
       if (!notice || typeof notice.id !== "string") return;
-      setQueue(prev => prev.some(item => item.id === notice.id) ? prev : [...prev, notice]);
+      if(seen.current.has(notice.id))return;
+      seen.current.add(notice.id);
+      if(seen.current.size>500){const oldest=seen.current.values().next().value;if(oldest)seen.current.delete(oldest)}
+      setQueue(prev => [...prev, notice]);
     };
     window.addEventListener(EVENT, receive);
     return () => window.removeEventListener(EVENT, receive);
@@ -30,6 +34,7 @@ export function AchievementToast() {
     return () => window.clearTimeout(timeout);
   }, [current?.id]);
   const dismiss = () => setQueue(prev => prev.slice(1));
+  const dismissAll = () => setQueue([]);
   if (!current) return null;
   return createPortal(<aside className={styles.toast} data-hidden={current.hidden===true?"true":undefined} role="status" aria-live="polite" aria-atomic="true">
     <div className={styles.icon} aria-hidden="true"><PodscapeLineIcon name="achievement" /></div>
@@ -37,8 +42,8 @@ export function AchievementToast() {
       <div className={styles.eyebrow}>{current.hidden?"Hidden Achievement Discovered!":"Achievement unlocked!"}</div>
       <strong>{current.title}</strong>
       <div className={styles.description}>{current.description}</div>
-      <div className={styles.rewards}>+{current.exp} EXP</div>
-      <Link className={styles.link} href="/account/progress" onClick={dismiss}>View achievements →</Link>
+      <div className={styles.rewards}>+{current.exp} EXP{queue.length>1?` · ${queue.length-1} more`:null}</div>
+      <Link className={styles.link} href="/account/progress" onClick={dismissAll}>View achievements →</Link>
     </div>
     <button className={styles.close} type="button" aria-label="Dismiss achievement" onClick={dismiss}>×</button>
   </aside>, document.body);
