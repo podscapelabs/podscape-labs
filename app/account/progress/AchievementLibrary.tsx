@@ -6,7 +6,7 @@ import MasteryLibrary from "./MasteryLibrary";
 import styles from "./achievement-library.module.css";
 export default function AchievementLibrary({initialMode="achievements",initialQuery=""}:{initialMode?:"achievements"|"mastery";initialQuery?:string}){
  const [mode,setMode]=useState<"achievements"|"mastery">(initialMode);
- const [draft,setDraft]=useState(initialQuery),[query,setQuery]=useState(initialQuery),[category,setCategory]=useState(""),[rarity,setRarity]=useState(""),[status,setStatus]=useState("earned");
+ const [draft,setDraft]=useState(initialQuery),[query,setQuery]=useState(initialQuery),[category,setCategory]=useState(""),[rarity,setRarity]=useState(""),[status,setStatus]=useState(initialQuery?"all":"earned");
  const [rows,setRows]=useState<LibraryEntry[]>([]),[cursor,setCursor]=useState<string|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(""),[partial,setPartial]=useState(false),[more,setMore]=useState<string|null>(null),[retry,setRetry]=useState(0);
  const [history,setHistory]=useState<(string|null)[]>([]);
  useEffect(()=>{const timer=setTimeout(()=>setQuery(draft.trim()),250);return()=>clearTimeout(timer)},[draft]);
