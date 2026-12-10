@@ -14,15 +14,15 @@ type Status="new"|"reviewing"|"resolved";
 type Item={id:string;user_id:string;category:Category;status:Status;message:string;page_path:string;device_info:string;owner_note:string;created_at:string;updated_at:string};
 const types:Record<Category,string>={bug:"Bug report",idea:"Idea",general:"General feedback"};
 const stateNames:Record<Status,string>={new:"New",reviewing:"Reviewing",resolved:"Resolved"};
-const statuses=["all","new","reviewing","resolved"] as const;
+const statuses=["active","new","reviewing","resolved","all"] as const;
 const categories=["all","bug","idea","general"] as const;
-function linkFor(status:string,category:string,page=1){const params=new URLSearchParams();if(status!=="all")params.set("status",status);if(category!=="all")params.set("category",category);if(page>1)params.set("page",String(page));const search=params.toString();return "/admin/feedback"+(search?"?"+search:"")}
+function linkFor(status:string,category:string,page=1){const params=new URLSearchParams();if(status!=="active")params.set("status",status);if(category!=="all")params.set("category",category);if(page>1)params.set("page",String(page));const search=params.toString();return "/admin/feedback"+(search?"?"+search:"")}
 function safePage(value:string){return value.startsWith("/")&&!value.startsWith("//")&&!value.includes("\\")?value:"/"}
 function formattedDate(value:string){const date=new Date(value);return Number.isNaN(date.getTime())?value:date.toLocaleString("en-CA",{year:"numeric",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZone:"America/Toronto"})}
 export default async function FeedbackDesk({searchParams}:{searchParams:Promise<{status?:string;category?:string;notice?:string;page?:string}>}){
  if(!await isAdminAuthenticated())redirect("/admin");
  const params=await searchParams;
- const status=statuses.find(item=>item===params.status)||"all";
+ const status=statuses.find(item=>item===params.status)||"active";
  const category=categories.find(item=>item===params.category)||"all";
  const rawPage=Number(params.page||1);
  const pageNumber=Number.isSafeInteger(rawPage)&&rawPage>=1&&rawPage<=10000?rawPage:1;
@@ -36,7 +36,8 @@ export default async function FeedbackDesk({searchParams}:{searchParams:Promise<
  else{
   let query=db.from("member_feedback").select("id,user_id,category,status,message,page_path,device_info,owner_note,created_at,updated_at",{count:"exact"})
    .order("created_at",{ascending:false}).range((pageNumber-1)*pageSize,pageNumber*pageSize-1);
-  if(status!=="all")query=query.eq("status",status);
+  if(status==="active")query=query.in("status",["new","reviewing"]);
+  else if(status!=="all")query=query.eq("status",status);
   if(category!=="all")query=query.eq("category",category);
   const result=await query;
   if(result.error)error="Feedback isn't available yet. Check the member-feedback migration.";
@@ -57,7 +58,7 @@ export default async function FeedbackDesk({searchParams}:{searchParams:Promise<
   {error?<OwnerDeskNotice kind="error">{error}</OwnerDeskNotice>:null}
   <section className={styles.summary}><div><span>Matching feedback</span><strong>{total}</strong></div><div><span>Showing</span><strong>{items.length}</strong></div><p>Messages are private and can only be reviewed in Owner Studio. All times shown in Ontario time.</p></section>
   <section className={styles.filters} aria-label="Filter feedback">
-   <div><strong>Status</strong><nav aria-label="Filter by status">{statuses.map(item=><Link aria-current={item===status?"page":undefined} key={item} href={linkFor(item,category)}>{item==="all"?"All":stateNames[item]}</Link>)}</nav></div>
+   <div><strong>Status</strong><nav aria-label="Filter by status">{statuses.map(item=><Link aria-current={item===status?"page":undefined} key={item} href={linkFor(item,category)}>{item==="active"?"Active":item==="all"?"All":item==="resolved"?"Resolved archive":stateNames[item]}</Link>)}</nav></div>
    <div><strong>Type</strong><nav aria-label="Filter by feedback type">{categories.map(item=><Link aria-current={item===category?"page":undefined} key={item} href={linkFor(status,item)}>{item==="all"?"All":types[item]}</Link>)}</nav></div>
   </section>
   {!error?<section className={styles.list} aria-label="Feedback submissions">
