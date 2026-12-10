@@ -9,9 +9,11 @@ import { getPodBoundCards, getPodBoundArtworkUrl } from "@/lib/podbound-cards";
 import { isSpeciesRecordActive, speciesDisplayName } from "@/data/species";
 
 export type Spotlight = {href:string;title:string;label:string;description:string;image:string|null;alt:string};
-export async function getSpotlightOptions(): Promise<Spotlight[]> {
-  const [species,products,guides,cards,notes]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getPodBoundCards(),getLabRecords()]);
+export async function getSpotlightOptions(selectedHrefs?:string[]): Promise<Spotlight[]> {
+  const db=getSupabaseAdmin();
+  const [species,products,guides,cards,notes,vendors]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getPodBoundCards(),getLabRecords(),db?db.from("vendor_profiles").select("id,business_name,tagline,logo_path").eq("status","approved").limit(1000):Promise.resolve({data:[]})]);
   const choices:Spotlight[]=[
+    ...(vendors.data||[]).map(v=>({href:"/shop/vendors?vendor="+encodeURIComponent(v.id),title:v.business_name,label:"VENDOR",description:v.tagline||"Meet this independent vendor.",image:v.logo_path&&db?db.storage.from("vendor-logos").getPublicUrl(v.logo_path).data.publicUrl:null,alt:v.business_name+" logo"})),
     ...species.filter(s=>s.kind==="species"&&isSpeciesRecordActive(s)&&s.status==="published")
       .map(s=>({href:"/ledger/"+s.slug,title:speciesDisplayName(s),label:"SPECIES",description:s.summary||"Discover this species in the Leaf Ledger.",image:s.image,alt:s.imageAlt})),
     ...guides.filter(g=>!g.archivedAt&&g.status==="published")
@@ -40,9 +42,8 @@ export async function getSpotlightOptions(): Promise<Spotlight[]> {
     ...notes.filter(n=>isLabRecordActive(n)&&n.status==="published")
       .map(n=>({href:"/from-the-lab/"+n.slug,title:n.title,label:"FROM THE LAB",description:n.summary||"Read the latest studio note.",image:null,alt:""})),
   ];
-  for(const c of cards.filter(c=>c.status==="published"&&c.core_art_path)) {
-    choices.push({href:"/podbound/cards/"+c.id,title:c.title,label:"PODBOUND CARD",description:c.summary||"Discover this card reveal.",image:await getPodBoundArtworkUrl(c.core_art_path),alt:c.core_art_alt});
-  }
+  const eligible=cards.filter(c=>c.status==="published"&&c.core_art_path&&(!selectedHrefs||selectedHrefs.includes("/podbound/cards/"+c.id)));
+  choices.push(...await Promise.all(eligible.map(async c=>({href:"/podbound/cards/"+c.id,title:c.title,label:"PODBOUND CARD",description:c.summary||"Discover this card reveal.",image:selectedHrefs?await getPodBoundArtworkUrl(c.core_art_path):null,alt:c.core_art_alt}))));
   return choices;
 }
 
@@ -55,7 +56,8 @@ export async function getSpotlightSelection():Promise<string[]|null>{
 }
 
 export async function getHomepageSpotlights():Promise<Spotlight[]>{
-  const [options,selection]=await Promise.all([getSpotlightOptions(),getSpotlightSelection()]);
+  const selection=await getSpotlightSelection();
+  const options=await getSpotlightOptions(selection||[]);
   const byHref=new Map(options.map(o=>[o.href,o]));
   // A saved editorial selection is authoritative. If it is intentionally
   // empty, or an entry is later unpublished, do NOT fill gaps with new items.
