@@ -117,7 +117,7 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
     window.addEventListener("podscape-home-pins-changed",refresh);
     return ()=>{window.removeEventListener("storage",refresh);window.removeEventListener("podscape-home-pins-changed",refresh)};
   },[userId]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     const refresh=()=>setLayout(readLayout(userId));
     refresh();setLoadedScope(userId||"guest");
     window.addEventListener("podscape-home-widgets-changed",refresh);
@@ -207,9 +207,9 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
  const matchesWidget=(id:WidgetId)=>widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,definitions[id].name,definitions[id].description,definitions[id].preview,widgetGroup("home",id),widgetPurpose("home",id));
  const widgetMatchCount=available.filter(id=>id!=="spotlight"&&matchesWidget(id)).length;
 
-  if(!hydrated||!sizes.ready)return <section className="ps-state" data-state-kind="loading" role="status" aria-busy="true"><span className="ps-state-skeleton" aria-hidden="true"/><strong>Opening Home…</strong></section>;
+  const layoutReady=hydrated&&sizes.ready;
   return <HomeCanvasEditContext.Provider value={canvasEditing}><section className={`${styles.widgetArea} ${canvasEditing?styles.homeCanvasEditing:""}`} aria-label="Your customizable homepage" data-workspace-root="home" onPointerMove={event=>{if(canvasEditing)moveDrag(event)}} onPointerUp={()=>{if(canvasEditing)stopDrag()}} onPointerCancel={()=>{if(canvasEditing)stopDrag()}}>
-{!canvasEditing&&<button type="button" className={styles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Home dashboard"><PodscapeLineIcon name="edit"/> Edit Home</button>}
+{layoutReady&&!canvasEditing&&<button type="button" className={styles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit Home dashboard"><PodscapeLineIcon name="edit"/> Edit Home</button>}
     {canvasEditing?<WorkspaceEditToolbar title="Arrange Home" description="Arrange widgets below your fixed portal header." onAdd={()=>{finishCanvas();returnFocus.current=document.activeElement as HTMLElement;setWidgetQuery("");setLibraryView("all");setEditing(true)}} onReset={resetToDefault} onDone={finishCanvas}/>:null}
     {editing&&<dialog data-widget-library-modal aria-labelledby="widget-library-title" className={styles.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)close()}}>
       <div className={`${styles.widgetEditor} ${styles.widgetLibrary}`} id="podscape-home-widget-editor" ref={dialogRef}>
@@ -223,10 +223,10 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
     </dialog>}
     <PortalShell title="Home" icon="home" destination={greeting} search={search} shortcuts={shortcuts}/>
     {renderWidget("spotlight","large")}
-    <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
+    {layoutReady?<WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
       {renderWidget(id as WidgetId,sizes.sizeFor(id))}
-    </WorkspaceEditBlock>)}</WidgetGrid>
+    </WorkspaceEditBlock>)}</WidgetGrid>:null}
     {sizes.notice?<p role="status">{sizes.notice}</p>:null}
-    {hydrated&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setWidgetQuery("");setLibraryView("all");setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
+    {layoutReady&&!canvasEditing?<div className={styles.addWidgetFooter}><button type="button" className={styles.addWidgetButton} onClick={()=>{returnFocus.current=document.activeElement as HTMLElement;setWidgetQuery("");setLibraryView("all");setEditing(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   </section></HomeCanvasEditContext.Provider>;
 }
