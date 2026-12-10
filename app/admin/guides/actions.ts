@@ -55,6 +55,7 @@ export async function createGuideRecord() {
     updatedAt: new Date().toISOString(),
   };
   await appendGuideRecord(record);
+  revalidatePath("/admin/guides");
   revalidatePath("/field-guide");
   studioRedirect(id, "created");
 }

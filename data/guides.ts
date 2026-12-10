@@ -29,6 +29,15 @@ export const guideCategories = [
   "Feeding",
   "Colony Management",
   "Species",
+  "Mold & Fungi",
+  "Pests & Parasites",
+  "Bioactive Ecosystems",
+  "Health & Troubleshooting",
+  "Breeding & Reproduction",
+  "Biology & Behaviour",
+  "Genetics & Morphs",
+  "Collecting & Identification",
+  "Shipping & Transport",
 ] as const;
 
 export function isGuideActive(guide: GuideRecord) {
