@@ -4,6 +4,11 @@ export type GuideSection = {
   id: string;
   heading: string;
   body: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  imageCredit?: string;
+  imageProductUrl?: string;
+  imagePermission?: boolean;
 };
 
 export type GuideRecord = {
