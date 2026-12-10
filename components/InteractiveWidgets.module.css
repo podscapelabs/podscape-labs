@@ -75,3 +75,5 @@
 .rotationLead{min-width:0}.rotationCopy{max-width:100%;overflow-wrap:anywhere}.rotationThumbnail{min-width:0;min-height:0}.rotationThumbnail img{min-width:0;min-height:0}
 
 .panel.inlineTool{height:auto;min-height:0;max-height:none;width:100%;padding:0;border:0;border-radius:0;background:transparent;gap:12px;overflow:visible}.inlineTool .packFields{grid-template-columns:repeat(2,minmax(0,1fr))}.inlineTool .bundleContents{max-height:none;overflow:visible}.inlineTool button,.inlineTool input,.inlineTool select{min-height:44px}@media(max-width:340px){.inlineTool .packFields{grid-template-columns:1fr}}
+
+.rotationHeroPanel .rotationContent{display:flex;flex-direction:column;flex:1;min-height:0;gap:5px}.rotationHero{display:block;position:relative;flex:1 1 0;min-height:30px;width:100%;overflow:hidden;border-radius:8px}.rotationHero img{width:100%;height:100%;object-fit:cover}.rotationHeroPanel .rotationLead{flex:none}.rotationHeroPanel .rotationDescription{display:none}
