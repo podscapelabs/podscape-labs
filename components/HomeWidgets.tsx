@@ -140,7 +140,7 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
   const remove=(id:WidgetId)=>id==="spotlight"?undefined:update({...layout,visible:layout.visible.filter(item=>item!==id)});
   const move=(id:BlockId,direction:number)=>update({...layout,order:moveBlock(layout.order,layout.visible,id,direction)});
   const reorder=(from:BlockId,to:BlockId)=>update({...layout,order:dropBlock(layout.order,from,to)});
-  const visible=visibleBlocks(layout.order,layout.visible,coreIds).filter(id=>!isCore(id));
+  const visible=visibleBlocks(layout.order,layout.visible,coreIds).filter(id=>!isCore(id)&&id!=="spotlight");
   const {dragging,begin:beginDrag,move:moveDrag,stop:stopDrag}=useWorkspaceDrag<BlockId>("home",visible,reorder);
   const optionsByKey=new Map(pinOptions.map(item=>[pinKey(item),item]));
   const activePins=pins.flatMap(p=>{const option=optionsByKey.get(pinKey(p));return option?[option]:[]});
@@ -159,7 +159,7 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
   );
  const renderWidget=(id:WidgetId,size:WidgetSize)=>{
 
-      if(id==="podbound"&&size==="large")return <LatestReadingWidget title="PodBound News" icon="podbound" entries={distinctNews.slice(0,3).map((item,i)=>({id:String(i),title:item.title,detail:item.description,href:item.href}))} allHref="/podbound" empty="Explore the PodBound card gallery"/>;
+      if(id==="podbound"&&size==="large")return <LatestReadingWidget title="PodBound News" icon="podbound" entries={distinctNews.slice(0,3).map((item,i)=>({id:String(i),title:item.title,detail:item.description,href:item.href,image:item.image,imageFit:item.imageFit}))} allHref="/podbound" empty="Explore the PodBound card gallery"/>;
       if(id==="podbound")return <RotatingUpdateWidget title="PodBound News" icon="podbound" items={distinctNews} href="/podbound" empty="Explore the PodBound card gallery"/>;
       if(id==="todayPlan")return <TodayPlanWidget key={userId||"guest"} scope={userId||"guest"} size={size}/>;
       if(id==="collectionSummary"&&size!=="large")return <WidgetMetric title="My Collection" icon="jar" metrics={collectionSummary?(size==="small"?[{label:"Recorded pods",value:collectionSummary.population}]:[{label:"Recorded pods",value:collectionSummary.population},{label:"Bins",value:collectionSummary.bins},{label:"Species",value:collectionSummary.species}]):[{label:"Unavailable",value:"—"}]} href="/keeper" action="Manager"/>;
@@ -222,7 +222,8 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
       </div>
     </dialog>}
     <PortalShell title="Home" icon="home" destination={greeting} search={search} shortcuts={shortcuts}/>
-    <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)||id==="spotlight"} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
+    {renderWidget("spotlight","large")}
+    <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="home" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={isCore(id)?coreLabels[id]:definitions[id].name} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={isCore(id)} onMove={move} onRemove={id=>{if(!isCore(id))remove(id)}} begin={beginDrag} move={moveDrag} stop={stopDrag} interactiveChildren={false} onLongPress={()=>enterCanvas(id)}>
       {renderWidget(id as WidgetId,sizes.sizeFor(id))}
     </WorkspaceEditBlock>)}</WidgetGrid>
     {sizes.notice?<p role="status">{sizes.notice}</p>:null}
