@@ -22,6 +22,10 @@ export type GuideRecord = {
   caution: string;
   relatedSpeciesSlugs: string[];
   archivedAt?: string | null;
+  coverImage?: string;
+  coverAlt?: string;
+  coverCredit?: string;
+  coverPermission?: boolean;
   authorName?: string;
   publishedAt?: string;
   updatedAt: string;
