@@ -1,4 +1,5 @@
 "use server";
+import {sendAccessMail} from "@/lib/customer-auth/access-mail";
 import {createHash} from "node:crypto";
 type State={error:string;message:string};
 export async function requestEarlyAccess(_prev:State,form:FormData):Promise<State>{
@@ -11,7 +12,10 @@ export async function requestEarlyAccess(_prev:State,form:FormData):Promise<Stat
  const id=createHash("sha256").update(email).digest("hex");
  try{
  const response=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":"early-access/"+id},body:JSON.stringify({from,to:[to],reply_to:email,subject:"PodScape Early Access request",text:"Name: "+name+"\nEmail: "+email+"\n\n"+message}),signal:AbortSignal.timeout(10000)});
- if(response.ok)return success;
+ if(response.ok){
+ await sendAccessMail(email,"We received your PodScape Early Access request","Thanks for your interest in PodScape! Your request is awaiting review. We will email you when your access is approved.","early-access-confirmation/"+id);
+ return success;
+ }
  }catch{}
  return {error:"Unable to send your request. Please try again later.",message:""};
 }
