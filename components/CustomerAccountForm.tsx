@@ -71,15 +71,15 @@ export function CustomerAccountForm({ kind, initialName = "", embedded = false }
           <input
             id="customer-password" type="password" name="password"
             autoComplete={kind === "login" ? "current-password" : "new-password"}
-            minLength={kind === "login" ? undefined : 12} maxLength={128} required
+            minLength={kind === "login" ? undefined : 8} maxLength={128} required
           />
-          {kind !== "login" ? <small>At least 12 characters.</small> : null}
+          {kind !== "login" ? <small>At least 8 characters. Use a longer, unique password for better security.</small> : null}
         </div>
       ) : null}
       {["sign-up", "reset", "change"].includes(kind) ? (
         <div className={styles.field}>
           <label htmlFor="customer-confirm-password">Confirm password</label>
-          <input id="customer-confirm-password" type="password" name="confirmPassword" autoComplete="new-password" minLength={12} maxLength={128} required />
+          <input id="customer-confirm-password" type="password" name="confirmPassword" autoComplete="new-password" minLength={8} maxLength={128} required />
         </div>
       ) : null}
       {state.error ? <p className={styles.error} role="alert">{state.error}</p> : null}
