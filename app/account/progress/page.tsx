@@ -21,6 +21,7 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   // Reconcile tracked actions into permanent, one-time achievement unlocks.
   // This privileged operation can only be invoked server-side for the signed-in user.
   const admin = getSupabaseAdmin();
+  const recordsPromise=getSpeciesRecords();
   let syncError = false;
   if (admin) {
     const [{error:legacyError},{error:extendedError},{error:collectionError},{error:featureError}] = await Promise.all([
@@ -50,33 +51,35 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   const exp = Math.max(0,Number(progress?.total_exp||0));
   const level = Math.floor(Math.sqrt(exp/100))+1;
   const earned = new Map((achievements||[]).map(item=>[item.achievement_key,item.unlocked_at]));
-  const records=await getSpeciesRecords();
+  const records=await recordsPromise;
   const achievementCatalog=collectionAchievementCatalog(records,new Set(earned.keys()));
   const legacyObserver = earned.get("field_observer");
   if (legacyObserver && !earned.has("ledger_five_species")) earned.set("ledger_five_species",legacyObserver);
 
-  const rarityRows=admin&&earned.size?await admin.from("universal_achievement_rarity").select("achievement_key,percentage,rarity").in("achievement_key",[...earned.keys()].filter(k=>k!=="field_observer")):null;
+  const rarityPromise=admin&&earned.size?admin.from("universal_achievement_rarity").select("achievement_key,percentage,rarity").in("achievement_key",[...earned.keys()].filter(k=>k!=="field_observer")):null;
+  const masteryPromise=admin?admin.rpc("search_achievement_mastery_families",{p_user_id:user.id,p_families:Object.keys(familyCategories),p_after_family:"",p_after_subject:"",p_limit:25,p_subjects:["account"]}):null;
+  const [rarityRows,masteryResult,dynamicUnlocks]=await Promise.all([rarityPromise,masteryPromise,db.from("dynamic_achievement_unlocks").select("achievement_key,unlocked_at").eq("user_id",user.id)]);
   const rarityByKey=new Map((rarityRows?.data||[]).map(r=>[r.achievement_key,r]));
   const classified=achievementCatalog.filter(a=>earned.has(a.key)&&rarityByKey.has(a.key)).map(a=>({title:a.title,percentage:Number(rarityByKey.get(a.key)!.percentage),rarity:String(rarityByKey.get(a.key)!.rarity)})).sort((a,b)=>a.percentage-b.percentage);
   const tracked=[{prefix:"ledger_",keys:["first","five","ten","twenty","fifty"],suffix:"_species",thresholds:[1,5,10,20,50],value:speciesViews,label:"Index Explorer"},{prefix:"collection_",keys:["first","three","five","ten","twenty","fifty","seventy_five","one_hundred"],suffix:"_species",thresholds:[1,3,5,10,20,50,75,100],value:collectionSpecies,label:"Collection Mastery"}];
   const mastery=tracked.map(f=>({title:f.label,total:f.keys.length,earned:f.keys.filter(k=>earned.has(f.prefix+k+f.suffix)).length}));
-  if(admin){
-    const result=await admin.rpc("search_achievement_mastery_families",{p_user_id:user.id,p_families:Object.keys(familyCategories),p_after_family:"",p_after_subject:"",p_limit:25,p_subjects:["account"]});
+  if(masteryResult){
+    const result=masteryResult;
     if(!result.error)for(const row of result.data||[]){
       const title=milestoneTitle({key:"",family:row.family_key,subjectId:"account",threshold:1,version:1,exp:0,evidence:"keeper-reported"}).split(" · ")[0];
       mastery.push({title,total:Number(row.total_tiers),earned:Number(row.earned_tiers)});
     }
   }
   const nearby=tracked.flatMap(f=>f.keys.map((k,i)=>({entry:achievementCatalog.find(a=>a.key===f.prefix+k+f.suffix),target:f.thresholds[i],value:f.value}))).filter(x=>x.entry&&!x.entry.hidden&&!earned.has(x.entry.key)&&x.value!=null&&x.value>0&&x.value<x.target).map(x=>({title:x.entry!.title,value:x.value!,target:x.target})).sort((a,b)=>b.value/b.target-a.value/a.target).slice(0,3);
-  const dynamicUnlocks=await db.from("dynamic_achievement_unlocks").select("achievement_key,unlocked_at").eq("user_id",user.id);
   const dynamicKeys=(dynamicUnlocks.data||[]).map(a=>a.achievement_key);
+  const unlockedByKey=new Map((dynamicUnlocks.data||[]).map(a=>[a.achievement_key,a.unlocked_at]));
   const speciesSubjects=new Set<string>();
   const dynamicBadges:{key:string;title:string;description:string;unlockedAt:string}[]=[];
   const labels=new Map(records.map(r=>[r.id,r.commonName]));
   if(admin)for(let i=0;i<dynamicKeys.length;i+=100){
     const defs=await admin.from("dynamic_achievement_definitions").select("achievement_key,family_key,subject_id,threshold,exp,version,evidence").in("achievement_key",dynamicKeys.slice(i,i+100));
     for(const d of defs.data||[]){
-      const unlockedAt=dynamicUnlocks.data?.find(a=>a.achievement_key===d.achievement_key)?.unlocked_at;
+      const unlockedAt=unlockedByKey.get(d.achievement_key);
       if(!unlockedAt)continue;
       if(labels.has(d.subject_id))speciesSubjects.add(d.subject_id);
       dynamicBadges.push({key:d.achievement_key,title:milestoneTitle({key:d.achievement_key,family:d.family_key,subjectId:d.subject_id,threshold:Number(d.threshold),exp:d.exp,version:d.version,evidence:d.evidence},labels.get(d.subject_id)||d.subject_id),description:"Dynamic milestone earned",unlockedAt});
