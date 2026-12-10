@@ -231,3 +231,20 @@ export async function changeAuthenticatedCustomerPassword(_prev: CustomerFormSta
   await db.auth.signOut();
   redirect("/account/login?status=password-changed");
 }
+
+export async function saveShippingAddress(form:FormData){
+ await requireCustomerPreviewAccess();
+ const db=await customerSupabase();if(!db)redirect("/account?view=shipping&shippingStatus=error");
+ const {data:{user}}=await db.auth.getUser();if(!user)redirect("/account/login");
+ const address={recipient:stringField(form,"recipient",120),address_line1:stringField(form,"address_line1",200),address_line2:stringField(form,"address_line2",200),city:stringField(form,"city",120),region:stringField(form,"region",120),postal_code:stringField(form,"postal_code",32),country:stringField(form,"country",100)};
+ if(!address.recipient||!address.address_line1||!address.city||!address.country)redirect("/account?view=shipping&shippingStatus=invalid");
+ const {error}=await db.from("member_shipping_addresses").upsert({...address,user_id:user.id,updated_at:new Date().toISOString()});
+ revalidatePath("/account");redirect("/account?view=shipping&shippingStatus="+(error?"error":"saved"));
+}
+export async function removeShippingAddress(){
+ await requireCustomerPreviewAccess();
+ const db=await customerSupabase();if(!db)redirect("/account?view=shipping&shippingStatus=error");
+ const {data:{user}}=await db.auth.getUser();if(!user)redirect("/account/login");
+ const {error}=await db.from("member_shipping_addresses").delete().eq("user_id",user.id);
+ revalidatePath("/account");redirect("/account?view=shipping&shippingStatus="+(error?"error":"removed"));
+}
