@@ -67,6 +67,7 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
           for(const badge of result.unlocked||[])announceAchievement(badge);
           if (compact) setAnimation(result.collected ? "sprout" : "wither");
           setCollected(result.collected);
+          window.dispatchEvent(new CustomEvent("podscape:collection-changed",{detail:{speciesId,collected:result.collected}}));
           if(result.collected)setWished(false);
           if(!result.collected&&afterRemoval){const wish=await setSpeciesWished(speciesId,true);if(wish.success)setWished(true);else setError(wish.error||"Removed from collection, but wishlist could not be saved.");}
           setAfterRemoval(false);
