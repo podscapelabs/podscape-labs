@@ -1,7 +1,7 @@
 import {formatVendorLocation} from "@/lib/vendor-regions";
 import {NotificationBell} from "./NotificationBell";
 import Image from "next/image";
-import {getPodBoundArtworkUrl} from "@/lib/podbound-cards";
+import {getPodBoundArtworkUrls} from "@/lib/podbound-cards";
 import {getSpeciesPhotoGallery} from "@/lib/member-photo-gallery";
 import Link from "next/link";
 import { Header } from "./Header";
@@ -90,7 +90,7 @@ export async function MarketingSite(){
   ...ownedPins,
   ...ARCADE_GAMES.map(game=>({kind:"game" as const,id:game.key,title:game.title,description:game.description,href:game.href}))
  ];
- const featured:Tile[]=await Promise.all(spotlights.map(async item=>{const record=item.label==="SPECIES"?records.find(r=>"/ledger/"+r.slug===item.href):undefined;const approved=record&&!item.image? (await getSpeciesPhotoGallery(record.id)).find(photo=>photo.status==="approved"):undefined;return {...item,image:item.image||approved?.url||null,alt:item.alt||(approved?item.title+" — Photo: "+approved.credit:undefined)}}));
+ const [featured,artworkUrls]=await Promise.all([Promise.all(spotlights.map(async item=>{const record=item.label==="SPECIES"?records.find(r=>"/ledger/"+r.slug===item.href):undefined;const approved=record&&!item.image? (await getSpeciesPhotoGallery(record.id)).find(photo=>photo.status==="approved"):undefined;return {...item,image:item.image||approved?.url||null,alt:item.alt||(approved?item.title+" — Photo: "+approved.credit:undefined)}})),getPodBoundArtworkUrls((cardResult.data||[]).map(card=>card.core_art_path))]);
  // Automatic catalogue activity stays separate from manually curated platform announcements.
  // All updates must be published before they are eligible for the Home feed.
 
@@ -123,7 +123,7 @@ export async function MarketingSite(){
   const batch=items.filter(item=>Date.parse(newestAt)-Date.parse(item.updatedAt)<=48*60*60*1000).slice(0,12);
   return [{category,newestAt,items:batch.map(({title,description,href,details,image})=>({title,description,href,image,...(details!==undefined?{details}:{})}))}];
  }).sort((a,b)=>Date.parse(b.newestAt)-Date.parse(a.newestAt));
- const podboundNews=[...await Promise.all((cardResult.data||[]).map(async card=>({title:card.title,description:card.summary||"Explore the latest published card details.",href:"/podbound/cards/"+card.id,label:"Card catalogue",updatedAt:card.updated_at,image:await getPodBoundArtworkUrl(card.core_art_path),imageFit:"cover" as const}))),...announcements.filter(a=>a.published_at&&(a.href==="/podbound"||a.href.startsWith("/podbound/")||a.href.startsWith("/podbound?"))).map(a=>({title:a.title,description:a.summary,href:a.href,label:"Studio update",updatedAt:a.published_at!}))].filter(item=>Number.isFinite(Date.parse(item.updatedAt))).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,12);
+ const podboundNews=[...(cardResult.data||[]).map(card=>({title:card.title,description:card.summary||"Explore the latest published card details.",href:"/podbound/cards/"+card.id,label:"Card catalogue",updatedAt:card.updated_at,image:artworkUrls.get(card.core_art_path||"")||null,imageFit:"cover" as const})),...announcements.filter(a=>a.published_at&&(a.href==="/podbound"||a.href.startsWith("/podbound/")||a.href.startsWith("/podbound?"))).map(a=>({title:a.title,description:a.summary,href:a.href,label:"Studio update",updatedAt:a.published_at!}))].filter(item=>Number.isFinite(Date.parse(item.updatedAt))).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt)).slice(0,12);
  const latestCommunity=recentEntries.filter(entry=>entry.href.startsWith("/community")&&entry.details!==undefined&&Number.isFinite(Date.parse(entry.updatedAt))).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt))[0]||null;
  return <div className={styles.site}><a className="skip-link" href="#platform-main">Skip to content</a><Header/><main id="platform-main" className={styles.main}>
  <HomeWidgets podboundNews={podboundNews} shopProducts={products.filter(p=>p.status==="published"&&!p.archivedAt).sort(compareProductPublication).slice(0,8).map(p=>({title:p.title,description:p.category,href:"/shop/"+p.slug,image:p.image,label:formatProductPrice(p),meta:productAvailabilityLabel(p.availability),priceAmount:(p.variants?.some(v=>v.isActive)?Math.min(...p.variants.filter(v=>v.isActive).map(v=>v.priceCents)):p.priceCents)/100,priceCurrency:p.currency,priceFrom:new Set(p.variants?.filter(v=>v.isActive).map(v=>v.priceCents)||[]).size>1}))} newestVendors={(vendorResult.data||[]).filter(v=>v.reviewed_at).map(v=>({title:v.business_name,description:v.tagline||"Approved vendor",href:"/shop/vendors",image:v.logo_path&&admin?admin.storage.from("vendor-logos").getPublicUrl(v.logo_path).data.publicUrl:null,imageFit:"contain" as const,label:formatVendorLocation(v.location_label,v.country_code)}))} recentGroups={recentGroups} colony={colony} progress={progress} collectionSummary={collectionSummary} careBinIds={careBinIds} latestCommunity={latestCommunity?{title:latestCommunity.title,description:latestCommunity.description,href:latestCommunity.href}:null} pinOptions={pinOptions} userId={user?.id||null}
