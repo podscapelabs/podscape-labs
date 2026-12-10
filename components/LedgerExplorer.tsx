@@ -18,7 +18,7 @@ import {MemberPhotoGallery} from "./MemberPhotoGallery";
 import {LEDGER_BROWSE_ORDER_KEY,LEDGER_EXPLORER_STATE_KEY,type LedgerExplorerSnapshot} from "@/lib/ledger-navigation";
 import type { ColonyStatus } from "@/data/collection";
 import type {ApprovedSpeciesPhoto} from "@/lib/approved-species-photos";
-import { speciesDisplayName, speciesScientificName, speciesOrganismGroup, type SpeciesRecord } from "@/data/species";
+import { speciesDisplayName, speciesScientificName, speciesOrganismGroup, verifiedSpeciesGroup, type SpeciesRecord } from "@/data/species";
 
 type SortMode = "catalogue" | "common" | "scientific" | "recent";
 const EMPTY_IDS: string[] = [];
@@ -50,6 +50,8 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
   const [collectionOnly,setCollectionOnly]=useState(false);
   const [wishlistOnly,setWishlistOnly]=useState(false);
   const wished = useMemo(()=>new Set(wishlistIds),[wishlistIds]);
+  const [parent,setParent]=useState("all");
+  const parentGroups=useMemo(()=>{const counts=new Map<string,number>();for(const record of records){const key=verifiedSpeciesGroup(record);if(key)counts.set(key,(counts.get(key)||0)+1)}return [...counts].filter(([,count])=>count>1).sort(([a],[b])=>a.localeCompare(b))},[records]);
   const [genus, setGenus] = useState("all");
   const [organism,setOrganism]=useState<"all"|"isopod"|"springtail">("all");
   const [care, setCare] = useState("all");
@@ -107,7 +109,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
       if(mode==="catalogue" && collectionOnly && !saved.has(record.id))return false;
       if(mode==="catalogue" && wishlistOnly && (!wished.has(record.id)||saved.has(record.id)))return false;
       const haystack = !searchTerm ? "" : `${speciesDisplayName(record)} ${speciesScientificName(record)} ${record.genus} ${record.species} ${record.morph} ${record.catalogueNumber} ${record.tags.join(" ")}`.toLowerCase();
-      return (organism === "all" || speciesOrganismGroup(record)===organism)
+      return (parent==="all"||verifiedSpeciesGroup(record)===parent) && (organism === "all" || speciesOrganismGroup(record)===organism)
         && (genus === "all" || record.genus === genus)
         && (care === "all" || record.careLevel === care)
         && (!searchTerm || haystack.includes(searchTerm));
@@ -117,7 +119,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
       if (sort === "common") return speciesDisplayName(a).localeCompare(speciesDisplayName(b));
       if (sort === "scientific") return speciesScientificName(a).localeCompare(speciesScientificName(b));
       return a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true,sensitivity:"base"});
-    }), [addedAtById, care, collectionOnly, wishlistOnly, wished, genus, mode, organism, records, saved, searchTerm, sort]);
+    }), [addedAtById, care, collectionOnly, wishlistOnly, wished, genus, mode, organism, records, saved, searchTerm, sort,parent]);
 
   const visibleResults=useMemo(()=>heroMode&&mode==="catalogue"?results.slice(0,visibleLimit):results,[heroMode,mode,results,visibleLimit]);
   const gallerySpecies=useMemo(()=>heroMode&&mode==="catalogue"&&signedIn?records.map(record=>({id:record.id,name:speciesDisplayName(record),scientific:speciesScientificName(record)})):[],[heroMode,mode,signedIn,records]);
@@ -163,6 +165,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
   function clear() {
     const url=new URL(window.location.href);if(url.searchParams.has("q")){url.searchParams.delete("q");window.history.replaceState(null,"",url.pathname+url.search+url.hash)}
     setQuery("");
+    setParent("all");
     setFiltersOpen(false);
     setGenus("all");
     setOrganism("all");
@@ -170,7 +173,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
     setSort(mode === "collection" ? "recent" : "catalogue");
   }
 
-  const filtersActive = Boolean(query || organism !== "all" || genus !== "all" || care !== "all" || sort !== (mode === "collection" ? "recent" : "catalogue"));
+  const filtersActive = Boolean(query || parent!=="all" || organism !== "all" || genus !== "all" || care !== "all" || sort !== (mode === "collection" ? "recent" : "catalogue"));
 
   function selectCatalogueView(view:"all"|"collection"|"wishlist",scroll=false){
     clear();setVisibleLimit(36);setCollectionOnly(view==="collection");setWishlistOnly(view==="wishlist");
@@ -180,7 +183,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
   }
   const catalogueToolbar = <div className={styles.catalogueControls}>{mode==="catalogue"&&signedIn&&!heroMode?<div className={styles.catalogueViews} role="group" aria-label="Species collection view">{([{id:"all",label:"Discover",icon:"leaf"},{id:"collection",label:"Collection",icon:"bookmark"},{id:"wishlist",label:"Wishlist",icon:"heart"}] as const).map(view=><button key={view.id} type="button" aria-pressed={view.id==="wishlist"?wishlistOnly:view.id==="collection"?collectionOnly:!wishlistOnly&&!collectionOnly} onClick={()=>selectCatalogueView(view.id)}><PodscapeLineIcon name={view.icon}/><span>{view.label}</span></button>)}</div>:null}<div className={spotlight.catalogueToolbar}>
        <div className={spotlight.organismTabs} role="group" aria-label="Browse organisms">
-         {([["all","All organisms"],["isopod","Isopods"],["springtail","Springtails"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={organism===key} onClick={()=>{setOrganism(key);setGenus("all")}}>{label}</button>)}
+         {([["all","All organisms"],["isopod","Isopods"],["springtail","Springtails"]] as const).map(([key,label])=><button key={key} type="button" aria-pressed={organism===key} onClick={()=>{setOrganism(key);setGenus("all");setParent("all")}}>{label}</button>)}
        </div>
        {mode==="catalogue"?<button type="button" className={spotlight.catalogueFilterButton} aria-expanded={filtersOpen} aria-controls="ledger-filter-options" onClick={()=>setFiltersOpen(value=>!value)}><PodscapeLineIcon name="filter"/><span>Filter</span>{organism!=="all"||genus!=="all"||care!=="all"||sort!=="catalogue"?<span className={spotlight.filterCount} aria-label="Filters active"/>:null}</button>:null}
      </div></div>;
@@ -191,6 +194,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
             <option value="all">Genus</option>{genera.map((value) => <option value={value} key={value}>{value}</option>)}
           </select>
         </label>
+        {mode==="catalogue"&&parentGroups.length>0?<label className={styles.filterPill} data-active={parent!=="all"}><select className={styles.filterSelect} aria-label="Filter by verified parent species" value={parent} onChange={e=>{setParent(e.target.value);setGenus("all");setVisibleLimit(36)}}><option value="all">Parent species</option>{parentGroups.map(([name,count])=><option key={name} value={name}>{name} ({count})</option>)}</select></label>:null}
         <label className={styles.filterPill} data-active={care !== "all"}>
           <select className={styles.filterSelect} aria-label="Filter by care level" value={care} onChange={(event) => setCare(event.target.value)}>
             <option value="all">Care level</option>{careLevels.map((value) => <option value={value} key={value}>{value}</option>)}
