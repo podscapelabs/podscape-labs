@@ -37,3 +37,13 @@ export function requireCardDatabase(){
   if(!db) throw new Error("Card Desk needs its Supabase connection.");
   return db;
 }
+
+// Batch signing for published card galleries; no shared cache of private URLs.
+export async function getPodBoundArtworkUrls(paths:(string|null)[]){
+ const unique=[...new Set(paths.filter((p):p is string=>Boolean(p)))];
+ const urls=new Map<string,string>();const db=getSupabaseAdmin();
+ if(!db||!unique.length)return urls;
+ const {data,error}=await db.storage.from("podbound-art").createSignedUrls(unique,3600);
+ if(!error)for(const item of data||[]){if(item.path&&item.signedUrl&&!item.error)urls.set(item.path,item.signedUrl)}
+ return urls;
+}
