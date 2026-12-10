@@ -13,12 +13,13 @@ export function RotatingUpdateWidget({title,icon,items,href,empty,heroImage=fals
  const touch=useRef<{x:number;y:number}|null>(null),suppressClick=useRef(0);
  const [active,setActive]=useState<RecentItem|null>(null);
  const count=items.length;
+ const current=index%Math.max(count,1);
  const request=useRef(0);
  const prepare=preparePortalImage;
- useEffect(()=>{void prepare(items[index]?.image);if(count>1){void prepare(items[(index+1)%count]?.image);void prepare(items[(index+count-1)%count]?.image)}return ()=>{request.current++}},[items,index,count]);
- const advance=(delta:number)=>{if(count<2)return;const next=(index+delta+count)%count,token=++request.current;const src=items[next]?.image;void prepare(src).then(()=>{if(request.current===token)setIndex(next)})};
+ useEffect(()=>{void prepare(items[current]?.image);if(count>1){void prepare(items[(current+1)%count]?.image);void prepare(items[(current+count-1)%count]?.image)}return ()=>{request.current++}},[items,current,count]);
+ const advance=(delta:number)=>{if(count<2)return;const next=(current+delta+count)%count,token=++request.current;const src=items[next]?.image;void prepare(src).then(()=>{if(request.current===token)setIndex(next)})};
  useAutoRotation({enabled:count>1&&!active&&!hover&&!focused&&!touching,delay:5000,revision:index,onAdvance:()=>advance(1)});
- const item=items[index%Math.max(count,1)];
+ const item=items[current];
  const step=advance;
  const content=<>{heroImage&&item?.image?<span className={styles.rotationHero}><PortalMedia src={item.image} alt="" icon={icon} kind="thumbnail" eager/></span>:null}<span className={styles.rotationLead}>{!heroImage&&item?.image?<UpdateThumbnail key={item.image} item={item} icon={icon}/>:null}<span className={styles.rotationCopy}>{item?.label?<small className={styles.rotationLabel}>{item.label}</small>:null}<strong className={styles.rotationHeadline}>{item?.title||empty}</strong>{item?.meta?<small>{item.meta}</small>:null}</span></span>{item?.description&&!item.meta?<small className={styles.rotationDescription}>{item.description}</small>:null}</>;
  return <><section className={styles.panel+" "+styles.rotating+(heroImage?" "+styles.rotationHeroPanel:"")} aria-label={title} onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}}}
