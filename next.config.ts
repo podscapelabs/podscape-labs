@@ -8,6 +8,7 @@ const nextConfig: NextConfig = {
   // Next/Image must explicitly allow the remote hostname and public object path.
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "qptvfwmxmhmhdmfyuzbb.supabase.co", pathname: "/storage/v1/object/public/guide-photos/**" },
       {
         protocol: "https",
         hostname: "qptvfwmxmhmhdmfyuzbb.supabase.co",
