@@ -1,3 +1,4 @@
+import {getSpeciesPhotoGallery} from "@/lib/member-photo-gallery";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {PlatformShell} from "@/components/PlatformShell";
@@ -17,6 +18,11 @@ export default async function MyColoniesPage({searchParams}:{searchParams:Promis
  const [recordsResult,binsResult,activityResult]=await Promise.allSettled([getSpeciesRecords(),listEnclosures(),listManagerActivity(30)]);
  if(binsResult.status==="rejected")return <PlatformShell><main className={styles.page}><section className={styles.empty} role="alert">Your colonies are temporarily unavailable.</section></main></PlatformShell>;
  const bins=binsResult.value;
- const records=(recordsResult.status==="fulfilled"?recordsResult.value:[]).filter(record=>record.kind==="species"&&(isSpeciesRecordActive(record)||bins.some(bin=>bin.speciesId===record.id)));
+ const baseRecords=(recordsResult.status==="fulfilled"?recordsResult.value:[]).filter(record=>record.kind==="species"&&(isSpeciesRecordActive(record)||bins.some(bin=>bin.speciesId===record.id)));
+ const linkedIds=new Set(bins.map(bin=>bin.speciesId));
+ const records=await Promise.all(baseRecords.map(async record=>{
+  if(record.image||!linkedIds.has(record.id)||record.status!=="published")return record;
+  try{const photo=(await getSpeciesPhotoGallery(record.id)).find(item=>item.status==="approved");return photo?{...record,image:photo.url}:record}catch{return record}
+ }));
  return <PlatformShell><main className={styles.page}><div className={styles.dashboard}>{recordsResult.status==="rejected"?<p role="status">Species details are temporarily unavailable.</p>:null}<ColoniesPortal scope={member.userId||"guest"} bins={bins} events={activityResult.status==="fulfilled"?activityResult.value:[]} activityAvailable={activityResult.status==="fulfilled"} initialWorkflow={options.workflow==="care"||options.workflow==="bulk"||options.workflow==="schedule"||options.workflow==="history"||options.workflow==="notes"||options.workflow==="population"||options.workflow==="add"?options.workflow:undefined} records={records} collectedIds={member.ids} initialView={options.view||options.species||options.q||options.intent?resolveCollectionView(options.view,options.species,bins):undefined} initialQuery={options.q?.trim().slice(0,200)} initialSpecies={options.species} intent={options.intent==="notes"?"notes":undefined}/></div></main></PlatformShell>;
 }
