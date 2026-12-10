@@ -15,11 +15,11 @@ export async function saveOwnerVendor(form:FormData):Promise<Result>{
  const countries=[...new Set(value(form,"shippingCountries",1000).split(",").map(x=>x.trim().toUpperCase()).filter(Boolean))];
  const shippingNotes=value(form,"shippingNotes",400),live=value(form,"liveAnimalShipping",10),status=value(form,"status",20);
  const website=value(form,"website",500),instagram=value(form,"instagram",500),facebook=value(form,"facebook",500);
- if((id&&!uuid.test(id))||name.length<2||name.length>80||tagline.length>140||description.length>1000||location.length>100||shippingNotes.length>400||
-  (country&&!validVendorCountry(country))||!vendorShippingModes.some(m=>m.value===mode)||!["yes","no","ask"].includes(live)||!["pending","approved"].includes(status)||
+ if((id&&!uuid.test(id))||name.length<2||name.length>80||tagline.length>140||description.length>1000||!location||location.length>100||shippingNotes.length>400||
+  (!country||!validVendorCountry(country))||!vendorShippingModes.some(m=>m.value===mode)||!["yes","no","ask"].includes(live)||!["pending","approved"].includes(status)||
   (mode==="domestic"&&!country)||(mode==="selected"&&!countries.length)||countries.length>249||countries.some(x=>!validVendorCountry(x))||
   (mode!=="selected"&&countries.length>0)||![website,instagram,facebook].every(safeUrl))
-  return {success:false,message:"Check the business name, HTTPS links, shipping coverage and field lengths."};
+  return {success:false,message:"Provide a business name, province/state or region, and country. Check HTTPS links and shipping coverage."};
  const db=getSupabaseAdmin();
  if(!db)return {success:false,message:"Vendor database is unavailable. Nothing was saved."};
  if(id&&(!expected||!Number.isFinite(Date.parse(expected))))return{success:false,message:"Refresh this listing before editing."};
