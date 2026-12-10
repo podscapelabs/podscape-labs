@@ -30,14 +30,29 @@ import styles from "./PodscapeHome.module.css";
 
 type Tile={title:string;label:string;description:string;href:string;image?:string|null;alt?:string};
 function TileCard({item}:{item:Tile}){return <Link href={item.href} className={styles.tile} data-spotlight-photo={item.label==="SPECIES"&&item.image?"true":undefined}><div className={styles.tileVisual}>{item.image?<Image src={item.image} alt={item.alt||item.title} fill unoptimized={item.image.includes("/storage/v1/object/sign/")} sizes="(max-width: 720px) 40vw, 400px"/>:<span className={styles.tilePlaceholder}><PodscapeLineIcon name={item.label==="GUIDE"?"book":item.label==="SHOP"?"shop":"podbound"}/></span>}<span className={styles.tileTag}>{item.label}</span></div><div className={styles.tileCopy}><strong>{item.title}</strong><small>{item.description}</small><span className={styles.tileArrow} aria-hidden="true">→</span></div></Link>}
+async function loadHomeMember(){
+ const db=await customerSupabase();
+ const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
+ if(!user||!db)return null;
+  const [profileResult,progressResult,ownedResult,collectionResult,wishlistResult,unreadResult]=await Promise.all([
+    db.from("customer_profiles").select("display_name").eq("id",user.id).maybeSingle(),
+    db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle(),
+    db.from("keeper_enclosures").select("id,name,species_id,quantity").eq("user_id",user.id).eq("is_archived",false).order("updated_at",{ascending:false}),
+    db.from("member_species_collection").select("species_id").eq("user_id",user.id),
+    db.from("member_species_wishlist").select("species_id").eq("user_id",user.id),
+    db.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null)
+  ]);
+
+ return {user,profile:profileResult.data,progressResult,ownedResult,collectionResult,wishlistResult,unreadResult};
+}
 export async function MarketingSite(){
  const admin=getSupabaseAdmin();
- const [records,rawProducts,guides,spotlights,isOwner,db,announcements,vendorResult,cardResult]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated(),customerSupabase(),getPublishedUpdates(),admin?admin.from("vendor_profiles").select("id,business_name,tagline,reviewed_at,location_label,logo_path").eq("status","approved").order("reviewed_at",{ascending:false}).limit(20):Promise.resolve({data:null,error:null}),admin?admin.from("podbound_cards").select("id,title,summary,category,updated_at,core_art_path").eq("status","published").order("updated_at",{ascending:false}).limit(12):Promise.resolve({data:null,error:null})]);
+ const [records,rawProducts,guides,spotlights,isOwner,member,announcements,vendorResult,cardResult]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated(),loadHomeMember(),getPublishedUpdates(),admin?admin.from("vendor_profiles").select("id,business_name,tagline,reviewed_at,location_label,logo_path").eq("status","approved").order("reviewed_at",{ascending:false}).limit(20):Promise.resolve({data:null,error:null}),admin?admin.from("podbound_cards").select("id,title,summary,category,updated_at,core_art_path").eq("status","published").order("updated_at",{ascending:false}).limit(12):Promise.resolve({data:null,error:null})]);
  const products=withProductReferenceImages(rawProducts,records);
  const recordsById=new Map(records.map(record=>[record.id,record]));
  const species=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)&&r.image).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
- const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
- const {data:profile}=user&&db?await db.from("customer_profiles").select("display_name").eq("id",user.id).maybeSingle():{data:null};
+ const user=member?.user;
+ const profile=member?.profile;
  const name=(profile?.display_name||user?.user_metadata?.display_name||user?.user_metadata?.full_name||"").trim().split(/\s+/)[0]||undefined;
  let unreadCount=0;
  let colony:HomeColony=null;
@@ -45,14 +60,8 @@ export async function MarketingSite(){
  let progress:HomeProgress=null;
  let collectionSummary:HomeCollectionSummary=null;
  let careBinIds:string[]|null=null;
- if(user&&db){
-  const [progressResult,ownedResult,collectionResult,wishlistResult,unreadResult]=await Promise.all([
-    db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle(),
-    db.from("keeper_enclosures").select("id,name,species_id,quantity").eq("user_id",user.id).eq("is_archived",false).order("updated_at",{ascending:false}),
-    db.from("member_species_collection").select("species_id").eq("user_id",user.id),
-    db.from("member_species_wishlist").select("species_id").eq("user_id",user.id),
-    db.from("member_notifications").select("id",{count:"exact",head:true}).eq("user_id",user.id).is("read_at",null)
-  ]);
+ if(member){
+  const {progressResult,ownedResult,collectionResult,wishlistResult,unreadResult}=member;
   unreadCount=unreadResult.count||0;
   if(!ownedResult.error)careBinIds=(ownedResult.data||[]).map(entry=>entry.id);
   if(!ownedResult.error&&!collectionResult.error&&!wishlistResult.error){
