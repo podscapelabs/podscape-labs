@@ -59,3 +59,5 @@
 
 /* Fill the square without distorting uploaded artwork. */
 .cardHead>img{object-fit:cover;object-position:center;display:block;box-sizing:border-box}
+
+.vendorApply,.hero .vendorApply{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;margin:8px 0 14px;border:1px solid var(--ps-accent);border-radius:12px;background:var(--ps-accent);color:var(--ps-accent-text);font-size:.8rem;font-weight:750;text-decoration:none}.vendorApply svg{width:19px;height:19px;flex:none}.vendorApply:focus-visible{outline:3px solid var(--forest);outline-offset:3px}
