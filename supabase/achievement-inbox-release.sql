@@ -6,6 +6,10 @@ begin
   values(new.user_id,'achievement_unlocked:'||new.achievement_key,'Achievement unlocked','You earned a new achievement! Visit My Progress to discover your latest unlock.','/account/progress')
   on conflict(user_id,event_key) do nothing;
   return new;
+exception when others then
+  -- A notification failure must never roll back an earned achievement or EXP.
+  raise warning 'Achievement notification failed (SQLSTATE %)', SQLSTATE;
+  return new;
 end;
 $$;
 revoke all on function public.notify_member_achievement_unlock() from public, anon, authenticated;
