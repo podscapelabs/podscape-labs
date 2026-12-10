@@ -1,7 +1,8 @@
 "use client";
-import {useState} from "react";
+import {useState,useEffect,useRef} from "react";
 import Link from "next/link";
-import {PortalMedia} from "./PortalMedia";
+import {PortalMedia,preparePortalImage} from "./PortalMedia";
+import {useAutoRotation} from "./useAutoRotation";
 import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
 import {createPortal} from "react-dom";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
@@ -22,6 +23,12 @@ export type ArtEntry={id:string;title:string;image:string;alt:string;artist:stri
 export function PublishedArtWidget({entries,size,title="Card Artwork",action="View card"}:{entries:ArtEntry[];size:WidgetSize;title?:string;action?:string}){
  const [position,setPosition]=useState(0);
  const [preview,setPreview]=useState(false);
+ const count=entries.length;
+ const touch=useRef<{x:number;y:number}|null>(null),request=useRef(0),suppress=useRef(0);
+ const [interacting,setInteracting]=useState(false);
+ useEffect(()=>{if(count){void preparePortalImage(entries[position%count]?.image);void preparePortalImage(entries[(position+1)%count]?.image);void preparePortalImage(entries[(position+count-1)%count]?.image)}return()=>{request.current++}},[entries,position,count]);
+ const step=(delta:number)=>{if(count<2)return;const next=(position+delta+count)%count,token=++request.current;void preparePortalImage(entries[next]?.image).then(()=>{if(token===request.current)setPosition(next)})};
+ useAutoRotation({enabled:count>1&&!preview&&!interacting,delay:5000,revision:position,onAdvance:()=>step(1)});
  const art=entries.length?entries[position%entries.length]:null;
- return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name="camera"/></header>{art?<><button type="button" className={extra.art} onClick={()=>setPreview(true)} aria-label={action+": "+art.title}><PortalMedia src={art.image} alt={art.alt||art.title} kind="artwork" icon="podbound"/></button><div className={extra.artCaption}><strong title={art.title}>{art.title}</strong>{art.artist?<small title={art.artist}>Art: {art.artist}</small>:null}</div><div className={styles.actions}><button type="button" disabled={entries.length<2} onClick={()=>setPosition(i=>i+1)}>Next</button><button type="button" onClick={()=>setPreview(true)}>{action} →</button></div>{size==="large"?<small>{position%entries.length+1} of {entries.length} · Published artwork</small>:null}</>:<div className={styles.body}><small>No published artwork available yet.</small></div>}{preview&&art?createPortal(<PodscapeInfoDialog title={art.title} eyebrow="PodBound artwork" icon="podbound" onClose={()=>setPreview(false)}><img src={art.image} alt={art.alt||art.title} style={{width:"100%",maxHeight:"65vh",objectFit:"contain"}}/>{art.artist?<p>Art: {art.artist}</p>:null}<Link href={art.href} onClick={()=>setPreview(false)}>Full card details →</Link></PodscapeInfoDialog>,document.body):null}</section>
+ return <section className={styles.panel+" "+extra.artGallery} data-art-size={size} onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}}} onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};setInteracting(true)}} onTouchEnd={e=>{const start=touch.current;touch.current=null;setInteracting(false);if(start){const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){suppress.current=Date.now()+400;step(dx<0?1:-1)}}}} onTouchCancel={()=>{touch.current=null;setInteracting(false)}}><header><h2>{title}</h2><PodscapeLineIcon name="camera"/></header>{art?<><button type="button" className={extra.art} onClick={()=>{if(Date.now()>suppress.current)setPreview(true)}} aria-label={action+": "+art.title}><PortalMedia src={art.image} alt={art.alt||art.title} kind="artwork" icon="podbound" eager/></button><div className={extra.artCaption}><strong title={art.title}>{art.title}</strong>{art.artist?<small title={art.artist}>Art: {art.artist}</small>:null}</div>{size==="large"?<small>{position%entries.length+1} of {entries.length} · Published artwork</small>:null}</>:<div className={styles.body}><small>No published artwork available yet.</small></div>}{preview&&art?createPortal(<PodscapeInfoDialog title={art.title} eyebrow="PodBound artwork" icon="podbound" onClose={()=>setPreview(false)}><img src={art.image} alt={art.alt||art.title} style={{width:"100%",maxHeight:"65vh",objectFit:"contain"}}/>{art.artist?<p>Art: {art.artist}</p>:null}<Link href={art.href} onClick={()=>setPreview(false)}>Full card details →</Link></PodscapeInfoDialog>,document.body):null}</section>
 }
