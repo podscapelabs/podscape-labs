@@ -39,7 +39,7 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
       return (pathname==="/keeper"&&searchParams.get("view")!=="colonies")||(pathname.startsWith("/keeper/")&&pathname!=="/keeper/collection");
     }
     if(query)return pathname===path&&Array.from(new URLSearchParams(query)).every(([key,value])=>searchParams.get(key)===value);
-    return path==="/app"||path==="/menu"?pathname===path:pathname===path||pathname.startsWith(path+"/");
+    return path==="/app"||path==="/menu"||path==="/account/owner-tools"||path==="/account"?pathname===path:pathname===path||pathname.startsWith(path+"/");
   };
   return <>
     {pending&&slow&&<div className="ps-navigation-progress" role="status" aria-label="Opening portal"/>}
