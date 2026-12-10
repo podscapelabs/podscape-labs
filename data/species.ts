@@ -118,3 +118,13 @@ export function speciesRecordLabel(record: SpeciesRecord) {
   if (record.identityStatus === "provisional") return "Provisional identity";
   return "Draft species record";
 }
+
+/** Conservative grouping: verified binomial identities only; never infer from trade names. */
+export function verifiedSpeciesGroup(record:SpeciesRecord):string|null {
+ if(record.kind!=="species"||record.status!=="published"||record.archivedAt||record.identityStatus!=="verified")return null;
+ const genus=record.genus.trim(),species=record.species.trim();
+ if(!/^[A-Z][a-z]+$/.test(genus)||!/^[a-z][a-z-]+$/.test(species)||/^(sp|spp|cf|aff|unknown|unassigned)$/.test(species))return null;
+ const binomial=genus+" "+species;
+ if(record.scientificName.trim().toLowerCase()!==binomial.toLowerCase())return null;
+ return binomial;
+}
