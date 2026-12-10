@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {VendorDirectoryBrowser,type PublicVendor} from "./VendorDirectoryBrowser";
 import styles from "./vendors.module.css";
@@ -18,7 +19,7 @@ export async function VendorDirectoryPanel(){
  return <section aria-label="Vendor directory">
   <header><h2>Vendor directory</h2>
    <p>Find independent businesses by location and shipping coverage.</p>
-   <Link href="/shop/vendors/apply">List your business <span aria-hidden="true">→</span></Link>
+   <Link className={styles.vendorApply} href="/shop/vendors/apply"><PodscapeLineIcon name="vendor"/>List as a Vendor<PodscapeLineIcon name="arrow-right"/></Link>
   </header>
   {(!db||error)?<p className={styles.error}>Vendor listings are temporarily unavailable.</p>:
    <VendorDirectoryBrowser vendors={vendors}/>}
