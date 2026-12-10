@@ -18,6 +18,7 @@ import { InstallPodscape } from "./InstallPodscape";
 import { ShortcutWelcomeTip } from "./ShortcutWelcomeTip";
 import { getSpeciesRecords } from "@/lib/species-store";
 import { getProductRecords } from "@/lib/product-store";
+import {withProductReferenceImages} from "@/lib/product-reference-images";
 import {compareProductPublication,formatProductPrice,productAvailabilityLabel} from "@/data/products";
 import { getGuideRecords } from "@/lib/guide-store";
 import { isSpeciesRecordActive, speciesDisplayName } from "@/data/species";
@@ -30,7 +31,8 @@ type Tile={title:string;label:string;description:string;href:string;image?:strin
 function TileCard({item}:{item:Tile}){return <Link href={item.href} className={styles.tile} data-spotlight-photo={item.label==="SPECIES"&&item.image?"true":undefined}><div className={styles.tileVisual}>{item.image?<Image src={item.image} alt={item.alt||item.title} fill unoptimized={item.image.includes("/storage/v1/object/sign/")} sizes="(max-width: 720px) 40vw, 400px"/>:<span className={styles.tilePlaceholder}><PodscapeLineIcon name={item.label==="GUIDE"?"book":item.label==="SHOP"?"shop":"podbound"}/></span>}<span className={styles.tileTag}>{item.label}</span></div><div className={styles.tileCopy}><strong>{item.title}</strong><small>{item.description}</small><span className={styles.tileArrow} aria-hidden="true">→</span></div></Link>}
 export async function MarketingSite(){
  const admin=getSupabaseAdmin();
- const [records,products,guides,spotlights,isOwner,db,announcements,vendorResult,cardResult]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated(),customerSupabase(),getPublishedUpdates(),admin?admin.from("vendor_profiles").select("id,business_name,tagline,reviewed_at,location_label,logo_path").eq("status","approved").order("reviewed_at",{ascending:false}).limit(20):Promise.resolve({data:null,error:null}),admin?admin.from("podbound_cards").select("id,title,summary,category,updated_at").eq("status","published").order("updated_at",{ascending:false}).limit(12):Promise.resolve({data:null,error:null})]);
+ const [records,rawProducts,guides,spotlights,isOwner,db,announcements,vendorResult,cardResult]=await Promise.all([getSpeciesRecords(),getProductRecords(),getGuideRecords(),getHomepageSpotlights(),isAdminAuthenticated(),customerSupabase(),getPublishedUpdates(),admin?admin.from("vendor_profiles").select("id,business_name,tagline,reviewed_at,location_label,logo_path").eq("status","approved").order("reviewed_at",{ascending:false}).limit(20):Promise.resolve({data:null,error:null}),admin?admin.from("podbound_cards").select("id,title,summary,category,updated_at").eq("status","published").order("updated_at",{ascending:false}).limit(12):Promise.resolve({data:null,error:null})]);
+ const products=withProductReferenceImages(rawProducts,records);
  const recordsById=new Map(records.map(record=>[record.id,record]));
  const species=records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r)&&r.image).sort((a,b)=>Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
