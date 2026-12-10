@@ -17,7 +17,7 @@ export async function getSpotlightOptions(selectedHrefs?:string[]): Promise<Spot
     ...species.filter(s=>s.kind==="species"&&isSpeciesRecordActive(s)&&s.status==="published")
       .map(s=>({href:"/ledger/"+s.slug,title:speciesDisplayName(s),label:"SPECIES",description:s.summary||"Discover this species in the Leaf Ledger.",image:s.image,alt:s.imageAlt})),
     ...guides.filter(g=>!g.archivedAt&&g.status==="published")
-      .map(g=>({href:"/field-guide/"+g.slug,title:g.title,label:"FIELD GUIDE",description:g.summary||"Explore this care guide.",image:null,alt:""})),
+      .map(g=>({href:"/field-guide/"+g.slug,title:g.title,label:"FIELD GUIDE",description:g.summary||"Explore this care guide.",image:g.coverPermission?g.coverImage||null:null,alt:g.coverAlt||g.title})),
     ...products.filter(p=>!p.archivedAt&&p.status==="published")
       .map(p=>({href:"/shop/"+p.slug,title:p.title,label:"SHOP",description:p.summary||"Explore this Podscape creation.",image:p.image,alt:p.imageAlt})),
     // Platform destinations are featureable independently of individual entries.
