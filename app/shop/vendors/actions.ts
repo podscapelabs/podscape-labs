@@ -43,9 +43,9 @@ export async function submitVendorProfile(form:FormData):Promise<Outcome>{
   (shippingMode==="selected"&&shippingCountries.length===0)||
   (shippingMode!=="selected"&&shippingCountries.length>0))
   return {success:false,message:"Check your country, shipping destinations, and live-animal delivery settings."};
- if(name.length<2||name.length>80||tagline.length>140||description.length>1000||location.length>100
+ if(name.length<2||name.length>80||tagline.length>140||description.length>1000||!location||location.length>100
   ||![website,instagram,facebook].every(safeUrl))
-  return{success:false,message:"Review your business name, text lengths, and HTTPS links."};
+  return{success:false,message:"Provide your business name and province, state or region, and review text lengths and HTTPS links."};
  const admin=getSupabaseAdmin();
  if(!admin)return{success:false,message:"Vendor applications are temporarily unavailable."};
  const {data:existing,error:lookupError}=await admin.from("vendor_profiles").select("id,logo_path,status")
