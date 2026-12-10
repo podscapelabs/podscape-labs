@@ -15,7 +15,7 @@ function Body({ text }: { text: string }) {
   })}</div>;
 }
 
-export default function GuideReader({title,summary,category,date,sections,caution,related}:{title:string;summary:string;category:string;date:string;sections:Section[];caution?:string;related:Related[]}) {
+export default function GuideReader({title,summary,category,author,publishedDate,date,sections,caution,related}:{title:string;summary:string;category:string;author:string;publishedDate?:string;date:string;sections:Section[];caution?:string;related:Related[]}) {
   const [index,setIndex] = useState(0);
   const [menu,setMenu] = useState(false);
   const readerRef = useRef<HTMLDivElement>(null);
@@ -36,7 +36,7 @@ export default function GuideReader({title,summary,category,date,sections,cautio
   const change = (next:number) => { if (next < 0 || next >= sections.length) return; setIndex(next); setMenu(false); };
   return <article className={styles.page}><div className={styles.wrap}>
     <Link href="/field-guide" className={styles.back}>← Field Guide</Link>
-    <header className={styles.hero}><span className={styles.kicker}>PODSCAPE FIELD GUIDE / {category}</span><h1>{title}</h1><p>{summary}</p><div className={styles.meta}><span>Updated {date}</span><span>{sections.length} chapters</span></div></header>
+    <header className={styles.hero}><span className={styles.kicker}>PODSCAPE FIELD GUIDE / {category}</span><h1>{title}</h1><p>{summary}</p><div className={styles.meta}><span>By {author}</span>{publishedDate?<span>Published {publishedDate}</span>:null}<span>Last edited {date}</span><span>{sections.length} chapters</span></div></header>
     {sections.length ? <>
       <div className={styles.reader} ref={readerRef}>
         <div className={styles.chapterBar}><span>CHAPTER {String(index+1).padStart(2,"0")} / {String(sections.length).padStart(2,"0")}</span><button type="button" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-controls="guide-chapters">Chapters <span aria-hidden="true">{menu?"−":"⌄"}</span></button></div>
