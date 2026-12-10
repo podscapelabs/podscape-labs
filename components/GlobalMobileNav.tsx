@@ -24,8 +24,8 @@ export function GlobalMobileNav({isOwner=false,userId=null}:{isOwner?:boolean;us
   useEffect(()=>{if(!pending||!destination||editing)return;const initial=window.location.pathname+window.location.search;const timer=window.setTimeout(()=>{if(window.location.pathname+window.location.search===initial&&navigator.onLine&&canLeaveInlineWorkflow())window.location.assign(destination)},8000);return()=>window.clearTimeout(timer)},[pending,destination,pathname,searchParams,editing]);
   useEffect(()=>{
     if(excluded||!ready||editing||pending)return;
-    const timer=window.setTimeout(()=>{if(document.visibilityState!=="visible"||!navigator.onLine)return;const href=choiceById.get(ids.find(id=>choiceById.get(id)?.href==="/app")||"")?.href;if(href&&href!==pathname)router.prefetch(href)},1200);
-    return ()=>window.clearTimeout(timer);
+    const timers=[...new Set(ids.map(id=>choiceById.get(id)?.href).filter((href):href is string=>Boolean(href)&&href!==pathname))].sort((a,b)=>Number(b==="/app")-Number(a==="/app")).map((href,index)=>window.setTimeout(()=>{if(document.visibilityState==="visible"&&navigator.onLine)router.prefetch(href)},400+index*900));
+    return ()=>timers.forEach(timer=>window.clearTimeout(timer));
   },[ids,pathname,router,excluded,ready,editing,pending]);
   if(excluded||!ready)return null;
   const accessibleChoices=availableNavigationChoices(isOwner);
