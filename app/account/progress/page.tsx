@@ -76,8 +76,11 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   const speciesSubjects=new Set<string>();
   const dynamicBadges:{key:string;title:string;description:string;unlockedAt:string}[]=[];
   const labels=new Map(records.map(r=>[r.id,r.commonName]));
+  const dynamicRarityRows:{achievement_key:string;percentage:number;rarity:string}[]=[];
   if(admin)for(let i=0;i<dynamicKeys.length;i+=100){
-    const defs=await admin.from("dynamic_achievement_definitions").select("achievement_key,family_key,subject_id,threshold,exp,version,evidence").in("achievement_key",dynamicKeys.slice(i,i+100));
+    const keys=dynamicKeys.slice(i,i+100);
+    const [defs,rarity]=await Promise.all([admin.from("dynamic_achievement_definitions").select("achievement_key,family_key,subject_id,threshold,exp,version,evidence").in("achievement_key",keys),admin.from("dynamic_achievement_rarity").select("achievement_key,percentage,rarity").in("achievement_key",keys)]);
+    for(const r of rarity.data||[])dynamicRarityRows.push({achievement_key:r.achievement_key,percentage:Number(r.percentage),rarity:String(r.rarity)});
     for(const d of defs.data||[]){
       const unlockedAt=unlockedByKey.get(d.achievement_key);
       if(!unlockedAt)continue;
@@ -87,10 +90,8 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   }
   const speciesMasteries=[...speciesSubjects].map(id=>({id,title:labels.get(id)||id}));
   const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
-  if(admin)for(let i=0;i<dynamicKeys.length;i+=100){
-    const rarity=await admin.from("dynamic_achievement_rarity").select("achievement_key,percentage,rarity").in("achievement_key",dynamicKeys.slice(i,i+100));
-    for(const r of rarity.data||[]){const badge=dynamicBadges.find(a=>a.key===r.achievement_key);if(badge)classified.push({title:badge.title,percentage:Number(r.percentage),rarity:String(r.rarity)});}
-  }
+  const badgesByKey=new Map(dynamicBadges.map(b=>[b.key,b]));
+  for(const r of dynamicRarityRows){const badge=badgesByKey.get(r.achievement_key);if(badge)classified.push({title:badge.title,percentage:r.percentage,rarity:r.rarity});}
   classified.sort((a,b)=>a.percentage-b.percentage);
   const newestDynamic=dynamicBadges.sort((a,b)=>b.unlockedAt.localeCompare(a.unlockedAt))[0];
   const newest=newestDynamic&&(!recent||newestDynamic.unlockedAt>String(earned.get(recent.key)))?newestDynamic:recent;
