@@ -1,5 +1,7 @@
 "use server";
 
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import { sendAccessMail } from "@/lib/customer-auth/access-mail";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isApprovedTesterEmail, testerAccessStatus, requireCustomerPreviewAccess } from "@/lib/customer-auth/access";
@@ -144,7 +146,17 @@ export async function requestCustomerPasswordReset(_prev: CustomerFormState, for
   if (!db || !origin) return { error: "Password recovery is not configured yet.", message: "" };
   const email = emailFrom(form);
   if (!validEmail(email)) return { error: "Enter a valid email address.", message: "" };
-  await db.auth.resetPasswordForEmail(email, { redirectTo: `${origin}/auth/customer-callback?flow=recovery` });
+  // Generate a recovery-specific token so links work across browsers and devices.
+  const admin = getSupabaseAdmin();
+  if (admin && await isApprovedTesterEmail(email)) {
+    try {
+      const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
+      if (!error && data.properties?.hashed_token) {
+        const link = `${origin}/auth/confirm?type=recovery&token_hash=${encodeURIComponent(data.properties.hashed_token)}`;
+        await sendAccessMail(email, "Reset your PodScape password", `Use this secure link to choose a new password:\n${link}\n\nIf you did not request this, ignore this email.`);
+      }
+    } catch { /* Keep the public response independent of account existence. */ }
+  }
   // Always return an identical response, whether or not the account exists.
   return { error: "", message: "If an account exists for that email, a reset link is on its way." };
 }
