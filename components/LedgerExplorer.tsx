@@ -102,7 +102,25 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
   useEffect(()=>{if(mode==="catalogue"&&requestedSearch!==null&&!requestedView){setQuery(requestedSearch.slice(0,120));setCollectionOnly(false);setWishlistOnly(false);setGenus("all");setCare("all");setOrganism("all");}},[requestedSearch,requestedView,mode]);
   const genera = useMemo(() => [...new Set(records.map((record) => record.genus).filter(Boolean))].sort(), [records]);
   const careLevels = useMemo(() => [...new Set(records.map((record) => record.careLevel).filter(Boolean))].sort(), [records]);
-  const saved = useMemo(() => new Set(collectedIds), [collectedIds]);
+  const [collectionChanges,setCollectionChanges]=useState<Record<string,boolean>>({});
+  useEffect(()=>{
+    const onChange=(event:Event)=>{
+      const detail=(event as CustomEvent<{speciesId:string;collected:boolean}>).detail;
+      if(detail&&typeof detail.speciesId==="string"&&typeof detail.collected==="boolean")setCollectionChanges(previous=>({...previous,[detail.speciesId]:detail.collected}));
+    };
+    window.addEventListener("podscape:collection-changed",onChange);
+    return ()=>window.removeEventListener("podscape:collection-changed",onChange);
+  },[]);
+  useEffect(()=>{setCollectionChanges(previous=>{
+    const next={...previous};let changed=false;
+    for(const [id,value] of Object.entries(previous)){if(collectedIds.includes(id)===value){delete next[id];changed=true}}
+    return changed?next:previous;
+  })},[collectedIds,collectionChanges]);
+  const saved = useMemo(() => {
+    const ids=new Set(collectedIds);
+    for(const [id,value] of Object.entries(collectionChanges)){if(value)ids.add(id);else ids.delete(id)}
+    return ids;
+  }, [collectedIds,collectionChanges]);
 
   const results = useMemo(() => records
     .filter((record) => {
