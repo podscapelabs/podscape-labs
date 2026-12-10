@@ -17,6 +17,8 @@ export type GuideRecord = {
   caution: string;
   relatedSpeciesSlugs: string[];
   archivedAt?: string | null;
+  authorName?: string;
+  publishedAt?: string;
   updatedAt: string;
 };
 
