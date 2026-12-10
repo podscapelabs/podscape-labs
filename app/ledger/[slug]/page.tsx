@@ -141,9 +141,6 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         </SpeciesProfileNavigator>
         <div className={styles.dashboardBody}>
           <nav className={styles.profileTopline} aria-label="Species profile navigation">
-          <Link href="/ledger" className={styles.ledgerBack}>← Index</Link>
-          {!unpublished&&!previewRequested?<Link className={styles.ledgerBack} href={"/market?species="+encodeURIComponent(record.id)}>Market prices →</Link>:null}
-          {member.signedIn&&!previewRequested?<Link className={styles.ledgerBack} href={`/account/progress?view=mastery&q=${encodeURIComponent(displayName)}`}><PodscapeLineIcon name="achievement"/> Achievements</Link>:null}
           <span className={styles.catalogueLabel}>{record.catalogueNumber}</span>
         </nav>
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
