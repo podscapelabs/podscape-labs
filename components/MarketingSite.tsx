@@ -99,7 +99,7 @@ export async function MarketingSite(){
   ...records.filter(r=>r.kind==="species"&&r.status==="published"&&isSpeciesRecordActive(r))
    .map(r=>({category:"leaf_ledger" as const,title:speciesDisplayName(r),description:r.summary||"Explore this species in the Index.",href:"/ledger/"+r.slug,updatedAt:r.updatedAt,image:r.image})),
   ...guides.filter(g=>!g.archivedAt&&g.status==="published")
-   .map(g=>({category:"field_guide" as const,title:g.title,description:g.summary||"Read this PodScape Field Guide article.",href:"/field-guide/"+g.slug,updatedAt:g.updatedAt})),
+   .map(g=>({category:"field_guide" as const,title:g.title,description:g.summary||"Read this PodScape Field Guide article.",href:"/field-guide/"+g.slug,image:g.coverPermission?g.coverImage:undefined,updatedAt:g.updatedAt})),
   ...products.filter(p=>!p.archivedAt&&p.status==="published")
    .map(p=>({category:"shop_vendors" as const,title:p.title,description:p.summary||"See this product in the Shop.",href:"/shop/"+p.slug,updatedAt:p.updatedAt,image:p.image})),
   ...(vendorResult.data||[]).filter(v=>v.reviewed_at).map(v=>({
