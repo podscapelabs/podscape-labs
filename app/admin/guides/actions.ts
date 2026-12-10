@@ -21,6 +21,7 @@ function studioRedirect(record: string, key: "saved" | "created" | "error", mess
   redirect(`/admin/guides?${params.toString()}`);
 }
 
+function safeHttps(value:unknown){try{const url=new URL(String(value||""));return url.protocol==="https:"&&!url.username&&!url.password?url.href.slice(0,2000):""}catch{return ""}}
 function parseSections(formData: FormData): GuideSection[] {
   try {
     const parsed: unknown = JSON.parse(field(formData, "sections", 50000));
@@ -31,7 +32,7 @@ function parseSections(formData: FormData): GuideSection[] {
       const heading = String(section.heading || "").trim().slice(0, 180);
       const body = String(section.body || "").trim().slice(0, 12000);
       if (!heading && !body) return [];
-      return [{ id: String(section.id || `section-${randomUUID()}`).slice(0, 100), heading, body }];
+      return [{ id: String(section.id || `section-${randomUUID()}`).slice(0, 100), heading, body, imageUrl:safeHttps(section.imageUrl), imageAlt:String(section.imageAlt||"").trim().slice(0,300), imageCredit:String(section.imageCredit||"").trim().slice(0,300), imageProductUrl:safeHttps(section.imageProductUrl), imagePermission:section.imagePermission===true }];
     });
   } catch {
     return [];
@@ -81,6 +82,7 @@ export async function saveGuideRecord(formData: FormData) {
     studioRedirect(id, "error", "Published guides need a summary and at least one complete article section", view);
   }
 
+  if(sections.some(s=>s.imageUrl&&(!s.imagePermission||!s.imageCredit||!s.imageAlt)))studioRedirect(id,"error","Photographs require permission, credit and alt text",view);
   const nextRecord: GuideRecord = {
     ...current,
     authorName: field(formData, "authorName", 120) || current.authorName || "PodScape Labs",
