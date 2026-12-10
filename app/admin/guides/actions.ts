@@ -86,7 +86,7 @@ export async function saveGuideRecord(formData: FormData) {
   const nextRecord: GuideRecord = {
     ...current,
     authorName: field(formData, "authorName", 120) || current.authorName || "PodScape Labs",
-    publishedAt: current.publishedAt || (status === "published" ? new Date().toISOString() : undefined),
+    publishedAt: current.publishedAt || (status === "published" && current.status !== "published" ? new Date().toISOString() : undefined),
     slug,
     title,
     category,
