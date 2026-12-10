@@ -55,6 +55,7 @@ export default async function FeedbackDesk({searchParams}:{searchParams:Promise<
   <OwnerDeskHeader area="Community" title="Feedback Desk" description="Review member bugs, ideas, and improvement requests in one organized queue." icon="note"/>
   {params.notice==="updated"?<OwnerDeskNotice kind="success">Feedback status updated.</OwnerDeskNotice>:null}
   {params.notice==="invalid"||params.notice==="unavailable"?<OwnerDeskNotice kind="error">That update could not be saved. Please try again.</OwnerDeskNotice>:null}
+  {params.notice==="notification-failed"?<OwnerDeskNotice kind="error">Feedback saved, but the inbox notification failed. Save the resolved report again to retry.</OwnerDeskNotice>:null}
   {error?<OwnerDeskNotice kind="error">{error}</OwnerDeskNotice>:null}
   <section className={styles.summary}><div><span>Matching feedback</span><strong>{total}</strong></div><div><span>Showing</span><strong>{items.length}</strong></div><p>Messages are private and can only be reviewed in Owner Studio. All times shown in Ontario time.</p></section>
   <section className={styles.filters} aria-label="Filter feedback">
@@ -73,6 +74,7 @@ export default async function FeedbackDesk({searchParams}:{searchParams:Promise<
      <input type="hidden" name="id" value={item.id}/>
      <label>Progress<select name="status" defaultValue={item.status}><option value="new">New</option><option value="reviewing">Reviewing</option><option value="resolved">Resolved</option></select></label>
      <label className={styles.ownerNote}>Private owner note<textarea name="owner_note" rows={2} maxLength={1000} defaultValue={item.owner_note||""} placeholder="Next steps, reproduce steps, or resolution notes…"/></label>
+     <label className={styles.ownerNote}>Optional message to member (sent on resolution)<textarea name="resolution_note" rows={2} maxLength={1000} placeholder="What was fixed? Leave blank to send the standard thank-you."/></label>
      <button type="submit">Save changes</button>
     </form>
    </article>)}
