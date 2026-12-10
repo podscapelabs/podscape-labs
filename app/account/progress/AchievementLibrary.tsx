@@ -6,7 +6,7 @@ import MasteryLibrary from "./MasteryLibrary";
 import styles from "./achievement-library.module.css";
 export default function AchievementLibrary({initialMode="achievements",initialQuery=""}:{initialMode?:"achievements"|"mastery";initialQuery?:string}){
  const [mode,setMode]=useState<"achievements"|"mastery">(initialMode);
- const [draft,setDraft]=useState(initialQuery),[query,setQuery]=useState(initialQuery),[category,setCategory]=useState(""),[rarity,setRarity]=useState(""),[status,setStatus]=useState("all");
+ const [draft,setDraft]=useState(initialQuery),[query,setQuery]=useState(initialQuery),[category,setCategory]=useState(""),[rarity,setRarity]=useState(""),[status,setStatus]=useState("earned");
  const [rows,setRows]=useState<LibraryEntry[]>([]),[cursor,setCursor]=useState<string|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(""),[partial,setPartial]=useState(false),[more,setMore]=useState<string|null>(null),[retry,setRetry]=useState(0);
  useEffect(()=>{const timer=setTimeout(()=>setQuery(draft.trim()),250);return()=>clearTimeout(timer)},[draft]);
  useEffect(()=>{setMore(null);setRows([]);setCursor(null)},[query,category,rarity,status]);
@@ -14,11 +14,11 @@ export default function AchievementLibrary({initialMode="achievements",initialQu
  if(mode!=="achievements")return;
  const controller=new AbortController();
  setBusy(true);setError("");
- const params=new URLSearchParams({q:query,category,rarity,status,limit:"24"});
+ const params=new URLSearchParams({q:query,category,rarity,status,limit:"12"});
  if(more)params.set("after",more);
  fetch("/api/progress/achievement-library?"+params,{signal:controller.signal,cache:"no-store"}).then(async r=>{if(!r.ok)throw Error("Could not load achievements.");return await r.json() as LibraryPage&{dynamicIncluded:boolean}}).then(data=>{
  if(controller.signal.aborted)return;
- setRows(old=>more?[...new Map([...old,...data.entries].map(a=>[a.key,a])).values()]:data.entries);setCursor(data.nextCursor);setPartial(!data.dynamicIncluded);
+ setRows(data.entries);setCursor(data.nextCursor);setPartial(!data.dynamicIncluded);
  }).catch(e=>{if(!controller.signal.aborted)setError(e.message||"Could not load achievements.")}).finally(()=>{if(!controller.signal.aborted)setBusy(false)});
  return()=>controller.abort();
  },[query,category,rarity,status,more,retry,mode]);
@@ -36,6 +36,6 @@ export default function AchievementLibrary({initialMode="achievements",initialQu
  {partial&&!busy&&<p>Showing available achievements. Dynamic milestones may not be available yet.</p>}
  <div aria-live="polite">{error?<p role="alert">{error} <button onClick={()=>setRetry(n=>n+1)}>Retry</button></p>:null}{busy?<p>Loading achievements…</p>:!rows.length&&!error?<p>No matching achievements.</p>:null}</div>
  <div className={styles.results}>{[...groups].map(([key,group])=>group[0].family?<details key={key} className={styles.entry}><summary><span><strong>{group[0].title.split(" · ").slice(0,-1).join(" · ")}</strong><small>{group.filter(a=>a.unlockedAt).length} earned · {group.length} matching tiers loaded</small></span><span aria-hidden="true">⌄</span></summary><div className={styles.results}>{group.map(renderEntry)}</div></details>:renderEntry(group[0]))}</div>
- {cursor&&<button disabled={busy} onClick={()=>setMore(cursor)}>Load more achievements</button>}
+ {cursor&&<button disabled={busy} onClick={()=>setMore(cursor)}>Show next achievements</button>}
  </>}</section>;
 }
