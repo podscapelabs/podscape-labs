@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import {
   changeCustomerPassword,
   changeAuthenticatedCustomerPassword,
@@ -47,6 +47,7 @@ function ResendVerificationForm() {
 
 export function CustomerAccountForm({ kind, initialName = "", embedded = false }: { kind: FormKind; initialName?: string; embedded?: boolean }) {
   const [state, submit, pending] = useActionState(formActions[kind], INITIAL_STATE);
+  const [showVerification, setShowVerification] = useState(false);
   return (
     <>
     <form className={styles.form} action={submit}>
@@ -95,7 +96,7 @@ export function CustomerAccountForm({ kind, initialName = "", embedded = false }
         <p className={styles.formLinks}><a href="/account/login">← Back to sign in</a></p>
       ) : null}
     </form>
-    {(kind === "login" || kind === "sign-up") ? <ResendVerificationForm /> : null}
+    {(kind === "login" || kind === "sign-up") ? <>{embedded ? <button type="button" aria-expanded={showVerification} onClick={()=>setShowVerification(v=>!v)} style={{background:"none",border:0,color:"var(--accent)",fontSize:12,cursor:"pointer",padding:8}}>{showVerification?"Hide verification form":"Resend verification email"}</button> : null}{(!embedded || showVerification) ? <ResendVerificationForm /> : null}</> : null}
     </>
   );
 }
