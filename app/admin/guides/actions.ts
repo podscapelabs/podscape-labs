@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { guideCategories, type GuideRecord, type GuideSection, type GuideStatus } from "@/data/guides";
+import { getWritableSupabaseAdmin } from "@/lib/supabase-admin";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { appendGuideRecord, getGuideRecords, replaceGuideRecord } from "@/lib/guide-store";
 
@@ -83,8 +84,24 @@ export async function saveGuideRecord(formData: FormData) {
   }
 
   if(sections.some(s=>s.imageUrl&&(!s.imagePermission||!s.imageCredit||!s.imageAlt)))studioRedirect(id,"error","Photographs require permission, credit and alt text",view);
+  let coverImage=current.coverImage,coverAlt=current.coverAlt,coverCredit=current.coverCredit,coverPermission=current.coverPermission;
+  const photo=formData.get("coverPhoto");
+  if(formData.get("removeCover")==="on"){coverImage=undefined;coverAlt=undefined;coverCredit=undefined;coverPermission=false;}
+  if(photo instanceof File && photo.size>0){
+    const ext:Record<string,string>={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+    const suffix=ext[photo.type];
+    if(!suffix||photo.size>4*1024*1024)studioRedirect(id,"error","Choose a JPEG, PNG or WebP photo under 4 MB",view);
+    if(formData.get("coverPermission")!=="on")studioRedirect(id,"error","Confirm permission to use this guide photo",view);
+    const db=getWritableSupabaseAdmin();if(!db)studioRedirect(id,"error","Photo storage unavailable",view);
+    const key=`${current.id}/${randomUUID()}.${suffix}`;
+    const {error}=await db.storage.from("guide-photos").upload(key,photo,{contentType:photo.type,cacheControl:"31536000",upsert:false});
+    if(error)studioRedirect(id,"error","Unable to upload cover photo",view);
+    coverImage=db.storage.from("guide-photos").getPublicUrl(key).data.publicUrl;coverPermission=true;
+  }
+  if(coverImage){coverAlt=field(formData,"coverAlt",300)||title;coverCredit=field(formData,"coverCredit",300);}
   const nextRecord: GuideRecord = {
     ...current,
+    coverImage,coverAlt,coverCredit,coverPermission,
     authorName: field(formData, "authorName", 120) || current.authorName || "PodScape Labs",
     publishedAt: current.publishedAt || (status === "published" && current.status !== "published" ? new Date().toISOString() : undefined),
     slug,
@@ -108,6 +125,7 @@ export async function saveGuideRecord(formData: FormData) {
   revalidatePath(`/field-guide/${current.slug}`);
   revalidatePath(`/field-guide/${nextRecord.slug}`);
   revalidatePath("/search");
+  revalidatePath("/app");
   studioRedirect(id, "saved", "1", view);
 }
 
