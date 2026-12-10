@@ -20,3 +20,13 @@ export async function updateFeedbackStatus(form:FormData){
  revalidatePath(desk);
  redirect(desk+"?notice=updated");
 }
+
+export async function resolveSelectedFeedback(form:FormData){
+ if(!await isAdminAuthenticated())redirect("/admin");
+ const ids=[...new Set(form.getAll("feedbackIds").map(String))];
+ if(!ids.length||ids.length>50||ids.some(id=>!/^[0-9a-f-]{36}$/i.test(id)))redirect(desk+"?notice=invalid");
+ const db=getSupabaseAdmin();if(!db)redirect(desk+"?notice=unavailable");
+ const {error}=await db.from("member_feedback").update({status:"resolved",updated_at:new Date().toISOString()}).in("id",ids).in("status",["new","reviewing"]);
+ if(error)redirect(desk+"?notice=unavailable");
+ revalidatePath(desk);redirect(desk+"?notice=updated");
+}
