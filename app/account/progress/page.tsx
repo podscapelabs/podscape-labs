@@ -3,6 +3,7 @@ import {collectionAchievementCatalog} from "@/lib/collection-achievements";
 import {getSpeciesRecords} from "@/lib/species-store";
 import { customerSupabase } from "@/lib/customer-auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
+import {familyCategories} from "@/lib/achievement-engine/library";
 import {milestoneTitle} from "@/lib/achievement-engine/names";
 import AchievementPortal from "./AchievementPortal";
 
@@ -58,6 +59,13 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   const classified=achievementCatalog.filter(a=>earned.has(a.key)&&rarityByKey.has(a.key)).map(a=>({title:a.title,percentage:Number(rarityByKey.get(a.key)!.percentage),rarity:String(rarityByKey.get(a.key)!.rarity)})).sort((a,b)=>a.percentage-b.percentage);
   const tracked=[{prefix:"ledger_",keys:["first","five","ten","twenty","fifty"],suffix:"_species",thresholds:[1,5,10,20,50],value:speciesViews,label:"Index Explorer"},{prefix:"collection_",keys:["first","three","five","ten","twenty","fifty","seventy_five","one_hundred"],suffix:"_species",thresholds:[1,3,5,10,20,50,75,100],value:collectionSpecies,label:"Collection Mastery"}];
   const mastery=tracked.map(f=>({title:f.label,total:f.keys.length,earned:f.keys.filter(k=>earned.has(f.prefix+k+f.suffix)).length}));
+  if(admin){
+    const result=await admin.rpc("search_achievement_mastery_families",{p_user_id:user.id,p_families:Object.keys(familyCategories),p_after_family:"",p_after_subject:"",p_limit:25,p_subjects:["account"]});
+    if(!result.error)for(const row of result.data||[]){
+      const title=milestoneTitle({key:"",family:row.family_key,subjectId:"account",threshold:1,version:1,exp:0,evidence:"keeper-reported"}).split(" · ")[0];
+      mastery.push({title,total:Number(row.total_tiers),earned:Number(row.earned_tiers)});
+    }
+  }
   const nearby=tracked.flatMap(f=>f.keys.map((k,i)=>({entry:achievementCatalog.find(a=>a.key===f.prefix+k+f.suffix),target:f.thresholds[i],value:f.value}))).filter(x=>x.entry&&!x.entry.hidden&&!earned.has(x.entry.key)&&x.value!=null&&x.value>0&&x.value<x.target).map(x=>({title:x.entry!.title,value:x.value!,target:x.target})).sort((a,b)=>b.value/b.target-a.value/a.target).slice(0,3);
   const dynamicUnlocks=await db.from("dynamic_achievement_unlocks").select("achievement_key,unlocked_at").eq("user_id",user.id);
   const dynamicKeys=(dynamicUnlocks.data||[]).map(a=>a.achievement_key);
