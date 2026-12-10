@@ -17,3 +17,5 @@ export type VendorShippingMode=(typeof vendorShippingModes)[number]["value"];
 export function vendorShippingLabel(mode:string){
  return vendorShippingModes.find(item=>item.value===mode)?.label||"Shipping information unavailable";
 }
+
+export function formatVendorLocation(region:string|null|undefined,code:string|null|undefined){const location=(region||"").trim();const country=code&&validVendorCountry(code)?(code.toUpperCase()==="US"?"USA":vendorCountryName(code)):"";if(!country)return location||"Location not provided";if(!location)return country;const aliases=code?.toUpperCase()==="US"?["usa","united states","united states of america"]: [country.toLowerCase()];return aliases.some(name=>location.toLowerCase()===name||location.toLowerCase().endsWith(", "+name)||location.toLowerCase().endsWith(" · "+name))?location:location+", "+country;}
