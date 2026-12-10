@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import styles from "./reader.module.css";
 
-type Section = { id: string; heading: string; body: string };
+type Section = { id: string; heading: string; body: string; imageUrl?:string;imageAlt?:string;imageCredit?:string;imageProductUrl?:string };
 type Related = { slug: string; name: string; scientific: string };
 
 function Body({ text }: { text: string }) {
@@ -42,7 +42,7 @@ export default function GuideReader({title,summary,category,author,publishedDate
         <div className={styles.chapterBar}><span>CHAPTER {String(index+1).padStart(2,"0")} / {String(sections.length).padStart(2,"0")}</span><button type="button" onClick={()=>setMenu(!menu)} aria-expanded={menu} aria-controls="guide-chapters">Chapters <span aria-hidden="true">{menu?"−":"⌄"}</span></button></div>
         <div className={styles.progress}><div style={{width:`${(index+1)/sections.length*100}%`}} /></div>
         {menu ? <nav id="guide-chapters" className={styles.chapters} aria-label="Guide chapters">{sections.map((s,i)=><button type="button" key={s.id} aria-current={i===index?"step":undefined} onClick={()=>change(i)}><span>{String(i+1).padStart(2,"0")}</span>{s.heading}</button>)}</nav>:null}
-        <section className={styles.chapter} aria-live="polite"><span className={styles.chapterLabel}>SECTION {String(index+1).padStart(2,"0")}</span><h2 ref={chapterHeadingRef} tabIndex={-1}>{current.heading}</h2>{index===0&&caution?<aside className={styles.note}><strong>FIELD NOTE</strong><p>{caution}</p></aside>:null}<Body text={current.body}/></section>
+        <section className={styles.chapter} aria-live="polite"><span className={styles.chapterLabel}>SECTION {String(index+1).padStart(2,"0")}</span><h2 ref={chapterHeadingRef} tabIndex={-1}>{current.heading}</h2>{index===0&&caution?<aside className={styles.note}><strong>FIELD NOTE</strong><p>{caution}</p></aside>:null}<Body text={current.body}/>{current.imageUrl?.startsWith("https://")?<figure className={styles.guidePhoto}><img src={current.imageUrl} alt={current.imageAlt||""} loading="lazy" referrerPolicy="no-referrer"/><figcaption>Photo: {current.imageCredit}{current.imageProductUrl?.startsWith("https://")?<><span> · </span><a href={current.imageProductUrl} target="_blank" rel="noopener noreferrer">View product</a></>:null}</figcaption></figure>:null}</section>
         <div className={styles.controls}><button type="button" onClick={()=>change(index-1)} disabled={index===0}>← Previous</button>{index<sections.length-1?<button type="button" className={styles.next} onClick={()=>change(index+1)}>Next chapter →</button>:<Link className={styles.next} href="/field-guide">All guides →</Link>}</div>
       </div>
     </>:<p>This guide is awaiting its first chapter.</p>}
