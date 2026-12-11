@@ -18,7 +18,7 @@ function OwnershipBookmark({ filled }: { filled: boolean }) {
 function StatusIcon({status}:{status:"neutral"|"wishlist"|"collected"}){
  return <svg width="21" height="21" viewBox="0 0 24 24" fill={status==="wishlist"?"currentColor":"none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{status==="collected"?<path d="m5 12 4 4L19 6"/>:status==="wishlist"?<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>:<path d="M12 5v14M5 12h14"/>}</svg>;
 }
-export function CollectionButton({ speciesId, speciesName, initialCollected, signedIn, detail = false, compact = false, initialWished = false, statusSelector = false }: {
+export function CollectionButton({ speciesId, speciesName, initialCollected, signedIn, detail = false, compact = false, initialWished = false, statusSelector = false, profileActions = false }: {
   speciesId: string;
   speciesName: string;
   initialCollected: boolean;
@@ -27,6 +27,7 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
   compact?: boolean;
   initialWished?: boolean;
   statusSelector?: boolean;
+  profileActions?: boolean;
 }) {
   const [wished,setWished]=useState(initialWished);
   const [selectorOpen,setSelectorOpen]=useState(false);
@@ -104,6 +105,7 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
       else setError(result.error||"Could not update wishlist.");
     }catch{setError("Could not update wishlist.");}});
   };
+  if(profileActions)return <div className={styles.control}><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className={styles.action} data-collected={collected} disabled={pending} onClick={toggle} aria-pressed={collected}>{collected?"✓ In My Colonies":"+ Add to My Colonies"}</button><button type="button" className={styles.action} disabled={pending||collected} aria-pressed={wished} onClick={()=>chooseStatus(wished?"neutral":"wishlist")}>{wished?"★ Wishlisted":"☆ Wishlist"}</button></div>{confirmation}{feedback?<p role="status">{feedback}</p>:null}{error?<p role="alert">{error}</p>:null}</div>;
   if(compact&&statusSelector)return <div className={styles.ownershipControl}>
     <button type="button" className={styles.ownershipToggle} data-collected={collected} data-status={status} disabled={pending} aria-label={`Change status for ${speciesName}: ${status==="neutral"?"Not collected":status}`} aria-expanded={selectorOpen} onClick={()=>setSelectorOpen(v=>!v)}>
       <StatusIcon status={status}/>
