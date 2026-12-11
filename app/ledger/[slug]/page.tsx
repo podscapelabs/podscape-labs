@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {CollectionButton} from "@/components/CollectionButton";
+import {getMemberWishlistIds} from "@/lib/member-wishlist";
 import { notFound } from "next/navigation";
 import {SubstrateCalculatorWidget} from "@/components/InteractiveWidgets";
 import { SpeciesCompactWidget } from "@/components/SpeciesCompactWidget";
@@ -69,11 +71,12 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
   // A draft may not be opened publicly, even when its direct slug is known.
   if ((unpublished || previewRequested) && !(previewRequested && await isAdminAuthenticated())) notFound();
 
-  const [member, user, communityPhotos, guides] = await Promise.all([
+  const [member, user, communityPhotos, guides, wishlistIds] = await Promise.all([
     getMemberCollectionState(),
     customerSupabase().then(async db=>db?(await db.auth.getUser()).data.user:null),
     record.kind==="species"&&record.status==="published"?getSpeciesPhotoGallery(record.id):Promise.resolve([]),
     getGuideRecords().catch(()=>[]),
+    getMemberWishlistIds(),
   ]);
   const catalogue = allRecords
     .filter(item => isSpeciesRecordActive(item) && item.kind === "species")
@@ -141,8 +144,10 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         </SpeciesProfileNavigator>
         <div className={styles.dashboardBody}>
           <nav className={styles.profileTopline} aria-label="Species profile navigation">
+          {!previewRequested?<Link href="/ledger">← Back to results</Link>:null}
           <span className={styles.catalogueLabel}>{record.catalogueNumber}</span>
         </nav>
+          {!previewRequested&&!unpublished?<div className={styles.dashboardPersonalActions}><CollectionButton speciesId={record.id} speciesName={displayName} initialCollected={Boolean(collectionEntry)} initialWished={wishlistIds.includes(record.id)} signedIn={member.signedIn} profileActions/></div>:null}
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
             care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.slice(0,size==="small"?1:3).map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
