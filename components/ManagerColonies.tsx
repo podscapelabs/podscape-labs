@@ -3,7 +3,7 @@
 import { useEffect,useState } from "react";
 import {binCardIdentity,binCardSummary,organismDisplayName,compareColonyNames,compareBinIdentity} from "@/lib/bin-identity";
 import {speciesMatchesCollectionView} from "@/lib/collection-views";
-import Image from "next/image";
+import {PortalMedia} from "./PortalMedia";
 import Link from "next/link";
 import { PodscapeLineIcon } from "@/components/PodscapeLineIcon";
 import {CollectionButton} from "./CollectionButton";
@@ -143,7 +143,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
       return <article key={record.id} className={styles.speciesGroup}>
         <button type="button" className={styles.card} aria-expanded={open} aria-controls={"species-bins-"+record.id}
           onClick={()=>setExpanded(open?null:record.id)}>
-          <span className={styles.photo}>{record.image?<Image src={record.image} alt="" fill sizes="(max-width:700px) 90px,130px" style={{objectFit:"cover",objectPosition:record.imagePositionX+"% "+record.imagePositionY+"%"}}/>:<PodscapeLineIcon name="leaf"/>}</span>
+          <span className={styles.photo}><PortalMedia src={record.image} kind="species" icon="leaf" focalX={record.imagePositionX??50} focalY={record.imagePositionY??50}/></span>
           <span className={styles.cardBody}><strong>{organismDisplayName(record)}</strong><em>{speciesScientificName(record)}</em>
             <small>{owned.length?archivedView?"Archived bins":"Your active bins":"Saved species · No bins created"}</small>
             {!savedView?<span className={styles.counts}><span><PodscapeLineIcon name="bin"/>{owned.length} {owned.length===1?"bin":"bins"}</span>{owned.length?<span><PodscapeLineIcon name="community"/>{total} recorded</span>:null}</span>:null}
@@ -169,7 +169,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
       const record=speciesMap.get(bin.speciesId);
       return <div className={styles.binRow} key={bin.id}>
         <Link className={styles.binRowLink} href={binHref(bin.id)} aria-label={"Open "+binCardIdentity(bin,record).title}>
-          <span className={styles.binRowPhoto}>{record?.image?<Image src={record.image} alt="" fill sizes="65px" style={{objectFit:"cover"}}/>:<PodscapeLineIcon name="bin"/>}</span>
+          <span className={styles.binRowPhoto}><PortalMedia src={record?.image} kind="thumbnail" icon="bin" focalX={record?.imagePositionX??50} focalY={record?.imagePositionY??50}/></span>
           <span className={styles.binRowDetails}><strong>{binCardIdentity(bin,record).title}</strong><small>{binCardIdentity(bin,record).scientific}</small><small>{binCardSummary(bin,record)}</small></span><span aria-hidden="true" className={styles.arrow}>›</span>
         </Link>
         <div className={styles.binRowActions}>{!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
