@@ -87,11 +87,6 @@ export const defaultUiPreferences = ():UiPreferences => ({
 function uniqueStrings(data:unknown):data is string[]{
  return Array.isArray(data) && data.every(value=>typeof value==="string") && new Set(data).size===data.length;
 }
-function validNavigation(value:unknown,area:PreferenceArea,isOwner:boolean){
- if(!uniqueStrings(value))return false;
- const migrated=value.map(id=>id==="manager"?"collection":id);
- return migrated.every(id=>cleanPreference([id],area,isOwner)[0]===id);
-}
 export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|null {
  if(!value||typeof value!=="object")return null;
  const data=value as Record<string,unknown>,home=data.home;
@@ -100,8 +95,7 @@ export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|nu
  if(!uniqueStrings(layout.order)||!uniqueStrings(layout.visible))return null;
  const requestedOrder=[...new Set([...layout.order.filter(id=>(homeOrder as readonly string[]).includes(id)),...homeOrder])] as HomeId[];
  const requestedVisible=layout.visible.filter(id=>(optionalWidgets as readonly string[]).includes(id)) as WidgetId[];
- if(layout.order.some(id=>!(homeOrder as readonly string[]).includes(id)&&id!=="hero"))return null;
- if(!validNavigation(data.navHome,"home",isOwner)||!validNavigation(data.navBottom,"bottom",isOwner))return null;
+ if(!uniqueStrings(data.navHome)||!uniqueStrings(data.navBottom))return null;
  const manager=data.manager===undefined?defaultManagerLayout():validManager(data.manager)?data.manager:normalizeManagerLegacy(data.manager);
  const species=data.species===undefined?defaultSpeciesLayout():validSpecies(data.species)?data.species:normalizeSpeciesLegacy(data.species);
  if(!validManager(manager)||!validSpecies(species))return null;
