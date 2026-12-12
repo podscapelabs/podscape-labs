@@ -11,11 +11,11 @@ type HomeId = (typeof homeOrder)[number];
 type WidgetId = (typeof optionalWidgets)[number];
 export const managerOrder = ["hero","tools","care","enclosures","stats","activity","insights","quickBin","substrate","watch"] as const;
 export const managerTools = ["scan","qr","bulkqr","add","care","bulkcare","population","schedule","notes","colonies","history","archived","saved","ledger","guides","import","photos"] as const;
-export const speciesOrder = ["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate","marketValue"] as const;
+export const speciesOrder = ["care","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate","marketValue"] as const;
 export type ManagerLayout = {order:(typeof managerOrder)[number][];visible:(typeof managerOrder)[number][];tools:string[]};
 export type SpeciesLayout = {order:(typeof speciesOrder)[number][];visible:(typeof speciesOrder)[number][]};
 export const defaultManagerLayout=():ManagerLayout=>({order:[...managerOrder],visible:["hero","tools","care","enclosures","stats"],tools:["care","bulkcare","population","notes","schedule","colonies"]});
-export const defaultSpeciesLayout=():SpeciesLayout=>({order:[...speciesOrder],visible:["care","collection","moisture","behaviour","habitatAdvanced","about","traits"]});
+export const defaultSpeciesLayout=():SpeciesLayout=>({order:[...speciesOrder],visible:["care","moisture","behaviour","habitatAdvanced","about","traits"]});
 export const managerStorageKey=(id:string)=>"podscape-manager-layout-v1:"+id;
 export const speciesStorageKey=(id:string)=>"podscape-species-dashboard-v1:"+id;
 function hasExactIds(value:unknown,valid:readonly string[]):value is string[]{
@@ -58,13 +58,11 @@ function normalizeSpeciesLegacy(raw:unknown):SpeciesLayout{
  const v=raw as Record<string,unknown>;
  const migrate=(id:string)=>id==="environment"?"moisture":id==="feeding"?"nutrition":id==="habitat"?"habitatAdvanced":id;
  const orderIds=uniqueStrings(v.order)?v.order.map(migrate):[];
- const upgradedOrder=orderIds.includes("collection")?orderIds:[...orderIds.slice(0,Math.max(0,orderIds.indexOf("care")+1)),"collection",...orderIds.slice(Math.max(0,orderIds.indexOf("care")+1))];
- const order=[...new Set([...upgradedOrder.filter(id=>(speciesOrder as readonly string[]).includes(id)),...speciesOrder])] as SpeciesLayout["order"];
+ const order=[...new Set([...orderIds.filter(id=>(speciesOrder as readonly string[]).includes(id)),...speciesOrder])] as SpeciesLayout["order"];
  const oldVisible=uniqueStrings(v.visible)?v.visible.map(migrate):defaultSpeciesLayout().visible;
- const withCare=oldVisible.includes("behaviour")&&!oldVisible.includes("care")?[...oldVisible,"care"]:oldVisible;
+ const withCare=!orderIds.includes("care")&&oldVisible.includes("behaviour")&&!oldVisible.includes("care")?[...oldVisible,"care"]:oldVisible;
  const withFooter=withCare.filter(id=>id!=="personal"&&id!=="navigation");
- const withCollection=orderIds.includes("collection")?withFooter:[...withFooter,"collection"];
- const visible=[...new Set(withCollection.filter(id=>(speciesOrder as readonly string[]).includes(id)))] as SpeciesLayout["visible"];
+ const visible=[...new Set(withFooter.filter(id=>(speciesOrder as readonly string[]).includes(id)))] as SpeciesLayout["visible"];
  return {order,visible};
 }
 function readLocalWorkspace<T>(storageKey:string,valid:(v:unknown)=>v is T,fallback:()=>T,migrate:(v:unknown)=>T):T{

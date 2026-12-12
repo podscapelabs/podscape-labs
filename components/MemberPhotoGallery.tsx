@@ -2,11 +2,12 @@
 import {useEffect,useRef,useState} from "react";
 import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
 import type {GalleryPhoto} from "@/lib/member-photo-gallery";
+import {SpeciesGalleryTile} from "./SpeciesGalleryTile";
 import styles from "./MemberPhotoGallery.module.css";
 
 type SpeciesOption={id:string;name:string;scientific?:string};
-export function MemberPhotoGallery({species,initialPhotos=[],signedIn=true,launchSignal=0,compact=false,enclosureId,launcherOnly=false}:{
- species:SpeciesOption[];initialPhotos?:GalleryPhoto[];signedIn?:boolean;launchSignal?:number;compact?:boolean;enclosureId?:string;launcherOnly?:boolean;
+export function MemberPhotoGallery({species,initialPhotos=[],signedIn=true,launchSignal=0,compact=false,enclosureId,launcherOnly=false,rotating=false,official}:{
+ species:SpeciesOption[];initialPhotos?:GalleryPhoto[];signedIn?:boolean;launchSignal?:number;compact?:boolean;enclosureId?:string;launcherOnly?:boolean;rotating?:boolean;official?:string|null;
 }){
  const [open,setOpen]=useState(false),[selected,setSelected]=useState(species[0]?.id||"");
  const [speciesSearch,setSpeciesSearch]=useState("");
@@ -77,8 +78,8 @@ export function MemberPhotoGallery({species,initialPhotos=[],signedIn=true,launc
    const response=await fetch("/api/member-photos",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
    if(response.ok)setPhotos(items=>items.filter(item=>item.id!==id));else setMessage("Unable to remove photo.");
  }
- return <section className={launcherOnly?styles.launcher:styles.card} aria-label="Species photo gallery">
-  {!launcherOnly?<><div className={styles.heading}><div><strong>{compact?"Add a species photo":"Photo Gallery"}</strong><small>Personal collection · Approved community contributions</small></div>
+ return <>{rotating?<SpeciesGalleryTile name={species[0]?.name||"Species"} slides={[...(official?[{id:"official",url:official}]:[]),...photos.filter(photo=>photo.url!==official)]} onAdd={()=>signedIn?setOpen(true):window.location.assign("/account/login")}/>:null}<section hidden={rotating&&!open} className={launcherOnly||rotating?styles.launcher:styles.card} aria-label="Species photo gallery">
+  {!launcherOnly&&!rotating?<><div className={styles.heading}><div><strong>{compact?"Add a species photo":"Photo Gallery"}</strong><small>Personal collection · Approved community contributions</small></div>
    <button type="button" onClick={()=>signedIn?setOpen(true):window.location.assign("/account/login")}>+ Add Photo</button></div>
   {!compact&&photos.length?<div className={styles.gallery}>{photos.map(photo=><figure key={photo.id}><a href={photo.url} target="_blank" rel="noreferrer"><img src={photo.url} alt="Keeper-submitted species photograph" loading="lazy"/></a><figcaption>{photo.mine?photo.status==="approved"?"Approved contribution":photo.status==="pending"?"Pending review":photo.status==="rejected"?"Not approved":"Private photo":"Photo by "+photo.credit}</figcaption>{photo.mine?<button type="button" onClick={()=>remove(photo.id)}>Remove</button>:null}</figure>)}</div>:!compact?<p>No community photos yet. Be the first to contribute!</p>:null}</> : null}
   {open?<PodscapeInfoDialog title="Add species photo" eyebrow="PHOTO GALLERY" icon="camera" onClose={()=>{if(!busy)setOpen(false)}}><div className={styles.photoForm}>
@@ -93,5 +94,5 @@ export function MemberPhotoGallery({species,initialPhotos=[],signedIn=true,launc
     <div className={styles.actions}><button type="button" disabled={busy} onClick={()=>setOpen(false)}>Close</button><button type="submit" disabled={!file||busy}>{busy?"Saving…":"Save photo"}</button></div>
    </form>
   </div></PodscapeInfoDialog>:null}
- </section>;
+ </section></>;
 }

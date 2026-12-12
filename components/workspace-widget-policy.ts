@@ -41,7 +41,6 @@ export const widgetPlacement={
  species:{
   marketValue:{group:"Market Insights",purpose:"Average asking price per individual",placement:"optional"},
   substrate:{group:"Care & Biology",purpose:"Interactive substrate volume calculator using your own enclosure dimensions",placement:"optional"},
-  collection:{group:"My Species",purpose:"Collection status, adding bins and managing colonies",placement:"optional"},
   photos:{group:"My Species",purpose:"Your submitted and approved community photos",placement:"optional"},
   care:{group:"Essentials",purpose:"Core husbandry at a glance",placement:"optional"},
   moisture:{group:"Essentials",purpose:"Moisture gradient and humidity",placement:"optional"},
@@ -127,7 +126,7 @@ export const portalWidgetRecommendations:Record<WidgetPortal,readonly string[]>=
  analytics:["accounts","keeper","growth"],
  home:["collectionSummary","recent","todayPlan"],
  manager:["quickBin","care","substrate"],
- species:["care","moisture","collection"],
+ species:["care","moisture","photos"],
  index:["discover","collection","wishlist"],
  "owner-studio":["myDesks","registrations","community"],
  community:["roadmap"],

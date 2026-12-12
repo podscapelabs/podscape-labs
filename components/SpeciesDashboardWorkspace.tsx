@@ -18,23 +18,23 @@ import styles from "./SpeciesProfile.module.css";
 import { PodscapeLineIcon, type PodscapeIconName } from "./PodscapeLineIcon";
 
 // Keep stable IDs to preserve saved layouts across this visual redesign.
-const speciesWidgetIcons: Record<string,PodscapeIconName> = {care:"jar",collection:"bookmark",photos:"camera",search:"search",moisture:"droplet",about:"book",traits:"leaf",guides:"book",breeding:"grid",taxonomy:"search",nutrition:"leaf",behaviour:"community",habitatAdvanced:"jar",sources:"book",personal:"bookmark",navigation:"arrow-right",substrate:"jar",marketValue:"market"};
-export const speciesWidgetIds=["care","collection","photos","search","moisture","about","traits","guides","breeding","taxonomy","nutrition","behaviour","habitatAdvanced","sources","personal","navigation","substrate","marketValue"] as const;
+const speciesWidgetIcons: Record<string,PodscapeIconName> = {care:"jar",photos:"camera",search:"search",moisture:"droplet",about:"book",traits:"leaf",guides:"book",breeding:"grid",taxonomy:"search",nutrition:"leaf",behaviour:"community",habitatAdvanced:"jar",sources:"book",personal:"bookmark",navigation:"arrow-right",substrate:"jar",marketValue:"market"};
+export const speciesWidgetIds=["care","photos","search","moisture","about","traits","guides","breeding","taxonomy","nutrition","behaviour","habitatAdvanced","sources","personal","navigation","substrate","marketValue"] as const;
 export type SpeciesWidgetId=(typeof speciesWidgetIds)[number];
 export const speciesWidgetLabels:Record<SpeciesWidgetId,string>={
- about:"Species overview",care:"At a Glance",collection:"Your bins",photos:"Photo Gallery",search:"Search the Index",moisture:"Moisture & Humidity",
+ about:"Species overview",care:"At a Glance",photos:"Photo Gallery",search:"Search the Index",moisture:"Moisture & Humidity",
  traits:"Notable Traits",guides:"Related Field Guides",
  breeding:"Breeding & Growth",taxonomy:"Origins & Identity",nutrition:"Feeding & Nutrition",habitatAdvanced:"Habitat & Setup",behaviour:"Species Characteristics",sources:"Research & Sources",personal:"Pin to Home",navigation:"Explore Species (legacy)",substrate:"Substrate Calculator",marketValue:"Average Price per Pod"
 };
 const descriptions:Record<SpeciesWidgetId,string>={
- about:"A short introduction to the species",care:"Quick beginner suitability, temperature, activity and colony growth",collection:"Save this species, add bins and access your colonies",photos:"Your personal and approved community images",search:"Search for another species by name or morph",
+ about:"A short introduction to the species",care:"Quick beginner suitability, temperature, activity and colony growth",photos:"Your personal and approved community images",search:"Search for another species by name or morph",
  moisture:"Substrate gradient, approximate air humidity and moist-area coverage",
  traits:"Distinctive characteristics",guides:"Supporting species-specific guides",
  breeding:"Brood size, reproduction and development",taxonomy:"Distribution, scientific names, morph origins and identification",nutrition:"Staple diet, supplements and dietary cautions",behaviour:"Adult size, lifespan, defence and visibility",
  habitatAdvanced:"Ventilation, substrate, enclosure and natural microhabitat",sources:"Original references and research scope",personal:"Pin this species for quick access on Home",navigation:"Legacy guide and catalogue links",substrate:"Estimate litres from enclosure dimensions and chosen depth",marketValue:"Estimated asking price per individual from verified market evidence"
 };
 const defaultOrder:SpeciesWidgetId[]=[...speciesOrder];
-const defaultVisible:SpeciesWidgetId[]=["care","collection","moisture","about","traits"];
+const defaultVisible:SpeciesWidgetId[]=["care","moisture","about","traits"];
 type Layout={order:SpeciesWidgetId[];visible:SpeciesWidgetId[]};
 const defaultLayout=():Layout=>({order:[...defaultOrder],visible:[...defaultVisible]});
 function normalize(value:unknown):Layout{
@@ -46,14 +46,12 @@ function normalize(value:unknown):Layout{
  const oldOrder:unknown[]=Array.isArray(obj.order)?obj.order:[];
  const oldVisible:unknown[]=Array.isArray(obj.visible)?obj.visible:defaultVisible;
  const ordered=oldOrder.map(migrate);
- const inserted=ordered.includes("collection")?ordered:[...ordered.slice(0,Math.max(0,ordered.indexOf("care")+1)),"collection",...ordered.slice(Math.max(0,ordered.indexOf("care")+1))];
- const order=[...uniqueAllowed(inserted,defaultOrder),...defaultOrder].filter((id,i,all)=>all.indexOf(id)===i);
+ const order=[...uniqueAllowed(ordered,defaultOrder),...defaultOrder].filter((id,i,all)=>all.indexOf(id)===i);
  const combined=oldVisible.map(migrate);
- const migrated=combined.includes("behaviour")&&!combined.includes("care")?[...combined,"care"]:combined;
+ const migrated=!ordered.includes("care")&&combined.includes("behaviour")&&!combined.includes("care")?[...combined,"care"]:combined;
  // Legacy profiles had personal/navigation actions outside the customizable canvas.
  const migratedFooter=migrated.filter(id=>id!=="navigation"&&id!=="personal");
- const upgraded=oldOrder.includes("collection")?migratedFooter:[...migratedFooter,"collection"];
- const visible=uniqueAllowed(upgraded,defaultOrder);
+ const visible=uniqueAllowed(migratedFooter,defaultOrder);
  return {order,visible};
 }
 

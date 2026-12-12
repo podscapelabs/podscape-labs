@@ -7,10 +7,8 @@ import { notFound } from "next/navigation";
 import {SubstrateCalculatorWidget} from "@/components/InteractiveWidgets";
 import { SpeciesCompactWidget } from "@/components/SpeciesCompactWidget";
 import { SpeciesDashboardWorkspace } from "@/components/SpeciesDashboardWorkspace";
-import {SpeciesCollectionHub} from "@/components/SpeciesCollectionHub";
 import {MemberPhotoGallery} from "@/components/MemberPhotoGallery";
 import {getSpeciesPhotoGallery} from "@/lib/member-photo-gallery";
-import {listEnclosures} from "@/lib/keeper";
 import { SpeciesProfileNavigator } from "@/components/SpeciesProfileNavigator";
 import {MoistureAndHumidityWidget,BreedingDevelopmentWidget,TaxonomyOriginWidget,FeedingEcologyWidget,HabitatSetupWidget,BehaviourEcologyWidget,ResearchSourcesWidget} from "@/components/SpeciesResearchWidgets";
 import {getSpeciesTraitId} from "@/lib/species-traits";
@@ -84,9 +82,6 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
     .sort((a,b)=>a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true,sensitivity:"base"}))
     .map(item=>({slug:item.slug,name:speciesDisplayName(item)}));
   const collectionEntry = member.entries.find(entry => entry.speciesId === record.id);
-  let speciesBins:Awaited<ReturnType<typeof listEnclosures>>=[];
-  let binsUnavailable=false;
-  if(member.signedIn){try{speciesBins=await listEnclosures(record.id);}catch{binsUnavailable=true;}}
   const approvedPhotoRotation=communityPhotos.filter(photo=>photo.status==="approved").slice(0,3).map(photo=>({url:photo.url,credit:photo.credit}));
   const displayName = speciesDisplayName(record);
   const scientificName = speciesScientificName(record);
@@ -148,11 +143,11 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             marketValue:{small:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="small"/>,medium:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="medium"/>},
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
-            care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.slice(0,size==="small"?1:3).map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
-            collection:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Your bins" icon="bookmark" facts={[{label:"Active bins",value:member.signedIn?(binsUnavailable?"—":speciesBins.filter(b=>!b.isArchived).length):"Sign in"},...(size==="medium"?[{label:"Collection status",value:collectionEntry?"Collected":"Not collected"}]:[])]}><SpeciesCollectionHub speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/></SpeciesCompactWidget>])),
-            traits:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Notable Traits" icon="leaf" facts={notableTraits.slice(0,size==="small"?1:3).map((trait,i)=>({label:"Trait "+(i+1),value:trait}))}><ul className={styles.compactTraits}>{notableTraits.map(trait=><li key={trait}>{trait}</li>)}</ul></SpeciesCompactWidget>])),
+            care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
+            photos:{medium:<MemberPhotoGallery key={record.id} species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos} rotating official={record.image}/>},
+            traits:Object.fromEntries((["small","medium"] as const).map(size=>[size,<section key={size} className={styles.traitCard}><h2>Notable Traits</h2><ul data-swipe-navigation="local" tabIndex={0} aria-label="Notable traits" className={styles.compactTraits} data-size={size}>{notableTraits.map(trait=><li key={trait}>{trait}</li>)}</ul></section>])),
             guides:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Related Guides" icon="book" facts={[{label:"Available guides",value:relatedGuides.length},...(size==="medium"&&relatedGuides[0]?[{label:"Read next",value:relatedGuides[0].title}]:[])]}><div className={styles.relatedGuides}>{relatedGuides.map(guide=><Link href={"/field-guide/"+guide.slug} key={guide.slug}>{guide.title} →</Link>)}</div></SpeciesCompactWidget>])),
-            moisture:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Moisture & Humidity" icon="droplet" facts={[...(record.humidityMin&&record.humidityMax?[{label:"Humidity",value:record.humidityMin+"–"+record.humidityMax+"%"}]:[]),...(record.moistureProfile?[{label:"Moisture profile",value:record.moistureProfile.replaceAll("-"," ")}]:[]),...(size==="medium"&&record.moistZoneCoverage?[{label:"Moist zone",value:record.moistZoneCoverage+"%"}]:[])].slice(0,size==="small"?1:3)}><MoistureAndHumidityWidget record={record}/></SpeciesCompactWidget>])),
+            moisture:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Moisture & Humidity" icon="droplet" facts={[...(record.humidityMin&&record.humidityMax?[{label:"Humidity",value:record.humidityMin+"–"+record.humidityMax+"%"}]:[]),...(record.moistureProfile?[{label:"Moisture profile",value:record.moistureProfile.replaceAll("-"," ")}]:[]),...(record.moistZoneCoverage?[{label:"Moist zone",value:record.moistZoneCoverage+"%"}]:[])]}><MoistureAndHumidityWidget record={record}/></SpeciesCompactWidget>])),
             breeding:Object.fromEntries((["small","medium"] as const).map(size=>[size,<BreedingDevelopmentWidget key={size} record={record} size={size}/>])),
             taxonomy:Object.fromEntries((["small","medium"] as const).map(size=>[size,<TaxonomyOriginWidget key={size} record={record} size={size}/>])),
             nutrition:Object.fromEntries((["small","medium"] as const).map(size=>[size,<FeedingEcologyWidget key={size} record={record} size={size}/>])),
@@ -161,7 +156,6 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
           }} widgets={{
             marketValue:!unpublished?<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"}/>:null,
             substrate:<SubstrateCalculatorWidget/>,
-            collection:record.kind==="species"&&record.status==="published"?<SpeciesCollectionHub key={record.id+":"+Boolean(collectionEntry)} speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/>:null,
             photos:record.kind==="species"&&record.status==="published"?<MemberPhotoGallery species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos}/>:null,
             search:<SpeciesProfileSearch/>,
             about:about ? <details className={styles.dashboardAbout}>

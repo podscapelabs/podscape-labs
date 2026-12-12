@@ -158,6 +158,11 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
   press.current=null;
  };
  useEffect(()=>()=>{cancelPress();if(clickReset.current!==null)clearTimeout(clickReset.current)},[]);
+ // Species research panels use a button as their entire surface. A tap opens
+ // details, while a stationary hold edits the widget (the release click is suppressed).
+ const reservedControl = scope==="species"
+  ? "input,textarea,select,[role='dialog'],dialog,[contenteditable='true'],[data-shortcut-index]"
+  : "input,textarea,select,button,[role='button'],[contenteditable='true']";
  const onPressStart=(event:PointerEvent<HTMLDivElement>)=>{
   if(editing){begin(id,event);return}
   if(!onLongPress||event.pointerType==="mouse")return;
@@ -165,7 +170,7 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
   // long-press timer intercept them before their shortcut editor activates.
   if((event.target as HTMLElement).closest("[data-shortcut-index]"))return;
   // Do not intercept controls such as forms, selection, or nested editable areas.
-  if((event.target as HTMLElement).closest("input,textarea,select,button,[role='button'],[contenteditable='true']"))return;
+  if((event.target as HTMLElement).closest(reservedControl))return;
   cancelPress();
   const pointerId=event.pointerId;
   press.current={pointerId,x:event.clientX,y:event.clientY};
@@ -205,7 +210,7 @@ export function WorkspaceEditBlock<T extends string>({id,scope,label,index,count
   onContextMenuCapture={event=>{
    // On iOS a link preview may appear before the hold timer fires. Editable
    // workspace blocks own this gesture, including their nested anchors.
-   if(onLongPress && !(event.target as HTMLElement).closest("input,textarea,select,button,[role='button'],[contenteditable='true']"))event.preventDefault();
+   if(onLongPress && !(event.target as HTMLElement).closest(reservedControl))event.preventDefault();
   }}
   onDragStartCapture={event=>{if(onLongPress)event.preventDefault()}}>
   {editing?<div className={styles.homeCanvasBlockBar} data-widget-edit-bar>
