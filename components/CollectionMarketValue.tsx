@@ -12,7 +12,7 @@ import {PortalMedia} from "./PortalMedia";
 import {WidgetMetric} from "./WidgetGrid";
 import type {Enclosure} from "@/lib/keeper";
 
-export function CollectionMarketValue({bins,size,scope="guest",mode="value",names={},images={},title="Market Collection Value"}:{bins:Enclosure[];size:string;scope?:string;mode?:"value"|"coverage"|"leaders"|"evidence";names?:Record<string,string>;images?:Record<string,string|null>;title?:string}){
+export function CollectionMarketValue({bins,size,scope="guest",mode="value",names={},images={},onBrowseSpecies,title="Market Collection Value"}:{bins:Enclosure[];size:string;scope?:string;mode?:"value"|"coverage"|"leaders"|"evidence";names?:Record<string,string>;images?:Record<string,string|null>;title?:string;onBrowseSpecies?:(id:string)=>void}){
  const [country,setCountry]=useState("CA"),[result,setResult]=useState<{value:number;covered:number;total:number;currency:string;failed:number;rows:{id:string;count:number;value:number;vendors:number;listings:number;low?:number;high?:number;scope?:string;confidence?:string}[]}|null>(null);
  useEffect(()=>{const sync=()=>{try{const saved=localStorage.getItem("podscape-market-region:"+scope);setCountry(saved&&Object.hasOwn(markets,saved)?saved:"CA")}catch{}};sync();window.addEventListener("storage",sync);window.addEventListener("podscape-market-region-changed",sync);return()=>{window.removeEventListener("storage",sync);window.removeEventListener("podscape-market-region-changed",sync)}},[scope]);
  const [preferred,setPreferred]=useState<Currency>("CAD"),[rates,setRates]=useState<ExchangeRates|null>(null);
@@ -33,8 +33,11 @@ export function CollectionMarketValue({bins,size,scope="guest",mode="value",name
   const leaders=[...(result?.rows||[])].sort((a,b)=>b.value-a.value);
   const renderLeader=(row:typeof leaders[number],primary:boolean)=>{
    const matching=bins.filter(bin=>bin.speciesId===row.id&&!bin.isArchived);
-   const href=matching.length===1?"/keeper/"+encodeURIComponent(matching[0].id):managerCollectionHref({species:row.id,view:"active"});
-   return <Link key={row.id} href={href} className={styles.leaderCard} data-size={primary?size:"medium"}>
+   const href=matching.length===1?"/keeper/"+encodeURIComponent(matching[0].id):managerCollectionHref({species:row.id,view:"active"})+"#colonies";
+   return <Link key={row.id} href={href} onNavigate={matching.length>1&&onBrowseSpecies?event=>{
+    event.preventDefault();
+    onBrowseSpecies(row.id);
+   }:undefined} className={styles.leaderCard} data-size={primary?size:"medium"}>
     <div className={styles.leaderImage}><PortalMedia src={images[row.id]} kind="species" icon="leaf"/></div>
     <div className={styles.leaderCopy}><strong>{names[row.id]||"Species"}</strong><b>{money(row.value)}</b>
      {primary&&size==="large"?<small>{row.count.toLocaleString("en-CA")} recorded · {money(row.value/row.count)} per pod</small>:null}
