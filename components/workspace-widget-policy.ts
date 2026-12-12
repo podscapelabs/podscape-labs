@@ -89,7 +89,7 @@ export const portalWidgetGroups={
  achievements:["Progression","Achievements"],
  home:["Discover","Keep","Personal","Play"],
  manager:["Essentials","Your Colonies","Care & Activity"],
- species:["Essentials","Identification","Care & Biology","Explore Further","My Species"],
+ species:["Essentials","Identification","Care & Biology","Explore Further","My Species","Market Insights"],
  index:["Discover","My Species"],
  analytics:["Accounts","Keeper community","Growth","Operations"],
  "owner-studio":["Desks","Analytics","QA tools"],
