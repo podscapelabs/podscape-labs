@@ -39,6 +39,7 @@ export const widgetPlacement={
   activity:{group:"Care & Activity",purpose:"Recent care history",placement:"optional"},
  },
  species:{
+  marketValue:{group:"Market Insights",purpose:"Average asking price per individual",placement:"optional"},
   substrate:{group:"Care & Biology",purpose:"Interactive substrate volume calculator using your own enclosure dimensions",placement:"optional"},
   collection:{group:"My Species",purpose:"Collection status, adding bins and managing colonies",placement:"optional"},
   photos:{group:"My Species",purpose:"Your submitted and approved community photos",placement:"optional"},
