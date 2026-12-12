@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {CombinedSpeciesResearch} from "@/components/CombinedSpeciesResearch";
 import MarketQuickImport from "@/app/account/owner-tools/market-insights/quick-import";
 import {OwnerDeskHeader,OwnerDeskNotice} from "@/components/OwnerDeskFoundation";
@@ -22,13 +23,15 @@ import styles from "./ledger-desk.module.css";
 export const dynamic = "force-dynamic";
 
 type SpeciesDeskProps = {
-  searchParams: Promise<{ record?: string; view?: string; saved?: string; created?: string; error?: string }>;
+  searchParams: Promise<{ record?: string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
 };
 
 export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps) {
   if (!(await isAdminAuthenticated())) redirect("/admin");
   const params = await searchParams;
-  const records = await getSpeciesRecords();
+  const db=getSupabaseAdmin();
+  const [records,vendorResult]=await Promise.all([getSpeciesRecords(),db?db.from("market_sources").select("name,country,feed_url"):null]);
+  const vendors=vendorResult?.data||[];
   const officialPhotos=officialPhotoLibrary(records,await getProductRecords());
   const archivedView = params.view === "archived";
   // Catalogue order is consistent in both desktop navigation and mobile picker.
@@ -43,7 +46,8 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
   };
   const activeRecords = records.filter((record) => !record.archivedAt).sort(compareCatalogue);
   const archivedRecords = records.filter((record) => Boolean(record.archivedAt)).sort(compareCatalogue);
-  const visibleRecords = archivedView ? archivedRecords : activeRecords;
+  const baseRecords=archivedView?archivedRecords:activeRecords;
+  const visibleRecords=params.research==="missing-care"?baseRecords.filter(record=>!speciesReadiness(record).ready):baseRecords;
   const selected = params.record ? visibleRecords.find((record) => record.id === params.record) : visibleRecords[0];
   const readiness = selected ? speciesReadiness(selected) : null;
 
@@ -54,7 +58,9 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
       <aside className="admin-record-list">
         <div><span>{archivedView ? "Archived records" : "Active records"}</span><strong>{visibleRecords.length}</strong></div>
         <div className="admin-record-views"><Link className={!archivedView ? "is-active" : ""} href="/admin/species">Active · {activeRecords.length}</Link><Link className={archivedView ? "is-active" : ""} href="/admin/species?view=archived">Archived · {archivedRecords.length}</Link></div>
+        <div className="admin-record-views"><Link href={"/admin/species?view="+(archivedView?"archived":"active")}>All research</Link><Link href={"/admin/species?view="+(archivedView?"archived":"active")+"&research=missing-care"}>Missing core care · {baseRecords.filter(r=>!speciesReadiness(r).ready).length}</Link></div>
         <form method="get" className={styles.mobilePicker}>
+          <input type="hidden" name="research" value={params.research||""}/>
           <input type="hidden" name="view" value={archivedView ? "archived" : "active"} />
           <label htmlFor="ledger-record-picker">Choose a species record</label>
           <select id="ledger-record-picker" name="record" defaultValue={selected?.id || ""}>{visibleRecords.map((record) => <option key={record.id} value={record.id}>{record.catalogueNumber} · {speciesDisplayName(record)}</option>)}</select>
@@ -69,8 +75,8 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
         {params.saved ? <OwnerDeskNotice kind="success">Record saved. The Ledger and search index now use this version.</OwnerDeskNotice> : null}
         {params.created ? <OwnerDeskNotice kind="success">Blank record created. Its permanent ID will not change.</OwnerDeskNotice> : null}
         {params.error ? <OwnerDeskNotice kind="error">{params.error}</OwnerDeskNotice> : null}
-        <CombinedSpeciesResearch identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
-        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph,catalogueNumber:selected.catalogueNumber}]} scoped/><p><Link href={"/account/owner-tools/market-insights?record="+encodeURIComponent(selected.id)}>Regional coverage, pricing history and vendor research →</Link></p></details>:null}
+        <CombinedSpeciesResearch vendors={vendors} identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
+        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph,catalogueNumber:selected.catalogueNumber}]} scoped vendors={vendors}/><p><Link href={"/account/owner-tools/market-insights?record="+encodeURIComponent(selected.id)}>Regional coverage, pricing history and vendor research →</Link></p></details>:null}
         <form id="ledger-species-editor" className={`admin-species-form ${styles.speciesForm}`} action={saveSpeciesRecord} key={selected.id}>
           <LedgerUnsavedGuard />
           <input type="hidden" name="id" value={selected.id} />
