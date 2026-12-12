@@ -9,7 +9,7 @@ import {moveBlock,dropBlock,uniqueAllowed} from "./workspace-layout";
 import {recordExperienceAction} from "./experience-achievements";
 import {confirmWorkspaceReset} from "./workspace-edit-standards";
 import {useWorkspaceEditorDialog} from "./useWorkspaceEditorDialog";
-import {speciesStorageKey} from "@/lib/ui-preferences";
+import {speciesStorageKey,speciesOrder} from "@/lib/ui-preferences";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
 import {widgetMatchesSearch} from "./widget-library-search";
 import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetLibraryGroup} from "./workspace-widget-policy";
@@ -33,7 +33,7 @@ const descriptions:Record<SpeciesWidgetId,string>={
  breeding:"Brood size, reproduction and development",taxonomy:"Distribution, scientific names, morph origins and identification",nutrition:"Staple diet, supplements and dietary cautions",behaviour:"Adult size, lifespan, defence and visibility",
  habitatAdvanced:"Ventilation, substrate, enclosure and natural microhabitat",sources:"Original references and research scope",personal:"Pin this species for quick access on Home",navigation:"Legacy guide and catalogue links",substrate:"Estimate litres from enclosure dimensions and chosen depth",marketValue:"Estimated asking price per individual from verified market evidence"
 };
-const defaultOrder:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate"];
+const defaultOrder:SpeciesWidgetId[]=[...speciesOrder];
 const defaultVisible:SpeciesWidgetId[]=["care","collection","moisture","about","traits"];
 type Layout={order:SpeciesWidgetId[];visible:SpeciesWidgetId[]};
 const defaultLayout=():Layout=>({order:[...defaultOrder],visible:[...defaultVisible]});
