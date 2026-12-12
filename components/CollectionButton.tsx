@@ -7,6 +7,8 @@ import { setSpeciesWished } from "@/app/ledger/collection/wishlist-actions";
 import { setSpeciesCollected } from "@/app/ledger/collection/actions";
 import {PodscapeConfirmDialog} from "./PodscapeConfirmDialog";
 import styles from "./CollectionControls.module.css";
+import {PodscapeLineIcon} from "./PodscapeLineIcon";
+import {managerCollectionHref} from "@/lib/manager-views";
 import {announceAchievement} from "./AchievementToast";
 
 function OwnershipBookmark({ filled }: { filled: boolean }) {
@@ -105,7 +107,10 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
       else setError(result.error||"Could not update wishlist.");
     }catch{setError("Could not update wishlist.");}});
   };
-  if(profileActions)return <div className={styles.control}><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><button type="button" className={styles.action} data-collected={collected} disabled={pending} onClick={toggle} aria-pressed={collected}>{collected?"✓ In My Colonies":"+ Add to My Colonies"}</button><button type="button" className={styles.action} disabled={pending||collected} aria-pressed={wished} onClick={()=>chooseStatus(wished?"neutral":"wishlist")}>{wished?"★ Wishlisted":"☆ Wishlist"}</button></div>{confirmation}{feedback?<p role="status">{feedback}</p>:null}{error?<p role="alert">{error}</p>:null}</div>;
+  if(profileActions)return <div className={styles.control}><nav aria-label="Species shortcuts" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8}}>{[
+    {label:collected?"Collected":"Add to collection",icon:collected?"check":"bookmark",active:collected,disabled:pending,action:toggle},
+    {label:wished?"Wishlisted":"Wishlist",icon:"heart",active:wished,disabled:pending||collected,action:()=>chooseStatus(wished?"neutral":"wishlist")}
+  ].map(item=><button key={item.icon} type="button" className={styles.action} style={{flexDirection:"column",justifyContent:"center",gap:5,borderRadius:12,textAlign:"center",textTransform:"none",letterSpacing:0,padding:"8px 4px"}} data-collected={item.active} disabled={item.disabled} onClick={item.action} aria-pressed={item.active}><span style={{width:26,height:26}}><PodscapeLineIcon name={item.icon as "check"|"bookmark"|"heart"}/></span>{item.label}</button>)}<Link className={styles.action} style={{flexDirection:"column",justifyContent:"center",gap:5,borderRadius:12,textAlign:"center",textTransform:"none",letterSpacing:0,padding:"8px 4px"}} href={managerCollectionHref({species:speciesId})+"#colonies"}><span style={{width:26,height:26}}><PodscapeLineIcon name="bin"/></span>My Bins</Link></nav>{confirmation}{feedback?<p role="status">{feedback}</p>:null}{error?<p role="alert">{error}</p>:null}</div>;
   if(compact&&statusSelector)return <div className={styles.ownershipControl}>
     <button type="button" className={styles.ownershipToggle} data-collected={collected} data-status={status} disabled={pending} aria-label={`Change status for ${speciesName}: ${status==="neutral"?"Not collected":status}`} aria-expanded={selectorOpen} onClick={()=>setSelectorOpen(v=>!v)}>
       <StatusIcon status={status}/>
