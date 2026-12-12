@@ -26,3 +26,6 @@ export function speciesResearchCoverage(record:SpeciesRecord){
  return {key,label,status:notApplicable?"Not applicable":filled?"Recorded":unsupported?"Researched · unsupported":"Missing / unconfirmed"};
  });
 }
+
+/** Care coverage is distinct from editorial publication readiness. Legacy care notes count as recorded, not verified. */
+export function speciesCoreCare(record:SpeciesRecord){const missing:string[]=[];if(!(record.about||record.summary||"").trim())missing.push("about");if(!record.careLevel?.trim())missing.push("care level");if(!record.temperature?.trim())missing.push("temperature");if(!record.ventilation?.trim())missing.push("ventilation");if(!(record.moistureProfile||record.moistureGradientGuidance||record.moistureNote||record.moisture||"").trim()&&!(typeof record.moistureRangeStart==="number"&&typeof record.moistureRangeEnd==="number"))missing.push("moisture guidance");return {missing,ready:missing.length===0};}
