@@ -172,8 +172,6 @@
 .exploreGuideLink{color:var(--accent);font-weight:760;font-size:.77rem;text-decoration:none}
 .dashboardPersonal{display:grid;gap:9px;padding:12px 0 0;border-top:1px solid var(--border)}
 .dashboardPersonalTitle{font-family:var(--display);font-size:1.15rem;font-weight:560}
-.dashboardPersonalActions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
-.dashboardPersonalActions :global(button),.dashboardPersonalActions .collectionDestination{font-size:.73rem}
 .collectionDestination{display:inline-flex;align-items:center;min-height:42px;padding:9px 13px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--accent);text-decoration:none;font-weight:750}
 .dashboardExplore>summary:focus-visible,.exploreGuideLink:focus-visible,.collectionDestination:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 @media(max-width:600px){

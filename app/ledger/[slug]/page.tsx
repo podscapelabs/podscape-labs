@@ -136,7 +136,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         <header className={`${homeStyles.hero} ${styles.speciesHomeHero} ${record.image||approvedPhotoRotation.length ? styles.speciesHeroHasArt : styles.speciesHeroNoArt}`}>
           {record.image||approvedPhotoRotation.length ? <div className={styles.speciesHeroArt}><RotatingSpeciesPhoto className={homeStyles.heroImage} mode="hero" official={record.image} officialAlt={record.imageAlt||scientificName} approved={approvedPhotoRotation} positionX={record.imagePositionX} positionY={record.imagePositionY} zoom={record.imageZoom}/></div> : null}
           <div className={homeStyles.heroContent}>
-            <p className={homeStyles.eyebrow}>INDEX · SPECIES PROFILE</p>
+            <p className={homeStyles.eyebrow}>INDEX · SPECIES PROFILE{record.catalogueNumber ? ` · ${record.catalogueNumber}` : ""}</p>
             <h1>{displayName}</h1>
             <p className={styles.speciesHeroScientific}><em>{scientificName}</em></p>
             <p className={styles.speciesHeroIdentity}>{speciesGenus(record)} <span aria-hidden="true">·</span> {speciesRecordLabel(record)}</p>
@@ -144,11 +144,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         </header>
         </SpeciesProfileNavigator>
         <div className={styles.dashboardBody}>
-          <nav className={styles.profileTopline} aria-label="Species profile navigation">
-          {!previewRequested?<Link href="/ledger">← Back to results</Link>:null}
-          <span className={styles.catalogueLabel}>{record.catalogueNumber}</span>
-        </nav>
-          {!previewRequested&&!unpublished?<div className={styles.dashboardPersonalActions}><CollectionButton speciesId={record.id} speciesName={displayName} initialCollected={Boolean(collectionEntry)} initialWished={wishlistIds.includes(record.id)} signedIn={member.signedIn} scope={user?.id||"guest"} profileActions/></div>:null}
+          {!previewRequested&&!unpublished?<CollectionButton speciesId={record.id} speciesName={displayName} initialCollected={Boolean(collectionEntry)} initialWished={wishlistIds.includes(record.id)} signedIn={member.signedIn} scope={user?.id||"guest"} profileActions/>:null}
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             marketValue:{small:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="small"/>,medium:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="medium"/>},
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
