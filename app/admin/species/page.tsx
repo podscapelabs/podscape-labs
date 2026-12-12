@@ -25,7 +25,7 @@ import styles from "./ledger-desk.module.css";
 export const dynamic = "force-dynamic";
 
 type SpeciesDeskProps = {
-  searchParams: Promise<{ record?: string; review?:string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
+  searchParams: Promise<{ record?: string; q?:string; review?:string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
 };
 
 export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps) {
@@ -60,26 +60,29 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
     }
   }
   const missingPricing=(record:(typeof records)[number])=>record.status==="published"&&record.kind==="species"&&!pricingBySpecies.has(record.id);
-  const visibleRecords=params.research==="missing-care"?baseRecords.filter(record=>!speciesReadiness(record).ready):params.research==="missing-pricing"&&pricingAvailable?baseRecords.filter(missingPricing):baseRecords;
+  const filteredRecords=params.research==="missing-fields"?baseRecords.filter(r=>speciesResearchCoverage(r).some(f=>f.status==="Missing / unconfirmed")):params.research==="missing-care"?baseRecords.filter(record=>!speciesReadiness(record).ready):params.research==="missing-pricing"&&pricingAvailable?baseRecords.filter(missingPricing):baseRecords;
+  const query=(params.q||"").trim().toLowerCase();
+  const visibleRecords=filteredRecords.filter(r=>!query||[r.commonName,r.scientificName,r.morph,r.catalogueNumber].join(" ").toLowerCase().includes(query));
   const selected = params.record ? visibleRecords.find((record) => record.id === params.record) : visibleRecords[0];
   const readiness = selected ? speciesReadiness(selected) : null;
 
   return <main className={`admin-shell admin-ledger-desk ${styles.ownerSpeciesPage}`}>
     <OwnerDeskHeader area="Leaf Ledger" title="Species Desk" description="Curate species records, imagery, care research and market pricing in one place." icon="leaf" actions={[{href:"/ledger",label:"Open Leaf Ledger",icon:"book",external:true}]}/>
 
+    <details className={styles.optionalSection}><summary>Research priorities &amp; catalogue tools</summary><div className="admin-record-views"><Link href="/admin/species?research=missing-care">Missing core care · {activeRecords.filter(r=>!speciesReadiness(r).ready).length}</Link>{pricingAvailable&&<Link href="/admin/species?research=missing-pricing">Missing pricing · {activeRecords.filter(missingPricing).length}</Link>}<Link href="/admin/species?research=missing-fields">Incomplete research fields · {activeRecords.filter(r=>speciesResearchCoverage(r).some(f=>f.status==="Missing / unconfirmed")).length}</Link><Link href="/account/owner-tools/market-insights#vendor-registry">Vendor registry &amp; batch tools</Link></div></details>
     <div className="admin-ledger-layout">
       <aside className="admin-record-list">
         <div><span>{archivedView ? "Archived records" : "Active records"}</span><strong>{visibleRecords.length}</strong></div>
         <div className="admin-record-views"><Link className={!archivedView ? "is-active" : ""} href="/admin/species">Active · {activeRecords.length}</Link><Link className={archivedView ? "is-active" : ""} href="/admin/species?view=archived">Archived · {archivedRecords.length}</Link></div>
         <div className="admin-record-views"><Link href={"/admin/species?view="+(archivedView?"archived":"active")}>All research</Link><Link href={"/admin/species?view="+(archivedView?"archived":"active")+"&research=missing-care"}>Missing core care · {baseRecords.filter(r=>!speciesReadiness(r).ready).length}</Link>{pricingAvailable?<Link href={"/admin/species?view="+(archivedView?"archived":"active")+"&research=missing-pricing"}>Missing current pricing · {baseRecords.filter(missingPricing).length}</Link>:<small>Pricing coverage unavailable</small>}</div>
-        <form method="get" className={styles.mobilePicker}>
+        <form method="get"><input type="hidden" name="view" value={archivedView?"archived":"active"}/><input type="hidden" name="research" value={params.research||""}/><label>Search catalogue<input name="q" defaultValue={params.q||""} placeholder="Name, morph or catalogue number"/></label><button type="submit">Search</button></form><form method="get" className={styles.mobilePicker}><input type="hidden" name="q" value={params.q||""}/>
           <input type="hidden" name="research" value={params.research||""}/>
           <input type="hidden" name="view" value={archivedView ? "archived" : "active"} />
           <label htmlFor="ledger-record-picker">Choose a species record</label>
           <select id="ledger-record-picker" name="record" defaultValue={selected?.id || ""}>{visibleRecords.map((record) => <option key={record.id} value={record.id}>{record.catalogueNumber} · {speciesDisplayName(record)}</option>)}</select>
           <button className="button button-primary" type="submit">Open record</button>
         </form>
-        <nav className={styles.recordLinks} aria-label="Species records">{visibleRecords.map((record) => <Link className={record.id === selected?.id ? "is-active" : ""} href={`/admin/species?view=${archivedView ? "archived" : "active"}&research=${encodeURIComponent(params.research||"")}&record=${record.id}`} prefetch={false} key={record.id}><small>{record.catalogueNumber}</small><b>{speciesDisplayName(record)}</b><em>{speciesScientificName(record)}</em><span>{record.archivedAt ? "Archived" : `${speciesRecordLabel(record)} · ${record.status}`}</span></Link>)}</nav>
+        <nav className={styles.recordLinks} aria-label="Species records">{visibleRecords.map((record) => <Link className={record.id === selected?.id ? "is-active" : ""} href={`/admin/species?view=${archivedView ? "archived" : "active"}&research=${encodeURIComponent(params.research||"")}&q=${encodeURIComponent(params.q||"")}&record=${record.id}`} prefetch={false} key={record.id}><small>{record.catalogueNumber}</small><b>{speciesDisplayName(record)}</b><em>{speciesScientificName(record)}</em><span>{record.archivedAt ? "Archived" : `${speciesRecordLabel(record)} · ${record.status}`}</span></Link>)}</nav>
         {!archivedView ? <form action={createSpeciesRecord}><button className="button button-outline" name="organismGroup" value="isopod" type="submit">+ New isopod record</button><button className="button button-outline" name="organismGroup" value="springtail" type="submit">+ New springtail record</button></form> : null}
       </aside>
 
@@ -89,7 +92,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
         {params.created ? <OwnerDeskNotice kind="success">Blank record created. Its permanent ID will not change.</OwnerDeskNotice> : null}
         {params.error ? <OwnerDeskNotice kind="error">{params.error}</OwnerDeskNotice> : null}
 <SpeciesDeskTabs initialTab={params.review==="singles"?"Market":"Overview"} overview={<>        <div className={styles.deskCompletion}><strong>Research coverage</strong><span>Core care: {readiness?.ready?"Ready for review":"Incomplete"} · Current pricing: {!pricingAvailable?"Unavailable":pricingBySpecies.has(selected.id)?"Available":"No current estimate"}</span><small>Last current price observation: {pricingAvailable&&pricingBySpecies.has(selected.id)?new Date(pricingBySpecies.get(selected.id)!).toLocaleDateString("en-CA",{timeZone:"UTC"}):"Not available"} · Record last saved: {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div>
-</>} research={<>        <CombinedSpeciesResearch missingFields={speciesResearchCoverage(selected).filter(field=>field.status==="missing"||field.status==="missing/unconfirmed").map(field=>field.key)} vendors={vendors} identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
+</>} research={<>        <CombinedSpeciesResearch missingFields={speciesResearchCoverage(selected).filter(field=>field.status==="Missing / unconfirmed").map(field=>field.key)} vendors={vendors} identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
 </>} evidence={<>        <details className={styles.optionalSection}><summary>Field-by-field research coverage</summary><p>Recorded fields are not independently verified. Missing fields may still require research.</p><p>Last care review: {selected.lastReviewed||"Not recorded"}</p><div className={styles.quickImportRows}>{speciesResearchCoverage(selected).map(field=><div key={field.key} className={styles.quickImportRow}><strong>{field.label}</strong><small>{field.status}</small></div>)}</div></details>
 </>} market={<>        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details open id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}]} scoped vendors={vendors}/><SpeciesMarketEvidence selected={selected} singleReview={params.review==="singles"}/></details>:null}
 </>} profile={<>        <form id="ledger-species-editor" className={`admin-species-form ${styles.speciesForm}`} action={saveSpeciesRecord} key={selected.id}>
