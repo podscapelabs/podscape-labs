@@ -35,3 +35,5 @@
 .shortcut[aria-disabled="true"]{opacity:.48;cursor:not-allowed}
 
 .editor :is(button,select){font:650 .75rem/1.2 var(--ps-font-ui,inherit);min-height:var(--ps-min-control,44px);border-radius:var(--ps-action-radius)}
+
+.dock .grid>.shortcut[data-active="true"]>span:first-child{background:var(--ps-accent,var(--accent,var(--forest)));color:var(--ps-surface,var(--surface,var(--paper)))}.dock .grid>.shortcut[data-active="true"]>.shortcutLabel{color:var(--ps-accent,var(--accent,var(--forest)))}
