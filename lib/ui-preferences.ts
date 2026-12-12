@@ -73,6 +73,7 @@ function readLocalWorkspace<T>(storageKey:string,valid:(v:unknown)=>v is T,fallb
 }
 export type UiPreferences = {
  currency:Currency;
+ units?:{measurement:"metric"|"imperial";temperature:"C"|"F";weight:"g"|"oz"};
  home: {order:HomeId[];visible:WidgetId[]};
  navHome:string[];
  navBottom:string[];
@@ -107,6 +108,7 @@ export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|nu
  if(!validManager(manager)||!validSpecies(species))return null;
  return {
   currency:isCurrency(data.currency)?data.currency:"CAD",
+  ...(data.units&&typeof data.units==="object"?{units:normalizeUnits(data.units)}:{}),
   home:{order:requestedOrder,visible:requestedVisible},
   navHome:cleanPreference(data.navHome,"home",isOwner),navBottom:cleanPreference(data.navBottom,"bottom",isOwner),
   manager:{order:[...manager.order],visible:[...manager.visible],tools:[...manager.tools]},
@@ -128,9 +130,11 @@ function readLocalHome(userId?:string|null){
   return {order,visible};
  }catch{return defaultUiPreferences().home}
 }
+function normalizeUnits(raw:unknown):NonNullable<UiPreferences['units']>{const v=(raw||{}) as Record<string,unknown>;return {measurement:v.measurement==='imperial'?'imperial':'metric',temperature:v.temperature==='F'?'F':'C',weight:v.weight==='oz'?'oz':'g'}}
+function readUnits(id?:string|null){try{const measurement=localStorage.getItem('podscape-substrate-unit-v1'),temperature=localStorage.getItem('podscape-temperature-unit-v1:'+(id||'guest')),weight=localStorage.getItem('podscape-weight-unit-v1:'+(id||'guest'));return measurement||temperature||weight?normalizeUnits({measurement,temperature,weight}):undefined}catch{return undefined}}
 export function readLocalUiPreferences(isOwner=false,userId?:string|null):UiPreferences {
  const parseNav=(area:PreferenceArea)=>readPreference(area,isOwner,userId);
- return {currency:readCurrency(userId),home:readLocalHome(userId),navHome:parseNav("home"),navBottom:parseNav("bottom"),
+ return {currency:readCurrency(userId),...(readUnits(userId)?{units:readUnits(userId)}:{}),home:readLocalHome(userId),navHome:parseNav("home"),navBottom:parseNav("bottom"),
   manager:userId?readLocalWorkspace(managerStorageKey(userId),validManager,defaultManagerLayout,normalizeManagerLegacy):defaultManagerLayout(),
   species:userId?readLocalWorkspace(speciesStorageKey(userId),validSpecies,defaultSpeciesLayout,normalizeSpeciesLegacy):defaultSpeciesLayout()};
 }
@@ -146,6 +150,7 @@ export function writeLocalUiPreferences(pref:UiPreferences,isOwner=false,userId?
  try {
   const current=readLocalUiPreferences(isOwner,userId);
   if(!sameUiPreferences(current,value)){
+   if(value.units&&JSON.stringify(current.units)!==JSON.stringify(value.units)){localStorage.setItem('podscape-substrate-unit-v1',value.units.measurement);localStorage.setItem('podscape-temperature-unit-v1:'+(userId||'guest'),value.units.temperature);localStorage.setItem('podscape-weight-unit-v1:'+(userId||'guest'),value.units.weight);window.dispatchEvent(new CustomEvent('podscape-substrate-unit-v1',{detail:value.units.measurement}));window.dispatchEvent(new CustomEvent('podscape-workspace-layout-changed',{detail:{area:'units',userId}}));}
    if(current.currency!==value.currency){localStorage.setItem(currencyStorageKey(userId),value.currency);window.dispatchEvent(new CustomEvent("podscape-workspace-layout-changed",{detail:{area:"currency",userId}}));}
    if(JSON.stringify(current.home)!==JSON.stringify(value.home)){
     localStorage.setItem(homeStorageKey(userId),JSON.stringify(value.home));
