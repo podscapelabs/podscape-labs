@@ -1,3 +1,4 @@
+import { memberPhotoLink } from "@/lib/member-photo-link";
 import {redirect} from "next/navigation";
 import {isAdminAuthenticated} from "@/lib/admin-auth";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
@@ -10,8 +11,7 @@ export default async function PhotoContributionsPage(){
  const db=getSupabaseAdmin();
  const {data:photos,error}=db?await db.from("member_species_photos").select("id,species_id,storage_path,credit_type,credit_name,created_at").eq("moderation_status","pending").order("created_at",{ascending:true}).limit(60):{data:[],error:null};
  const rows=await Promise.all((photos||[]).map(async photo=>{
-  const {data}=await db!.storage.from("member-species-photos").createSignedUrl(photo.storage_path,300);
-  return {...photo,url:data?.signedUrl||""};
+  return {...photo,url:await memberPhotoLink(photo.storage_path,"moderator")};
  }));
  return <main className="v2-container" style={{paddingBlock:24}}>
   <OwnerDeskHeader area="Leaf Ledger" title="Photo Contributions" description="Review keeper-submitted photos before they appear publicly." icon="creative" backHref="/account/owner-tools" backLabel="Owner Studio"/>

@@ -1,4 +1,5 @@
 import "server-only";
+import { approvedPhotoLinks } from "@/lib/member-photo-link";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 
 export type ApprovedSpeciesPhoto={url:string;credit:string};
@@ -28,11 +29,7 @@ export async function getApprovedSpeciesPhotos(speciesIds:string[]):Promise<Reco
   if(list.length<3){list.push(photo);chosen.set(photo.species_id,list)}
  }
  const result:Record<string,ApprovedSpeciesPhoto[]>={};
- // Batch signing avoids one storage request per photograph.
- const paths=[...new Set([...chosen.values()].flat().map(photo=>photo.storage_path))];
- const {data:links,error:signError}=await db.storage.from("member-species-photos").createSignedUrls(paths,3600);
- if(signError||!links)return result;
- const urls=new Map(links.filter(link=>link.path&&link.signedUrl&&!link.error).map(link=>[link.path,link.signedUrl]));
+ const urls=await approvedPhotoLinks([...chosen.values()].flat().map(photo=>photo.storage_path));
  for(const [speciesId,photos] of chosen){
   const ready:ApprovedSpeciesPhoto[]=[];
   for(const photo of photos){
