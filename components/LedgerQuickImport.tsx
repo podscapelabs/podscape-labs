@@ -26,7 +26,7 @@ export function LedgerQuickImport({recordId}:{recordId:string}){
  useEffect(()=>{const load=(event:Event)=>{const value=(event as CustomEvent<string>).detail;if(typeof value==="string"){setSource(value);setOpen(true);setFeedback("")}};window.addEventListener("podscape-combined-care",load);return()=>window.removeEventListener("podscape-combined-care",load)},[]);
 
  const parsed=useMemo(()=>source.trim()?parseSpeciesImport(source):null,[source]);
- const form=()=>document.getElementById("ledger-species-editor") as HTMLFormElement|null;
+ const form=()=>typeof document==="undefined"?null:document.getElementById("ledger-species-editor") as HTMLFormElement|null;
  const fields=IMPORT_FIELDS.map(([field,label])=>{
   const incoming=parsed?.values[field];
   const existing=form()?new FormData(form()!).get(field):null;
