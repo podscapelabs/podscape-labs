@@ -5,16 +5,18 @@ import {
  defaultUiPreferences,isDefaultUiPreferences,parseUiPreferences,readLocalUiPreferences,
  sameUiPreferences,writeLocalUiPreferences,type UiPreferences
 } from "@/lib/ui-preferences";
+import {isCurrency,readCurrency} from "@/lib/currency";
 import styles from "./PreferenceSyncBridge.module.css";
 
 type Mode="checking"|"waiting"|"synced"|"import"|"conflict"|"offline";
 type Cloud = {revision:number;preferences:UiPreferences|null;updatedAt:string|null};
-function validCloud(value:unknown,isOwner:boolean):Cloud|null {
+function validCloud(value:unknown,isOwner:boolean,userId?:string|null):Cloud|null {
  if(!value||typeof value!=="object")return null;
  const data=value as Record<string,unknown>;
  if(typeof data.revision!=="number"||!Number.isSafeInteger(data.revision)||data.revision<0)return null;
  if(data.revision===0&&data.preferences===null)return {revision:0,preferences:null,updatedAt:null};
- const preferences=parseUiPreferences(data.preferences,isOwner);
+ const raw=data.preferences;
+ const preferences=parseUiPreferences(raw&&typeof raw==="object"?{...raw,currency:isCurrency((raw as Record<string,unknown>).currency)?(raw as Record<string,unknown>).currency:readCurrency(userId),units:(raw as Record<string,unknown>).units??readLocalUiPreferences(isOwner,userId).units}:raw,isOwner);
  if(!preferences||data.revision<1)return null;
  return {revision:data.revision,preferences,updatedAt:typeof data.updatedAt==="string"?data.updatedAt:null};
 }
@@ -32,7 +34,7 @@ function markSaved(id:string,cloud:Cloud){
  try{localStorage.setItem(lastKey(id),JSON.stringify({revision:cloud.revision,preferences:cloud.preferences}))}catch{}
 }
 const endpoint="/api/preferences/sync";
-async function loadCloud(isOwner:boolean,signal?:AbortSignal):Promise<Cloud>{
+async function loadCloud(isOwner:boolean,signal?:AbortSignal,userId?:string|null):Promise<Cloud>{
  const controller=new AbortController();
  const cancel=()=>controller.abort();
  if(signal?.aborted)cancel();
@@ -40,8 +42,8 @@ async function loadCloud(isOwner:boolean,signal?:AbortSignal):Promise<Cloud>{
  const timeout=setTimeout(cancel,15000);
  try{
   const response=await fetch(endpoint,{method:"GET",credentials:"same-origin",cache:"no-store",signal:controller.signal});
-  if(!response.ok)throw new Error("Cloud preferences unavailable");
-  const data=validCloud(await response.json(),isOwner);
+  if(!response.ok)throw new Error(`Cloud preferences unavailable (${response.status})`);
+  const data=validCloud(await response.json(),isOwner,userId);
   if(!data)throw new Error("Cloud preferences invalid");
   return data;
  }finally{clearTimeout(timeout);signal?.removeEventListener("abort",cancel)}
@@ -52,6 +54,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
  const [mode,setMode]=useState<Mode>("checking");
  const [cloud,setCloud]=useState<Cloud>({revision:0,preferences:null,updatedAt:null});
  const [busy,setBusy]=useState(false);
+ const [syncError,setSyncError]=useState("");
  const modeRef=useRef<Mode>("checking");
  const revisionRef=useRef(0);
  const inFlight=useRef(false);
@@ -85,7 +88,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
    const response=await fetch(endpoint,{method:"POST",credentials:"same-origin",
     headers:{"content-type":"application/json"},body:JSON.stringify({revision:expected,preferences:current})});
    if(response.status===409){
-    const latest=await loadCloud(ownerRef.current);
+    const latest=await loadCloud(ownerRef.current,undefined,userId);
     setCloud(latest);revisionRef.current=latest.revision;
     const previous=lastSaved(userId,ownerRef.current);
     if(latest.preferences&&(sameUiPreferences(latest.preferences,current)||previous&&sameUiPreferences(previous.preferences,current))){
@@ -93,7 +96,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
     }else modeChange("conflict");
    }else if(!response.ok){modeChange("offline")}
    else{
-    const latest=validCloud(await response.json(),ownerRef.current);
+    const latest=validCloud(await response.json(),ownerRef.current,userId);
     if(!latest||!latest.preferences)throw new Error("Save response invalid");
     setCloud(latest);
     revisionRef.current=latest.revision;
@@ -123,7 +126,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
   window.addEventListener("podscape-home-widgets-changed",touched);
   window.addEventListener("podscape-nav-updated",touched);
   window.addEventListener("podscape-workspace-layout-changed",touched);
-  loadCloud(isOwner,controller.signal).then(remote=>{
+  loadCloud(isOwner,controller.signal,userId).then(remote=>{
    if(!active)return;
    const local=readLocalUiPreferences(isOwner,userId);
    revisionRef.current=remote.revision;
@@ -141,7 +144,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
      applyRemote(remote);
     }else modeChange("conflict");
    }
-  }).catch(()=>{if(active)modeChange("offline")}).finally(()=>{if(active)booting.current=false});
+  }).catch((error:unknown)=>{if(active){setSyncError(error instanceof Error?error.message:"Cloud preferences unavailable");modeChange("offline")}}).finally(()=>{if(active)booting.current=false});
   return ()=>{
    active=false;
    controller.abort();
@@ -160,7 +163,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
    if(!active||checking||booting.current||inFlight.current||modeRef.current!=="synced")return;
    checking=true;
    try{
-    const latest=await loadCloud(ownerRef.current,controller.signal);
+    const latest=await loadCloud(ownerRef.current,controller.signal,userId);
     if(!active||latest.revision<=revisionRef.current)return;
     const local=readLocalUiPreferences(ownerRef.current,userId);
     const previous=lastSaved(userId,ownerRef.current);
@@ -210,7 +213,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
   // before writing to avoid replacing a newer concurrent save unknowingly.
   setBusy(true);
   try{
-   const latest=await loadCloud(ownerRef.current);
+   const latest=await loadCloud(ownerRef.current,undefined,userId);
    if(latest.revision!==cloud.revision){
     revisionRef.current=latest.revision;setCloud(latest);modeChange("conflict");return;
    }
@@ -227,16 +230,17 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
  }
  async function retry(){
   if(!userId)return;
-  modeChange("checking");booting.current=true;
+  if(booting.current||busy)return;
+  setBusy(true);setSyncError("");modeChange("checking");booting.current=true;
   try{
-   const latest=await loadCloud(ownerRef.current);
+   const latest=await loadCloud(ownerRef.current,undefined,userId);
    revisionRef.current=latest.revision;setCloud(latest);
    const local=readLocalUiPreferences(ownerRef.current,userId);
    if(!latest.preferences)modeChange(isDefaultUiPreferences(local)?"waiting":"import");
    else if(sameUiPreferences(latest.preferences,local)){markSaved(userId,latest);modeChange("synced")}
    else modeChange("conflict");
-  }catch{modeChange("offline")}
-  finally{booting.current=false}
+  }catch(error){setSyncError(error instanceof Error?error.message:"Cloud preferences unavailable");modeChange("offline")}
+  finally{booting.current=false;setBusy(false)}
  }
  if(!userId)return null;
  if(mode==="checking"||mode==="waiting"||mode==="synced")return null;
@@ -244,7 +248,7 @@ export function PreferenceSyncBridge({userId,isOwner}:{userId:string|null;isOwne
   <div className={styles.header}>
    <span className={styles.icon}><PodscapeLineIcon name="grid"/></span>
    <div><strong>{mode==="import"?"Save your PodScape setup?":mode==="conflict"?"Two dashboard layouts found":"Preferences are stored on this device"}</strong>
-    <p>{mode==="import"?"Your customized Home, Manager, species dashboards and shortcuts are stored on this device. Save them to your account to use them elsewhere.":mode==="conflict"?"Your device and account have different dashboard or navigation layouts. Choose which to use; neither will be replaced automatically.":"Cloud sync is unavailable. Your existing local setup is safe."}</p>
+    <p>{mode==="import"?"Your customized Home, My Colonies, species dashboards and shortcuts are stored on this device. Save them to your account to use them elsewhere.":mode==="conflict"?"Your device and account have different dashboard or navigation layouts. Choose which to use; neither will be replaced automatically.":`${syncError||"Cloud sync is unavailable"}. Your existing local setup is safe.`}</p>
    </div>
   </div>
   <div className={styles.actions}>
