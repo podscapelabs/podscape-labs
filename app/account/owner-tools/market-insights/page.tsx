@@ -13,7 +13,7 @@ import {markets} from "@/lib/market-insights";
 import styles from "@/app/ledger/requests/requests.module.css";
 export const dynamic="force-dynamic";
 export const metadata={title:"Market Insights | PodScape Owner",robots:{index:false,follow:false}};
-export default async function MarketInsights({searchParams}:{searchParams:Promise<{record?:string}>}){
+export default async function MarketInsights({searchParams}:{searchParams:Promise<{record?:string;review?:string}>}){
  if(!(await isAdminAuthenticated()))redirect("/admin");
  const db=getSupabaseAdmin();
  const [sources,observations,directory,inbox,matches,speciesRecords,params]=await Promise.all([
@@ -30,11 +30,12 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
    .sort((a,b)=>a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true}) || a.commonName.localeCompare(b.commonName))
    .map(({id,commonName,scientificName,morph,catalogueNumber})=>({id,commonName,scientificName,morph,catalogueNumber}));
  const {record}=params;
+ const singleReview=params.review==="singles";
  const selected=record ? records.find(r=>r.id===record) : records[0];
  const [summaries,units,evidence,checks]=await Promise.all([
    db&&selected?db.from("market_price_summary").select("*").eq("species_id",selected.id).order("country").order("quantity"):null,
    db&&selected?db.from("market_unit_summary").select("country,currency,unit_price,vendors,listings").eq("species_id",selected.id).order("country"):null,
-   db&&selected?db.from("market_observations").select("id,source_id,listing_url,quantity,price,available,observed_at,excluded_at,exclusion_reason").eq("species_id",selected.id).order("observed_at",{ascending:false}).order("id").limit(100):null,
+   db&&selected?(singleReview?db.from("market_observations").select("id,source_id,listing_url,quantity,price,available,observed_at,excluded_at,exclusion_reason").eq("species_id",selected.id).eq("quantity",1):db.from("market_observations").select("id,source_id,listing_url,quantity,price,available,observed_at,excluded_at,exclusion_reason").eq("species_id",selected.id)).order("observed_at",{ascending:false}).order("id").limit(100):null,
    db&&selected?db.from("market_research_checks").select("id,source_id,outcome,checked_at,evidence_url,notes").eq("species_id",selected.id).order("checked_at",{ascending:false}).limit(100):null
  ]);
  const sourceById=new Map(sources?.data?.map(source=>[source.id,source]));
@@ -68,7 +69,7 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
            <p>{s.listings} listings · {s.vendors} vendors · {s.confidence} confidence · Updated {new Date(s.last_observed).toLocaleDateString("en-CA",{timeZone:"UTC"})}</p>
          </div>) : <p>No current verified prices for {selected.commonName}. Import reviewed listings to start coverage.</p>}
        </section></details>
-       <details className={desk.optionalSection}><summary>Recent observations</summary>
+       <details className={desk.optionalSection}><summary>Recent observations</summary><p><a href={"?record="+encodeURIComponent(selected.id)+(singleReview?"":"&review=singles")}>{singleReview?"Show all quantities":"Audit single-pod observations"}</a></p>
          <div className={desk.quickImportPanel}>{!evidence || evidence.error ? <p>Observation history is unavailable.</p> : evidence.data.length ? <>
            <p>Showing the latest {evidence.data.length} observations. Excluded evidence is retained but does not contribute to pricing.</p>
            {evidence.data.map(row=>{
