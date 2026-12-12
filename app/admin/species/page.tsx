@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {CombinedSpeciesResearch} from "@/components/CombinedSpeciesResearch";
 import MarketQuickImport from "@/app/account/owner-tools/market-insights/quick-import";
 import {OwnerDeskHeader,OwnerDeskNotice} from "@/components/OwnerDeskFoundation";
 import { redirect } from "next/navigation";
@@ -68,7 +69,8 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
         {params.saved ? <OwnerDeskNotice kind="success">Record saved. The Ledger and search index now use this version.</OwnerDeskNotice> : null}
         {params.created ? <OwnerDeskNotice kind="success">Blank record created. Its permanent ID will not change.</OwnerDeskNotice> : null}
         {params.error ? <OwnerDeskNotice kind="error">{params.error}</OwnerDeskNotice> : null}
-        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph,catalogueNumber:selected.catalogueNumber}]} scoped/><p><Link href={"/account/owner-tools/market-insights?record="+encodeURIComponent(selected.id)}>Regional coverage, pricing history and vendor research →</Link></p></details>:null}
+        <CombinedSpeciesResearch identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
+        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph,catalogueNumber:selected.catalogueNumber}]} scoped/><p><Link href={"/account/owner-tools/market-insights?record="+encodeURIComponent(selected.id)}>Regional coverage, pricing history and vendor research →</Link></p></details>:null}
         <form id="ledger-species-editor" className={`admin-species-form ${styles.speciesForm}`} action={saveSpeciesRecord} key={selected.id}>
           <LedgerUnsavedGuard />
           <input type="hidden" name="id" value={selected.id} />
