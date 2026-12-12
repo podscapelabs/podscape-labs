@@ -104,3 +104,13 @@ export async function linkDirectoryVendor(form:FormData){
  if(error)throw new Error("Unable to link directory profile");
  revalidatePath("/account/owner-tools/market-insights");
 }
+
+export async function setObservationExclusion(form:FormData){
+ if(!(await isAdminAuthenticated()))throw new Error("Owner access required");
+ const id=String(form.get("id")||""),species=String(form.get("species")||""),exclude=form.get("exclude")==="true",reason=String(form.get("reason")||"").trim();
+ if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!species||reason.length>1000||(exclude&&!reason))throw new Error("Provide a valid observation and exclusion reason");
+ const db=getWritableSupabaseAdmin();if(!db)throw new Error("Database unavailable");
+ const {data,error}=await db.from("market_observations").update({excluded_at:exclude?new Date().toISOString():null,exclusion_reason:exclude?reason:null}).eq("id",id).eq("species_id",species).select("id").maybeSingle();
+ if(error||!data)throw new Error("Unable to update observation. Check database migration status.");
+ revalidatePath("/","layout");
+}
