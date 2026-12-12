@@ -14,7 +14,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  manager:{stats:all,care:all,enclosures:all,activity:all,insights:all,quickBin:wide,substrate:all,watch:wide},
  "fun-zone":{progress:all,favourites:all,featured:large,categories:all,rankings:all,exchange:all,surprise:wide,gameCoverage:all},
  shop:{featured:all,categories:all,recent:all,availability:all,vendors:all,budget:all,sale:all,history:all},
- species:{care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:all},
+ species:{marketValue:all,care:all,collection:all,photos:large,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:all},
  index:{catalogue:all,collection:all,wishlist:all,featured:wide,discover:wide,photoShowcase:wide},
  "owner-studio":{myDesks:all,community:all,activity:all,collection:all,milestone:wide,registrations:wide,themeQA:large,achievementQA:large},
  "field-guide":{featured:compact,latest:large,topics:wide,discover:wide,overview:compact,substrate:all},
