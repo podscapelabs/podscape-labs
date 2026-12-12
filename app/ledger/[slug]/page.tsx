@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {SpeciesMarketValue} from "@/components/SpeciesMarketValue";
 import {CollectionButton} from "@/components/CollectionButton";
 import {getMemberWishlistIds} from "@/lib/member-wishlist";
 import { notFound } from "next/navigation";
@@ -149,6 +150,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         </nav>
           {!previewRequested&&!unpublished?<div className={styles.dashboardPersonalActions}><CollectionButton speciesId={record.id} speciesName={displayName} initialCollected={Boolean(collectionEntry)} initialWished={wishlistIds.includes(record.id)} signedIn={member.signedIn} profileActions/></div>:null}
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
+            marketValue:{small:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="small"/>,medium:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="medium"/>},
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
             care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.slice(0,size==="small"?1:3).map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
             collection:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="Your bins" icon="bookmark" facts={[{label:"Active bins",value:member.signedIn?(binsUnavailable?"—":speciesBins.filter(b=>!b.isArchived).length):"Sign in"},...(size==="medium"?[{label:"Collection status",value:collectionEntry?"Collected":"Not collected"}]:[])]}><SpeciesCollectionHub speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/></SpeciesCompactWidget>])),
@@ -161,6 +163,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
             behaviour:Object.fromEntries((["small","medium"] as const).map(size=>[size,<BehaviourEcologyWidget key={size} record={record} size={size}/>])),
             habitatAdvanced:Object.fromEntries((["small","medium"] as const).map(size=>[size,<HabitatSetupWidget key={size} record={record} size={size}/>]))
           }} widgets={{
+            marketValue:!unpublished?<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"}/>:null,
             substrate:<SubstrateCalculatorWidget/>,
             collection:record.kind==="species"&&record.status==="published"?<SpeciesCollectionHub key={record.id+":"+Boolean(collectionEntry)} speciesId={record.id} speciesName={displayName} collected={Boolean(collectionEntry)} signedIn={member.signedIn} bins={speciesBins.map(({id,name,label,quantity,isArchived})=>({id,name,label,quantity,isArchived}))} unavailable={binsUnavailable}/>:null,
             photos:record.kind==="species"&&record.status==="published"?<MemberPhotoGallery species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos}/>:null,
