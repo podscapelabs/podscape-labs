@@ -45,7 +45,11 @@ export function reviewMarketImport(raw:string,records:Identity[],scoped=false){
  if(scoped&&input.species.length!==1)throw new Error("Select one species");
  const issues:{speciesIndex:number;listingIndex:number;message:string}[]=[];
  let total=0;
- const species=input.species.map((s:any,si:number)=>{if(!Array.isArray(s.listings))throw new Error("Listings must be an array");return {...s,listings:s.listings.filter((l:unknown,li:number)=>{if(++total>1000)throw new Error("Maximum 1000 listings");try{parseMarketImport(JSON.stringify({schemaVersion:1,species:[{...s,listings:[l]}]}),records,scoped);return true}catch(e){issues.push({speciesIndex:si,listingIndex:li,message:e instanceof Error?e.message:"Invalid evidence"});return false}})}}).filter((s:any)=>s.listings.length);
- const acceptedRaw=JSON.stringify({schemaVersion:1,species});
- return {issues,acceptedRaw,rows:species.length?parseMarketImport(acceptedRaw,records,scoped):[]};
+ const candidates=new Map<string,{signature:string;si:number;li:number}>();
+
+ input.species.map((s:any,si:number)=>{if(!Array.isArray(s.listings))throw new Error("Listings must be an array");return {...s,listings:s.listings.filter((l:unknown,li:number)=>{if(++total>1000)throw new Error("Maximum 1000 listings");try{const [row]=parseMarketImport(JSON.stringify({schemaVersion:1,species:[{...s,listings:[l]}]}),records,scoped);const key=JSON.stringify([row.species_id,row.vendor_key,row.country,row.listing_url,row.quantity,row.observed_at]);const signature=JSON.stringify([row.price,row.available,row.currency]);const prior=candidates.get(key);if(prior&&prior.signature!==signature){issues.push({speciesIndex:prior.si,listingIndex:prior.li,message:"Conflicting duplicate: "+row.title});throw new Error("Conflicting duplicate: "+row.title)}if(!prior)candidates.set(key,{signature,si,li});return true}catch(e){issues.push({speciesIndex:si,listingIndex:li,message:e instanceof Error?e.message:"Invalid evidence"});return false}})}}).filter((s:any)=>s.listings.length);
+ const rejected=new Set(issues.map(i=>i.speciesIndex+":"+i.listingIndex));
+ const acceptedSpecies=input.species.map((s:{listings:unknown[]},si:number)=>({...s,listings:s.listings.filter((_,li)=>!rejected.has(si+":"+li))})).filter((s:{listings:unknown[]})=>s.listings.length);
+ const acceptedRaw=JSON.stringify({schemaVersion:1,species:acceptedSpecies});
+ return {issues,acceptedRaw,rows:acceptedSpecies.length?parseMarketImport(acceptedRaw,records,scoped):[]};
 }
