@@ -13,7 +13,7 @@ import { LedgerDeskWorkflow } from "@/components/LedgerDeskWorkflow";
 import { LedgerQuickImport } from "@/components/LedgerQuickImport";
 import { SpeciesResearchEditor } from "@/components/SpeciesResearchEditor";
 import { NotableTraitPicker } from "@/components/NotableTraitPicker";
-import { SpecimenLeaf } from "@/components/SpecimenLeaf";
+
 import { speciesDisplayName, speciesRecordLabel, speciesScientificName } from "@/data/species";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {officialPhotoLibrary} from "@/lib/official-media";
@@ -68,7 +68,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
   const readiness = selected ? speciesReadiness(selected) : null;
 
   return <main className={`admin-shell admin-ledger-desk ${styles.ownerSpeciesPage}`}>
-    <OwnerDeskHeader area="Leaf Ledger" title="Species Desk" description="Curate species records, imagery, care research and market pricing in one place." icon="leaf" actions={[{href:"/ledger",label:"Open Leaf Ledger",icon:"book",external:true},{href:"/account/owner-tools/market-insights?tools=1",label:"Research tools"}]}/>
+    <OwnerDeskHeader area="Owner tools" title="Species Desk" description="Manage your Index and research." icon="leaf" actions={[{href:"/ledger",label:"Open Index",icon:"book",external:true},{href:"/account/owner-tools/market-insights?tools=1",label:"Research tools"}]}/>
 
     <details className={styles.optionalSection}><summary>Research priorities &amp; catalogue tools</summary><div className="admin-record-views"><Link href="/admin/species?research=missing-care">Missing core care · {activeRecords.filter(r=>!speciesReadiness(r).ready).length}</Link>{pricingAvailable&&<Link href="/admin/species?research=missing-pricing">Missing pricing · {activeRecords.filter(missingPricing).length}</Link>}<Link href="/admin/species?research=missing-fields">Incomplete research fields · {activeRecords.filter(r=>speciesResearchCoverage(r).some(f=>f.status==="Missing / unconfirmed")).length}</Link><Link href="/account/owner-tools/market-insights?tools=1">Vendor registry &amp; batch tools</Link></div></details>
     <details open={!!params.queue} className={styles.optionalSection}><summary>Saved research queue</summary><ResearchQueue view={params.queue}/></details>
@@ -77,7 +77,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
         <div><span>{archivedView ? "Archived records" : "Active records"}</span><strong>{visibleRecords.length}</strong></div>
         <div className="admin-record-views"><Link className={!archivedView ? "is-active" : ""} href="/admin/species">Active · {activeRecords.length}</Link><Link className={archivedView ? "is-active" : ""} href="/admin/species?view=archived">Archived · {archivedRecords.length}</Link></div>
         <div className="admin-record-views"><Link href={"/admin/species?view="+(archivedView?"archived":"active")}>All research</Link><Link href={"/admin/species?view="+(archivedView?"archived":"active")+"&research=missing-care"}>Missing core care · {baseRecords.filter(r=>!speciesReadiness(r).ready).length}</Link>{pricingAvailable?<Link href={"/admin/species?view="+(archivedView?"archived":"active")+"&research=missing-pricing"}>Missing current pricing · {baseRecords.filter(missingPricing).length}</Link>:<small>Pricing coverage unavailable</small>}</div>
-        <form method="get"><input type="hidden" name="view" value={archivedView?"archived":"active"}/><input type="hidden" name="research" value={params.research||""}/><label>Search catalogue<input name="q" defaultValue={params.q||""} placeholder="Name, morph or catalogue number"/></label><button type="submit">Search</button></form><form method="get" className={styles.mobilePicker}><input type="hidden" name="q" value={params.q||""}/>
+        <form method="get" className={styles.catalogueSearch}><input type="hidden" name="view" value={archivedView?"archived":"active"}/><input type="hidden" name="research" value={params.research||""}/><label><span>Search species</span><input name="q" defaultValue={params.q||""} placeholder="Name, morph or catalogue number"/></label><button className="button button-primary" type="submit">Search</button></form><form method="get" className={styles.mobilePicker}><input type="hidden" name="q" value={params.q||""}/>
           <input type="hidden" name="research" value={params.research||""}/>
           <input type="hidden" name="view" value={archivedView ? "archived" : "active"} />
           <label htmlFor="ledger-record-picker">Choose a species record</label>
@@ -89,7 +89,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
       </aside>
 
       {selected ? <section className={`admin-record-editor ${styles.editor}`} key={selected.id}>
-        <header className="admin-record-editor-head"><div><p className="admin-kicker">Permanent ID · {selected.id}</p><h2>{speciesDisplayName(selected)}</h2><p>{speciesRecordLabel(selected)} · Last saved {new Date(selected.updatedAt).toLocaleString("en-CA", { dateStyle: "medium", timeStyle: "short" })}</p></div><SpecimenLeaf image={selected.image} alt={selected.imageAlt} number={selected.catalogueNumber} size="card" positionX={selected.imagePositionX} positionY={selected.imagePositionY} zoom={selected.imageZoom} /></header>
+        <header className={styles.compactSpeciesHead}>{selected.image?<img src={selected.image} alt={selected.imageAlt||speciesDisplayName(selected)} style={{objectPosition:`${selected.imagePositionX??50}% ${selected.imagePositionY??50}%`}}/>:<div className={styles.speciesFallback} aria-label="No photo">SP</div>}<div><small>{selected.catalogueNumber}</small><h2>{speciesDisplayName(selected)}</h2><p>{selected.scientificName||speciesRecordLabel(selected)}</p><small>Last saved {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div></header>
         {params.saved ? <OwnerDeskNotice kind="success">Record saved. The Ledger and search index now use this version.</OwnerDeskNotice> : null}
         {params.created ? <OwnerDeskNotice kind="success">Blank record created. Its permanent ID will not change.</OwnerDeskNotice> : null}
         {params.error ? <OwnerDeskNotice kind="error">{params.error}</OwnerDeskNotice> : null}
