@@ -23,7 +23,7 @@ export function parseMarketImport(raw:string,records:Identity[],scoped=false){
  if(typeof l.vendorName!=="string"||!l.vendorName.trim()||l.vendorName.length>150||typeof l.listingTitle!=="string"||!l.listingTitle.trim()||l.listingTitle.length>300||!Object.prototype.hasOwnProperty.call(markets,l.country)||markets[l.country as keyof typeof markets]!==l.currency||typeof l.price!=="number"||!Number.isFinite(l.price)||l.price<0.0001||l.price>=1e10||!Number.isInteger(l.quantity)||l.quantity<1||l.quantity>100000||typeof l.available!=="boolean"||l.retail!==true||typeof l.observedAt!=="string")throw new Error("Invalid listing for "+s.commonName);
  const evidence=typeof l.quantityEvidence==="string"?l.quantityEvidence.trim():"";
  if(!evidence||evidence.length>300)throw new Error("Missing or invalid quantity evidence: "+l.listingTitle);
- const counts=[...evidence.matchAll(/\b(\d+)\s*[- ]?\s*(?:count|ct\b|pcs\b|pieces?\b|individuals?\b|isopods?\b|springtails?\b|pods?\b|pack\b)|\b(?:pack|culture|group|lot|set|quantity)\s*(?:of|:)?\s*(\d+)\b/gi)].map(m=>Number(m[1]||m[2]));
+ const counts=[...evidence.matchAll(/\b(\d+)\s*[- ]?\s*(?:count|ct\b|pcs\b|pieces?\b|stück\b|exemplaires?\b|individuals?\b|isopods?\b|springtails?\b|pods?\b|pack\b)|\b(?:pack|culture|group|lot|set|quantity|count|qty|anzahl|stück|lot de)\s*(?:of|de|:)?\s*(\d+)\b/gi)].map(m=>Number(m[1]||m[2]));
  const single=/\b(?:sold individually|single (?:animal|isopod|springtail|pod)|one (?:animal|isopod|springtail|pod)|per individual)\b/i.test(evidence);
  if((counts.length&&counts.some(n=>n!==l.quantity))||(!counts.includes(l.quantity)&&!(l.quantity===1&&single)))throw new Error("Quantity evidence does not clearly support "+l.quantity+": "+l.listingTitle+" — "+evidence);
  if(l.priceBasis!==undefined && !["perPod","pack"].includes(l.priceBasis))throw new Error("Choose pack or perPod for priceBasis");
@@ -35,4 +35,17 @@ export function parseMarketImport(raw:string,records:Identity[],scoped=false){
  rows.push({species_id:matches[0].id,name:l.vendorName.trim(),vendor_key:host(vendor)==="kijiji.ca"&&typeof l.marketplaceSellerId==="string"&&/^[a-zA-Z0-9_-]{1,80}$/.test(l.marketplaceSellerId)?host(vendor)+":"+l.marketplaceSellerId:host(vendor),country:l.country,currency:l.currency,feed_url:vendor.origin,listing_url:listing.href,title:l.listingTitle.trim(),price:packPrice,quantity:l.quantity,available:l.available,observed_at:new Date(date).toISOString()});
  }}
  if(!rows.length)throw new Error("No pricing listings found in the pasted JSON. Research actual vendor prices and paste a batch containing at least one listing.");return rows;
+}
+
+/** Review each candidate independently; never publish rejected evidence. */
+export function reviewMarketImport(raw:string,records:Identity[],scoped=false){
+ if(raw.length>500000)throw new Error("Maximum 500,000 characters");
+ const input=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,""));
+ if(input?.schemaVersion!==1||!Array.isArray(input.species)||!input.species.length||input.species.length>100)throw new Error("Expected schemaVersion 1 and 1–100 species");
+ if(scoped&&input.species.length!==1)throw new Error("Select one species");
+ const issues:{speciesIndex:number;listingIndex:number;message:string}[]=[];
+ let total=0;
+ const species=input.species.map((s:any,si:number)=>{if(!Array.isArray(s.listings))throw new Error("Listings must be an array");return {...s,listings:s.listings.filter((l:unknown,li:number)=>{if(++total>1000)throw new Error("Maximum 1000 listings");try{parseMarketImport(JSON.stringify({schemaVersion:1,species:[{...s,listings:[l]}]}),records,scoped);return true}catch(e){issues.push({speciesIndex:si,listingIndex:li,message:e instanceof Error?e.message:"Invalid evidence"});return false}})}}).filter((s:any)=>s.listings.length);
+ const acceptedRaw=JSON.stringify({schemaVersion:1,species});
+ return {issues,acceptedRaw,rows:species.length?parseMarketImport(acceptedRaw,records,scoped):[]};
 }
