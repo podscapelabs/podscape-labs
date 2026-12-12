@@ -22,3 +22,6 @@ export async function getSpeciesPhotoGallery(speciesId:string):Promise<GalleryPh
     return {id:photo.id,url:data.signedUrl,credit:photo.credit_type==="anonymous"?"Anonymous keeper":photo.credit_name||"PodScape Keeper",status:photo.moderation_status,mine:photo.user_id===user?.id};
   }))).filter((photo):photo is GalleryPhoto=>Boolean(photo));
 }
+
+/** Approved gallery thumbnails only; never include private or pending uploads. */
+export async function getApprovedSpeciesThumbnails(ids:string[]):Promise<Record<string,string>>{const db=getSupabaseAdmin();if(!db||!ids.length)return {};const {data}=await db.from("member_species_photos").select("species_id,storage_path").in("species_id",ids).eq("moderation_status","approved").order("created_at",{ascending:false}).limit(1000);const paths=new Map<string,string>();for(const row of data||[])if(!paths.has(row.species_id))paths.set(row.species_id,row.storage_path);const entries=await Promise.all([...paths].map(async ([id,path])=>{const {data}=await db.storage.from("member-species-photos").createSignedUrl(path,3600);return [id,data?.signedUrl||""] as const}));return Object.fromEntries(entries);}
