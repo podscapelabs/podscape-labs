@@ -32,8 +32,8 @@ function dayLabel(timestamp:string){
  const d=new Date(timestamp);
  return Number.isNaN(d.getTime())?"Date unavailable":d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 }
-export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPanel,referenceUrl,scope,navigationBins=[],created=false,photoGallery}:{
- entry:Enclosure;colony:Colony;initialEvents:CareEvent[];careDates:Record<string,string>;initialPanel?:string;referenceUrl?:string;scope:string;navigationBins?:SwitchableBin[];created?:boolean;photoGallery?:ReactNode
+export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPanel,referenceUrl,scope,navigationBins=[],speciesBins=[],created=false,photoGallery}:{
+ entry:Enclosure;colony:Colony;initialEvents:CareEvent[];careDates:Record<string,string>;initialPanel?:string;referenceUrl?:string;scope:string;navigationBins?:SwitchableBin[];speciesBins?:Enclosure[];created?:boolean;photoGallery?:ReactNode
 }){
  const router=useRouter();
  const manageMenu=useRef<HTMLDetailsElement>(null);
@@ -158,7 +158,8 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  ];
  const matchingBins=navigationBins.filter(bin=>widgetMatchesSearch(query,bin.name,bin.species,bin.label));
  const widgets:PortalGridWidget[]=[
- ...(referenceUrl&&!colony.archived?[{id:"colonyMarketValue",title:"Colony Market Value",icon:"market" as const,render:(size:"small"|"medium"|"large")=><CollectionMarketValue bins={[entry]} size={size} scope={scope} title="Colony Market Value"/>}]:[]),
+ ...(referenceUrl&&!colony.archived?[{id:"colonyMarketValue",title:"Individual Bin Value",icon:"market" as const,render:(size:"small"|"medium"|"large")=><CollectionMarketValue bins={[entry]} size={size} scope={scope} title="Individual Bin Value"/>}]:[]),
+ ...(referenceUrl&&!colony.archived&&speciesBins.length>1?[{id:"speciesTotalValue",title:"Species Total Value",icon:"market" as const,render:(size:"small"|"medium"|"large")=><CollectionMarketValue bins={speciesBins.map(bin=>bin.id===entry.id?entry:bin)} size={size} scope={scope} title="Species Total Value"/>}]:[]),
  {id:"care",title:"Care at a glance",icon:"droplet",render:size=>size==="large"?richWidgets.care:<WidgetMetric title="Care at a glance" icon="droplet" metrics={size==="small"?[{label:"Last misted",value:lastMisted?dayLabel(lastMisted):"Not logged"}]:[{label:"Last misted",value:lastMisted?dayLabel(lastMisted):"Not logged"},{label:"Last fed",value:lastFed?dayLabel(lastFed):"Not logged"}]} onAction={()=>openInline(colony.archived?"history":"care")} action={colony.archived?"History":"Care"}/>},
  {id:"population",title:"Population & breeding",icon:"jar",render:size=>size==="large"?richWidgets.population:<WidgetMetric title="Population & breeding" icon="jar" metrics={[{label:"Recorded population",value:"~"+colony.quantity.toLocaleString("en-CA")},...(size==="medium"?[{label:"Breeding",value:colony.breeding.replaceAll("-"," ")}]:[])]} href={colony.archived?detailsUrl:undefined} onAction={colony.archived?undefined:()=>openInline("population")} action={colony.archived?"Details":"Update"}/>},
  {id:"environment",title:"Enclosure & environment",icon:"leaf",render:size=>size==="large"?richWidgets.environment:<WidgetMetric title="Enclosure & environment" icon="leaf" metrics={[{label:"Enclosure",value:colony.enclosureType||"Not recorded"},...(size==="medium"?[{label:"Location",value:colony.label||"Not assigned"}]:[])]} onAction={()=>openInline("details")} action="Details"/>},
