@@ -1,4 +1,5 @@
 import Link from "next/link";
+import ResearchQueue from "./research-queue";
 import {SpeciesDeskTabs} from "@/components/SpeciesDeskTabs";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {CombinedSpeciesResearch} from "@/components/CombinedSpeciesResearch";
@@ -25,7 +26,7 @@ import styles from "./ledger-desk.module.css";
 export const dynamic = "force-dynamic";
 
 type SpeciesDeskProps = {
-  searchParams: Promise<{ record?: string; q?:string; review?:string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
+  searchParams: Promise<{ record?: string; tab?:string; q?:string; review?:string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
 };
 
 export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps) {
@@ -70,6 +71,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
     <OwnerDeskHeader area="Leaf Ledger" title="Species Desk" description="Curate species records, imagery, care research and market pricing in one place." icon="leaf" actions={[{href:"/ledger",label:"Open Leaf Ledger",icon:"book",external:true},{href:"/account/owner-tools/market-insights?tools=1",label:"Research tools"}]}/>
 
     <details className={styles.optionalSection}><summary>Research priorities &amp; catalogue tools</summary><div className="admin-record-views"><Link href="/admin/species?research=missing-care">Missing core care · {activeRecords.filter(r=>!speciesReadiness(r).ready).length}</Link>{pricingAvailable&&<Link href="/admin/species?research=missing-pricing">Missing pricing · {activeRecords.filter(missingPricing).length}</Link>}<Link href="/admin/species?research=missing-fields">Incomplete research fields · {activeRecords.filter(r=>speciesResearchCoverage(r).some(f=>f.status==="Missing / unconfirmed")).length}</Link><Link href="/account/owner-tools/market-insights?tools=1">Vendor registry &amp; batch tools</Link></div></details>
+    <details className={styles.optionalSection}><summary>Saved research queue</summary><ResearchQueue/></details>
     <div className="admin-ledger-layout">
       <aside className="admin-record-list">
         <div><span>{archivedView ? "Archived records" : "Active records"}</span><strong>{visibleRecords.length}</strong></div>
@@ -91,7 +93,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
         {params.saved ? <OwnerDeskNotice kind="success">Record saved. The Ledger and search index now use this version.</OwnerDeskNotice> : null}
         {params.created ? <OwnerDeskNotice kind="success">Blank record created. Its permanent ID will not change.</OwnerDeskNotice> : null}
         {params.error ? <OwnerDeskNotice kind="error">{params.error}</OwnerDeskNotice> : null}
-<SpeciesDeskTabs initialTab={params.review==="singles"?"Market":"Overview"} overview={<>        <div className={styles.deskCompletion}><strong>Research coverage</strong><span>Core care: {readiness?.ready?"Ready for review":"Incomplete"} · Current pricing: {!pricingAvailable?"Unavailable":pricingBySpecies.has(selected.id)?"Available":"No current estimate"}</span><small>Last current price observation: {pricingAvailable&&pricingBySpecies.has(selected.id)?new Date(pricingBySpecies.get(selected.id)!).toLocaleDateString("en-CA",{timeZone:"UTC"}):"Not available"} · Record last saved: {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div>
+<SpeciesDeskTabs initialTab={params.review==="singles"||params.tab==="Market"?"Market":params.tab==="Research"?"Research":"Overview"} overview={<>        <div className={styles.deskCompletion}><strong>Research coverage</strong><span>Core care: {readiness?.ready?"Ready for review":"Incomplete"} · Current pricing: {!pricingAvailable?"Unavailable":pricingBySpecies.has(selected.id)?"Available":"No current estimate"}</span><small>Last current price observation: {pricingAvailable&&pricingBySpecies.has(selected.id)?new Date(pricingBySpecies.get(selected.id)!).toLocaleDateString("en-CA",{timeZone:"UTC"}):"Not available"} · Record last saved: {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div>
 </>} research={<>        <CombinedSpeciesResearch missingFields={speciesResearchCoverage(selected).filter(field=>field.status==="Missing / unconfirmed").map(field=>field.key)} vendors={vendors} identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
 </>} evidence={<>        <details className={styles.optionalSection}><summary>Field-by-field research coverage</summary><p>Recorded fields are not independently verified. Missing fields may still require research.</p><p>Last care review: {selected.lastReviewed||"Not recorded"}</p><div className={styles.quickImportRows}>{speciesResearchCoverage(selected).map(field=><div key={field.key} className={styles.quickImportRow}><strong>{field.label}</strong><small>{field.status}</small></div>)}</div></details>
 </>} market={<>        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details open id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}]} scoped vendors={vendors}/><SpeciesMarketEvidence selected={selected} singleReview={params.review==="singles"}/></details>:null}
