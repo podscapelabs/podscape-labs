@@ -7,7 +7,7 @@ import { setSpeciesWished } from "@/app/ledger/collection/wishlist-actions";
 import { setSpeciesCollected } from "@/app/ledger/collection/actions";
 import {PodscapeConfirmDialog} from "./PodscapeConfirmDialog";
 import styles from "./CollectionControls.module.css";
-import {PodscapeLineIcon} from "./PodscapeLineIcon";
+import {PortalShortcutDock} from "./PortalShortcutDock";
 import {managerCollectionHref} from "@/lib/manager-views";
 import {announceAchievement} from "./AchievementToast";
 
@@ -20,7 +20,7 @@ function OwnershipBookmark({ filled }: { filled: boolean }) {
 function StatusIcon({status}:{status:"neutral"|"wishlist"|"collected"}){
  return <svg width="21" height="21" viewBox="0 0 24 24" fill={status==="wishlist"?"currentColor":"none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{status==="collected"?<path d="m5 12 4 4L19 6"/>:status==="wishlist"?<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>:<path d="M12 5v14M5 12h14"/>}</svg>;
 }
-export function CollectionButton({ speciesId, speciesName, initialCollected, signedIn, detail = false, compact = false, initialWished = false, statusSelector = false, profileActions = false }: {
+export function CollectionButton({ speciesId, speciesName, initialCollected, signedIn, detail = false, compact = false, initialWished = false, statusSelector = false, profileActions = false, scope = "guest" }: {
   speciesId: string;
   speciesName: string;
   initialCollected: boolean;
@@ -30,6 +30,7 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
   initialWished?: boolean;
   statusSelector?: boolean;
   profileActions?: boolean;
+  scope?: string;
 }) {
   const [wished,setWished]=useState(initialWished);
   const [selectorOpen,setSelectorOpen]=useState(false);
@@ -53,7 +54,7 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
   const status=collected?"collected":wished?"wishlist":"neutral";
   const title = collected ? `Remove ${speciesName} from My Collection` : `Add ${speciesName} to My Collection`;
 
-  if (!signedIn) {
+  if (!signedIn && !profileActions) {
     return compact
       ? <div className={styles.ownershipControl}><Link className={styles.ownershipToggle} href="/account/login" aria-label={`Sign in to save ${speciesName}`} title={`Sign in to save ${speciesName}`}><OwnershipBookmark filled={false} /></Link></div>
       : <Link className={`${styles.action} ${detail ? styles.detail : ""}`} href="/account/login">Sign in to collect →</Link>;
@@ -107,10 +108,14 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
       else setError(result.error||"Could not update wishlist.");
     }catch{setError("Could not update wishlist.");}});
   };
-  if(profileActions)return <div className={styles.control}><nav aria-label="Species shortcuts" style={{display:"grid",gridTemplateColumns:"repeat(3,minmax(0,1fr))",gap:8}}>{[
-    {label:collected?"Collected":"Add to collection",icon:collected?"check":"bookmark",active:collected,disabled:pending,action:toggle},
-    {label:wished?"Wishlisted":"Wishlist",icon:"heart",active:wished,disabled:pending||collected,action:()=>chooseStatus(wished?"neutral":"wishlist")}
-  ].map(item=><button key={item.icon} type="button" className={styles.action} style={{flexDirection:"column",justifyContent:"center",gap:5,borderRadius:12,textAlign:"center",textTransform:"none",letterSpacing:0,padding:"8px 4px"}} data-collected={item.active} disabled={item.disabled} onClick={item.action} aria-pressed={item.active}><span style={{width:26,height:26}}><PodscapeLineIcon name={item.icon as "check"|"bookmark"|"heart"}/></span>{item.label}</button>)}<Link className={styles.action} style={{flexDirection:"column",justifyContent:"center",gap:5,borderRadius:12,textAlign:"center",textTransform:"none",letterSpacing:0,padding:"8px 4px"}} href={managerCollectionHref({species:speciesId})+"#colonies"}><span style={{width:26,height:26}}><PodscapeLineIcon name="bin"/></span>My Bins</Link></nav>{confirmation}{feedback?<p role="status">{feedback}</p>:null}{error?<p role="alert">{error}</p>:null}</div>;
+  if(profileActions)return <div><PortalShortcutDock portal="species-profile" label="Species shortcuts" scope={scope} defaults={["collection","wishlist","bins","market","care","progress"]} features={[
+    {id:"collection",label:collected?"Collected":"Collection",icon:collected?"check":"bookmark",active:collected,disabled:pending,onClick:()=>signedIn?toggle():router.push("/account/login")},
+    {id:"wishlist",label:"Wishlist",icon:"heart",active:wished,disabled:pending||collected,onClick:()=>signedIn?chooseStatus(wished?"neutral":"wishlist"):router.push("/account/login")},
+    {id:"bins",label:"My Bins",icon:"bin",href:signedIn?managerCollectionHref({species:speciesId})+"#colonies":"/account/login"},
+    {id:"market",label:"Market",icon:"market",href:"/market?species="+encodeURIComponent(speciesId)},
+    {id:"care",label:"Care",icon:"book",href:"#species-care"},
+    {id:"progress",label:"Progress",icon:"trophy",href:"/account/progress?q="+encodeURIComponent(speciesName)}
+  ]}/>{confirmation}{feedback?<p role="status">{feedback}</p>:null}{error?<p role="alert">{error}</p>:null}</div>;
   if(compact&&statusSelector)return <div className={styles.ownershipControl}>
     <button type="button" className={styles.ownershipToggle} data-collected={collected} data-status={status} disabled={pending} aria-label={`Change status for ${speciesName}: ${status==="neutral"?"Not collected":status}`} aria-expanded={selectorOpen} onClick={()=>setSelectorOpen(v=>!v)}>
       <StatusIcon status={status}/>
