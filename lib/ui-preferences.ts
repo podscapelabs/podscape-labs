@@ -81,7 +81,7 @@ export type UiPreferences = {
  species:SpeciesLayout;
 };
 export const defaultUiPreferences = ():UiPreferences => ({
- currency:"CAD",
+ currency:"CAD",units:normalizeUnits(undefined),
  home:{order:[...homeOrder],visible:["spotlight","recent","progress","collectionSummary","shopRecent","newVendors"]},navHome:[...initialHome],navBottom:[...initialBottom],
  manager:defaultManagerLayout(),species:defaultSpeciesLayout()
 });
@@ -108,7 +108,7 @@ export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|nu
  if(!validManager(manager)||!validSpecies(species))return null;
  return {
   currency:isCurrency(data.currency)?data.currency:"CAD",
-  ...(data.units&&typeof data.units==="object"?{units:normalizeUnits(data.units)}:{}),
+  units:normalizeUnits(data.units),
   home:{order:requestedOrder,visible:requestedVisible},
   navHome:cleanPreference(data.navHome,"home",isOwner),navBottom:cleanPreference(data.navBottom,"bottom",isOwner),
   manager:{order:[...manager.order],visible:[...manager.visible],tools:[...manager.tools]},
@@ -134,7 +134,7 @@ function normalizeUnits(raw:unknown):NonNullable<UiPreferences['units']>{const v
 function readUnits(id?:string|null){try{const measurement=localStorage.getItem('podscape-substrate-unit-v1'),temperature=localStorage.getItem('podscape-temperature-unit-v1:'+(id||'guest')),weight=localStorage.getItem('podscape-weight-unit-v1:'+(id||'guest'));return measurement||temperature||weight?normalizeUnits({measurement,temperature,weight}):undefined}catch{return undefined}}
 export function readLocalUiPreferences(isOwner=false,userId?:string|null):UiPreferences {
  const parseNav=(area:PreferenceArea)=>readPreference(area,isOwner,userId);
- return {currency:readCurrency(userId),...(readUnits(userId)?{units:readUnits(userId)}:{}),home:readLocalHome(userId),navHome:parseNav("home"),navBottom:parseNav("bottom"),
+ return {currency:readCurrency(userId),units:readUnits(userId)??normalizeUnits(undefined),home:readLocalHome(userId),navHome:parseNav("home"),navBottom:parseNav("bottom"),
   manager:userId?readLocalWorkspace(managerStorageKey(userId),validManager,defaultManagerLayout,normalizeManagerLegacy):defaultManagerLayout(),
   species:userId?readLocalWorkspace(speciesStorageKey(userId),validSpecies,defaultSpeciesLayout,normalizeSpeciesLegacy):defaultSpeciesLayout()};
 }
