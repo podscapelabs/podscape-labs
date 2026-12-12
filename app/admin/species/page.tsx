@@ -26,7 +26,7 @@ import styles from "./ledger-desk.module.css";
 export const dynamic = "force-dynamic";
 
 type SpeciesDeskProps = {
-  searchParams: Promise<{ record?: string; tab?:string; q?:string; review?:string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
+  searchParams: Promise<{ record?: string; tab?:string; queue?:string; q?:string; review?:string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
 };
 
 export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps) {
@@ -71,7 +71,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
     <OwnerDeskHeader area="Leaf Ledger" title="Species Desk" description="Curate species records, imagery, care research and market pricing in one place." icon="leaf" actions={[{href:"/ledger",label:"Open Leaf Ledger",icon:"book",external:true},{href:"/account/owner-tools/market-insights?tools=1",label:"Research tools"}]}/>
 
     <details className={styles.optionalSection}><summary>Research priorities &amp; catalogue tools</summary><div className="admin-record-views"><Link href="/admin/species?research=missing-care">Missing core care · {activeRecords.filter(r=>!speciesReadiness(r).ready).length}</Link>{pricingAvailable&&<Link href="/admin/species?research=missing-pricing">Missing pricing · {activeRecords.filter(missingPricing).length}</Link>}<Link href="/admin/species?research=missing-fields">Incomplete research fields · {activeRecords.filter(r=>speciesResearchCoverage(r).some(f=>f.status==="Missing / unconfirmed")).length}</Link><Link href="/account/owner-tools/market-insights?tools=1">Vendor registry &amp; batch tools</Link></div></details>
-    <details className={styles.optionalSection}><summary>Saved research queue</summary><ResearchQueue/></details>
+    <details open={!!params.queue} className={styles.optionalSection}><summary>Saved research queue</summary><ResearchQueue view={params.queue}/></details>
     <div className="admin-ledger-layout">
       <aside className="admin-record-list">
         <div><span>{archivedView ? "Archived records" : "Active records"}</span><strong>{visibleRecords.length}</strong></div>
