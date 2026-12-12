@@ -11,7 +11,7 @@ type HomeId = (typeof homeOrder)[number];
 type WidgetId = (typeof optionalWidgets)[number];
 export const managerOrder = ["hero","tools","care","enclosures","stats","activity","insights","quickBin","substrate","watch"] as const;
 export const managerTools = ["scan","qr","bulkqr","add","care","bulkcare","population","schedule","notes","colonies","history","archived","saved","ledger","guides","import","photos"] as const;
-export const speciesOrder = ["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate"] as const;
+export const speciesOrder = ["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate","marketValue"] as const;
 export type ManagerLayout = {order:(typeof managerOrder)[number][];visible:(typeof managerOrder)[number][];tools:string[]};
 export type SpeciesLayout = {order:(typeof speciesOrder)[number][];visible:(typeof speciesOrder)[number][]};
 export const defaultManagerLayout=():ManagerLayout=>({order:[...managerOrder],visible:["hero","tools","care","enclosures","stats"],tools:["care","bulkcare","population","notes","schedule","colonies"]});
