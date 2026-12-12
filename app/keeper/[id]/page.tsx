@@ -36,6 +36,7 @@ export default async function EnclosurePage({params,searchParams}:{params:Promis
    created={options.created==="1"}
    scope={user?.id||"guest"}
    navigationBins={navigationBins.map(({id,name,speciesId,label})=>({id,name,speciesId,label,species:species.find(record=>record.id===speciesId)?organismDisplayName(species.find(record=>record.id===speciesId)!):"Unlinked species"}))}
+   speciesBins={navigationBins.filter(bin=>bin.speciesId===enclosure.speciesId&&!['planning','no-longer-kept'].includes(bin.status))}
    initialEvents={events}
    careDates={careDates}
    initialPanel={panel}
