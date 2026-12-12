@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {SpeciesDeskTabs} from "@/components/SpeciesDeskTabs";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {CombinedSpeciesResearch} from "@/components/CombinedSpeciesResearch";
 import SpeciesMarketEvidence from "@/app/account/owner-tools/market-insights/species-evidence";
@@ -24,7 +25,7 @@ import styles from "./ledger-desk.module.css";
 export const dynamic = "force-dynamic";
 
 type SpeciesDeskProps = {
-  searchParams: Promise<{ record?: string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
+  searchParams: Promise<{ record?: string; review?:string; view?: string; research?: string; saved?: string; created?: string; error?: string }>;
 };
 
 export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps) {
@@ -87,11 +88,11 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
         {params.saved ? <OwnerDeskNotice kind="success">Record saved. The Ledger and search index now use this version.</OwnerDeskNotice> : null}
         {params.created ? <OwnerDeskNotice kind="success">Blank record created. Its permanent ID will not change.</OwnerDeskNotice> : null}
         {params.error ? <OwnerDeskNotice kind="error">{params.error}</OwnerDeskNotice> : null}
-        <div className={styles.deskCompletion}><strong>Research coverage</strong><span>Core care: {readiness?.ready?"Ready for review":"Incomplete"} · Current pricing: {!pricingAvailable?"Unavailable":pricingBySpecies.has(selected.id)?"Available":"No current estimate"}</span><small>Last current price observation: {pricingAvailable&&pricingBySpecies.has(selected.id)?new Date(pricingBySpecies.get(selected.id)!).toLocaleDateString("en-CA",{timeZone:"UTC"}):"Not available"} · Record last saved: {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div>
-        <details className={styles.optionalSection}><summary>Field-by-field research coverage</summary><p>Recorded fields are not independently verified. Missing fields may still require research.</p><p>Last care review: {selected.lastReviewed||"Not recorded"}</p><div className={styles.quickImportRows}>{speciesResearchCoverage(selected).map(field=><div key={field.key} className={styles.quickImportRow}><strong>{field.label}</strong><small>{field.status}</small></div>)}</div></details>
-        <CombinedSpeciesResearch missingFields={speciesResearchCoverage(selected).filter(field=>field.status==="missing"||field.status==="missing/unconfirmed").map(field=>field.key)} vendors={vendors} identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
-        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}]} scoped vendors={vendors}/><SpeciesMarketEvidence selected={selected}/></details>:null}
-        <form id="ledger-species-editor" className={`admin-species-form ${styles.speciesForm}`} action={saveSpeciesRecord} key={selected.id}>
+<SpeciesDeskTabs initialTab={params.review==="singles"?"Market":"Overview"} overview={<>        <div className={styles.deskCompletion}><strong>Research coverage</strong><span>Core care: {readiness?.ready?"Ready for review":"Incomplete"} · Current pricing: {!pricingAvailable?"Unavailable":pricingBySpecies.has(selected.id)?"Available":"No current estimate"}</span><small>Last current price observation: {pricingAvailable&&pricingBySpecies.has(selected.id)?new Date(pricingBySpecies.get(selected.id)!).toLocaleDateString("en-CA",{timeZone:"UTC"}):"Not available"} · Record last saved: {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div>
+</>} research={<>        <CombinedSpeciesResearch missingFields={speciesResearchCoverage(selected).filter(field=>field.status==="missing"||field.status==="missing/unconfirmed").map(field=>field.key)} vendors={vendors} identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
+</>} evidence={<>        <details className={styles.optionalSection}><summary>Field-by-field research coverage</summary><p>Recorded fields are not independently verified. Missing fields may still require research.</p><p>Last care review: {selected.lastReviewed||"Not recorded"}</p><div className={styles.quickImportRows}>{speciesResearchCoverage(selected).map(field=><div key={field.key} className={styles.quickImportRow}><strong>{field.label}</strong><small>{field.status}</small></div>)}</div></details>
+</>} market={<>        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details open id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}]} scoped vendors={vendors}/><SpeciesMarketEvidence selected={selected} singleReview={params.review==="singles"}/></details>:null}
+</>} profile={<>        <form id="ledger-species-editor" className={`admin-species-form ${styles.speciesForm}`} action={saveSpeciesRecord} key={selected.id}>
           <LedgerUnsavedGuard />
           <input type="hidden" name="id" value={selected.id} />
           <p className={styles.editingNotice}>Editing <strong>{speciesDisplayName(selected)}</strong> · {selected.catalogueNumber}</p>
@@ -175,6 +176,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
 
         </form>
         <form className="admin-archive-form" action={toggleSpeciesArchive}><input type="hidden" name="id" value={selected.id} /><div><strong>{selected.archivedAt ? "Restore this record" : "Archive this record"}</strong><p>{selected.archivedAt ? "Restoring returns it to the active Ledger desk and private preview." : "Archiving hides it from the Ledger and search without deleting its data or photograph."}</p></div><button className="button button-outline" type="submit">{selected.archivedAt ? "Restore record" : "Archive record"}</button></form>
+</>}/>
       </section> : <section className="admin-record-editor"><p>{params.record ? "The selected record was not found in this view. Choose another species from the list." : "No species records exist yet."}</p></section>}
     </div>
   </main>;
