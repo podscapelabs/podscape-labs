@@ -6,6 +6,7 @@ import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {CombinedSpeciesResearch} from "@/components/CombinedSpeciesResearch";
 import SpeciesMarketEvidence from "@/app/account/owner-tools/market-insights/species-evidence";
 import MarketQuickImport from "@/app/account/owner-tools/market-insights/quick-import";
+import {PortalShortcutDock} from "@/components/PortalShortcutDock";
 import {OwnerDeskHeader,OwnerDeskNotice} from "@/components/OwnerDeskFoundation";
 import { redirect } from "next/navigation";
 import { AdminPhotoEditor } from "@/components/AdminPhotoEditor";
@@ -70,9 +71,9 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
   const readiness = selected ? speciesReadiness(selected) : null;
 
   return <main className={`admin-shell admin-ledger-desk ${styles.ownerSpeciesPage}`}>
-    <OwnerDeskHeader area="Owner tools" title="Species Desk" description="Manage your Index and research." icon="leaf" actions={[{href:"/ledger",label:"Open Index",icon:"book",external:true},{href:"/account/owner-tools/market-insights?tools=1",label:"Research tools"}]}/>
+    <OwnerDeskHeader area="Owner tools" title="Species Desk" description="Manage your Index and research." icon="leaf" actions={[]}/>
 
-    <div className={styles.deskMetrics}><Link href="/admin/species"><strong>{activeRecords.length}</strong><small>Species</small></Link><Link href="/admin/species?research=missing-care"><strong>{activeRecords.filter(r=>!speciesCoreCare(r).ready).length}</strong><small>Need care</small></Link><Link href="/admin/species?research=missing-pricing"><strong>{pricingAvailable?activeRecords.filter(missingPricing).length:"—"}</strong><small>Need pricing</small></Link></div><nav className={styles.deskShortcuts} aria-label="Research tools"><Link href="/admin/species?research=missing-fields">Research gaps</Link><Link href="/admin/species?queue=active#research-queue">Queue</Link><Link href="/account/owner-tools/market-insights?tools=1">Vendors &amp; batch</Link><Link href="#new-species">New species</Link></nav>
+    <div className={styles.deskMetrics}><Link href="/admin/species"><strong>{activeRecords.length}</strong><small>Species</small></Link><Link href="/admin/species?research=missing-care"><strong>{activeRecords.filter(r=>!speciesCoreCare(r).ready).length}</strong><small>Need care</small></Link><Link href="/admin/species?research=missing-pricing"><strong>{pricingAvailable?activeRecords.filter(missingPricing).length:"—"}</strong><small>Need pricing</small></Link></div><PortalShortcutDock portal="species-desk" label="Species Desk shortcuts" scope="owner" defaults={["index","gaps","queue","vendors","new","studio"]} features={[{id:"index",label:"Index",icon:"book",href:"/ledger"},{id:"gaps",label:"Research gaps",icon:"search",href:"/admin/species?research=missing-fields"},{id:"queue",label:"Queue",icon:"note",href:"/admin/species?queue=active#research-queue"},{id:"vendors",label:"Vendors",icon:"vendor",href:"/account/owner-tools/market-insights?tools=1"},{id:"new",label:"New species",icon:"edit",href:"/admin/species#new-species"},{id:"studio",label:"Owner tools",icon:"grid",href:"/account/owner-tools"}]}/>
     <details id="research-queue" open={!!params.queue} className={styles.optionalSection}><summary>Saved research queue</summary><ResearchQueue view={params.queue}/></details>
     <div className="admin-ledger-layout">
       <aside className={styles.cataloguePanel}>
