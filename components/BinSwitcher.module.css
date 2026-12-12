@@ -9,3 +9,5 @@
 .controls button{width:44px;height:44px;padding:0;font-size:1.2rem;cursor:pointer}
 .controls button:disabled{opacity:.4;cursor:default}
 .switcher :focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+.switcher{display:flex;align-items:center;gap:6px;padding:4px 0;border:0;background:transparent;border-radius:0}.top{order:2;margin:0;flex:0 0 auto}.top select{max-width:88px;font-size:.68rem}.controls{flex:1;min-width:0;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center}.controls button{width:36px;height:40px;background:transparent}.controls label{gap:0}.controls select{min-height:32px;padding:3px 5px;border:0;background:transparent}.controls label span{text-align:center}
