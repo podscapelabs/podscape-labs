@@ -8,7 +8,7 @@ import desk from "@/app/admin/species/ledger-desk.module.css";
 import {redirect} from "next/navigation";
 import {isAdminAuthenticated} from "@/lib/admin-auth";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
-import {registerMarketSource,setSourceApproval,approveListingMatch,setCanonicalSeller,recordMarketResearchCheck,linkDirectoryVendor} from "./actions";
+import {setObservationExclusion,registerMarketSource,setSourceApproval,approveListingMatch,setCanonicalSeller,recordMarketResearchCheck,linkDirectoryVendor} from "./actions";
 import {markets} from "@/lib/market-insights";
 import styles from "@/app/ledger/requests/requests.module.css";
 export const dynamic="force-dynamic";
@@ -34,7 +34,7 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
  const [summaries,units,evidence,checks]=await Promise.all([
    db&&selected?db.from("market_price_summary").select("*").eq("species_id",selected.id).order("country").order("quantity"):null,
    db&&selected?db.from("market_unit_summary").select("country,currency,unit_price,vendors,listings").eq("species_id",selected.id).order("country"):null,
-   db&&selected?db.from("market_observations").select("id,source_id,listing_url,quantity,price,available,observed_at").eq("species_id",selected.id).order("observed_at",{ascending:false}).order("id").limit(20):null,
+   db&&selected?db.from("market_observations").select("id,source_id,listing_url,quantity,price,available,observed_at,excluded_at,exclusion_reason").eq("species_id",selected.id).order("observed_at",{ascending:false}).order("id").limit(100):null,
    db&&selected?db.from("market_research_checks").select("id,source_id,outcome,checked_at,evidence_url,notes").eq("species_id",selected.id).order("checked_at",{ascending:false}).limit(100):null
  ]);
  const sourceById=new Map(sources?.data?.map(source=>[source.id,source]));
@@ -70,11 +70,12 @@ export default async function MarketInsights({searchParams}:{searchParams:Promis
        </section></details>
        <details className={desk.optionalSection}><summary>Recent observations</summary>
          <div className={desk.quickImportPanel}>{!evidence || evidence.error ? <p>Observation history is unavailable.</p> : evidence.data.length ? <>
-           <p>Showing the latest {evidence.data.length} observations.</p>
+           <p>Showing the latest {evidence.data.length} observations. Excluded evidence is retained but does not contribute to pricing.</p>
            {evidence.data.map(row=>{
              const source=sourceById.get(row.source_id);
              return <div className={marketDesk.dataRow} key={row.id}><a href={row.listing_url} target="_blank" rel="noreferrer">{source?.name || "Vendor listing"}</a>
                <p>{source?.country} · {source?.currency} {Number(row.price).toFixed(2)} / {row.quantity} individuals · {row.available?"In stock":"Out of stock"} · {new Date(row.observed_at).toLocaleDateString("en-CA",{timeZone:"UTC"})}</p>
+               {row.excluded_at?<p>Excluded · {row.exclusion_reason}</p>:null}<form action={setObservationExclusion}><input type="hidden" name="id" value={row.id}/><input type="hidden" name="species" value={selected.id}/><input type="hidden" name="exclude" value={row.excluded_at?"false":"true"}/>{!row.excluded_at?<label>Exclusion reason<input name="reason" required maxLength={1000} placeholder="Incorrect quantity, price or identity"/></label>:null}<button type="submit">{row.excluded_at?"Restore observation":"Exclude from pricing"}</button></form>
              </div>;
            })}
          </> : <p>No observations saved for this species yet.</p>}</div>
