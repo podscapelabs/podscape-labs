@@ -113,7 +113,7 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
     {id:"wishlist",label:"Wishlist",icon:"heart",active:wished,disabled:pending||collected,onClick:()=>signedIn?chooseStatus(wished?"neutral":"wishlist"):router.push("/account/login")},
     {id:"bins",label:"My Bins",icon:"bin",href:signedIn?managerCollectionHref({species:speciesId})+"#colonies":"/account/login"},
     {id:"market",label:"Market",icon:"market",href:"/market?species="+encodeURIComponent(speciesId)},
-    {id:"care",label:"Care",icon:"book",href:"#species-care"},
+    {id:"care",label:"Care",icon:"book",onClick:()=>{const target=document.getElementById("species-care")||document.querySelector<HTMLElement>('[data-workspace-scope="species"][data-workspace-block="care"]');if(target){target.scrollIntoView({block:"start"});setFeedback("")}else window.dispatchEvent(new Event("podscape:show-species-care"))}},
     {id:"progress",label:"Progress",icon:"trophy",href:"/account/progress?q="+encodeURIComponent(speciesName)}
   ]}/>{confirmation}{feedback?<p role="status">{feedback}</p>:null}{error?<p role="alert">{error}</p>:null}</div>;
   if(compact&&statusSelector)return <div className={styles.ownershipControl}>
