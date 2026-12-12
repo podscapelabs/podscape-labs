@@ -18,20 +18,20 @@ import styles from "./SpeciesProfile.module.css";
 import { PodscapeLineIcon, type PodscapeIconName } from "./PodscapeLineIcon";
 
 // Keep stable IDs to preserve saved layouts across this visual redesign.
-const speciesWidgetIcons: Record<string,PodscapeIconName> = {care:"jar",collection:"bookmark",photos:"camera",search:"search",moisture:"droplet",about:"book",traits:"leaf",guides:"book",breeding:"grid",taxonomy:"search",nutrition:"leaf",behaviour:"community",habitatAdvanced:"jar",sources:"book",personal:"bookmark",navigation:"arrow-right",substrate:"jar"};
-export const speciesWidgetIds=["care","collection","photos","search","moisture","about","traits","guides","breeding","taxonomy","nutrition","behaviour","habitatAdvanced","sources","personal","navigation","substrate"] as const;
+const speciesWidgetIcons: Record<string,PodscapeIconName> = {care:"jar",collection:"bookmark",photos:"camera",search:"search",moisture:"droplet",about:"book",traits:"leaf",guides:"book",breeding:"grid",taxonomy:"search",nutrition:"leaf",behaviour:"community",habitatAdvanced:"jar",sources:"book",personal:"bookmark",navigation:"arrow-right",substrate:"jar",marketValue:"market"};
+export const speciesWidgetIds=["care","collection","photos","search","moisture","about","traits","guides","breeding","taxonomy","nutrition","behaviour","habitatAdvanced","sources","personal","navigation","substrate","marketValue"] as const;
 export type SpeciesWidgetId=(typeof speciesWidgetIds)[number];
 export const speciesWidgetLabels:Record<SpeciesWidgetId,string>={
  about:"Species overview",care:"At a Glance",collection:"Your bins",photos:"Photo Gallery",search:"Search the Index",moisture:"Moisture & Humidity",
  traits:"Notable Traits",guides:"Related Field Guides",
- breeding:"Breeding & Growth",taxonomy:"Origins & Identity",nutrition:"Feeding & Nutrition",habitatAdvanced:"Habitat & Setup",behaviour:"Species Characteristics",sources:"Research & Sources",personal:"Pin to Home",navigation:"Explore Species (legacy)",substrate:"Substrate Calculator"
+ breeding:"Breeding & Growth",taxonomy:"Origins & Identity",nutrition:"Feeding & Nutrition",habitatAdvanced:"Habitat & Setup",behaviour:"Species Characteristics",sources:"Research & Sources",personal:"Pin to Home",navigation:"Explore Species (legacy)",substrate:"Substrate Calculator",marketValue:"Average Price per Pod"
 };
 const descriptions:Record<SpeciesWidgetId,string>={
  about:"A short introduction to the species",care:"Quick beginner suitability, temperature, activity and colony growth",collection:"Save this species, add bins and access your colonies",photos:"Your personal and approved community images",search:"Search for another species by name or morph",
  moisture:"Substrate gradient, approximate air humidity and moist-area coverage",
  traits:"Distinctive characteristics",guides:"Supporting species-specific guides",
  breeding:"Brood size, reproduction and development",taxonomy:"Distribution, scientific names, morph origins and identification",nutrition:"Staple diet, supplements and dietary cautions",behaviour:"Adult size, lifespan, defence and visibility",
- habitatAdvanced:"Ventilation, substrate, enclosure and natural microhabitat",sources:"Original references and research scope",personal:"Pin this species for quick access on Home",navigation:"Legacy guide and catalogue links",substrate:"Estimate litres from enclosure dimensions and chosen depth"
+ habitatAdvanced:"Ventilation, substrate, enclosure and natural microhabitat",sources:"Original references and research scope",personal:"Pin this species for quick access on Home",navigation:"Legacy guide and catalogue links",substrate:"Estimate litres from enclosure dimensions and chosen depth",marketValue:"Estimated asking price per individual from verified market evidence"
 };
 const defaultOrder:SpeciesWidgetId[]=["care","collection","moisture","behaviour","habitatAdvanced","nutrition","breeding","taxonomy","about","traits","guides","sources","photos","search","personal","navigation","substrate"];
 const defaultVisible:SpeciesWidgetId[]=["care","collection","moisture","about","traits"];
