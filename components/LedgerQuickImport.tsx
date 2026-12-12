@@ -1,6 +1,6 @@
 "use client";
 
-import {useMemo,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {IMPORT_FIELDS,IMPORT_TEMPLATE,IMPORT_RESEARCH_PROMPT,IMPORT_MAX_CHARACTERS,parseSpeciesImport,type ImportField} from "@/lib/species-quick-import";
 import styles from "@/app/admin/species/ledger-desk.module.css";
 
@@ -22,7 +22,9 @@ export function LedgerQuickImport({recordId}:{recordId:string}){
  const [source,setSource]=useState("");
  const [mode,setMode]=useState<ImportMode>("empty");
  const [feedback,setFeedback]=useState("");
- const textarea=useRef<HTMLTextAreaElement>(null);
+ const textarea=useRef<HTMLTextAreaElement>(null); 
+ useEffect(()=>{const load=(event:Event)=>{const value=(event as CustomEvent<string>).detail;if(typeof value==="string"){setSource(value);setOpen(true);setFeedback("")}};window.addEventListener("podscape-combined-care",load);return()=>window.removeEventListener("podscape-combined-care",load)},[]);
+
  const parsed=useMemo(()=>source.trim()?parseSpeciesImport(source):null,[source]);
  const form=()=>document.getElementById("ledger-species-editor") as HTMLFormElement|null;
  const fields=IMPORT_FIELDS.map(([field,label])=>{
