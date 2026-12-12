@@ -148,7 +148,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
           {!previewRequested?<Link href="/ledger">← Back to results</Link>:null}
           <span className={styles.catalogueLabel}>{record.catalogueNumber}</span>
         </nav>
-          {!previewRequested&&!unpublished?<div className={styles.dashboardPersonalActions}><CollectionButton speciesId={record.id} speciesName={displayName} initialCollected={Boolean(collectionEntry)} initialWished={wishlistIds.includes(record.id)} signedIn={member.signedIn} profileActions/></div>:null}
+          {!previewRequested&&!unpublished?<div className={styles.dashboardPersonalActions}><CollectionButton speciesId={record.id} speciesName={displayName} initialCollected={Boolean(collectionEntry)} initialWished={wishlistIds.includes(record.id)} signedIn={member.signedIn} scope={user?.id||"guest"} profileActions/></div>:null}
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             marketValue:{small:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="small"/>,medium:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="medium"/>},
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
@@ -172,7 +172,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
               <summary><span className={styles.aboutSymbol} aria-hidden="true"><PodscapeLineIcon name="book" /></span><span className={styles.aboutSummary}><strong>About {displayName}</strong><span className={styles.aboutPreview}>{about}</span></span><span className={styles.aboutChevron} aria-hidden="true">⌄</span></summary>
               <div className={styles.aboutFull}><p>{authoredAbout || summary}</p></div>
             </details> : null,
-            care:quickFacts.length ? <section className={styles.dashboardCare+" "+styles.glanceWidget} aria-label="At a Glance">
+            care:quickFacts.length ? <section className={styles.dashboardCare+" "+styles.glanceWidget} id="species-care" aria-label="At a Glance">
               <div className={styles.dashboardSectionHead}><h2>At a Glance</h2></div>
               <dl className={styles.dashboardFacts}>{quickFacts.map(({label,value})=><div key={label}><dt>{label}</dt><dd>{value}</dd>{label==="Care difficulty"?<small className={styles.glanceHelp}>{value==="Beginner"?"Suitable for newer keepers":value==="Intermediate"?"Some experience recommended":value==="Advanced"||value==="Expert"?"Experienced keepers recommended":null}</small>:null}</div>)}</dl>
             </section> : null,
