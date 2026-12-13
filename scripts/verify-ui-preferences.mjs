@@ -10,6 +10,7 @@ function execute(source,dependencies={},globals={}){
  const compiledModule={exports:{}};
  runInNewContext(code,{...globals,module:compiledModule,exports:compiledModule.exports,require:(id)=>{
   if(id==="./navigation-customization"||id==="@/components/navigation-customization")return dependencies.nav;
+  if(id==="@/lib/currency")return dependencies.currency;
   throw new Error("Unexpected module "+id);
  }});
  return compiledModule.exports;
@@ -17,7 +18,8 @@ function execute(source,dependencies={},globals={}){
 const nav=execute(navSource);
 const memory=new Map();
 const storage={getItem(key){return memory.get(key)??null},setItem(key,val){memory.set(key,String(val))},removeItem(key){memory.delete(key)}};
-const model=execute(modelSource,{nav},{localStorage:storage});
+const currency=execute(read("lib/currency.ts"),{},{localStorage:storage});
+const model=execute(modelSource,{nav,currency},{localStorage:storage});
 const userId="member-x";
 const managerKey=model.managerStorageKey(userId),speciesKey=model.speciesStorageKey(userId);
 const oldManager={
@@ -44,8 +46,8 @@ assert.equal(model.readLocalUiPreferences(false,"another-account").manager.visib
 storage.removeItem(managerKey);
 storage.removeItem(speciesKey);
 const standard=model.defaultUiPreferences();
-assert.equal(standard.home.order.length,12);
-assert.equal(standard.home.visible.join(","),"recent");
+assert.deepEqual(Array.from(standard.home.order),Array.from(model.homeOrder));
+assert.equal(standard.home.visible.join(","),"spotlight,recent,progress,collectionSummary,shopRecent,newVendors");
 assert.equal(standard.navBottom.length,5);
 assert.equal(standard.navHome.length,6);
 assert.equal(standard.manager.order.length,7);
