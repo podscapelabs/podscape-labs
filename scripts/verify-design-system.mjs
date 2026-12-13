@@ -69,8 +69,8 @@ assert.ok(read("components/ColonyDashboardLayout.tsx").includes("WorkspaceEditTo
 assert.ok(read("docs/design-system/ICONOGRAPHY_AND_EDITORS.md").includes("Cross-device sync"));
 
 const editStandards=read("components/workspace-edit-standards.ts");
-assert.match(editStandards,/EDIT_HOLD_MS\s*=\s*500/,"One long-press threshold must govern widget and shortcut editors");
-assert.match(editStandards,/EDIT_MOVE_CANCEL_PX\s*=\s*11/,"One movement threshold must prevent accidental long presses");
+assert.match(editStandards,/EDIT_HOLD_MS\s*=\s*700/,"One long-press threshold must govern widget and shortcut editors");
+assert.match(editStandards,/EDIT_MOVE_CANCEL_PX\s*=\s*9/,"One movement threshold must prevent accidental long presses");
 assert.match(editor,/EDIT_HOLD_MS/,"Widget editors must import shared hold threshold");
 const shortcutHook=read("components/useShortcutEditor.ts");
 assert.match(shortcutHook,/EDIT_HOLD_MS/,"Home, Manager and bottom navigation shortcut editing must use shared hold threshold");
