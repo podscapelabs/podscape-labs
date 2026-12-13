@@ -58,8 +58,10 @@ assert.match(hub,/id:"care"[^\n]*disabled:colony.archived/,"Archived colonies mu
 assert.match(hub,/id:"qr"[^\n]*disabled:colony.archived/,"Archived colonies must disable QR");
 assert.match(read("components/PortalShortcutDock.tsx"),/!editing&&!item.disabled/,"Disabled shortcuts must not execute");
 assert.match(colonyPage,/ColonyWorkspace key=\{enclosure.id\}/,"Transient state must reset between colonies");
-assert.match(scanner,/visibleChoices=showAllBins\|\|binSearch.trim\(\)\?filteredBins:filteredBins.slice\(0,8\)/,"Initial Quick Care picker must be short");
-assert.match(scanner,/Show all/,"Provide explicit access to the full collection");
+assert.match(scanner,/visibleChoices=filteredBins;/,"All matching bins must remain accessible");
+assert.match(scanner,/filteredBins=orderedBins.filter/,"Care picker must filter the collection");
+assert.match(scanner,/aria-label="Find a bin to log care"/,"Care picker must provide accessible search");
+assert.match(scanner,/visibleChoices.map\(bin=>/,"Render matching bins");
 const scannerStyles=read("components/KeeperScanner.module.css");
 assert.match(scannerStyles,/\.quickChooseList\{max-height:none;overflow:visible/,"Don't nest vertical scrollers");
 const drag=read("components/WorkspaceEditCanvas.tsx");
