@@ -55,8 +55,9 @@ for (const path of audited) {
   const code = read(path);
   assert.ok(!nonSemanticGlyph.test(code), "Non-semantic icon or botanical glyph in " + path);
 }
+assert.match(read("app/community/page.tsx"),/<CommunityPortal/);
 for (const path of [
-  "app/community/page.tsx",
+  "app/community/CommunityPortal.tsx",
   "app/fun-zone/FunZonePortal.tsx",
   "app/ledger/[slug]/page.tsx",
   "app/podbound/cards/page.tsx",
