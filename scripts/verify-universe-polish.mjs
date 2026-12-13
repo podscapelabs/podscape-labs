@@ -21,7 +21,10 @@ const desks=[
 ];
 for(const path of desks){
  const source=read(path);
- assert.match(source,/<OwnerDeskHeader\b/,"Owner desk should inherit universal header: "+path);
+ if(path==="app/account/owner-tools/analytics/page.tsx"){
+  assert.match(source,/<AnalyticsWorkspace/);
+  assert.match(read("app/account/owner-tools/analytics/AnalyticsWorkspace.tsx"),/<PortalShell title="Analytics"/);
+ }else assert.match(source,/<OwnerDeskHeader\b/,"Owner desk should inherit universal header: "+path);
  assert.match(source,/isAdminAuthenticated/,"Every owner desk must retain server privilege checks: "+path);
  assert.ok(!/href="\/admin" className="admin-back-link"/.test(source),"Owner back action must lead to studio");
 }
