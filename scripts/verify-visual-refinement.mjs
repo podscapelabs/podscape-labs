@@ -39,9 +39,11 @@ assert.match(account,/<AccountPortal/,"Account delegates to shared portal");
 assert.match(accountPortal,/<PortalShell title="My Account"/);
 assert.ok(accountPortal.includes('label:"Settings"')&&accountPortal.includes('href:"/account?view=preferences"'));
 assert.ok(accountPortal.includes('...(owner?[{id:"owner"')&&accountPortal.includes('href:"/account/owner-tools"'),"Owner-only shortcut remains available");
-assert.match(owner,/<OwnerDeskHeader area="Platform" title="Owner Studio"/,"Owner landing must inherit owner header");
+const ownerDirectory=read("components/OwnerDeskDirectory.tsx");
+assert.match(ownerDirectory,/<PortalShell title="Desk Space"/,"Owner landing uses shared portal header");
+assert.match(owner,/isAdminAuthenticated\(\)/,"Owner landing retains authorization gate");
 assert.match(owner,/OwnerDeskDirectory/,"Deep owner desk directory stays available");
-assert.match(owner,/TestAchievementButton/,"Owner QA controls remain available");
+assert.match(ownerDirectory,/TestAchievementButton/,"Owner QA controls remain available");
 for(const [label,css] of [["Account",accountCss],["Owner Studio",ownerCss]]){
  for(const token of ["--ps-bg","--ps-surface","--ps-accent","--ps-border","--ps-focus"]){
   assert.ok(css.includes(token),label+" must use theme-semantic token "+token);
