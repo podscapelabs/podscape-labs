@@ -18,7 +18,7 @@ function UpdateForm({entry}:{entry?:UpdateRecord}){
    <label>Destination within PodScape<input name="href" type="text" maxLength={300} required pattern="/(?!/).*" placeholder="/updates?category=whats_improved" defaultValue={entry?.href||"/updates?category=whats_improved"}/></label>
    <label className={styles.full}>Headline<input name="title" required minLength={3} maxLength={100} placeholder="Smoother dashboard customization" defaultValue={entry?.title||""}/></label>
    <label className={styles.full}>Brief description <small>A quick preview for the Home dashboard, up to 240 characters.</small><textarea name="summary" rows={2} required minLength={5} maxLength={240} placeholder="A smoother and more polished PodScape experience." defaultValue={entry?.summary||""}/></label>
-   <label className={styles.full}>Fixes and improvements <small>One change per line, up to 12. At least one is required to publish; drafts can be incomplete.</small><textarea name="details" rows={6} maxLength={3000} placeholder={"Dashboard widgets are easier to rearrange\nImproved QR care logging\nRefined mobile navigation"} defaultValue={(entry?.details||[]).join("\n")}/></label>
+   <label className={styles.full}>Fixes and improvements <small>One change per line. Up to 30,000 characters total, 1,000 per line. At least one is required to publish; drafts can be incomplete.</small><textarea name="details" rows={6} maxLength={30000} placeholder={"Dashboard widgets are easier to rearrange\nImproved QR care logging\nRefined mobile navigation"} defaultValue={(entry?.details||[]).join("\n")}/></label>
   </div>
   <div className={styles.actions}>
    <button name="intent" value="draft" className={styles.secondary} type="submit">Save draft</button>
@@ -44,9 +44,7 @@ export default async function UpdatesDesk({searchParams}:{searchParams:Promise<{
   {params.error?<OwnerDeskNotice kind="error">{params.error==="details"?"Add at least one fix or improvement before publishing.": "Could not save the update. Check the brief description, individual fix lines and destination, then retry."}</OwnerDeskNotice>:null}
   {rows===null?<OwnerDeskNotice kind="error">Updates storage is unavailable. Check the updates database migration.</OwnerDeskNotice>:null}
   <div className={styles.stats}><span><strong>{drafts.length}</strong> drafts</span><span><strong>{published.length}</strong> published</span><span><strong>{updateCategories.length}</strong> categories</span></div>
-  <section className={styles.panel}><div className={styles.sectionHead}><h2>Compose an announcement</h2><span>New announcements start as drafts</span></div>
-   <UpdateForm/>
-  </section>
+  <details className={styles.panel} open={!rows?.length}><summary>Compose an announcement</summary><UpdateForm/></details>
   <section className={styles.panel}><div className={styles.sectionHead}><h2>Manage announcements</h2><span>Most recently edited first</span></div>
    <OwnerDeskRecordFilters action="/admin/updates" searchLabel="Search announcements" searchPlaceholder="Search headlines, changes or destinations…" searchValue={params.q||""} clearHref="/admin/updates" filters={[{name:"status",label:"Publication",value:status,options:[{value:"all",label:"All announcements"},{value:"draft",label:"Drafts"},{value:"published",label:"Published"}]}]}/>
    <OwnerDeskRecordCount shown={filtered.length} total={rows?.length||0} noun="announcements"/>
