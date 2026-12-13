@@ -34,7 +34,7 @@ for(const [scope,path] of Object.entries(sections)){
   assert.ok(s.includes(c),scope+" must use shared widget/jiggle interaction: "+c);
  assert.match(s,/<WidgetLibraryHeading\b/,"The "+scope+" library should use the common title hierarchy");
  assert.ok(/<WidgetLibrarySummary\b/.test(s)||(/<WidgetLibraryFilter\b/.test(s)&&/\badded=\{/.test(s)&&/\btotal=\{/.test(s)),"The "+scope+" library should show comparable added/total counts");
- assert.match(s,/aria-modal="true"/,"The "+scope+" library should expose an accessible modal");
+ assert.ok(/aria-modal="true"/.test(s)||(/<dialog data-widget-library-modal aria-labelledby=/.test(s)&&read("components/useWorkspaceEditorDialog.ts").includes("modal.showModal()")),"The "+scope+" library should expose an accessible modal");
  assert.match(s,/data-workspace-root/,"The "+scope+" canvas needs a shared reorder contract");
  counts[scope]={sharedLibrary:true,sharedJiggle:true};
 }
