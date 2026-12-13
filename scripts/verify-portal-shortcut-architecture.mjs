@@ -53,7 +53,7 @@ assert.match(ledger,/<PortalShell title="Index"/,"Search and organism filtering 
 assert.match(ledger,/\{catalogueToolbar\}/,"Organism and filter controls must be near search, not below shortcuts");
 assert.match(ledger,/className=\{spotlight\.shortcutStrip\}/,"Leaf Ledger shortcuts must sit outside its hero");
 assert.match(ledger,/id:"request",label:"Request Species"[\s\S]*?onClick:\(\)=>setRequestLaunch/,"Request Species shortcut must directly open the form");
-assert.match(ledger,/SpeciesRequestButton launchSignal=\{requestLaunch\}[^>]*hideTrigger/,"Request form must be accessible from shortcut");
+assert.match(ledger,/SpeciesRequestButton launchSignal=\{requestLaunch\}[^\n]*hideTrigger/,"Request form must be accessible from shortcut");
 assert.doesNotMatch(ledger,/ledger-request-species/,"Request Species should not appear as a redundant catalogue CTA");
 const ledgerCss=read("app/ledger/discover.module.css");
 assert.match(ledgerCss,/\.shortcutStrip\{/,"Shortcut row must have its own spacing outside the hero");
