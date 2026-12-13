@@ -30,10 +30,12 @@ const editingStandards=read("components/workspace-edit-standards.ts");
 const homeStyles=read("components/PodscapeHome.module.css");
 const homeWidgets=read("components/HomeWidgets.tsx");
 assert.match(editingStandards,/"fun-zone":"Reset Fun Zone/,"Shared reset message must cover Fun Zone");
-for(const sharedClass of ["addWidgetFooter","addWidgetButton","homeEditorOverlay","widgetEditor","widgetLibrary","widgetGalleryCard","widgetLibraryFooter"]){
+for(const sharedClass of ["addWidgetFooter","addWidgetButton","homeEditorOverlay","widgetEditor","widgetLibrary","widgetLibraryFooter"]){
  assert.ok(portal.includes("homeEditStyles."+sharedClass),"Fun Zone must use Home's "+sharedClass+" class");
  assert.ok(homeStyles.includes("."+sharedClass),"Home's "+sharedClass+" style must exist");
 }
+assert.match(portal,/<VisualWidgetGallery entries=/,"Fun Zone uses shared gallery");
+assert.match(read("components/VisualWidgetGallery.tsx"),/data-gallery-tile/,"Shared gallery renders selectable tiles");
 assert.match(homeWidgets,/WorkspaceEditBlock/,"Home should keep using the shared workspace editor");
 assert.match(portal,/onLongPress=\{\(\)=>enterCanvas\(id\)\}/,"Fun Zone should keep Home-style long-press editing");
 assert.doesNotMatch(portal,/Add Widgets & Games/,"Do not restore the separate Fun Zone add-widget CTA");
@@ -51,7 +53,7 @@ assert.ok(watchlist.includes("totalValue(portfolio,cycle,quote||undefined)"),"Wa
 assert.ok(watchlist.includes('priceAt("DUCK",cycle)'),"Watchlist must show DUCK ticker");
 assert.match(watchlist,/STORAGE_KEY/,"Watchlist must share exchange wallet storage");
 // Keep the default dashboard inviting, with deeper tools accessible by customization.
-assert.match(portal,/const defaultVisible:WidgetKey\[\]=\["featured","categories","rankings","exchange"\]/,"New dashboards should start with four purposeful widgets");
+assert.match(portal,/const defaultVisible:WidgetKey\[\]=\["featured","surprise","progress"\]/,"New dashboards should start with three purposeful widgets");
 assert.match(portal,/const defaultOrder:WidgetKey\[\]=\["featured","categories","rankings","exchange","favourites","progress"/,"Optional widgets must remain in the library");
 assert.match(portal,/<details className=\{styles\.learningTrail\}/,"Beginner lesson trail should be collapsible");
 assert.match(portal,/favoritesKey/,"Keep saved favourites scoped to each account");
