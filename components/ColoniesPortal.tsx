@@ -68,12 +68,11 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   <PortalShell title="My Colonies" icon="grid" actions={null}  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse("active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={embedded?null:<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","care","add","scan","schedule","history"]} features={[
    {id:"bins",label:"All bins",icon:"jar",onClick:()=>browse("active")},
    {id:"add",label:"Add bin",icon:"bin",onClick:()=>open("add")},
-   {id:"care",label:"Quick Care",icon:"droplet",onClick:()=>open("care")},
+   {id:"care",label:"Care",icon:"droplet",onClick:()=>open("care")},
    {id:"archived",label:"Archived",icon:"bin",onClick:()=>browse("archived")},
    {id:"scan",label:"Scan QR",icon:"qr",href:"/keeper/scan"},
    {id:"schedule",label:"Schedule",icon:"calendar",onClick:()=>open("schedule")},
    {id:"history",label:"History",icon:"note",onClick:()=>open("history")},
-   {id:"bulkcare",label:"Multi-care",icon:"droplet",onClick:()=>open("bulk")},
    {id:"population",label:"Population",icon:"community",onClick:()=>open("population")},
    {id:"notes",label:"Add note",icon:"note",onClick:()=>open("notes")},
    {id:"import",label:"Import",icon:"note",href:"/keeper/import"},
