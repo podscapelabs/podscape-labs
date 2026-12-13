@@ -6,6 +6,8 @@ import {applyThemePreference,storedThemePreference,chooseThemePreference} from "
 
 const options=[...THEMES,SYSTEM_OPTION];
 export function AppearancePreference(){
+ const [rotation,setRotation]=useState(true);
+ useEffect(()=>{const sync=()=>{try{setRotation(localStorage.getItem("podscape-auto-rotation")!=="off")}catch{}};sync();window.addEventListener("podscape-rotation-change",sync);window.addEventListener("storage",sync);return()=>{window.removeEventListener("podscape-rotation-change",sync);window.removeEventListener("storage",sync)}},[]);
  const [mode,setMode]=useState<ThemePreference>("system");
  useEffect(()=>{
   const initial=storedThemePreference();
@@ -29,6 +31,7 @@ export function AppearancePreference(){
     <small>{option.description}</small>
    </button>)}
   </div>
+  <label><input type="checkbox" checked={rotation} onChange={e=>{try{localStorage.setItem("podscape-auto-rotation",e.target.checked?"on":"off");window.dispatchEvent(new Event("podscape-rotation-change"))}catch{}}}/> Automatically rotate widgets on this device</label>
   <p className={styles.help}>Your theme applies throughout PodScape on this device. System follows your device appearance.</p>
  </div>;
 }
