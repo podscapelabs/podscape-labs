@@ -26,7 +26,8 @@ assert.match(funZone,/data-workspace-root="fun-zone"/, "Fun Zone customization m
 
 const profile=read("app/ledger/[slug]/page.tsx");
 const catalogue=read("components/LedgerExplorer.tsx");
-assert.match(profile,/role="search" action="\/ledger" method="get"/, "Species profile must make catalogue search directly accessible");
+assert.match(profile,/<SpeciesProfileSearch\//,"Profile renders its search component");
+assert.match(read("components/SpeciesProfileSearch.tsx"),/role="search" action="\/ledger" method="get"/, "Species profile must make catalogue search directly accessible");
 assert.match(catalogue,/URLSearchParams\(window.location.search\)\.get\("q"\)/, "Catalogue must accept explicit profile search");
 assert.match(catalogue,/setGenus\("all"\);setCare\("all"\);setOrganism\("all"\)/, "Explicit search should ignore stale filters");
 assert.match(read("components/SpeciesCollectionHub.module.css"),/\.actions\{display:grid;grid-template-columns:repeat\(2/, "Collection actions should be balanced");
