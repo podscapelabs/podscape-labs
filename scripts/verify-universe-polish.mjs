@@ -106,8 +106,10 @@ assert.match(keeper,/initialBinId=\{workflowBin\}/,"Selected search result must 
 assert.match(keeper,/Log care for \$\{bin\.displayName\}/,"Search results must expose accessible direct Care using the displayed morph name");
 assert.match(keeper,/openWorkflow\("care",bin\.id\)/,"Search result Care must preselect its bin");
 const collection=read("app/keeper/collection/page.tsx");
-for(const path of ["/keeper/scan?manual=1","/keeper/new","/keeper/import","/ledger"])
- assert.ok(collection.includes(path),"Keeper action should be one click: "+path);
+assert.match(collection,/<ColoniesPortal/);
+const coloniesPortal=read("components/ColoniesPortal.tsx");
+for(const path of ["/keeper/scan","/keeper/import","/ledger"]) assert.ok(coloniesPortal.includes(path),"Keeper destination remains available: "+path);
+for(const mode of ["add","care"]) assert.ok(coloniesPortal.includes(`onClick:()=>open("${mode}")`),"Keeper inline action remains available: "+mode);
 const fun=read("app/fun-zone/FunZonePortal.tsx");
 assert.match(fun,/id==="categories"\?"arcade-games":/,"Category anchor must belong to a rendered category widget");
 assert.match(fun,/id==="favourites"\?"arcade-favourites":/,"Favorites anchor must belong to a rendered Favorites widget");
