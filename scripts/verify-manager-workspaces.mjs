@@ -39,7 +39,7 @@ assert.match(widgets,/localStorage\.setItem\(storageKey/,"Only layout preference
 assert.match(widgets,/WorkspaceEditBlock/,"Reuse the PodScape dashboard drag/edit system");
 assert.match(widgets,/onLongPress/,"Support hold to customize on mobile");
 assert.match(widgets,/Reset this colony dashboard/,"Reset must explicitly preserve records");
-assert.match(hub,/forceVisible=\{initialPanel==="observation"/,"Deep-linked observations remain accessible even when hidden");
+assert.match(hub,/useState\(initialPanel==="observation"&&!colony.archived\)/,"Deep-linked observations remain accessible even when hidden");
 assert.match(colonyPage,/scope=\{user\?\.id/,"Layout storage must use authenticated member identity");
 assert.match(hub,/No live humidity or temperature readings/,"Environment cards must not imply sensor data");
 
