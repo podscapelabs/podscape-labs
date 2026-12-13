@@ -102,6 +102,17 @@ export function parseUiPreferences(value:unknown,isOwner=false):UiPreferences|nu
  const requestedVisible=layout.visible.filter(id=>(optionalWidgets as readonly string[]).includes(id)) as WidgetId[];
  if(layout.order.some(id=>!(homeOrder as readonly string[]).includes(id)&&id!=="hero"))return null;
  if(!validNavigation(data.navHome,"home",isOwner)||!validNavigation(data.navBottom,"bottom",isOwner))return null;
+ // Current-format layouts must validate strictly; only older registries need migration.
+ for(const [value,registry,validate] of [[data.manager,managerOrder,validManager],[data.species,speciesOrder,validSpecies]] as const){
+  if(value===undefined)continue;
+  if(!value||typeof value!=="object")return null;
+  const saved=value as Record<string,unknown>;
+  if(!uniqueStrings(saved.order)||!uniqueStrings(saved.visible))return null;
+  if(value===data.manager&&!uniqueStrings(saved.tools))return null;
+  if(hasExactIds(saved.order,registry)&&!validate(value))return null;
+  if(saved.order.some(id=>!(registry as readonly string[]).includes(id)&&!(value===data.species&&["environment","feeding","habitat"].includes(id))))return null;
+ }
+ if(layout.visible.some(id=>!(optionalWidgets as readonly string[]).includes(id)))return null;
  const manager=data.manager===undefined?defaultManagerLayout():validManager(data.manager)?data.manager:normalizeManagerLegacy(data.manager);
  const species=data.species===undefined?defaultSpeciesLayout():validSpecies(data.species)?data.species:normalizeSpeciesLegacy(data.species);
  if(!validManager(manager)||!validSpecies(species))return null;
