@@ -45,9 +45,10 @@ const portals={
 };
 for(const [name,path] of Object.entries(portals)){
  const source=file(path);
- for(const token of ["WidgetLibraryHeading","WidgetLibrarySummary","WidgetLibraryFilter","WidgetLibraryEmptyState","WorkspaceEditToolbar","WorkspaceEditBlock","useWorkspaceDrag","useWorkspaceEditorDialog","confirmWorkspaceReset"]){
+ for(const token of ["WidgetLibraryHeading","WidgetLibraryFilter","WidgetLibraryEmptyState","WorkspaceEditToolbar","WorkspaceEditBlock","useWorkspaceDrag","useWorkspaceEditorDialog","confirmWorkspaceReset"]){
   assert.ok(source.includes(token),name+" must use shared workspace "+token);
  }
+ assert.ok(source.includes("WidgetLibrarySummary")||(/<WidgetLibraryFilter[^>]*added=/.test(source)&&/<WidgetLibraryFilter[^>]*total=/.test(source)),name+" must expose library counts");
  assert.ok(source.includes('data-workspace-root="'+name+'"'),"Shared workspace root missing for "+name);
 }
 const edit=file("components/WorkspaceEditCanvas.tsx");
