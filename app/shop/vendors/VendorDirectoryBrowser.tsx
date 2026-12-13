@@ -52,19 +52,22 @@ export function VendorDirectoryBrowser({vendors}:{vendors:PublicVendor[]}){
  const [query,setQuery]=useState("");
  const [origin,setOrigin]=useState("");
  const [destination,setDestination]=useState("");
+ const [liveOnly,setLiveOnly]=useState(false);
+ const clear=()=>{setQuery("");setOrigin("");setDestination("");setLiveOnly(false)};
  const visible=useMemo(()=>{
   const q=query.trim().toLocaleLowerCase();
-  return vendors.filter(v=>(!origin||v.country_code===origin)&&vendorShipsTo(v,destination)&&(!q||[v.business_name,v.tagline,v.description,v.location_label,v.country_code?vendorCountryName(v.country_code):""].some(x=>x.toLocaleLowerCase().includes(q))));
- },[vendors,query,origin,destination]);
+  return vendors.filter(v=>(!origin||v.country_code===origin)&&vendorShipsTo(v,destination)&&(!liveOnly||v.live_animal_shipping==="yes")&&(!q||q.split(/\s+/).every(term=>[v.business_name,v.tagline,v.description,v.location_label,v.country_code,v.country_code?vendorCountryName(v.country_code):"",v.shipping_notes].some(x=>(x||"").toLocaleLowerCase().includes(term)))));
+ },[vendors,query,origin,destination,liveOnly]);
  const options=vendorCountryOptions;
  return <>
   <div className={styles.directoryFilters}>
-   <label className={styles.searchField}><span><PodscapeLineIcon name="search"/> Find a vendor</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Business, specialty, location…" maxLength={90}/></label>
+   <label className={styles.searchField}><span><PodscapeLineIcon name="search"/> Find a vendor</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Vendor, country, specialty…" maxLength={90}/></label>
    <label><span>Based in</span><select value={origin} onChange={e=>setOrigin(e.target.value)}><option value="">All countries</option>{options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
    <label><span>Ships to</span><select value={destination} onChange={e=>setDestination(e.target.value)}><option value="">Any destination</option>{options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
+   <label><span>Live-animal shipping</span><select value={liveOnly?"yes":""} onChange={e=>setLiveOnly(e.target.value==="yes")}><option value="">Any vendor</option><option value="yes">Offered by vendor</option></select></label>
   </div>
-  <div className={styles.topline}><strong>{visible.length} {visible.length===1?"vendor":"vendors"} found</strong>{origin||destination||query?<button type="button" className={styles.clearFilters} onClick={()=>{setQuery("");setOrigin("");setDestination("");}}>Clear filters</button>:<span>Showing approved listings</span>}</div>
-  {visible.length?<div className={styles.cards}>{visible.map(v=><VendorCard key={v.id} vendor={v}/>)}</div>:<div className={styles.empty}><h2>No matching vendors yet.</h2><p>Try another country or remove the shipping filter. Vendors must provide their shipping information before appearing in destination searches.</p><button type="button" className={styles.outline} onClick={()=>{setQuery("");setOrigin("");setDestination("");}}>Show all vendors</button></div>}
+  <div className={styles.topline} role="status"><strong>{visible.length} {visible.length===1?"vendor":"vendors"} found</strong>{origin||destination||query||liveOnly?<button type="button" className={styles.clearFilters} onClick={clear}>Clear filters</button>:<span>Showing approved listings</span>}</div>
+  {visible.length?<div className={styles.cards}>{visible.map(v=><VendorCard key={v.id} vendor={v}/>)}</div>:<div className={styles.empty}><h2>No matching vendors yet.</h2><p>Try another search or clear your filters. Destination searches use vendor-reported shipping coverage.</p><button type="button" className={styles.outline} onClick={clear}>Show all vendors</button></div>}
   <p className={styles.note}>Shipping coverage is provided by each vendor and is not a guarantee of delivery. Live-animal shipping depends on local laws, weather, carrier rules, and product type. Contact the vendor before ordering.</p>
  </>;
 }
