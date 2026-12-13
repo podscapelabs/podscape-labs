@@ -7,8 +7,8 @@ const overview=read("components/ManagerCareWidgets.tsx");
 const handler=read("app/keeper/scan/page.tsx");
 const colonyPage=read("app/keeper/[id]/page.tsx");
 
-assert.match(hub,/\/keeper\/scan\?bin=/,"Colony hub must deep-link to Quick Care with the current bin");
-assert.match(hub,/mode=care/,"Direct Quick Care must stay in care mode");
+assert.match(hub,/openInline\("care"\)/,"Colony hub must open inline care");
+assert.match(hub,/mode=\{inlineWorkflow\}.*initialBinId=\{colony.id\} fixedBin/,"Inline care must remain scoped to the current bin");
 for(const route of ["details","history","qr","care-reminders"])assert.ok(hub.includes(route),"Missing categorized colony tool: "+route);
 assert.match(hub,/logKeeperEvent\(/,"Private notes still use the owner-scoped care server action");
 assert.match(hub,/undoKeeperEvent\(/,"Private notes must retain Undo");
