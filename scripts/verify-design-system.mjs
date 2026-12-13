@@ -96,11 +96,13 @@ for(const [path,area] of [
 }
 
 
+assert.match(read("app/keeper/page.tsx"),/redirect\("\/keeper\/collection"/);
+assert.match(read("app/keeper/collection/page.tsx"),/<ColoniesPortal/);
 const emptyComponent=read("components/FirstActionEmptyState.tsx");
 assert.match(emptyComponent,/PodscapeLineIcon/,"First-action empty states must use canonical line icons");
 assert.match(emptyComponent,/primary\.href/,"First-action empty states must offer a genuine destination");
 for(const [path,phrase] of [
- ["app/keeper/page.tsx","Add Your First Colony"],
+ ["components/ColoniesPortal.tsx","Add your first bin"],
  ["components/KeeperCollectionHub.tsx","Add your first bin"],
  ["components/HomeWidgets.tsx","Your favorites live here."],
  ["components/LedgerExplorer.tsx","Start your species collection."],
