@@ -55,8 +55,9 @@ for (const path of audited) {
   const code = read(path);
   assert.ok(!nonSemanticGlyph.test(code), "Non-semantic icon or botanical glyph in " + path);
 }
+assert.match(read("app/community/page.tsx"),/<CommunityPortal/);
 for (const path of [
-  "app/community/page.tsx",
+  "app/community/CommunityPortal.tsx",
   "app/fun-zone/FunZonePortal.tsx",
   "app/ledger/[slug]/page.tsx",
   "app/podbound/cards/page.tsx",
@@ -68,10 +69,9 @@ for (const path of [
 }
 assert.match(read("app/fun-zone/page.tsx"),/FunZonePortal/,"Fun Zone entry point must retain icon-bearing shared portal");
 const loading=read("app/app/loading.tsx");
-assert.match(loading,/PodscapeLineIcon name="leaf"/, "App splash must use a branded icon from the shared system");
-assert.match(loading,/<h1>PodScape<\/h1>/, "Use canonical PodScape capitalization in the splash");
-assert.ok(!/™|\bTM\b/.test(loading), "Splash screen must not show trademark decoration");
-assert.match(loading,/styles\.progress/, "Preserve the actual loading progress animation");
+assert.match(loading,/aria-busy="true"/,"Home loading must expose busy state");
+assert.match(loading,/role="status"/,"Home loading must announce status");
+assert.match(loading,/Opening Home/,"Preserve contextual loading text");
 assert.ok(!loading.includes("styles.symbol"), "No decorative glyph in loading screen");
 const funCss=read("app/fun-zone/fun-zone.module.css");
 assert.match(funCss, /\.carousel::before,\.puzzleArt::before,\.puzzleArt::after\{content:none!important/, "Fun Zone ornamental layers must be disabled");

@@ -27,3 +27,5 @@
 .notice{font-size:12px;line-height:1.6;color:var(--text-secondary)}
 .form :is(input,textarea,select,button):focus-visible,.entry summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 @media(max-width:680px){.fields,.entryList{grid-template-columns:1fr}.desk{margin:14px 0;padding:14px}.save{width:100%}.destination{flex-wrap:wrap}.destination button{flex:1}}
+
+.createSummary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-weight:750;color:var(--text-primary)}.createSummary::-webkit-details-marker{display:none}.createSummary svg{width:18px;height:18px;flex:none}.desk[open]>.createSummary{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border)}.desk[open]>.createSummary svg{transform:rotate(90deg)}.createSummary:focus-visible{outline:3px solid var(--focus);outline-offset:3px}

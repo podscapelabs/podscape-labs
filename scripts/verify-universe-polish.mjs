@@ -21,7 +21,10 @@ const desks=[
 ];
 for(const path of desks){
  const source=read(path);
- assert.match(source,/<OwnerDeskHeader\b/,"Owner desk should inherit universal header: "+path);
+ if(path==="app/account/owner-tools/analytics/page.tsx"){
+  assert.match(source,/<AnalyticsWorkspace/);
+  assert.match(read("app/account/owner-tools/analytics/AnalyticsWorkspace.tsx"),/<PortalShell title="Analytics"/);
+ }else assert.match(source,/<OwnerDeskHeader\b/,"Owner desk should inherit universal header: "+path);
  assert.match(source,/isAdminAuthenticated/,"Every owner desk must retain server privilege checks: "+path);
  assert.ok(!/href="\/admin" className="admin-back-link"/.test(source),"Owner back action must lead to studio");
 }
@@ -97,26 +100,28 @@ assert.match(keeper,/managerHomeShortcuts/,"Manager shortcuts must remain visibl
 const workflow=read("components/ManagerWorkflowPanel.tsx");
 assert.match(workflow,/initialBinId/,"Manager Quick Care must accept a selected bin identifier");
 assert.match(workflow,/const bin=matches\.find\(item=>item\.id===selected\)/,"Care must never target a hidden nonmatching bin");
-assert.match(workflow,/Choose a matching bin before saving/,"Search must explain hidden selections");
+assert.match(workflow,/Your selected bin is outside this search\. Choose a matching bin\./,"Search must explain hidden selections");
 assert.match(workflow,/bins\.find\(item=>item\.id===initialBinId\)/,"Manager Quick Care must resolve only an owned available bin");
 assert.match(keeper,/initialBinId=\{workflowBin\}/,"Selected search result must reach in-page Quick Care");
 assert.match(keeper,/Log care for \$\{bin\.displayName\}/,"Search results must expose accessible direct Care using the displayed morph name");
 assert.match(keeper,/openWorkflow\("care",bin\.id\)/,"Search result Care must preselect its bin");
 const collection=read("app/keeper/collection/page.tsx");
-for(const path of ["/keeper/scan?manual=1","/keeper/new","/keeper/import","/ledger"])
- assert.ok(collection.includes(path),"Keeper action should be one click: "+path);
+assert.match(collection,/<ColoniesPortal/);
+const coloniesPortal=read("components/ColoniesPortal.tsx");
+for(const path of ["/keeper/scan","/keeper/import","/ledger"]) assert.ok(coloniesPortal.includes(path),"Keeper destination remains available: "+path);
+for(const mode of ["add","care"]) assert.ok(coloniesPortal.includes(`onClick:()=>open("${mode}")`),"Keeper inline action remains available: "+mode);
 const fun=read("app/fun-zone/FunZonePortal.tsx");
 assert.match(fun,/id==="categories"\?"arcade-games":/,"Category anchor must belong to a rendered category widget");
 assert.match(fun,/id==="favourites"\?"arcade-favourites":/,"Favorites anchor must belong to a rendered Favorites widget");
 assert.match(fun,/id==="rankings"\?"rankings-spotlight":/,"Rankings anchor must belong to a rendered Rankings widget");
-assert.match(fun,/active\.includes\("categories"\)\?\{href:"#arcade-games"\}/,"Categories shortcut links to the section only if the widget is visible");
-assert.match(fun,/active\.includes\("favourites"\)\?\{href:"#arcade-favourites"\}/,"My Games shortcut links to the section only if the widget is visible");
-assert.match(fun,/renderWidget\(shortcutPanel\)/,"When optional arcade widgets are hidden, shortcuts still show the actual content");
+assert.match(fun,/active\.includes\("categories"\)&&sizes\.sizeFor\("categories"\)==="large"\?\{href:"#arcade-games"\}/,"Categories shortcut links to the section only if the widget is visible");
+assert.match(fun,/active\.includes\("favourites"\)&&sizes\.sizeFor\("favourites"\)==="large"\?\{href:"#arcade-favourites"\}/,"My Games shortcut links to the section only if the widget is visible");
+assert.match(fun,/renderWidget\(shortcutPanel,"large"\)/,"When optional arcade widgets are hidden, shortcuts still show the actual content");
 assert.match(fun,/\/fun-zone\/pod-exchange/);
 assert.match(fun,/\/fun-zone\/picture-puzzles/);
 const shop=read("app/shop/page.tsx");
 assert.match(shop,/<PortalShortcutDock portal="shop"/,"Shop uses customizable shortcut navigation");
-assert.match(shop,/Storefront preview · Checkout not yet available/,"Shop must not imply checkout works");
+assert.match(shop,/Browse published listings · Checkout not yet available/,"Shop must not imply checkout works");
 for(const path of ["app/podbound/page.tsx","app/podbound/cards/page.tsx","app/podbound/cards/[id]/page.tsx","app/menu/page.tsx"]){
  const source=read(path);
  assert.match(source,/PlatformShell/,"All themed worlds should use the universal platform shell: "+path);

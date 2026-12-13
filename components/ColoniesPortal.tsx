@@ -68,12 +68,11 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   <PortalShell title="My Colonies" icon="grid" actions={null}  search={<form className={shell.searchField} onSubmit={e=>{e.preventDefault();browse("active",query)}} role="search"><PodscapeLineIcon name="search"/><input name="q" value={query} onChange={e=>setQuery(e.target.value)} type="search" aria-label="Search your colonies" placeholder="Search colonies…" maxLength={200}/><button type="submit" aria-label="Search"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={embedded?null:<PortalShortcutDock portal="colonies" scope={scope} label="My Colonies shortcuts" defaults={["bins","care","add","scan","schedule","history"]} features={[
    {id:"bins",label:"All bins",icon:"jar",onClick:()=>browse("active")},
    {id:"add",label:"Add bin",icon:"bin",onClick:()=>open("add")},
-   {id:"care",label:"Quick Care",icon:"droplet",onClick:()=>open("care")},
+   {id:"care",label:"Care",icon:"droplet",onClick:()=>open("care")},
    {id:"archived",label:"Archived",icon:"bin",onClick:()=>browse("archived")},
    {id:"scan",label:"Scan QR",icon:"qr",href:"/keeper/scan"},
    {id:"schedule",label:"Schedule",icon:"calendar",onClick:()=>open("schedule")},
    {id:"history",label:"History",icon:"note",onClick:()=>open("history")},
-   {id:"bulkcare",label:"Multi-care",icon:"droplet",onClick:()=>open("bulk")},
    {id:"population",label:"Population",icon:"community",onClick:()=>open("population")},
    {id:"notes",label:"Add note",icon:"note",onClick:()=>open("notes")},
    {id:"import",label:"Import",icon:"note",href:"/keeper/import"},
@@ -84,9 +83,9 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
     <div className={browser.controls}><nav aria-label="Collection views">{(["active","saved","archived"] as const).map(item=><button type="button" data-ps-action="secondary" key={item} aria-pressed={view===item} onClick={()=>browse(item)}>{item==="active"?"Active":item==="saved"?"Saved":"Archived"}</button>)}</nav>{!embedded&&<button type="button" data-ps-action="icon" aria-label="Close collection" onClick={closePanel}><PodscapeLineIcon name="close"/></button>}</div>
     <ManagerColonies key={view+":"+(speciesFocus||"")} scope={scope} explicitView records={records} bins={bins.filter(b=>view==="archived"?b.isArchived:!b.isArchived)} allBins={bins} collectedIds={collectedIds} initialSpecies={speciesFocus} fixedMode={view==="saved"||speciesFocus?"species":undefined} externalQuery={query} onQueryChange={setQuery} intent={browseIntent} archivedView={view==="archived"} savedView={view==="saved"}/>
    </section>:null}
-   {workflow?<ManagerWorkflowPanel key={workflow+":"+workflowBin} mode={workflow} initialBinId={workflowBin} events={events} activityAvailable={activityAvailable} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
+   {workflow?<ManagerWorkflowPanel key={workflow+":"+workflowBin} mode={workflow} onSwitchWorkflow={(mode,id)=>open(mode,anchor,id??null)} initialBinId={workflowBin} events={events} activityAvailable={activityAvailable} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}
 
-  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","care","activity","population"]} introducedDefaults={["care","activity"]} legacyStorageKey={"podscape-manager-layout-v1:"+scope} retiredWidgetAliases={{stats:"overview",habitatPlanner:"substrate"}} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow+":"+workflowBin} mode={workflow} initialBinId={workflowBin} events={events} activityAvailable={activityAvailable} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
+  {!embedded&&<PortalWidgetWorkspace portal="colonies" title="My Colonies" scope={scope} widgets={widgets} defaults={["overview","care","activity","population"]} introducedDefaults={["care","activity"]} legacyStorageKey={"podscape-manager-layout-v1:"+scope} retiredWidgetAliases={{stats:"overview",habitatPlanner:"substrate"}} inlineAfter={anchor} inlineContent={workflow&&anchor?<div ref={panel}><ManagerWorkflowPanel key={workflow+":"+workflowBin} mode={workflow} onSwitchWorkflow={(mode,id)=>open(mode,anchor,id??null)} initialBinId={workflowBin} events={events} activityAvailable={activityAvailable} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>{setWorkflow(null);setAnchor(null)}}/></div>:null}/>}
  </>;
 }

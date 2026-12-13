@@ -31,15 +31,15 @@ assert.equal(labelled.location,"Rack A");
 assert.equal(binCardIdentity({name:"Primary enclosure"},{commonName:"Powder Blue",genus:"Porcellionides",species:"pruinosus"}).scientific,"Porcellionides pruinosus");
 assert.equal(binCardIdentity({name:"Primary colony"},null).title,"Colony");
 
-const manager=read("app/keeper/page.tsx");
+const manager=read("components/ColoniesPortal.tsx");
 const collection=read("components/ManagerColonies.tsx");
 const workspace=read("components/ManagerWorkspace.tsx");
 const care=read("components/ManagerCareWidgets.tsx");
 const picker=read("components/ManagerWorkflowPanel.tsx");
 const colony=read("app/keeper/[id]/ColonyWorkspace.tsx");
 const legacy=read("components/KeeperCollectionHub.tsx");
-assert.match(manager,/binCardIdentity\(enclosure,record\)\.title/,"Dashboard card must lead with morph name");
-assert.match(manager,/binCardIdentity\(enclosure,record\)\.scientific/,"Dashboard must display genus and species");
+assert.match(manager,/identity=binCardIdentity\(b,r\)[^\n]*displayName:identity\.title/,"Dashboard card must lead with morph name");
+assert.match(manager,/scientificName:identity\.scientific/,"Dashboard must display genus and species");
 assert.match(collection,/binCardIdentity\(bin,record\)\.title/,"My Colonies must lead with morph");
 assert.match(collection,/binCardIdentity\(bin,record\)\.scientific/,"My Colonies must display scientific name");
 assert.doesNotMatch(collection,/binDisplayName/,"My Colonies must never manufacture hex-numbered bin titles");

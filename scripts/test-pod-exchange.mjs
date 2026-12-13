@@ -158,7 +158,7 @@ assert.equal(market.sanitizePortfolio({cash:-8,holdings:{}}).cash,10000);
 const home=readFileSync(resolve("components/HomeWidgets.tsx"),"utf8");
 const homeNews=readFileSync(resolve("components/HomeMarketNews.tsx"),"utf8");
 const homeCss=readFileSync(resolve("components/HomeMarketNews.module.css"),"utf8");
-assert.ok(home.includes('if(id==="marketNews")return <HomeMarketNews/>'),"Home widget available in dashboard");
+assert.ok(home.includes('if(id==="marketNews")return <HomeMarketNews size={size}/>'),"Home widget available in dashboard");
 assert.ok(home.includes('marketNews:{name:"Market News"'),"Home widget registered for add-widget library");
 assert.ok(homeNews.includes('headlineAt(cycle)'),"Home widget uses persistent canonical headlines");
 assert.ok(homeNews.includes('href="/fun-zone/pod-exchange"'),"Home news links to Exchange");

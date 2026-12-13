@@ -25,7 +25,8 @@ check(keeper,"Manage this colony","Keeper widget should deep-link to colony mana
 check(keeper,"/keeper/scan","Quick Care stays accessible");
 const manager=read("components/ManagerWorkflowPanel.tsx");
 check(manager,"const matches=bins.filter","Multi-care search must cover all bins");
-check(manager,"matches.map(item=>item.id)","Bulk select matching must not silently stop at 40 displayed bins");
+check(manager,"matches.slice(0,500).map(item=>item.id)","Bulk select matching must not silently stop at 40 displayed bins");
+check(manager,"Max 500","Bulk selection limit must be disclosed");
 check(manager,"Showing 40 of","When results truncate, tell the user");
 check(manager,"Number(count)>99999","Guard impossible population inputs before server call");
 check(manager,"undoKeeperEventBatch","Multi-care must keep Undo");

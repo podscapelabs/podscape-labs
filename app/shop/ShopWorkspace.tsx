@@ -3,6 +3,7 @@ import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
 import {useRouter} from "next/navigation";
 import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
 import {WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag} from "@/components/WorkspaceEditCanvas";
+import {PortalState} from "@/components/PortalState";
 import {PortalInlinePanel} from "@/components/PortalInlinePanel";
 import {WidgetGrid,WidgetBulletin,useWidgetSizes,type WidgetSize} from "@/components/WidgetGrid";
 import {VisualWidgetGallery} from "@/components/VisualWidgetGallery";
@@ -81,7 +82,8 @@ export function ShopWorkspace({scope,widgets,inlineBudget}:{scope:string;widgets
  const finishCanvas=()=>{stop();anchor.current=null;setEditing(false)};
  const openLibrary=()=>{setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)};
  const matchesWidget=(id:ShopWidgetId)=>widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,shopWidgetNames[id],widgetGroup("shop",id),widgetPurpose("shop",id));
- const widgetMatchCount=(order).filter(id=>matchesWidget(id)).length;
+ const libraryIds=order.filter(id=>widgetAllowed("shop",id));
+ const widgetMatchCount=libraryIds.filter(matchesWidget).length;
 
  return <div className={styles.shopWorkspace} data-workspace-root="shop" onPointerMove={event=>{if(editing)dragMove(event)}} onPointerUp={()=>{if(editing)stop()}} onPointerCancel={()=>{if(editing)stop()}}>
   {editing?<WorkspaceEditToolbar title="Arrange Shop" description="Move widgets using the handles or arrows." onAdd={()=>{finishCanvas();openLibrary()}} onReset={reset} onDone={finishCanvas}/>:null}
@@ -90,13 +92,14 @@ export function ShopWorkspace({scope,widgets,inlineBudget}:{scope:string;widgets
   
   {sizes.notice?<p role="status" className={styles.previewNotice}>{sizes.notice}</p>:null}
   {notice?<p role="status" className={styles.previewNotice}>{notice}</p>:null}
+  {ready&&!editing&&!active.length?<PortalState kind="empty" title="Your Shop dashboard is empty" description="Add widgets to discover products, vendors and offers."/>:null}
   {ready&&!editing?<div className={home.addWidgetFooter}><button type="button" className={home.addWidgetButton} onClick={openLibrary}><span aria-hidden="true">＋</span> Add Widget</button></div>:null}
   {libraryOpen?<dialog data-widget-library-modal aria-labelledby="shop-widget-title" className={home.homeEditorOverlay} onPointerDown={event=>{if(event.target===event.currentTarget)setLibraryOpen(false)}}><div className={`${home.widgetEditor} ${home.widgetLibrary}`} ref={dialogRef}>
    <WidgetLibraryHeading eyebrow="YOUR SHOP, YOUR WAY" titleId="shop-widget-title" onDone={()=>setLibraryOpen(false)} arrangeLabel="Arrange Shop" onArrange={()=>enterCanvas()}/>
    
-   <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={active.length} total={order.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
+   <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={libraryIds.filter(id=>layout.visible.includes(id)).length} total={libraryIds.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
    {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={order.filter(matchesWidget).map(id=>({id,title:shopWidgetNames[id],description:widgetPurpose("shop",id),icon:icons[id],group:widgetGroup("shop",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>id==="budget"&&size==="small"?<WidgetBulletin title="Mystery Pack" icon="shop" headline="Build a pack within your budget" href="/shop?view=mystery" action="Choose cultures"/>:widgets[id][size],onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
+   <div className={home.widgetLibraryGroups}><VisualWidgetGallery entries={libraryIds.filter(matchesWidget).map(id=>({id,title:shopWidgetNames[id],description:widgetPurpose("shop",id),icon:icons[id],group:widgetGroup("shop",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>id==="budget"&&size==="small"?<WidgetBulletin title="Mystery Pack" icon="shop" headline="Build a pack within your budget" href="/shop?view=mystery" action="Choose cultures"/>:widgets[id][size],onSize:size=>sizes.resize(id,size),onToggle:()=>layout.visible.includes(id)?remove(id):add(id)}))}/></div>
    
   </div></dialog>:null}
  </div>
