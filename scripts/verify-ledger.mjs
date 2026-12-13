@@ -3,11 +3,17 @@ import {readFileSync} from "node:fs";
 import {runInNewContext} from "node:vm";
 import ts from "typescript";
 
+const helperCache=new Map();
 function loadPureHelper(path){
+  if(helperCache.has(path))return helperCache.get(path).exports;
   const source=readFileSync(new URL("../"+path,import.meta.url),"utf8");
   const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
   const commonJs={exports:{}};
-  runInNewContext(js,{module:commonJs,exports:commonJs.exports});
+  helperCache.set(path,commonJs);
+  runInNewContext(js,{module:commonJs,exports:commonJs.exports,require:(id)=>{
+    if(!id.startsWith("@/"))throw new Error("Unexpected helper dependency: "+id);
+    return loadPureHelper(id.slice(2)+".ts");
+  }});
   return commonJs.exports;
 }
 

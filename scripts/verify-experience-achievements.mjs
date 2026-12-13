@@ -61,7 +61,7 @@ assert.match(preview,/hidden:true/);
 assert.ok(!preview.includes("fetch("),"Visual-only banner preview must not grant rewards");
 const tour=read("components/ShortcutWelcomeTip.tsx");
 assert.match(tour,/if\(!skipped\)void recordExperienceAction\("onboarding_complete"/);
-assert.match(tour,/setSkipped\(true\)/);
+assert.match(tour,/const skipped=false/,"Tutorial completion follows the full current flow");
 const presets=read("components/onboarding-presets.ts");
 assert.match(presets,/podscape-home-widgets-changed/);
 assert.match(presets,/podscape-nav-updated/);
@@ -70,7 +70,7 @@ assert.ok(presets.includes("if(options.shortcuts)"),"Shortcut presets must be op
 assert.match(tour,/focus===null/,"Keep current layout must be the initial selection");
 assert.ok(tour.includes("if(focus)"),"Never replace a saved Home layout unless a preset was explicitly selected");
 assert.match(tour,/Not now/,"Onboarding must allow dismissal without personalizing");
-assert.match(tour,/Skip tutorial/,"Onboarding must support skipping directly to setup");
+assert.match(tour,/onClick=\{dismiss\}/,"Onboarding must permit dismissal without rewards");
 assert.match(tour,/podscape-open-onboarding/,"The tutorial must be replayable");
 assert.match(read("app/account/page.tsx"),/onboarding=1/,"Account must link back to onboarding");
 assert.match(tour,/Appearance/,"Welcome setup should expose theme preferences");

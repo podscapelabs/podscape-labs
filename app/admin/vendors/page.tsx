@@ -1,6 +1,5 @@
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import {OwnerDeskHeader} from "@/components/OwnerDeskFoundation";
-import Link from "next/link";
 import {redirect} from "next/navigation";
 import {isAdminAuthenticated} from "@/lib/admin-auth";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
@@ -19,10 +18,10 @@ export default async function VendorReviewDesk(){
  const vendors=data||[];
  return <main className={styles.page}><div className={styles.wrap}>
   <OwnerDeskHeader area="Commerce" title="Vendor Desk" description="Create directory listings and review vendor applications." icon="vendor" actions={[{href:"/shop/vendors",label:"Public directory",icon:"vendor",external:true}]}/>
-  <div className={styles.topline}><strong>{vendors.filter(v=>v.user_id!==null&&v.status==="pending").length} applications awaiting review · {vendors.filter(v=>v.user_id===null).length} manually managed</strong><Link href="/shop/vendors">View public directory →</Link></div>
-  <section className={ownerStyles.desk} aria-labelledby="owner-create-vendor"><div className={ownerStyles.deskTitle}><h2 id="owner-create-vendor">Add a vendor</h2><span>Owner-managed directory listing</span></div>
+  <div className={styles.topline}><strong>{vendors.filter(v=>v.user_id!==null&&v.status==="pending").length} applications awaiting review · {vendors.filter(v=>v.user_id===null).length} manually managed</strong></div>
+  <details className={ownerStyles.entry}><summary><span>Add a vendor</span><small>Owner-managed directory listing</small></summary>
    <OwnerVendorForm/>
-  </section>
+  </details>
   {vendors.some(v=>v.user_id===null)?<section className={ownerStyles.desk} aria-label="Manually managed vendors">
    <div className={ownerStyles.deskTitle}><h2>Manage your listings</h2><span>{vendors.filter(v=>v.user_id===null).length} manual entries</span></div>
    <div className={ownerStyles.entryList}>{vendors.filter(v=>v.user_id===null).map(v=><details key={v.id} className={ownerStyles.entry}>
@@ -53,6 +52,6 @@ export default async function VendorReviewDesk(){
     </form>)}
    </div>
   </article>)}</div>
-  {!vendors.some(v=>v.user_id!==null)&&!error?<p className={styles.empty}>No community vendor applications yet.</p>:null}
+  {!vendors.some(v=>v.user_id!==null)&&db&&!error?<p className={styles.empty}>No community vendor applications yet.</p>:null}
  </div></main>;
 }
