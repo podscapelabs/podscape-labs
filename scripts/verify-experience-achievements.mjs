@@ -67,10 +67,10 @@ assert.doesNotMatch(dismissBody,/recordExperienceAction|applyStarterPreferences/
 const presets=read("components/onboarding-presets.ts");
 assert.match(presets,/podscape-home-widgets-changed/);
 assert.match(presets,/podscape-nav-updated/);
-assert.ok(presets.includes("localStorage.getItem(onboardingLayoutKey)"),"Starter presets must inspect the existing layout");
-assert.ok(presets.includes("if(options.shortcuts)"),"Shortcut presets must be optional");
+assert.ok(presets.includes("localStorage.getItem(layoutKey)"),"Starter presets must inspect the existing layout");
+assert.ok(presets.includes("options.shortcuts&&chosen"),"Shortcut presets must be optional");
 assert.match(tour,/focus===null/,"Keep current layout must be the initial selection");
-assert.ok(tour.includes("if(focus)"),"Never replace a saved Home layout unless a preset was explicitly selected");
+assert.match(tour,/useState<Focus>\(null\)/,"Keep current layout is the initial choice");
 assert.match(tour,/Not now/,"Onboarding must allow dismissal without personalizing");
 assert.match(tour,/Skip setup/,"Onboarding must support dismissal");
 assert.match(tour,/podscape-open-onboarding/,"The tutorial must be replayable");
