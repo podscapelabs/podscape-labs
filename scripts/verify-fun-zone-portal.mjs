@@ -30,10 +30,12 @@ const editingStandards=read("components/workspace-edit-standards.ts");
 const homeStyles=read("components/PodscapeHome.module.css");
 const homeWidgets=read("components/HomeWidgets.tsx");
 assert.match(editingStandards,/"fun-zone":"Reset Fun Zone/,"Shared reset message must cover Fun Zone");
-for(const sharedClass of ["addWidgetFooter","addWidgetButton","homeEditorOverlay","widgetEditor","widgetLibrary","widgetLibraryFooter"]){
+for(const sharedClass of ["addWidgetFooter","addWidgetButton","homeEditorOverlay","widgetEditor","widgetLibrary"]){
  assert.ok(portal.includes("homeEditStyles."+sharedClass),"Fun Zone must use Home's "+sharedClass+" class");
  assert.ok(homeStyles.includes("."+sharedClass),"Home's "+sharedClass+" style must exist");
 }
+assert.match(portal,/WidgetLibraryHeading/,"Fun Zone uses shared library heading");
+assert.match(portal,/WidgetLibraryFilter/,"Fun Zone uses shared library filtering");
 assert.match(portal,/VisualWidgetGallery/,"Fun Zone must use shared visual gallery");
 assert.match(homeWidgets,/VisualWidgetGallery/,"Home must use shared visual gallery");
 assert.match(read("components/VisualWidgetGallery.tsx"),/styles\.libraryCard/,"Shared gallery must render styled cards");
