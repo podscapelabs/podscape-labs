@@ -13,7 +13,7 @@ for(const route of ["details","history","qr","care-reminders"])assert.ok(hub.inc
 assert.match(hub,/logKeeperEvent\(/,"Private notes still use the owner-scoped care server action");
 assert.match(hub,/undoKeeperEvent\(/,"Private notes must retain Undo");
 assert.match(hub,/Recent care/,"Recent care widget should be available");
-assert.match(hub,/ColonyDashboardLayout/,"Colony must use shared customization controls");
+assert.match(hub,/PortalWidgetWorkspace/,"Colony must use shared customization controls");
 assert.match(scanner,/speciesBins=selected\?bins\.filter/,"Species-scoped switching must remain");
 assert.match(scanner,/\(multiCare\?bins:speciesBins\)\.map/,"All-bin selection should only appear in Multi-care");
 assert.match(scanner,/showBinPicker/,"Other bins must be hidden until requested");
