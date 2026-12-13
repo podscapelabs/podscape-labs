@@ -107,9 +107,9 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
   stop();sizes.reset();update(defaultLayout());
  };
  const toggle=(id:SpeciesWidgetId)=>update({...layout,visible:layout.visible.includes(id)?layout.visible.filter(v=>v!==id):[...layout.visible,id]});
- const libraryIds:SpeciesWidgetId[]=speciesWidgetIds.filter(id=>id!=="navigation"&&id!=="personal");
+ const libraryIds:SpeciesWidgetId[]=available.filter(id=>widgetAllowed("species",id));
  const matchesWidget=(id:SpeciesWidgetId)=>libraryIds.includes(id)&&widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,speciesWidgetLabels[id],descriptions[id],widgetGroup("species",id));
- const widgetMatchCount=(speciesWidgetIds.filter(id=>available.includes(id)&&widgetAllowed("species",id))).filter(id=>matchesWidget(id)).length;
+ const widgetMatchCount=libraryIds.filter(matchesWidget).length;
 
  return <div className={`${styles.speciesWorkspace} ${canvasEditing?homeStyles.homeCanvasEditing:""}`} data-workspace-root="species" onPointerMove={event=>{if(canvasEditing)dragMove(event)}} onPointerUp={()=>{if(canvasEditing)stop()}} onPointerCancel={()=>{if(canvasEditing)stop()}}>
 {!preview&&!canvasEditing&&<button type="button" className={homeStyles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit species dashboard"><PodscapeLineIcon name="edit"/> Edit Species Dashboard</button>}
@@ -122,9 +122,9 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
    <div className={homeStyles.widgetLibrary} ref={dialogRef}>
     <WidgetLibraryHeading eyebrow="YOUR HOBBY, YOUR SPACE" titleId="species-widget-library" onDone={()=>setLibraryOpen(false)} arrangeLabel="Arrange Dashboard" onArrange={()=>{setLibraryOpen(false);enterCanvas()}}/>
     
-    <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={speciesWidgetIds.filter(id=>layout.visible.includes(id)).length} total={libraryIds.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
+    <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={libraryIds.filter(id=>layout.visible.includes(id)).length} total={libraryIds.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-          <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={speciesWidgetIds.filter(id=>available.includes(id)&&widgetAllowed("species",id)&&matchesWidget(id)).map(id=>({id,title:speciesWidgetLabels[id],description:descriptions[id],icon:speciesWidgetIcons[id],group:widgetGroup("species",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>compactWidgets[id]?.[size]??widgets[id],onSize:size=>sizes.resize(id,size),onToggle:()=>toggle(id),unavailable:!available.includes(id)}))}/></div>
+          <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={libraryIds.filter(matchesWidget).map(id=>({id,title:speciesWidgetLabels[id],description:descriptions[id],icon:speciesWidgetIcons[id],group:widgetGroup("species",id)||"Other",added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>compactWidgets[id]?.[size]??widgets[id],onSize:size=>sizes.resize(id,size),onToggle:()=>toggle(id),unavailable:!available.includes(id)}))}/></div>
     
    </div>
   </dialog>}
