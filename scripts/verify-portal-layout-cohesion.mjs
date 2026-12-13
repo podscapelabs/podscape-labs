@@ -11,16 +11,16 @@ assert.match(home,/scroll-snap-type:x mandatory/, "Mobile home rails must snap c
 const portalActions=read("components/PortalActionRail.tsx");
 const funZone=read("app/fun-zone/FunZonePortal.tsx");
 assert.match(portalActions,/layout\?:"inline"\|"grid"/, "Shared portal actions should support a deliberate grid");
-assert.match(funZone,/aria-label="Explore Fun Zone"/, "Fun Zone must preserve the full shortcut block");
+assert.match(funZone,/label="Fun Zone shortcuts"/, "Fun Zone must preserve the full shortcut block");
 assert.match(funZone,/<PortalShortcutDock portal="fun-zone"/, "Fun Zone should use customizable shortcuts");
-assert.match(funZone,/id:"categories",label:"Game categories",icon:/, "Keep Game Categories shortcut");
+assert.match(funZone,/id:"categories",label:"Categories",icon:/, "Keep Game Categories shortcut");
 assert.match(funZone,/id:"favourites",label:"My games",icon:/, "Keep My Games shortcut");
 assert.match(funZone,/id:"rankings",label:"Rankings",icon:/, "Keep Rankings shortcut");
 assert.match(funZone,/label:"Picture puzzles"/, "Fun Zone must keep a direct puzzle entry point");
 assert.match(funZone,/label:"Pod Exchange"/, "Fun Zone must keep a direct market entry point");
-assert.match(funZone,/active\.includes\("rankings"\)\?"#rankings-spotlight":"\/fun-zone\/leaderboard"/, "Rankings shortcut must work even if the widget is hidden");
+assert.match(funZone,/id:"rankings",label:"Rankings",icon:"trophy",href:"\/fun-zone\/leaderboard"/, "Rankings shortcut must work even if the widget is hidden");
 assert.match(funZone,/onClick:\(\)=>setShortcutPanel\(/, "Hidden widget shortcuts must reveal real content, not the customization library");
-assert.match(funZone,/renderWidget\(shortcutPanel\)/, "Hidden widget shortcuts must render the selected content");
+assert.match(funZone,/renderWidget\(shortcutPanel,"large"\)/, "Hidden widget shortcuts must render the selected content");
 assert.doesNotMatch(funZone,/\/fun-zone\/games/, "Shortcuts must not use nonexistent games route");
 assert.match(funZone,/data-workspace-root="fun-zone"/, "Fun Zone customization must survive the shortcut redesign");
 
@@ -33,11 +33,11 @@ assert.match(read("components/SpeciesCollectionHub.module.css"),/\.actions\{disp
 
 const collection=read("app/keeper/collection/page.tsx");
 const browser=read("components/ManagerColonies.tsx");
-assert.match(collection,/styles\.overviewStats/, "My Colonies needs a useful information overview");
-assert.match(collection,/member\.signedIn&&!unavailable/, "Database outages must not display fabricated zero counts");
-assert.match(collection,/In collection/, "Summary count should not confuse collection size with bin-free bookmarks");
+assert.match(collection,/<ColoniesPortal/, "My Colonies uses the active dashboard");
+assert.match(collection,/binsResult.status==="rejected"[\s\S]*?role="alert"/, "Database outages must not display fabricated zero counts");
+assert.match(collection,/collectedIds=\{member.ids\}/, "Saved collection identities remain distinct from bins");
 assert.doesNotMatch(collection,/PortalActionRail/, "My Colonies should not have an extra unstructured shortcut rail");
-assert.match(collection,/styles\.moreTools/, "Secondary import/discovery actions belong in progressive disclosure");
+assert.match(read("components/ColoniesPortal.tsx"),/<PortalShortcutDock portal="colonies"/, "Secondary actions use shared configurable shortcuts");
 assert.match(browser,/savedView\|\|Boolean\(initialSpecies\)\?"species":"bins"/, "Ledger species deep links must open species grouping");
 assert.match(browser,/if\(initialSpecies\)\{[\s\S]*?setTab\("species"\);setExpanded\(initialSpecies\);[\s\S]*?setQuery\(""\);setGenus\("all"\);setCare\("all"\)/, "A deep-linked species must not be hidden by previously saved filters");
 assert.match(browser,/styles\.browseMode/, "Species/Bins must be a subordinate group-by control");
