@@ -100,7 +100,7 @@ assert.match(keeper,/managerHomeShortcuts/,"Manager shortcuts must remain visibl
 const workflow=read("components/ManagerWorkflowPanel.tsx");
 assert.match(workflow,/initialBinId/,"Manager Quick Care must accept a selected bin identifier");
 assert.match(workflow,/const bin=matches\.find\(item=>item\.id===selected\)/,"Care must never target a hidden nonmatching bin");
-assert.match(workflow,/Choose a matching bin before saving/,"Search must explain hidden selections");
+assert.match(workflow,/Your selected bin is outside this search\. Choose a matching bin\./,"Search must explain hidden selections");
 assert.match(workflow,/bins\.find\(item=>item\.id===initialBinId\)/,"Manager Quick Care must resolve only an owned available bin");
 assert.match(keeper,/initialBinId=\{workflowBin\}/,"Selected search result must reach in-page Quick Care");
 assert.match(keeper,/Log care for \$\{bin\.displayName\}/,"Search results must expose accessible direct Care using the displayed morph name");
