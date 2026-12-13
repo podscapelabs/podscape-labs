@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import {useAutoRotation} from "./useAutoRotation";
+import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
 import styles from "./SpeciesProfile.module.css";
 
 type Slide = {id:string;url:string;credit?:string};
@@ -10,6 +11,7 @@ export function SpeciesGalleryTile({name,slides,onAdd}:{name:string;slides:Slide
  const [visible,setVisible]=useState(false);
  const [touching,setTouching]=useState(false);
  const [focused,setFocused]=useState(false);
+ const [view,setView]=useState<Slide|null>(null);
  const count=slides.length;
  useEffect(()=>{
   const node=rail.current;
@@ -18,7 +20,7 @@ export function SpeciesGalleryTile({name,slides,onAdd}:{name:string;slides:Slide
   observer.observe(node);
   return ()=>observer.disconnect();
  },[count]);
- useAutoRotation({enabled:count>1&&visible&&!touching&&!focused,delay:6000,revision:index,onAdvance:()=>{
+ useAutoRotation({enabled:count>1&&visible&&!touching&&!focused&&!view,delay:6000,revision:index,onAdvance:()=>{
   const node=rail.current;
   if(node&&!node.closest("[inert]"))node.scrollTo({left:((index+1)%count)*node.clientWidth,behavior:"smooth"});
  }});
@@ -28,7 +30,8 @@ export function SpeciesGalleryTile({name,slides,onAdd}:{name:string;slides:Slide
    onFocus={()=>setFocused(true)} onBlur={()=>setFocused(false)}
    onTouchStart={()=>setTouching(true)} onTouchEnd={()=>setTouching(false)} onTouchCancel={()=>setTouching(false)}
    onScroll={event=>{const node=event.currentTarget;if(node.clientWidth)setIndex(Math.round(node.scrollLeft/node.clientWidth))}}>
-   {slides.map((slide,i)=><figure key={slide.id}><img src={slide.url} alt={name+" photograph "+(i+1)} loading="lazy"/><figcaption>{i+1}/{count}{slide.credit?" · "+slide.credit:""}</figcaption></figure>)}
+   {slides.map((slide,i)=><figure key={slide.id}><button type="button" aria-label={"View "+name+" photograph "+(i+1)} onClick={()=>setView(slide)} style={{display:"block",width:"100%",height:"100%",padding:0,border:0,background:"transparent"}}><img src={slide.url} alt={name+" photograph "+(i+1)} loading="lazy"/></button><figcaption>{i+1}/{count}{slide.credit?" · "+slide.credit:""}</figcaption></figure>)}
   </div>:<small>No photos yet.</small>}
+ {view?<PodscapeInfoDialog title={name} eyebrow="PHOTO GALLERY" icon="camera" onClose={()=>setView(null)}><img src={view.url} alt={name+" photograph"} style={{display:"block",width:"100%",maxHeight:"70dvh",objectFit:"contain"}}/>{view.credit?<p>{view.credit}</p>:null}<button type="button" onClick={()=>setView(null)}>Close photo</button></PodscapeInfoDialog>:null}
  </section>;
 }
