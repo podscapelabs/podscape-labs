@@ -16,7 +16,7 @@ assert.match(dock,/moveNavigationSlot\(/,"Shortcuts need keyboard move controls"
 assert.match(dock,/localStorage\.setItem\(storageKey,JSON\.stringify\(valid\)\)/,"Choices must persist independently");
 assert.match(dock,/portal\+"\:"\+scope/,"Preference storage must be scoped by portal and member");
 assert.match(dock,/confirmWorkspaceReset\("portal-shortcuts"\)/,"Reset must only affect portal shortcuts");
-assert.match(dock,/className=\{homeStyles\.shortcutKeyboardEdit\}[^>]*>Edit shortcuts</,"Keyboard editing must remain accessible");
+assert.match(dock,/className=\{homeStyles\.shortcutKeyboardEdit\}[^\n]*>Edit shortcuts</,"Keyboard editing must remain accessible");
 assert.match(read("components/PodscapeHome.module.css"),/\.shortcutKeyboardEdit:not\(:focus\)\{[^}]*clip-path:inset\(50%\)/,"Keyboard edit control stays visually hidden until focused");
 assert.match(css,/@media\(max-width:600px\)/,"Shortcut blocks must fit phones");
 assert.ok(!css.includes('grid[data-count="4"]')&&!css.includes('grid[data-count="5"]'),"Never vary layout by count; all portals display six");
