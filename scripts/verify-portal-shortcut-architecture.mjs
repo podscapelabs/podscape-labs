@@ -16,7 +16,8 @@ assert.match(dock,/moveNavigationSlot\(/,"Shortcuts need keyboard move controls"
 assert.match(dock,/localStorage\.setItem\(storageKey,JSON\.stringify\(valid\)\)/,"Choices must persist independently");
 assert.match(dock,/portal\+"\:"\+scope/,"Preference storage must be scoped by portal and member");
 assert.match(dock,/confirmWorkspaceReset\("portal-shortcuts"\)/,"Reset must only affect portal shortcuts");
-assert.doesNotMatch(dock,/>Edit shortcuts<|>Customize shortcuts</,"No extra edit button: hold-to-jiggle is primary");
+assert.match(dock,/className=\{homeStyles\.shortcutKeyboardEdit\}[^>]*>Edit shortcuts</,"Keyboard editing must remain accessible");
+assert.match(read("components/PodscapeHome.module.css"),/\.shortcutKeyboardEdit:not\(:focus\)\{[^}]*clip-path:inset\(50%\)/,"Keyboard edit control stays visually hidden until focused");
 assert.match(css,/@media\(max-width:600px\)/,"Shortcut blocks must fit phones");
 assert.ok(!css.includes('grid[data-count="4"]')&&!css.includes('grid[data-count="5"]'),"Never vary layout by count; all portals display six");
 assert.ok(dock.includes("for(const id of [...defaults,...available])"),"Fill saved layouts to six without losing the selected order");
@@ -29,8 +30,8 @@ assert.match(funCss,/\.quickStart\{margin:12px 0 20px;padding:0;border:0/,"Fun Z
 for(const [path,ids] of [
  ["app/fun-zone/FunZonePortal.tsx",["categories","favourites","rankings","exchange","picture","progress"]],
  ["app/shop/page.tsx",["products","categories","featured","vendors","community","search"]],
- ["app/podbound/page.tsx",["game","cards","shop","ledger","arcade","fullshop"]],
- ["components/LedgerExplorer.tsx",["discover","collection","colonies","guide","request","games"]]
+ ["app/podbound/page.tsx",["play","game","cards","shop","ledger","arcade"]],
+ ["components/LedgerExplorer.tsx",["discover","collection","wishlist","colonies","request","add-photo"]]
 ]){
  const source=read(path);
  assert.ok(source.includes('defaults={['+ids.map(id=>'"'+id+'"').join(",")+']}'),path+" must start with six shortcuts");
@@ -40,19 +41,19 @@ const fun=read("app/fun-zone/FunZonePortal.tsx");
 assert.match(fun,/<PortalShortcutDock portal="fun-zone"/,"Fun Zone must offer its custom shortcut dock");
 for(const id of ["categories","favourites","rankings","exchange","picture"])assert.ok(fun.includes('id:"'+id+'"'),"Fun Zone shortcut missing: "+id);
 assert.match(fun,/ARCADE_GAMES\.map\(game=>/,"Every existing Fun Zone game must be selectable");
-assert.match(fun,/renderWidget\(shortcutPanel\)/,"Shortcuts must reach information even with corresponding widgets hidden");
+assert.match(fun,/renderWidget\(shortcutPanel,"large"\)/,"Shortcuts must reach information even with corresponding widgets hidden");
 const shop=read("app/shop/page.tsx");
 assert.match(shop,/<PortalShortcutDock portal="shop"/,"Shop must have customizable discovery shortcuts");
 assert.match(shop,/id:"community"/,"Shop community section must be accessible");
 const ledger=read("components/LedgerExplorer.tsx");
 assert.match(ledger,/<PortalShortcutDock portal="leaf-ledger"/,"Leaf Ledger must have customizable shortcuts");
 assert.match(ledger,/href:"\/field-guide"/,"Leaf Ledger shortcuts must lead to real guide route");
-assert.match(ledger,/heroSearch/,"Species searching must remain primary");
-assert.match(ledger,/className=\{spotlight\.heroDiscovery\}/,"Search and organism filtering must share one discovery area");
+assert.match(ledger,/role="search" aria-label="Search the Index"/,"Species searching must remain primary");
+assert.match(ledger,/<PortalShell title="Index"/,"Search and organism filtering must share one discovery area");
 assert.match(ledger,/\{catalogueToolbar\}/,"Organism and filter controls must be near search, not below shortcuts");
 assert.match(ledger,/className=\{spotlight\.shortcutStrip\}/,"Leaf Ledger shortcuts must sit outside its hero");
 assert.match(ledger,/id:"request",label:"Request Species"[\s\S]*?onClick:\(\)=>setRequestLaunch/,"Request Species shortcut must directly open the form");
-assert.match(ledger,/SpeciesRequestButton launchSignal=\{requestLaunch\} hideTrigger/,"Request form must be accessible from shortcut");
+assert.match(ledger,/SpeciesRequestButton launchSignal=\{requestLaunch\}[^>]*hideTrigger/,"Request form must be accessible from shortcut");
 assert.doesNotMatch(ledger,/ledger-request-species/,"Request Species should not appear as a redundant catalogue CTA");
 const ledgerCss=read("app/ledger/discover.module.css");
 assert.match(ledgerCss,/\.shortcutStrip\{/,"Shortcut row must have its own spacing outside the hero");
