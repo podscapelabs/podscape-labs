@@ -109,8 +109,9 @@ assert.match(vendorPublic,/VendorDirectoryBrowser/,"Public listing should be com
 const splash=read("app/app/loading.tsx");
 const splashCss=read("app/app/loading.module.css");
 const wordmark=read("public/assets/logos/podscape-wordmark.svg");
-assert.match(splash,/<h1>PodScape<\/h1>/);
-assert.match(splash,/PodscapeLineIcon name="leaf"/);
+assert.match(splash,/aria-busy="true"/);
+assert.match(splash,/role="status"/);
+assert.match(splash,/Opening Home/);
 assert.match(splashCss,/place-items:center/);
 assert.match(splashCss,/safe-area-inset-bottom/);
 assert.match(splashCss,/prefers-reduced-motion/);
