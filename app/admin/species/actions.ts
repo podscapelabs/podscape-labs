@@ -14,7 +14,11 @@ import {getProductRecords} from "@/lib/product-store";
 import { appendSpeciesRecord, getSpeciesRecords, replaceSpeciesRecord, saveSpeciesPhoto } from "@/lib/species-store";
 
 function field(formData: FormData, name: string, limit = 2000) {
-  return String(formData.get(name) || "").trim().slice(0, limit);
+  const value = String(formData.get(name) || "").trim();
+  if (value.length > limit) {
+    studioRedirect(String(formData.get("id") || ""), "error", name + ": exceeds " + limit + " characters. No text was truncated.");
+  }
+  return value;
 }
 
 function slugify(value: string) {
@@ -112,6 +116,10 @@ export async function saveSpeciesRecord(formData: FormData) {
     studioRedirect(id, "error", "Published records need approved common and scientific names", view);
   }
 
+  const traits = Array.from(new Set(field(formData, "notableTraits", 1000).split(/\r?\n/).map(trait => trait.trim()).filter(Boolean)));
+  if (traits.length > 5 || traits.some(trait => trait.length > 65))
+    studioRedirect(id, "error", "Notable traits: use at most five traits, each at most 65 characters. No text was truncated.", view);
+
   let image = current.image;
   if (formData.get("removePhoto") === "yes") image = null;
   const shared = String(formData.get("sharedPhoto")||"");
@@ -172,8 +180,7 @@ export async function saveSpeciesRecord(formData: FormData) {
     imageZoom: boundedNumber(formData, "imageZoom", 1, 2, current.imageZoom),
     summary: field(formData, "summary", 600),
     tags: generateSpeciesSearchTags({ commonName, scientificName, genus: field(formData, "genus", 100), species: field(formData, "species", 100), morph: field(formData, "morph", 120), slug }),
-    notableTraits: Array.from(new Set(field(formData, "notableTraits", 1000)
-      .split(/\r?\n/).map(trait => trait.trim().slice(0, 65)).filter(Boolean))).slice(0, 5),
+    notableTraits: traits,
     careLevel: field(formData, "careLevel", 100),
     moisture: formData.has("moisture") ? field(formData, "moisture", 160) : (current.moisture || ""),
     moistureProfile: (["", "dry-leaning", "dry-balanced", "balanced", "balanced-moist", "moist-leaning"].includes(field(formData, "moistureProfile", 40)) ? field(formData, "moistureProfile", 40) : "") as SpeciesRecord["moistureProfile"],
