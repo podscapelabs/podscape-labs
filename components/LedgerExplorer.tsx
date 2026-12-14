@@ -235,7 +235,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
           {query ? <button type="button" onClick={()=>{setQuery("");const url=new URL(window.location.href);url.searchParams.delete("q");window.history.replaceState(null,"",url.pathname+url.search+url.hash)}} aria-label="Clear species search">×</button> : null}<button type="submit" aria-label="Show matching species"><PodscapeLineIcon name="arrow-right"/></button>
         </form>
           </>} shortcuts={<PortalShortcutDock portal="leaf-ledger" scope={userId||"guest"} label="Index shortcuts"
-          defaults={["discover","identify","collection","wishlist","colonies","request","add-photo"]}
+          defaults={["discover","identify","collection","wishlist","colonies","request"]}
           features={[
            {id:"discover",label:"Discover",icon:"leaf",onClick:()=>selectCatalogueView("all",true)},
            {id:"identify",label:"Identify Species",icon:"search",href:"/ledger/identify"},
