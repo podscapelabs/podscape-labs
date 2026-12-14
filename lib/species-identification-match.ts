@@ -6,7 +6,7 @@ export function rankIdentification<T extends {organismGroup?:IdentificationGroup
  return records.filter(r=>(r.organismGroup||"isopod")===group).map(record=>{
   const matches:string[]=[],conflicts:string[]=[],unknown:string[]=[],legacyMatches:string[]=[];
   const prose=[record.identificationNotes,record.about,...(Array.isArray(record.notableTraits)?record.notableTraits:[]),record.defensiveBehaviour].filter(Boolean).join(". ").toLowerCase().replace(/gray/g,"grey");
-  const positive=(term:string)=>{const aliases:Record<string,string>={spotted:"spots?|spotted|speckled",banded:"bands?|banded",striped:"stripes?|striped",granulated:"granulated|granular|granules",spiny:"spiny|spines",grey:"grey"};const pattern=aliases[term]||term;return prose.split(/[.;!?]/).some(sentence=>! /\b(?:not|never|without|unlike|no|lacks?|cannot|rarely|compared|similar to|rather than|other morphs)\b/.test(sentence)&&new RegExp("\\b(?:"+pattern+")\\b","i").test(sentence))};
+  const positive=(term:string)=>{const aliases:Record<string,string>={spotted:"spots?|spotted|speckled",banded:"bands?|banded",striped:"stripes?|striped",granulated:"granulated|granular|granules",spiny:"spiny|spines",grey:"grey"};const pattern=aliases[term]||term;return prose.split(/[.;!?]/).map(sentence=>sentence.split(/\b(?:replacing|where ordinary|distinguish from|in contrast to|instead of|unlike|compared (?:with|to)|rather than|versus|as opposed to)\b/)[0]).some(sentence=>! /\b(?:not|never|without|unlike|no|lacks?|cannot|rarely|compared|similar to|rather than|other morphs)\b/.test(sentence)&&new RegExp("\\b(?:"+pattern+")\\b","i").test(sentence))};
   for(const f of fields){
    const claim=record.identification?.claims[f.key];const observed=observations[f.key];
    if(observed===undefined)continue;
@@ -20,7 +20,9 @@ export function rankIdentification<T extends {organismGroup?:IdentificationGroup
    (match?matches:conflicts).push(f.label);
   }
   const matched=matches.length+legacyMatches.length;
-  const tier=matched===fields.length?"strong":matched>=2?"possible":"weak";
+  const colourFields=fields.filter(f=>f.key==="primaryColours"||f.key==="secondaryColours");
+  const colourComplete=colourFields.every(f=>matches.includes(f.label)||legacyMatches.includes(f.label));
+  const tier=matched===fields.length?"strong":matched>=2&&colourComplete?"possible":"weak";
   return {record,matches,conflicts,unknown,legacyMatches,tier};
  }).filter(r=>!r.conflicts.length&&r.matches.length+r.legacyMatches.length>0&&(includeWeak||r.tier!=="weak")).sort((a,b)=>(b.matches.length+b.legacyMatches.length)-(a.matches.length+a.legacyMatches.length)||b.matches.length-a.matches.length);
 }
