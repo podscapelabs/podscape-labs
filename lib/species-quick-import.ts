@@ -42,6 +42,7 @@ export const IMPORT_RESEARCH_PROMPT=[
  "Set organismGroup to isopod or springtail. Springtails are Collembola. For springtails omit isopod brood fields (broodAverage, broodMin, broodMax) and do not copy isopod calcium guidance. Use incubationPeriod only for supported egg incubation; omit unsupported humidity numbers and reproduction measurements.",
  "Research EVERY applicable field listed below; return ONE valid JSON object using exactly these keys and allowed values.",
  "Target at least 15 relevant, independently checked sources and continue beyond that target where useful. If fewer credible sources exist, return the supported partial research and explain the gap; never pad sources. Prioritize taxonomy databases and peer-reviewed scientific studies, then reputable captive-care literature. Sources must be real, relevant, accessible HTTP(S) URLs, one per line in researchSources; do not invent links or pad with duplicates.",
+ "For each investigated but unsupported field, omit its value and add a separate evidenceNotes line exactly in the format Unsupported: fieldName — specific evidence limitation. Use only actual field keys; cite relevant sources where available. Do not mark uninvestigated fields unsupported. Preserve prior supported evidence and limitations.",
  "Separate species-level science from hobby morph observations and breeder recommendations in evidenceNotes. Do not invent exact numerical ranges. Omit genuinely unsupported values; never substitute guessed values, defaults, placeholders or information from related species to fill blanks. Leave rejected or uncertain fields absent. No generic disclaimers inside temperature.",
  "Temperature format ONLY: 20–26°C (68–79°F) using appropriate researched range and correct conversion, without extra commentary. About should be approximately 40–45 words.",
  "Use only canonical Notable Traits (up to five); supported dropdowns only: careLevel Beginner/Intermediate/Advanced/Expert; ventilation Low/Moderate/High; activity Shy/Moderate/Active/Very Active; reproduction Slow/Moderate/Fast/Prolific.",
@@ -110,7 +111,7 @@ export function parseSpeciesImport(source:string):ParsedImport{
     rejected.push(label+": expected text; nothing was imported.");continue;
    }
   }else if(typeof raw!=="string"){rejected.push(label+": expected text; nothing was imported.");continue;}
-  const clean=String(raw).trim();
+  const clean=(field==="researchSources"?String(raw).replace(/\\r\\n|\\n/g,"\n"):String(raw)).trim();
   if(!clean)continue;
   if(clean.length>limit){rejected.push(label+": "+clean.length+" characters exceeds "+limit+"; no text was truncated.");continue;}
   const researchError=validateSpeciesResearchField(field,clean);
