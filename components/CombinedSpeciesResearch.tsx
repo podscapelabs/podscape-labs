@@ -1,5 +1,5 @@
 "use client";
-import {loadResearchSession,saveResearchSession} from "@/app/admin/species/research-session-actions";
+import {archiveResearchSubmission,loadResearchSession,saveResearchSession} from "@/app/admin/species/research-session-actions";
 import {useState} from "react";
 import {IMPORT_RESEARCH_PROMPT,parseSpeciesImport} from "@/lib/species-quick-import";
 import {MARKET_PROMPT,reviewMarketImport} from "@/lib/market-quick-import";
@@ -12,7 +12,9 @@ export function CombinedSpeciesResearch({identity,marketEnabled,vendors=[],missi
  const [mode,setMode]=useState("missing");
  const careRequested=mode!=="market"&&(mode!=="missing"||missingFields.length>0),marketRequested=marketEnabled&&mode!=="care"&&(mode!=="missing"||regionalCoverage.length===0||regionalCoverage.some(r=>r.vendors<5)),objective=mode==="missing"?"missing":"complete";
  const prompt=(careRequested?IMPORT_RESEARCH_PROMPT:"")+"\n\n"+(marketEnabled&&marketRequested?MARKET_PROMPT:"")+"\nCurrent regional coverage (prioritize weak and missing markets, but continue discovering all verified offers): "+JSON.stringify(regionalCoverage)+"\nMissing or unconfirmed fields: "+JSON.stringify(missingFields)+"\nWhen objective is missing, prioritize these fields and omit already recorded fields unless correcting documented errors. Preserve exact identity.\nResearch objective: "+objective+". Only return requested sections: "+[careRequested?"care":"",marketEnabled&&marketRequested?"market":""].filter(Boolean).join(", ")+"\nExact Index identity: "+JSON.stringify(identity)+"\nVendor discovery leads: "+JSON.stringify(vendors)+"\nReturn ONE JSON object with speciesId matching the supplied id, care containing the species profile object, and market containing the complete market schemaVersion/species object. Either section may be omitted when not requested or unsupported. In care.evidenceNotes identify each applicable field researched but unsupported, using one line per field in the exact format Unsupported: fieldName — reason. Distinguish not applicable from not researched. Do not fill unsupported fields. For market research, exhaust discovery across every supported country; search local-language synonyms and independent vendors beyond the minimum targets. Record country-specific gaps and distinguish unavailable evidence from unsearched markets. Flag conflicting claims, uncertain morph identity, stale or cached prices and ambiguous quantities; omit unsupported values rather than guessing. Do not invent evidence. These outer wrapper instructions override separate output formatting instructions.";
- function distribute(){
+ async function distribute(){
+ if(busy)return;
+ setBusy(true);
  try{
  let data=JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i,"").replace(/\s*\x60\x60\x60$/,""));
  if(data?.schemaVersion===1&&Array.isArray(data.species))data={speciesId:identity.id,market:data};
@@ -20,12 +22,13 @@ export function CombinedSpeciesResearch({identity,marketEnabled,vendors=[],missi
  if(data?.speciesId!==identity.id)throw Error("Species ID must match this record.");
  if(!data.care&&!data.market)throw Error("Provide care or market research.");
  const care=data.care?JSON.stringify(data.care):null,market=data.market?JSON.stringify(data.market):null;
+ await archiveResearchSubmission("combined",identity.id,raw);
  const results:string[]=[];
  if(care){try{for(const key of ["commonName","scientificName","morph"] as const){if(data.care[key]!==undefined&&data.care[key]!==identity[key])throw Error("Care identity mismatch: "+key);}const result=parseSpeciesImport(care);if(result.error)throw Error(result.error);window.dispatchEvent(new CustomEvent("podscape-combined-care",{detail:care}));results.push("Care loaded for review.");}catch(e){results.push("Care needs correction: "+(e instanceof Error?e.message:"Invalid care evidence"));}}
  if(market){try{if(!marketEnabled)throw Error("Publish this species before importing market pricing.");const result=reviewMarketImport(market,[identity],true);document.getElementById("combined-market-review")?.setAttribute("open","");window.dispatchEvent(new CustomEvent("podscape-combined-market",{detail:market}));results.push("Market loaded: "+result.rows.length+" eligible listings, "+result.issues.length+" flagged.");}catch(e){results.push("Market needs correction: "+(e instanceof Error?e.message:"Invalid market evidence"));}}
  setNotice(results.join(" ")+" Review and save each eligible section separately. Original research is retained.");
 
- }catch(e){setNotice(e instanceof Error?e.message:"Invalid research JSON");}
+ }catch(e){setNotice(e instanceof Error?e.message:"Invalid research JSON");}finally{setBusy(false);}
  }
  return <details open className={styles.optionalSection}><summary>Start research session</summary><div className={styles.researchForm}><label className={styles.researchField}>Research type<select value={mode} onChange={e=>setMode(e.target.value)}><option value="missing">Research missing information</option><option value="care">Species research</option>{marketEnabled&&<option value="market">Market research</option>}{marketEnabled&&<option value="complete">Complete species and market research</option>}</select></label><p>{missingFields.length} unresolved care fields · {marketEnabled?(regionalCoverage.length?regionalCoverage.filter(r=>r.vendors<5).length+" weak or missing markets":"Market coverage unavailable"):"Publish to enable market research"}</p><button className="button button-primary" type="button" disabled={!careRequested&&!marketRequested} onClick={async()=>{try{await navigator.clipboard.writeText(prompt);setNotice("Research prompt copied.")}catch{setNotice("Clipboard unavailable.")}}}>Copy research prompt</button><label className={styles.researchField}>Research JSON<textarea placeholder="Paste species, market or combined research JSON…" rows={8} value={raw} onChange={e=>{setRaw(e.target.value);setNotice("")}} spellCheck={false}/></label><div className={styles.draftActions}><button type="button" disabled={busy} onClick={()=>void cloud(true)}>Load cloud draft</button><button type="button" disabled={busy||!raw.trim()} onClick={()=>void cloud(false)}>Save cloud draft</button></div><button className="button button-primary" type="button" disabled={busy||!raw.trim()} onClick={distribute}>Validate &amp; review</button><button className={styles.clearResearch} type="button" onClick={()=>{setRaw("");setNotice("")}}>Clear input</button><p role="status">{notice}</p></div></details>
 }
