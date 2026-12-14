@@ -1,5 +1,5 @@
 "use client";
-import {useState} from "react";
+import {useState,useEffect,useRef} from "react";
 import type {SpeciesRecord} from "@/data/species";
 import {identificationCoverage,identificationResearchPrompt} from "@/lib/species-identification-research";
 import {parseIdentificationImport} from "@/lib/species-identification-import";
@@ -18,12 +18,14 @@ export function SpeciesIdentificationResearch({record}:{record:Pick<SpeciesRecor
  const coverage=identificationCoverage(group,record.identification);
  const [missing,setMissing]=useState(true);
  const [source,setSource]=useState("");
+ const panel=useRef<HTMLDetailsElement>(null);
+ useEffect(()=>{const receive=(event:Event)=>{const value=(event as CustomEvent<string>).detail;if(typeof value!=="string")return;setSource(value);setNotice("Combined research loaded for review.");if(panel.current)panel.current.open=true;};window.addEventListener("podscape-combined-identification",receive);return()=>window.removeEventListener("podscape-combined-identification",receive)},[]);
  const [replace,setReplace]=useState(false);
  const [notice,setNotice]=useState("");
  const parsed=source.trim()?parseIdentificationImport(source,record.id,group):null;
  const merged=parsed?.data?mergeIdentification(record.identification,parsed.data,replace):null;
  const changed=merged?applicableIdentificationFields(group).filter(f=>JSON.stringify(merged.claims[f.key])!==JSON.stringify(record.identification?.claims[f.key])):[];
- return <details className={styles.optionalSection}>
+ return <details ref={panel} className={styles.optionalSection}>
  <summary>Identification research · {coverage.supported} recorded · {coverage.missing} remaining</summary>
  <p>{coverage.supported} supported · {coverage.unsupported} researched but unsupported · {coverage.missing} not researched.</p><p>Existing descriptions can suggest matches without changing verified characteristics. Care and pricing are unaffected.</p>
  <label>Research mode <select value={missing?"missing":"all"} onChange={e=>setMissing(e.target.value==="missing")}><option value="missing">Missing identification</option><option value="all">Complete identification</option></select></label>
