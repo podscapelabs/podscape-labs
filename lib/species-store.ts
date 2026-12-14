@@ -86,9 +86,14 @@ export async function replaceSpeciesRecord(nextRecord: SpeciesRecord, expectedUp
   const supabase = getWritableSupabaseAdmin();
   if (supabase) {
     if(expectedUpdatedAt!==undefined){
-      const {data,error}=await supabase.from("species_records").update({slug:nextRecord.slug,record:nextRecord,updated_at:nextRecord.updatedAt}).eq("id",nextRecord.id).eq("updated_at",expectedUpdatedAt).select("id");
+      // PostgreSQL timestamps may retain microseconds while JSON timestamps use milliseconds.
+      const {data:stored,error:readError}=await supabase.from("species_records").select("record,updated_at").eq("id",nextRecord.id).single();
+      if(readError||!stored)throw new Error("Unable to verify the current cloud record.");
+      if(stored.record.updatedAt!==expectedUpdatedAt)throw new Error("Record changed since it was read. Reload and review before saving.");
+      const {data,error}=await supabase.from("species_records").update({slug:nextRecord.slug,record:nextRecord,updated_at:nextRecord.updatedAt}).eq("id",nextRecord.id).eq("updated_at",stored.updated_at).eq("record->>updatedAt",expectedUpdatedAt).select("id,record,updated_at");
       if(error)throw new Error(error.message);
       if(!data?.length)throw new Error("Record changed since it was read. Reload and review before saving.");
+      if(data[0].record.updatedAt!==nextRecord.updatedAt)throw new Error("Cloud save could not be confirmed. Reload before retrying.");
       return;
     }
     const { error } = await supabase.from("species_records").upsert(
