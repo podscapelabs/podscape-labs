@@ -41,7 +41,7 @@ export const IMPORT_RESEARCH_PROMPT=[
  "PodScape Leaf Ledger — COMPLETE species Quick Import research.",
  "Set organismGroup to isopod or springtail. Springtails are Collembola. For springtails omit isopod brood fields (broodAverage, broodMin, broodMax) and do not copy isopod calcium guidance. Use incubationPeriod only for supported egg incubation; omit unsupported humidity numbers and reproduction measurements.",
  "Research EVERY applicable field listed below; return ONE valid JSON object using exactly these keys and allowed values.",
- "Research at least 15 relevant, independently checked sources. Prioritize taxonomy databases and peer-reviewed scientific studies, then reputable captive-care literature. Sources must be real, relevant, accessible HTTP(S) URLs, one per line in researchSources; do not invent links or pad with duplicates.",
+ "Target at least 15 relevant, independently checked sources and continue beyond that target where useful. If fewer credible sources exist, return the supported partial research and explain the gap; never pad sources. Prioritize taxonomy databases and peer-reviewed scientific studies, then reputable captive-care literature. Sources must be real, relevant, accessible HTTP(S) URLs, one per line in researchSources; do not invent links or pad with duplicates.",
  "Separate species-level science from hobby morph observations and breeder recommendations in evidenceNotes. Do not invent exact numerical ranges. Omit genuinely unsupported values; no placeholders, guesses or generic disclaimers inside temperature.",
  "Temperature format ONLY: 20–26°C (68–79°F) using appropriate researched range and correct conversion, without extra commentary. About should be approximately 40–45 words.",
  "Use only canonical Notable Traits (up to five); supported dropdowns only: careLevel Beginner/Intermediate/Advanced/Expert; ventilation Low/Moderate/High; activity Shy/Moderate/Active/Very Active; reproduction Slow/Moderate/Fast/Prolific.",
@@ -50,7 +50,7 @@ export const IMPORT_RESEARCH_PROMPT=[
  "Canonical Notable Traits: "+SPECIES_TRAIT_REGISTRY.map(trait=>trait.label).join("; "),
  "Exact field names and maximum lengths (characters):",
  ...IMPORT_FIELDS.map(([key,label,limit])=>key+" — "+label+" — max "+limit),
- "Skip record identity verification, photos, publication status, slug and catalogue ID. Imported values are reviewed before saving."
+ "Independently cross-check scientific name, genus, species, common name and morph against taxonomic and morph-specific evidence. Never transfer a trade name or morph from another species. If morph is unconfirmed or absent, omit it and explain uncertainty in evidenceNotes. Do not output administrative identity verification status, photos, publication status, slug or catalogue ID. Imported values are reviewed before saving."
 ].join("\n");
 export const IMPORT_TEMPLATE=JSON.stringify({
  organismGroup:"",
@@ -134,5 +134,5 @@ export function parseSpeciesImport(source:string):ParsedImport{
  }
  const unknown=Object.keys(input).filter(key=>!accepted.has(key));
  if(unknown.length)rejected.push("Unsupported keys: "+unknown.slice(0,10).join(", ")+(unknown.length>10?"…":"")+". Use only keys in the contract.");
- return {values,warnings:[...rejected,...warnings],error:rejected.length?"Import blocked: "+rejected.length+" validation issue(s). Fix the listed fields and paste again; nothing will be applied.":Object.keys(values).length===0?"No supported, nonempty fields were found.":null};
+ return {values,warnings:[...rejected,...warnings],error:Object.keys(values).length===0?"No supported, nonempty fields were found. Review the listed validation issues.":null};
 }
