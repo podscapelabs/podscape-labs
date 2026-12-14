@@ -1,5 +1,7 @@
 "use server";
 
+import {parseIdentificationImport} from "@/lib/species-identification-import";
+import {mergeIdentification} from "@/lib/species-identification";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -234,4 +236,23 @@ export async function toggleSpeciesArchive(formData: FormData) {
   revalidatePath("/search");
   const params = new URLSearchParams({ view: restoring ? "active" : "archived", record: id, saved: "1" });
   redirect(`/admin/species?${params.toString()}`);
+}
+
+/** Dedicated identification import: never changes identity, care or publication. */
+export async function saveSpeciesIdentification(formData:FormData){
+ if(!(await isAdminAuthenticated()))redirect("/admin");
+ const id=field(formData,"id",100);
+ const current=(await getSpeciesRecords()).find(record=>record.id===id);
+ if(!current)studioRedirect(id,"error","Record not found");
+ const view=current.archivedAt?"archived":"active";
+ const group=current.organismGroup==="springtail"?"springtail":"isopod";
+ const parsed=parseIdentificationImport(String(formData.get("identificationJson")||""),id,group);
+ if(parsed.error||!parsed.data)studioRedirect(id,"error",parsed.error||"Invalid identification import",view);
+ const identification=mergeIdentification(current.identification,parsed.data,formData.get("identificationMode")==="replace");
+ try{await replaceSpeciesRecord({...current,identification,updatedAt:new Date().toISOString()})}
+ catch(error){studioRedirect(id,"error",error instanceof Error?error.message:"Unable to save identification",view)}
+ revalidatePath("/ledger");
+ revalidatePath("/ledger/"+current.slug);
+ revalidatePath("/search");
+ redirect("/admin/species?"+new URLSearchParams({record:id,view,tab:"Research",saved:"1"}).toString()+"#species-workspace");
 }
