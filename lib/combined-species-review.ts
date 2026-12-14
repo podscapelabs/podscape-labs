@@ -1,0 +1,89 @@
+import type {SpeciesRecord} from "@/data/species";
+import {IMPORT_FIELDS, parseSpeciesImport} from "@/lib/species-quick-import";
+import {applicableIdentificationFields, mergeIdentification} from "@/lib/species-identification";
+import {parseIdentificationImport} from "@/lib/species-identification-import";
+import {reviewMarketImport} from "@/lib/market-quick-import";
+import {generateSpeciesSearchTags} from "@/lib/species-search-tags";
+
+function message(error: unknown) {
+  return error instanceof Error ? error.message : "Invalid research";
+}
+
+export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replace: boolean) {
+  if (raw.length > 710000) throw Error("Research exceeds 710,000 characters.");
+  let data = JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, ""));
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Expected a research object.");
+  if (data.speciesId !== undefined && data.speciesId !== record.id) throw Error("Species ID must match this record.");
+  if (data.schemaVersion === 1 && Array.isArray(data.species)) data = {speciesId: record.id, market: data};
+  else if (data.identification?.version === 1 && data.organismGroup && !data.care && !data.market)
+    data = {speciesId: data.speciesId, identification: data};
+  else if (!data.care && !data.identification && !data.market && data.commonName === record.commonName && data.scientificName === record.scientificName)
+    data = {speciesId: record.id, care: data};
+  if (data.speciesId !== record.id) throw Error("Species ID must match this record.");
+  if (!data.care && !data.identification && !data.market) throw Error("Provide care, identification or market research.");
+
+  const group = record.organismGroup || "isopod";
+  const next = {...record};
+  const care: {field: string; label: string; before: string; after: string}[] = [];
+  const warnings: string[] = [];
+  if (data.care) {
+    try {
+      if (typeof data.care !== "object" || Array.isArray(data.care)) throw Error("Expected a care object.");
+      for (const key of ["commonName", "scientificName", "morph"] as const) {
+        if (data.care[key] !== undefined && data.care[key] !== record[key]) throw Error("Identity mismatch for " + key);
+      }
+      if (data.care.organismGroup !== undefined && data.care.organismGroup !== group) throw Error("Organism group mismatch.");
+      const parsed = parseSpeciesImport(JSON.stringify({...data.care, organismGroup: group}));
+      warnings.push(...parsed.warnings);
+      if (parsed.error) throw Error(parsed.error);
+      for (const [field, label] of IMPORT_FIELDS) {
+        const incoming = parsed.values[field];
+        const old = record[field as keyof SpeciesRecord];
+        const before = Array.isArray(old) ? old.join("\n") : String(old ?? "");
+        if (!incoming || field === "organismGroup" || before === incoming || (before.trim() && !replace)) continue;
+        care.push({field, label, before, after: incoming});
+      }
+      for (const [min,max] of [["humidityMin","humidityMax"],["broodMin","broodMax"],["moistureRangeStart","moistureRangeEnd"]] as const) {
+        const low = care.find(item=>item.field===min)?.after ?? record[min];
+        const high = care.find(item=>item.field===max)?.after ?? record[max];
+        if (low != null && low !== "" && high != null && high !== "" && Number(low)>Number(high)) {
+          for (let i=care.length-1;i>=0;i--) if (care[i].field===min || care[i].field===max) care.splice(i,1);
+          warnings.push(min+" and "+max+" conflict with the resulting record. Range skipped.");
+        }
+      }
+      for (const {field, after} of care) {
+        const value = ["fieldGuideLinks","notableTraits"].includes(field) ? after.split("\n") :
+          ["moistureRangeStart","moistureRangeEnd"].includes(field) ? Number(after) : after;
+        Object.assign(next, {[field]: value});
+      }
+      if (next.genus !== record.genus || next.species !== record.species) next.tags = generateSpeciesSearchTags(next);
+    } catch (error) { warnings.push("Care: " + message(error)); }
+  }
+  if (data.identification) {
+    const result = parseIdentificationImport(JSON.stringify(data.identification), record.id, group);
+    warnings.push(...result.warnings);
+    if (result.error) warnings.push("Identification: " + result.error);
+    else if (result.data) next.identification = mergeIdentification(record.identification, result.data, replace);
+  }
+  const claims = applicableIdentificationFields(group).flatMap(field => {
+    const claim = next.identification?.claims[field.key];
+    return claim && JSON.stringify(claim) !== JSON.stringify(record.identification?.claims[field.key])
+      ? [{label: field.label, claim}] : [];
+  });
+  let rows: ReturnType<typeof reviewMarketImport>["rows"] = [];
+  if (data.market) {
+    try {
+      if (record.status !== "published" || record.archivedAt || record.kind !== "species") throw Error("Pricing requires a published species.");
+      const result = reviewMarketImport(JSON.stringify(data.market), [record], true);
+      warnings.push(...result.issues.map(issue => "Listing "+(issue.listingIndex+1)+": "+issue.message));
+      rows = result.rows;
+    } catch (error) { warnings.push("Market: " + message(error)); }
+  }
+  return {next, care, claims, rows, warnings};
+}
+
+export async function researchReviewDigest({care, claims, rows}: ReturnType<typeof reviewSpeciesResearch>) {
+  const bytes = new TextEncoder().encode(JSON.stringify([care, claims, rows]));
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,"0")).join("");
+}

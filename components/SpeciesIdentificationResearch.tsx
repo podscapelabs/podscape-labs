@@ -7,7 +7,7 @@ import {applicableIdentificationFields,mergeIdentification,type IdentificationCl
 import {saveSpeciesIdentification} from "@/app/admin/species/actions";
 import styles from "@/app/admin/species/ledger-desk.module.css";
 
-function EvidencePreview({claim}:{claim?:IdentificationClaim}){
+export function EvidencePreview({claim}:{claim?:IdentificationClaim}){
  if(!claim)return <p>Not researched</p>;
  if(claim.status==="unsupported")return <><p>Researched · unsupported</p><p>{claim.reason}</p></>;
  const value=claim.value;
