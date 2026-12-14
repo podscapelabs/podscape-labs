@@ -200,7 +200,7 @@ export async function saveSpeciesRecord(formData: FormData) {
   };
 
   try {
-    await replaceSpeciesRecord(nextRecord);
+    await replaceSpeciesRecord(nextRecord,current.updatedAt);
   } catch (error) {
     studioRedirect(id, "error", error instanceof Error ? error.message : "Unable to save record", view);
   }
@@ -226,7 +226,7 @@ export async function toggleSpeciesArchive(formData: FormData) {
   };
 
   try {
-    await replaceSpeciesRecord(nextRecord);
+    await replaceSpeciesRecord(nextRecord,current.updatedAt);
   } catch (error) {
     studioRedirect(id, "error", error instanceof Error ? error.message : "Unable to update archive");
   }
@@ -249,7 +249,7 @@ export async function saveSpeciesIdentification(formData:FormData){
  const parsed=parseIdentificationImport(String(formData.get("identificationJson")||""),id,group);
  if(parsed.error||!parsed.data)studioRedirect(id,"error",parsed.error||"Invalid identification import",view);
  const identification=mergeIdentification(current.identification,parsed.data,formData.get("identificationMode")==="replace");
- try{await replaceSpeciesRecord({...current,identification,updatedAt:new Date().toISOString()})}
+ try{await replaceSpeciesRecord({...current,identification,updatedAt:new Date().toISOString()},current.updatedAt)}
  catch(error){studioRedirect(id,"error",error instanceof Error?error.message:"Unable to save identification",view)}
  revalidatePath("/ledger");
  revalidatePath("/ledger/"+current.slug);
