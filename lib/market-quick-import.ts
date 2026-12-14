@@ -46,6 +46,7 @@ export function reviewMarketImport(raw:string,records:Identity[],scoped=false){
  const issues:{speciesIndex:number;listingIndex:number;message:string}[]=[];
  let total=0;
  const candidates=new Map<string,{signature:string;si:number;li:number;title:string}[]>();
+ const comparable=new Map<string,{price:number;vendor:string;si:number;li:number;title:string}[]>();
  for(const [si,s] of input.species.entries()){
  if(!s||!Array.isArray(s.listings))throw new Error("Listings must be an array");
  for(const [li,l] of s.listings.entries()){
@@ -53,12 +54,20 @@ export function reviewMarketImport(raw:string,records:Identity[],scoped=false){
  try{
  const [row]=parseMarketImport(JSON.stringify({schemaVersion:1,species:[{...s,listings:[l]}]}),records,scoped);
  const key=JSON.stringify([row.species_id,row.vendor_key,row.country,row.listing_url,row.quantity,row.observed_at]);
+ const comparisonKey=JSON.stringify([row.species_id,row.country,row.quantity]);
+ const peers=comparable.get(comparisonKey)||[];peers.push({price:row.price,vendor:row.vendor_key,si,li,title:row.title});comparable.set(comparisonKey,peers);
  const group=candidates.get(key)||[];
  group.push({signature:JSON.stringify([row.price,row.available,row.currency]),si,li,title:row.title});candidates.set(key,group);
  }catch(e){issues.push({speciesIndex:si,listingIndex:li,message:e instanceof Error?e.message:"Invalid evidence"});}
  }}
  for(const group of candidates.values()){
  if(new Set(group.map(row=>row.signature)).size>1)for(const row of group)issues.push({speciesIndex:row.si,listingIndex:row.li,message:"Conflicting duplicate: "+row.title+" — resolve price or availability."});
+ }
+ for(const peers of comparable.values()){
+ const byVendor=new Map<string,number[]>();
+ for(const p of peers){const values=byVendor.get(p.vendor)||[];values.push(p.price);byVendor.set(p.vendor,values);}
+ const median=(values:number[])=>{const sorted=[...values].sort((a,b)=>a-b);return (sorted[Math.floor((sorted.length-1)/2)]+sorted[Math.floor(sorted.length/2)])/2;};
+ for(const p of peers){const other=[...byVendor.entries()].filter(([vendor])=>vendor!==p.vendor).map(([,values])=>median(values));if(other.length<3)continue;const typical=median(other);if(p.price>typical*5||p.price<typical/5)issues.push({speciesIndex:p.si,listingIndex:p.li,message:"Unusual price: "+p.title+" — more than fivefold from the median of other sellers in this country and pack size. Verify currency, quantity and price before importing."});}
  }
  const rejected=new Set(issues.map(i=>i.speciesIndex+":"+i.listingIndex));
  const acceptedSpecies=input.species.map((s:{listings:unknown[]},si:number)=>({...s,listings:s.listings.filter((_,li)=>!rejected.has(si+":"+li))})).filter((s:{listings:unknown[]})=>s.listings.length);
