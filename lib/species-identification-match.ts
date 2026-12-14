@@ -7,6 +7,7 @@ export function rankIdentification<T extends {organismGroup?:IdentificationGroup
   const matches:string[]=[],conflicts:string[]=[],unknown:string[]=[];
   for(const f of fields){
    const claim=record.identification?.claims[f.key];const observed=observations[f.key];
+   if(observed===undefined)continue;
    if(claim?.status!=="supported"){unknown.push(f.label);continue}
    const value=claim.value;
    const match=Array.isArray(value)&&Array.isArray(observed)?observed.every(v=>value.includes(v)):typeof value==="string"&&typeof observed==="string"?value===observed:typeof value==="object"&&!Array.isArray(value)&&typeof observed==="object"&&!Array.isArray(observed)?value.min<=observed.max&&observed.min<=value.max:false;
