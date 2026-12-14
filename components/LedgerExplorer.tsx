@@ -9,6 +9,9 @@ import styles from "./LedgerLayout.module.css";
 import spotlight from "@/app/ledger/discover.module.css";
 import Link from "next/link";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
+import {rankIdentification,type IdentificationObservation} from "@/lib/species-identification-match";
+import {applicableIdentificationFields,type IdentificationGroup} from "@/lib/species-identification";
+import identifyStyles from "./IdentifySpecies.module.css";
 import {PortalShell} from "./PortalShell";
 import shellStyles from "./PortalShell.module.css";
 import {PortalShortcutDock} from "./PortalShortcutDock";
@@ -44,6 +47,11 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
   const requestedView=urlParams.get("view");
   const requestedSearch=urlParams.get("q");
   const [query, setQuery] = useState("");
+  const [identifyOpen,setIdentifyOpen]=useState(false);
+  const [identifyText,setIdentifyText]=useState("");
+  const [identifyGroup,setIdentifyGroup]=useState<IdentificationGroup>("isopod");
+  const [identifyTraits,setIdentifyTraits]=useState<IdentificationObservation>({});
+  const [identifyApplied,setIdentifyApplied]=useState<{group:IdentificationGroup;traits:IdentificationObservation}|null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [requestLaunch,setRequestLaunch]=useState(0);
   const [photoLaunch,setPhotoLaunch]=useState(0);
@@ -122,7 +130,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
     return ids;
   }, [collectedIds,collectionChanges]);
 
-  const results = useMemo(() => records
+  const browseResults = useMemo(() => records
     .filter((record) => {
       if(mode==="catalogue" && collectionOnly && !saved.has(record.id))return false;
       if(mode==="catalogue" && wishlistOnly && (!wished.has(record.id)||saved.has(record.id)))return false;
@@ -139,6 +147,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
       return a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true,sensitivity:"base"});
     }), [addedAtById, care, collectionOnly, wishlistOnly, wished, genus, mode, organism, records, saved, searchTerm, sort,parent]);
 
+  const results=useMemo(()=>identifyApplied?rankIdentification(records,identifyApplied.group,identifyApplied.traits).map(item=>item.record):browseResults,[identifyApplied,records,browseResults]);
   const visibleResults=useMemo(()=>heroMode&&mode==="catalogue"?results.slice(0,visibleLimit):results,[heroMode,mode,results,visibleLimit]);
   const gallerySpecies=useMemo(()=>heroMode&&mode==="catalogue"&&signedIn?records.map(record=>({id:record.id,name:speciesDisplayName(record),scientific:speciesScientificName(record)})):[],[heroMode,mode,signedIn,records]);
   useEffect(()=>{if(!restorationReady||!scrollRestored)return;setVisibleLimit(limit=>Math.max(36,Math.min(limit,results.length)))},[results.length,restorationReady,scrollRestored]);
@@ -194,6 +203,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
   const filtersActive = Boolean(query || parent!=="all" || organism !== "all" || genus !== "all" || care !== "all" || sort !== (mode === "collection" ? "recent" : "catalogue"));
 
   function selectCatalogueView(view:"all"|"collection"|"wishlist",scroll=false){
+    setIdentifyApplied(null);setIdentifyOpen(false);
     clear();setVisibleLimit(36);setCollectionOnly(view==="collection");setWishlistOnly(view==="wishlist");
     const url=new URL(window.location.href);url.searchParams.delete("q");url.searchParams.delete("view");
     window.history.replaceState(null,"",url.pathname+url.search+url.hash);
@@ -238,7 +248,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
           defaults={["discover","identify","collection","wishlist","colonies","request"]}
           features={[
            {id:"discover",label:"Discover",icon:"leaf",onClick:()=>selectCatalogueView("all",true)},
-           {id:"identify",label:"Identify Species",icon:"search",href:"/ledger/identify"},
+           {id:"identify",label:"Identify Species",icon:"search",onClick:()=>setIdentifyOpen(v=>!v),active:identifyOpen||!!identifyApplied},
            {id:"collection",label:"My Collection",icon:"bookmark",...(signedIn?{onClick:()=>selectCatalogueView("collection",true)}:{href:"/account/login"})},
            {id:"wishlist",label:"Wishlist",icon:"heart",...(signedIn?{onClick:()=>selectCatalogueView("wishlist",true)}:{href:"/account/login"})},
            {id:"colonies",label:"My Colonies",icon:"jar",href:signedIn?"/keeper/collection":"/account/login"},
@@ -252,6 +262,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
             {id:"progress",label:"My Progress",icon:"achievement",href:signedIn?"/account/progress":"/account/login"}
           ]}/>}/></div> : null}
     
+    {heroMode&&mode==="catalogue"&&(identifyOpen||identifyApplied)?<div className={spotlight.shortcutStrip}><section className={identifyStyles.panel} aria-label="Identify Species"><div style={{display:"flex",alignItems:"center",justifyContent:"space-between"}}><strong>Identify Species</strong><div><button type="button" aria-label={identifyOpen?"Minimize identification":"Expand identification"} onClick={()=>setIdentifyOpen(v=>!v)}>{identifyOpen?"−":"+"}</button><button type="button" aria-label="Close identification" onClick={()=>{setIdentifyOpen(false);setIdentifyApplied(null);setIdentifyText("");setIdentifyTraits({})}}>×</button></div></div>{identifyOpen?<form onSubmit={e=>{e.preventDefault();const traits={...identifyTraits};const words=identifyText.toLowerCase().replace(/gray/g,"grey");for(const f of applicableIdentificationFields(identifyGroup)){if(f.key!=="primaryColours"&&f.key!=="patterns")continue;const found=f.options.filter(v=>new RegExp("\\b"+v+"\\b").test(words)||(v==="spotted"&&/\bspots\b/.test(words))||(v==="banded"&&/\bbands\b/.test(words))||(v==="striped"&&/\bstripes\b/.test(words)));if(found.length){if(f.key==="primaryColours"){const ordered=[...found].sort((a,b)=>words.indexOf(a)-words.indexOf(b));traits.primaryColours=ordered.slice(0,1);if(ordered.length>1)traits.secondaryColours=ordered.slice(1)}else traits.patterns=[...found]}}if(!Object.keys(traits).length)return;setIdentifyApplied({group:identifyGroup,traits});setVisibleLimit(36);setIdentifyOpen(false)}}><label>Describe what you see<input value={identifyText} onChange={e=>setIdentifyText(e.target.value)} placeholder="Black with yellow spots…"/></label><label>Organism<select value={identifyGroup} onChange={e=>{setIdentifyGroup(e.target.value as IdentificationGroup);setIdentifyTraits({})}}><option value="isopod">Isopod</option><option value="springtail">Springtail</option></select></label><details><summary>Optional characteristics</summary>{applicableIdentificationFields(identifyGroup).filter(f=>f.kind==="single"||f.kind==="multiple").map(f=><fieldset key={f.key}><legend>{f.label}</legend><div className={identifyStyles.chips}>{f.options.map(v=>{const current=identifyTraits[f.key];const selected=Array.isArray(current)?current.includes(v):current===v;return <button type="button" key={v} className={identifyStyles.chip} aria-pressed={selected} onClick={()=>setIdentifyTraits(old=>{const next={...old};if(f.kind==="single"){if(selected)delete next[f.key];else next[f.key]=v}else{const values=Array.isArray(current)?current:[];const updated=selected?values.filter(x=>x!==v):[...values,v];if(updated.length)next[f.key]=updated;else delete next[f.key]}return next})}>{v}</button>})}</div></fieldset>)}</details><button type="submit" data-ps-action="primary">Find potential matches</button></form>:<p>{results.length} potential matches · Expand to refine.</p>}</section></div>:null}
     {heroMode&&mode==="catalogue"?<div className={spotlight.shortcutStrip}>{catalogueToolbar}<div className={`v2-filter-bar ${styles.filterBar}`}>{filterOptions}</div></div>:null}
     {heroMode&&mode==="catalogue"&&signedIn?<SpeciesRequestButton launchSignal={requestLaunch} onLaunchConsumed={()=>setRequestLaunch(0)} hideTrigger/>:null}
      {heroMode&&mode==="catalogue"&&signedIn?<div><MemberPhotoGallery launcherOnly compact species={gallerySpecies} launchSignal={photoLaunch}/></div>:null}
@@ -273,7 +284,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
       {filterOptions}
     </div>:null}
     <div className={`v2-results-meta ${styles.resultMeta}`}>
-      <span id="ledger-directory-title" role="status" aria-live="polite" aria-atomic="true">{mode==="catalogue"&&collectionOnly?"My Collection · ":wishlistOnly?"Wishlist · ":""}{results.length} {results.length === 1 ? "record" : "records"}</span>
+      <span id="ledger-directory-title" role="status" aria-live="polite" aria-atomic="true">{mode==="catalogue"&&collectionOnly?"My Collection · ":wishlistOnly?"Wishlist · ":""}{results.length} {identifyApplied?"potential matches":results.length === 1 ? "record" : "records"}</span>
       <div className={styles.metaActions}>
         {mode==="catalogue"&&signedIn&&!heroMode?<SpeciesRequestButton/>:null}
         
