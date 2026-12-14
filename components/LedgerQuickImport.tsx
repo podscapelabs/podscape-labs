@@ -1,5 +1,6 @@
 "use client";
 
+import {archiveResearchSubmission} from "@/app/admin/species/research-session-actions";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {IMPORT_FIELDS,IMPORT_TEMPLATE,IMPORT_RESEARCH_PROMPT,IMPORT_MAX_CHARACTERS,parseSpeciesImport,type ImportField} from "@/lib/species-quick-import";
 import styles from "@/app/admin/species/ledger-desk.module.css";
@@ -38,10 +39,14 @@ export function LedgerQuickImport({recordId}:{recordId:string}){
  const included=fields.filter(item=>item.include);
  const groupControl=form()?new FormData(form()!).get("organismGroup"):null;
  const groupMismatch=Boolean(parsed?.values.organismGroup&&groupControl&&parsed.values.organismGroup!==groupControl);
- const apply=()=>{
+ const [archiving,setArchiving]=useState(false);
+ const apply=async()=>{
   const editor=form();
   if(!editor||!parsed||parsed.error||!included.length){setFeedback("No importable changes to apply.");return;}
   if(groupMismatch){setFeedback("Choose a matching organism group in Identity before importing this profile. No fields were applied.");return;}
+  if(archiving)return;
+  setArchiving(true);
+  try{await archiveResearchSubmission("care",recordId,source);}catch{setFeedback("Original research could not be archived. No fields applied; retry.");return;}finally{setArchiving(false);}
   let count=0;
   const traitsToApply: string[]=[];
   for(const item of included){
@@ -89,7 +94,7 @@ export function LedgerQuickImport({recordId}:{recordId:string}){
       <p>{included.length} field{included.length===1?"":"s"} ready to apply · {fields.length-included.length} skipped</p>
       <div className={styles.quickImportRows}>{fields.map(row=><div key={row.field} className={row.include?styles.quickImportRow:styles.quickImportRowSkipped}><div><strong>{row.label}</strong><span>{row.incoming?.replaceAll("\n"," · ")}</span></div><small>{!row.include?"Keeping existing value":row.willReplace?"Will replace existing value":"Will fill field"}</small></div>)}</div>
       
-      <button type="button" className={styles.quickImportApply} disabled={!included.length||groupMismatch} onClick={apply}>Apply {included.length} field{included.length===1?"":"s"} to editor →</button>
+      <button type="button" className={styles.quickImportApply} disabled={archiving||!included.length||groupMismatch} onClick={apply}>Apply {included.length} field{included.length===1?"":"s"} to editor →</button>
       <small>No record is saved or published until you explicitly save it.</small>
     </div>:null}
   </div>:null}
