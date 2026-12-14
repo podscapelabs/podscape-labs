@@ -9,3 +9,5 @@ alter table public.owner_research_archive enable row level security;
 revoke all on public.owner_research_archive from public, anon, authenticated;
 grant select, insert on public.owner_research_archive to service_role;
 create index if not exists owner_research_archive_species_created_idx on public.owner_research_archive(species_id, created_at desc);
+
+revoke update, delete, truncate, references, trigger on public.owner_research_archive from service_role;
