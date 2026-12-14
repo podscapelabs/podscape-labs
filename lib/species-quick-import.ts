@@ -42,7 +42,7 @@ export const IMPORT_RESEARCH_PROMPT=[
  "Set organismGroup to isopod or springtail. Springtails are Collembola. For springtails omit isopod brood fields (broodAverage, broodMin, broodMax) and do not copy isopod calcium guidance. Use incubationPeriod only for supported egg incubation; omit unsupported humidity numbers and reproduction measurements.",
  "Research EVERY applicable field listed below; return ONE valid JSON object using exactly these keys and allowed values.",
  "Target at least 15 relevant, independently checked sources and continue beyond that target where useful. If fewer credible sources exist, return the supported partial research and explain the gap; never pad sources. Prioritize taxonomy databases and peer-reviewed scientific studies, then reputable captive-care literature. Sources must be real, relevant, accessible HTTP(S) URLs, one per line in researchSources; do not invent links or pad with duplicates.",
- "Separate species-level science from hobby morph observations and breeder recommendations in evidenceNotes. Do not invent exact numerical ranges. Omit genuinely unsupported values; no placeholders, guesses or generic disclaimers inside temperature.",
+ "Separate species-level science from hobby morph observations and breeder recommendations in evidenceNotes. Do not invent exact numerical ranges. Omit genuinely unsupported values; never substitute guessed values, defaults, placeholders or information from related species to fill blanks. Leave rejected or uncertain fields absent. No generic disclaimers inside temperature.",
  "Temperature format ONLY: 20–26°C (68–79°F) using appropriate researched range and correct conversion, without extra commentary. About should be approximately 40–45 words.",
  "Use only canonical Notable Traits (up to five); supported dropdowns only: careLevel Beginner/Intermediate/Advanced/Expert; ventilation Low/Moderate/High; activity Shy/Moderate/Active/Very Active; reproduction Slow/Moderate/Fast/Prolific.",
  "moistureRangeStart/moistureRangeEnd are each integers 1–5; moistRefugeCondition is Lightly damp/Moist/Very moist; evidenceScope is species-level/morph-specific/mixed; evidenceQuality is scientific/breeder-consensus/limited.",
@@ -118,6 +118,11 @@ export function parseSpeciesImport(source:string):ParsedImport{
   const choices=options[field];
   if(choices&&!choices.includes(clean)){rejected.push(label+": unsupported choice “"+clean+"”.");continue;}
   values[field]=clean;
+ }
+ if(values.organismGroup==="springtail"){
+ for(const field of ["broodAverage","broodMin","broodMax"] as const){
+ if(values[field]!==undefined){delete values[field];rejected.push(field+": isopod brood data is not applicable to springtails; discarded.");}
+ }
  }
  const start=values.moistureRangeStart,end=values.moistureRangeEnd;
  if(Boolean(start)!==Boolean(end)||(start&&end&&Number(start)>Number(end))){
