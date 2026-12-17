@@ -6,7 +6,6 @@ import {SpeciesDeskTabs} from "@/components/SpeciesDeskTabs";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {CombinedSpeciesResearch} from "@/components/CombinedSpeciesResearch";
 import SpeciesMarketEvidence from "@/app/account/owner-tools/market-insights/species-evidence";
-import MarketQuickImport from "@/app/account/owner-tools/market-insights/quick-import";
 import {PortalShortcutDock} from "@/components/PortalShortcutDock";
 import {OwnerDeskHeader,OwnerDeskNotice} from "@/components/OwnerDeskFoundation";
 import { redirect } from "next/navigation";
@@ -110,7 +109,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
 </>} research={<>        <CombinedSpeciesResearch record={selected} regionalCoverage={regionalCoverage} missingFields={speciesResearchCoverage(selected).filter(field=>field.status==="Missing / unconfirmed").map(field=>field.key)} vendors={vendors} identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph,organismGroup:selected.organismGroup,identification:selected.identification}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
 
 </>} evidence={<>        <details className={styles.optionalSection}><summary>Field-by-field research coverage</summary><p>Recorded fields are not independently verified. Unsupported fields have documented evidence limitations and are excluded from the outstanding research count.</p><p>{gaps(selected)} need research · {unsupportedCount(selected)} researched but unsupported</p><p>Last care review: {selected.lastReviewed||"Not recorded"}</p><div className={styles.coverageRows}>{speciesResearchCoverage(selected).map(field=><div key={field.key} className={styles.coverageRow}><strong>{field.label}</strong><small>{field.status}{field.status==="Researched · unsupported"?` — ${(selected.evidenceNotes||"").split(/\r?\n/).find(line=>line.startsWith("Unsupported: "+field.key+" — "))?.split(" — ").slice(1).join(" — ")||""}`:""}</small></div>)}</div></details>
-</>} market={<>        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details open id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><MarketQuickImport records={[{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph}]} scoped vendors={vendors}/><SpeciesMarketEvidence selected={selected} singleReview={params.review==="singles"}/></details>:null}
+</>} market={<>        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details open id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><p>Use the Research tab to import market listings.</p><SpeciesMarketEvidence selected={selected} singleReview={params.review==="singles"}/></details>:null}
 </>} profile={<>        <form id="ledger-species-editor" className={`admin-species-form ${styles.speciesForm}`} action={saveSpeciesRecord} key={selected.id}>
           <LedgerUnsavedGuard />
           <input type="hidden" name="id" value={selected.id} />
