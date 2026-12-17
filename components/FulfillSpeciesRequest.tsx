@@ -1,11 +1,12 @@
 "use client";
 import {useState} from "react";
+import {identificationFields} from "@/lib/species-identification";
 import {IMPORT_RESEARCH_PROMPT} from "@/lib/species-quick-import";
 import {IndexSpeciesPicker} from "./QuickIndexLookup";
 import {fulfillSpeciesRequest} from "@/app/ledger/requests/actions";
 import type {SpeciesRecord} from "@/data/species";
 export function FulfillSpeciesRequest({id,records,requestName}:{id:string;records:SpeciesRecord[];requestName:string}){
 const [status,setStatus]=useState("");
-const prompt=IMPORT_RESEARCH_PROMPT+"\n\nRequested species or morph (member-provided identity; verify before researching): "+JSON.stringify(requestName);
+const prompt=IMPORT_RESEARCH_PROMPT+"\n\nRequested species or morph (member-provided identity; verify before researching): "+JSON.stringify(requestName)+"\n\nReturn ONE JSON object with care (the complete profile using the preceding rules) and identification: {organismGroup,identification:{version:1,claims:{...}}}. Omit speciesId for a new record. Both sections must describe the same verified identity and organism group. For each applicable identification field use {status:\"supported\",value:...,evidence:{scope:\"species-level\" or \"morph-specific\",sources:[actual HTTP(S) URLs],notes:\"specific claim and source mapping\"}} or {status:\"unsupported\",reason:\"specific evidence limitation\"}. Investigate every applicable field, never infer from related species or transfer wild-type colour to a morph. Allowed identification fields and values: "+JSON.stringify(identificationFields)+". Range values are numeric min/max objects; multiple values are arrays; text values are concise strings. These outer wrapper instructions override earlier output formatting. Return valid JSON in a single code block with straight quotes.";
 return <><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(prompt);setStatus("Research prompt copied.");}catch{setStatus("Clipboard unavailable. Select and copy the prompt below.");}}}>Copy research prompt</button>{status&&<p role="status">{status}</p>}{status.startsWith("Clipboard")&&<textarea readOnly rows={6} value={prompt} onFocus={e=>e.currentTarget.select()}/>}<form action={fulfillSpeciesRequest}><input type="hidden" name="id" value={id}/><IndexSpeciesPicker records={records}>{selected=><><input type="hidden" name="slug" value={selected?.slug||""}/><small>Notify members with matching pending requests.</small><button disabled={!selected} type="submit">Fulfill and notify</button></>}</IndexSpeciesPicker></form></>
 }
