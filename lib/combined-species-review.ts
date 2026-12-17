@@ -17,7 +17,7 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
   if (data.schemaVersion === 1 && Array.isArray(data.species)) data = {speciesId: record.id, market: data};
   else if (data.identification?.version === 1 && data.organismGroup && !data.care && !data.market)
     data = {speciesId: data.speciesId, identification: data};
-  else if (!data.care && !data.identification && !data.market && data.commonName === record.commonName && data.scientificName === record.scientificName)
+  else if (!data.care && !data.identification && !data.market && ((data.commonName === record.commonName && data.scientificName === record.scientificName) || (record.status === "draft" && !record.commonName && !record.scientificName && typeof data.commonName === "string" && typeof data.scientificName === "string")))
     data = {speciesId: record.id, care: data};
   if (data.speciesId !== record.id) throw Error("Species ID must match this record.");
   if (!data.care && !data.identification && !data.market) throw Error("Provide care, identification or market research.");
@@ -30,7 +30,7 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
     try {
       if (typeof data.care !== "object" || Array.isArray(data.care)) throw Error("Expected a care object.");
       for (const key of ["commonName", "scientificName", "morph"] as const) {
-        if (data.care[key] !== undefined && data.care[key] !== record[key]) throw Error("Identity mismatch for " + key);
+        if (data.care[key] !== undefined && data.care[key] !== record[key] && !(record.status === "draft" && !record[key])) throw Error("Identity mismatch for " + key);
       }
       if (data.care.organismGroup !== undefined && data.care.organismGroup !== group) throw Error("Organism group mismatch.");
       const parsed = parseSpeciesImport(JSON.stringify({...data.care, organismGroup: group}));
