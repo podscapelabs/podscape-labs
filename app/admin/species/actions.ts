@@ -98,7 +98,9 @@ export async function saveSpeciesRecord(formData: FormData) {
   const commonName = field(formData, "commonName", 120);
   const scientificName = field(formData, "scientificName", 160);
   const requestedSlug = slugify(field(formData, "slug", 100));
-  const slug = requestedSlug || slugify(commonName || scientificName) || current.slug;
+  const automaticSlug = slugify([scientificName, field(formData, "morph", 120)].filter(Boolean).join(" ") || commonName);
+  const slug = (current.status === "draft" && current.slug.startsWith("draft-") && (!requestedSlug || requestedSlug === current.slug)) ? automaticSlug || current.slug : requestedSlug || current.slug;
+  if (records.some(record => record.id !== current.id && record.slug === slug)) studioRedirect(current.id, "error", "This URL slug is already in use. Choose a unique slug.", view);
   const publication = field(formData, "status", 20);
   const identityStatus = field(formData, "identityStatus", 20) as SpeciesIdentityStatus;
   const kind = field(formData, "kind", 20) as SpeciesRecordKind;
