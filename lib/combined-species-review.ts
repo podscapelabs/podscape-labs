@@ -19,6 +19,11 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
     data = {speciesId: data.speciesId, identification: data};
   else if (!data.care && !data.identification && !data.market && ((data.commonName === record.commonName && data.scientificName === record.scientificName) || (record.status === "draft" && !record.commonName && !record.scientificName && typeof data.commonName === "string" && typeof data.scientificName === "string")))
     data = {speciesId: record.id, care: data};
+  const blankDraft = record.status === "draft" && !record.commonName && !record.scientificName;
+  if (blankDraft && data.speciesId === undefined && data.care && typeof data.care.commonName === "string" && data.care.commonName.trim() && typeof data.care.scientificName === "string" && data.care.scientificName.trim()) {
+    data.speciesId = record.id;
+    if (data.identification && data.identification.speciesId === undefined) data.identification.speciesId = record.id;
+  }
   if (data.speciesId !== record.id) throw Error("Species ID must match this record.");
   if (!data.care && !data.identification && !data.market) throw Error("Provide care, identification or market research.");
 
@@ -59,7 +64,7 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
       if (next.genus !== record.genus || next.species !== record.species) next.tags = generateSpeciesSearchTags(next);
     } catch (error) { warnings.push("Care: " + message(error)); }
   }
-  if (data.identification) {
+  if (data.identification && (!blankDraft || (next.commonName && next.scientificName))) {
     const result = parseIdentificationImport(JSON.stringify(data.identification), record.id, group);
     warnings.push(...result.warnings);
     if (result.error) warnings.push("Identification: " + result.error);
