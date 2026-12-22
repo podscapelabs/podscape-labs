@@ -1,3 +1,4 @@
+import {guestIndexEnabled,guestIndexRoute} from "@/lib/guest-index";
 import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
@@ -42,6 +43,7 @@ export async function middleware(request: NextRequest) {
   ].includes(pathname) || pathname.startsWith("/auth/")) {
     return NextResponse.next();
   }
+  const guestIndex=guestIndexEnabled()&&guestIndexRoute(pathname,request.method);
   const protectedPage = isPrivateArea(pathname);
   // Refresh authenticated sessions, then enforce the tester allowlist on platform routes.
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
@@ -52,7 +54,7 @@ export async function middleware(request: NextRequest) {
 
   let response = NextResponse.next({ request });
   if (!url || !key) {
-    if (protectedPage && !(await hasLegacyOwnerSession(request))) return NextResponse.redirect(new URL("/#member-access", request.url));
+    if (protectedPage && !guestIndex && !(await hasLegacyOwnerSession(request))) return NextResponse.redirect(new URL("/#member-access", request.url));
     return response;
   }
 
@@ -68,7 +70,7 @@ export async function middleware(request: NextRequest) {
   });
 
   const { data: { user } } = await supabase.auth.getUser();
-  if (!protectedPage) return response;
+  if (!protectedPage || (guestIndex&&!user)) return response;
   if (user?.app_metadata?.role === "owner" || await hasLegacyOwnerSession(request)) return response;
 
   if (user?.email && user.email_confirmed_at) {

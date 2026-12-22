@@ -1,3 +1,4 @@
+import {guestIndexEnabled} from "@/lib/guest-index";
 import type {Metadata} from "next";
 import Link from "next/link";
 import {ThemeToggle} from "@/components/ThemeToggle";
@@ -35,7 +36,10 @@ export default async function PodAccessPage(){
      <p style={{color:"var(--text-secondary)",margin:0}}>Your hobby. Your space.</p>
     </section>
 
-    <MaintenanceMemberAccess approved={approved}/>
+    {guestIndexEnabled()&&!approved?<section className={styles.header} style={{display:"grid",gap:12}}>
+      <Link className={styles.brand} href="/ledger">Explore the Index <PodscapeLineIcon name="arrow-right"/></Link>
+      <details><summary>Sign in or create an account</summary><MaintenanceMemberAccess approved={approved}/></details>
+    </section>:<MaintenanceMemberAccess approved={approved}/>}
    </div>
 
    

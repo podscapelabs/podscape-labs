@@ -68,7 +68,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
   const previewRequested = (await searchParams).ownerPreview === "1";
   const unpublished = record.status !== "published" || record.kind !== "species";
   // A draft may not be opened publicly, even when its direct slug is known.
-  if ((unpublished || previewRequested) && !(previewRequested && await isAdminAuthenticated())) notFound();
+  if ((unpublished || !isSpeciesRecordActive(record) || previewRequested) && !(previewRequested && await isAdminAuthenticated())) notFound();
 
   const [member, user, communityPhotos, guides, wishlistIds] = await Promise.all([
     getMemberCollectionState(),
@@ -78,7 +78,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
     getMemberWishlistIds(),
   ]);
   const catalogue = allRecords
-    .filter(item => isSpeciesRecordActive(item) && item.kind === "species")
+    .filter(item => isSpeciesRecordActive(item) && item.status==="published" && item.kind === "species")
     .sort((a,b)=>a.catalogueNumber.localeCompare(b.catalogueNumber,"en",{numeric:true,sensitivity:"base"}))
     .map(item=>({slug:item.slug,name:speciesDisplayName(item)}));
   const collectionEntry = member.entries.find(entry => entry.speciesId === record.id);
