@@ -1,4 +1,7 @@
 import "server-only";
+import {cookies} from "next/headers";
+import {readMemo} from "./spotlight-memo";
+import {getPublishedUpdates} from "./podscape-updates";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import { getSpeciesRecords } from "@/lib/species-store";
 import { getProductRecords } from "@/lib/product-store";
@@ -42,6 +45,11 @@ export async function getSpotlightOptions(selectedHrefs?:string[]): Promise<Spot
     ...notes.filter(n=>isLabRecordActive(n)&&n.status==="published")
       .map(n=>({href:"/from-the-lab/"+n.slug,title:n.title,label:"FROM THE LAB",description:n.summary||"Read the latest studio note.",image:null,alt:""})),
   ];
+  const updates=await getPublishedUpdates();
+  for(const update of updates){
+    const destination=choices.find(item=>item.href===update.href);
+    choices.push({href:"/updates#update-"+update.id,title:update.title,description:update.summary,label:"UPDATE",image:destination?.image||null,alt:destination?.alt||""});
+  }
   const eligible=cards.filter(c=>c.status==="published"&&c.core_art_path&&(!selectedHrefs||selectedHrefs.includes("/podbound/cards/"+c.id)));
   choices.push(...await Promise.all(eligible.map(async c=>({href:"/podbound/cards/"+c.id,title:c.title,label:"PODBOUND CARD",description:c.summary||"Discover this card reveal.",image:selectedHrefs?await getPodBoundArtworkUrl(c.core_art_path):null,alt:c.core_art_alt}))));
   return choices;
@@ -50,6 +58,9 @@ export async function getSpotlightOptions(selectedHrefs?:string[]): Promise<Spot
 export async function getSpotlightSelection():Promise<string[]|null>{
   const db=getSupabaseAdmin();
   if(!db)return null;
+  if(process.env.VERCEL_ENV==="preview"){
+    try{const saved=JSON.parse((await cookies()).get("ps-spotlight-preview")?.value||"null");if(Array.isArray(saved)&&saved.length<=5&&saved.every(v=>typeof v==="string"))return saved;}catch{}
+  }
   const {data,error}=await db.from("podscape_spotlights").select("slot,href").order("slot",{ascending:true});
   if(error)return null; // Migration not yet applied: keep homepage functional.
   return (data||[]).map(row=>String(row.href));
@@ -62,7 +73,7 @@ export async function getHomepageSpotlights():Promise<Spotlight[]>{
   // A saved editorial selection is authoritative. If it is intentionally
   // empty, or an entry is later unpublished, do NOT fill gaps with new items.
   if(selection!==null) {
-    return selection.flatMap(href=>{const item=byHref.get(href);return item?[item]:[];});
+    return selection.flatMap(href=>{const item=readMemo(href)||byHref.get(href);return item?[item]:[];});
   }
   // Database not available / migration missing: show stable destinations,
   // never the newest species or product as a pseudo-curated spotlight.

@@ -1,5 +1,7 @@
 "use server";
 
+import {cookies} from "next/headers";
+import {readMemo} from "@/lib/spotlight-memo";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
@@ -11,8 +13,14 @@ export async function saveSpotlightSelection(form:FormData) {
   const options=await getSpotlightOptions();
   const allowed=new Set(options.map(o=>o.href));
   const values=Array.from({length:5},(_,i)=>String(form.get("slot"+(i+1))||"").trim()).filter(Boolean);
-  if(values.some(v=>!allowed.has(v))||new Set(values).size!==values.length)
+  if(values.some(v=>!allowed.has(v)&&!readMemo(v))||new Set(values).size!==values.length)
     redirect("/admin/spotlight?error=selection");
+  if(process.env.VERCEL_ENV==="preview"){
+    const draft=JSON.stringify(values);
+    if(encodeURIComponent(draft).length>3700)redirect("/admin/spotlight?error=size");
+    (await cookies()).set("ps-spotlight-preview",draft,{httpOnly:true,secure:true,sameSite:"lax",path:"/"});
+    revalidatePath("/app");redirect("/admin/spotlight?saved=1");
+  }
   const db=getWritableSupabaseAdmin();
   if(!db)redirect("/admin/spotlight?error=storage");
   // A single transaction isn't provided by the JS API; stage the new

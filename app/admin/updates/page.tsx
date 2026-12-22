@@ -56,6 +56,7 @@ export default async function UpdatesDesk({searchParams}:{searchParams:Promise<{
     <p>{entry.summary}</p>
     <p className={styles.hint}>Destination: {validDestination(entry.href)?<Link href={entry.href}>{entry.href}</Link>:entry.href}{entry.published_at?" · Published "+new Date(entry.published_at).toLocaleDateString("en-CA"):null}</p>
     <UpdateForm entry={entry}/>
+    {entry.status==="published"&&<Link href={"/admin/spotlight?feature="+encodeURIComponent(entry.id)}>Feature in Spotlight</Link>}
     {entry.status==="published"?<form action={changePlatformUpdateStatus} className={styles.statusForm}>
       <input type="hidden" name="id" value={entry.id}/><input type="hidden" name="status" value="draft"/>
       <button type="submit">Unpublish announcement</button>
