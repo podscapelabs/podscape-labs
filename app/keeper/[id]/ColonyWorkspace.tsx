@@ -1,7 +1,7 @@
 "use client";
 import {canLeaveInlineWorkflow} from "@/components/inline-workflow-guard";
 
-import {useEffect,useRef,useState,useTransition,type FormEvent,type ReactNode} from "react";
+import {useEffect,useState,useTransition,type FormEvent,type ReactNode} from "react";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "@/components/PortalWidgetWorkspace";
 import {PodscapeInfoDialog} from "@/components/PodscapeInfoDialog";
 import {PortalShell} from "@/components/PortalShell";
@@ -16,7 +16,7 @@ import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {logKeeperEvent,undoKeeperEvent} from "@/app/keeper/actions";
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
-import {BinSwitcher,type SwitchableBin} from "@/components/BinSwitcher";
+import type {SwitchableBin} from "@/components/BinSwitcher";
 import {useUnsavedBinChanges} from "@/components/useUnsavedBinChanges";
 import {binCardIdentity} from "@/lib/bin-identity";
 import {ManagerWorkflowPanel,type ManagerWorkflow} from "@/components/ManagerWorkflowPanel";
@@ -36,8 +36,6 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  entry:Enclosure;colony:Colony;initialEvents:CareEvent[];careDates:Record<string,string>;initialPanel?:string;referenceUrl?:string;scope:string;navigationBins?:SwitchableBin[];speciesBins?:Enclosure[];created?:boolean;photoGallery?:ReactNode
 }){
  const router=useRouter();
- const manageMenu=useRef<HTMLDetailsElement>(null);
- const closeManage=()=>{if(manageMenu.current){manageMenu.current.open=false;manageMenu.current.querySelector("summary")?.focus();}};
  const [events,setEvents]=useState(initialEvents);
  useEffect(()=>setEvents(initialEvents),[initialEvents]);
  const [query,setQuery]=useState("");
@@ -125,7 +123,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  };
  const legacyScope=scope+":"+colony.id;
  const navigate=(href:string)=>{if(pending||undoing||!canLeaveInlineWorkflow())return;if(observation.trim()&&!window.confirm("Leave this bin without saving your observation?"))return;router.push(href)};
- const openNote=()=>{if(pending||undoing||!canLeaveInlineWorkflow())return;closeManage();setInlineWorkflow(null);setNotesOpen(true);requestAnimationFrame(()=>document.getElementById("colony-note-panel")?.scrollIntoView({block:"center"}))};
+ const openNote=()=>{if(pending||undoing||!canLeaveInlineWorkflow())return;setInlineWorkflow(null);setNotesOpen(true);requestAnimationFrame(()=>document.getElementById("colony-note-panel")?.scrollIntoView({block:"center"}))};
  const openPhotos=()=>{
   const gallery=document.querySelector<HTMLElement>('[data-workspace-scope="colony"][data-workspace-block="photos"]');
   if(gallery){gallery.scrollIntoView({block:"center"});gallery.querySelector<HTMLElement>("button, a")?.focus({preventScroll:true});}
@@ -138,7 +136,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
   if(inlineWorkflow===mode){document.getElementById("colony-inline-workflow")?.scrollIntoView({block:"nearest"});return;}
   if(colony.archived&&mode!=="history"){if(mode==="details")navigate(detailsUrl);else if(mode==="schedule")navigate(scheduleUrl);return;}
   if(!canLeaveInlineWorkflow()||(observation.trim()&&!window.confirm("Discard your unsaved observation?")))return;
-  closeManage();setNotesOpen(false);setObservation("");setInlineWorkflow(mode);
+  setNotesOpen(false);setObservation("");setInlineWorkflow(mode);
   requestAnimationFrame(()=>document.getElementById("colony-inline-workflow")?.scrollIntoView({block:"nearest"}));
  };
  const features:PortalShortcut[]=[
@@ -172,10 +170,8 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
   <PortalShell title={colony.species} icon="jar" destination={<><h1>{referenceUrl?<button className={styles.speciesTitleLink} type="button" onClick={()=>navigate(referenceUrl)} aria-label={"Open species profile for "+colony.species}>{colony.species}<PodscapeLineIcon name="arrow-right"/></button>:colony.species}</h1><p>{[colony.scientificName,binCardIdentity({name:colony.name,label:colony.label},{commonName:colony.species,scientificName:colony.scientificName}).binName,colony.label,colony.archived?"Archived":colony.status.replaceAll("-"," ")].filter(Boolean).join(" · ")}</p></>}
   search={<form role="search" className={shell.searchField} onSubmit={e=>{e.preventDefault();if(query.trim()&&matchingBins.length===1)navigate("/keeper/"+matchingBins[0].id)}}><PodscapeLineIcon name="search"/><input aria-label="Find a colony" placeholder="Find a colony…" type="search" value={query} onChange={e=>setQuery(e.target.value)}/><button type="submit" aria-label="Find colony"><PodscapeLineIcon name="arrow-right"/></button></form>}
   shortcuts={<PortalShortcutDock portal="colony" scope={scope} label="Colony shortcuts" features={features} defaults={["care","note","schedule","details","history","qr"]}/>}/>
-  {!query.trim()&&navigationBins.length>1&&!colony.archived?<BinSwitcher bins={navigationBins} currentId={colony.id} disabled={pending||undoing} onSelect={nextId=>navigate("/keeper/"+nextId)}/>:null}
   {query.trim()?<section className={shell.results} aria-label="Matching colonies"><p>{matchingBins.length} matching colonies</p>{matchingBins.map(bin=><button className={styles.colonyResult} type="button" key={bin.id} onClick={()=>navigate("/keeper/"+bin.id)}>{binDisplayName(bin,bin.species)}</button>)}{!matchingBins.length?<p>No matching active colonies.</p>:null}</section>:null}
   {created?<p className={styles.notice} role="status">Bin created. You’re ready to record care.</p>:null}
-  <div className={styles.portalTools}><button type="button" onClick={()=>navigate("/keeper/collection")}>← My Colonies</button><details ref={manageMenu} className={styles.manageMenu} onKeyDown={e=>{if(e.key==="Escape"){e.preventDefault();closeManage();}}}><summary><PodscapeLineIcon name="menu"/> Manage bin</summary><div className={styles.managePanel}><div className={styles.sectionTitle}><strong>Manage bin</strong><button type="button" data-ps-action="icon" aria-label="Close manage bin" onClick={closeManage}><PodscapeLineIcon name="close"/></button></div><nav className={styles.manageActions} aria-label="Essential colony actions">{!colony.archived?<><button type="button" onClick={()=>openInline("care")}>Quick care</button><button type="button" onClick={openNote}>Add observation</button></>:null}<button type="button" onClick={()=>openInline("details")}>Edit details</button><button type="button" onClick={()=>openInline("history")}>Recent history</button><button type="button" onClick={()=>openInline("schedule")}>Care schedule</button>{!colony.archived?<Link href={"/keeper/qr?bin="+id}>QR label</Link>:null}</nav><p>Archiving keeps your records. Deleting permanently removes this bin and its care history.</p><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></div></details></div>
   {notesOpen&&!colony.archived?<section className={styles.quickObservation} id="colony-note-panel" aria-label="Quick colony observation">
     <div><strong>New observation · {colony.species}</strong><button data-ps-action="icon" type="button" onClick={()=>{if(pending||undoing)return;if(observation.trim()&&!window.confirm("Discard your unsaved observation?"))return;setObservation("");setNotesOpen(false)}} aria-label="Close observation editor"><PodscapeLineIcon name="close"/></button></div>
     <form className={styles.noteForm} id="colony-note-editor" onSubmit={recordObservation}>
@@ -187,7 +183,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
    {error?<p className={styles.warning} role="alert">{error}</p>:null}
    {message?<div className={styles.notice} role="status"><span>{message}</span>{lastSaved?<button type="button" onClick={undo} disabled={undoing||pending}>{undoing?"Undoing…":"Undo"}</button>:null}</div>:null}
   {colony.archived?<div className={styles.archivedNotice} role="status"><strong>Archived colony</strong><span>Your records are available to review. Restore this colony from Settings before recording new care.</span><Link href={"/keeper/"+id+"/details"}>Open settings →</Link></div>:null}
-  {inlineWorkflow?<div id="colony-inline-workflow">{inlineWorkflow==="details"?<section className={styles.quickObservation} aria-label="Edit bin details"><div><strong>Edit bin details</strong><button data-ps-action="icon" type="button" onClick={()=>{if(canLeaveInlineWorkflow())setInlineWorkflow(null)}} aria-label="Close bin details"><PodscapeLineIcon name="close"/></button></div><KeeperControls entry={entry} showLogForm={false}/></section>:<ManagerWorkflowPanel key={inlineWorkflow} mode={inlineWorkflow} bins={colony.archived?[]:[inlineBin]} events={inlineEvents} initialBinId={colony.id} fixedBin onClose={()=>setInlineWorkflow(null)}/>}
+  {inlineWorkflow?<div id="colony-inline-workflow">{inlineWorkflow==="details"?<section className={styles.quickObservation} aria-label="Edit bin details"><div><strong>Edit bin details</strong><button data-ps-action="icon" type="button" onClick={()=>{if(canLeaveInlineWorkflow())setInlineWorkflow(null)}} aria-label="Close bin details"><PodscapeLineIcon name="close"/></button></div><KeeperControls entry={entry} showLogForm={false}/><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></section>:<ManagerWorkflowPanel key={inlineWorkflow} mode={inlineWorkflow} bins={colony.archived?[]:[inlineBin]} events={inlineEvents} initialBinId={colony.id} fixedBin onClose={()=>setInlineWorkflow(null)}/>}
     {inlineWorkflow==="history"?<Link href={historyUrl} data-ps-action="text">Full history →</Link>:null}</div>:null}
   <PortalWidgetWorkspace portal="colony" title="Colony" scope={scope} widgets={widgets} defaults={["care","population","observations","activity"]} legacyStorageKey={"podscape-colony-dashboard-v1:"+legacyScope}/>
   {photosOpen&&photoGallery?<PodscapeInfoDialog title={colony.species} eyebrow="COLONY PHOTOS" icon="camera" onClose={()=>setPhotosOpen(false)}>{photoGallery}</PodscapeInfoDialog>:null}

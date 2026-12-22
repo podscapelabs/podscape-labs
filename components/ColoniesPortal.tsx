@@ -73,7 +73,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
    {id:"scan",label:"Scan QR",icon:"qr",href:"/keeper/scan"},
    {id:"schedule",label:"Schedule",icon:"calendar",onClick:()=>open("schedule")},
    {id:"history",label:"History",icon:"note",onClick:()=>open("history")},
-   {id:"population",label:"Population",icon:"community",onClick:()=>open("population")},
+   {id:"population",label:"Population",icon:"community",onClick:()=>open("population",null,workflowBin)},
    {id:"notes",label:"Add note",icon:"note",onClick:()=>open("notes")},
    {id:"import",label:"Import",icon:"note",href:"/keeper/import"},
    {id:"index",label:"Index",icon:"leaf",href:"/ledger"}
@@ -81,7 +81,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   {view||workflow&&!anchor?<div ref={panel} id="colony-portal-workflow">
    {view&&!workflow?<section className={browser.panel} aria-label="Browse collection">
     <div className={browser.controls}><nav aria-label="Collection views">{(["active","saved","archived"] as const).map(item=><button type="button" data-ps-action="secondary" key={item} aria-pressed={view===item} onClick={()=>browse(item)}>{item==="active"?"Active":item==="saved"?"Saved":"Archived"}</button>)}</nav>{!embedded&&<button type="button" data-ps-action="icon" aria-label="Close collection" onClick={closePanel}><PodscapeLineIcon name="close"/></button>}</div>
-    <ManagerColonies key={view+":"+(speciesFocus||"")} scope={scope} explicitView records={speciesFocus?records.filter(record=>record.id===speciesFocus):records} bins={bins.filter(b=>b.isArchived===(view==="archived")&&(!speciesFocus||b.speciesId===speciesFocus))} allBins={bins} collectedIds={collectedIds} initialSpecies={speciesFocus} fixedMode={view==="saved"||speciesFocus&&byId.has(speciesFocus)?"species":speciesFocus?"bins":undefined} externalQuery={query} onQueryChange={setQuery} intent={browseIntent} archivedView={view==="archived"} savedView={view==="saved"}/>
+    <ManagerColonies key={view+":"+(speciesFocus||"")} scope={scope} explicitView records={speciesFocus?records.filter(record=>record.id===speciesFocus):records} bins={bins.filter(b=>b.isArchived===(view==="archived")&&(!speciesFocus||b.speciesId===speciesFocus))} allBins={bins} collectedIds={collectedIds} initialSpecies={speciesFocus} fixedMode={view==="saved"||speciesFocus&&byId.has(speciesFocus)?"species":speciesFocus?"bins":undefined} externalQuery={query} onQueryChange={setQuery} onPopulation={id=>open("population",null,id)} intent={browseIntent} archivedView={view==="archived"} savedView={view==="saved"}/>
    </section>:null}
    {workflow?<ManagerWorkflowPanel key={workflow+":"+workflowBin} mode={workflow} initialBinId={workflowBin} events={events} activityAvailable={activityAvailable} bins={managerBins} speciesOptions={speciesOptions} onClose={()=>setWorkflow(null)}/>:null}
   </div>:null}

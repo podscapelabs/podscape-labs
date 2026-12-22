@@ -1,4 +1,7 @@
 "use client";
+import Link from "next/link";
+import {PortalShell} from "@/components/PortalShell";
+import shell from "@/components/PortalShell.module.css";
 import {useMemo,useState,useEffect} from "react";
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import {VendorSocialIcon} from "@/components/VendorSocialIcon";
@@ -59,11 +62,18 @@ export function VendorDirectoryBrowser({vendors}:{vendors:PublicVendor[]}){
  },[vendors,query,origin,destination]);
  const options=vendorCountryOptions;
  return <>
+  <PortalShell title="Vendor Directory" icon="vendor" shortcuts={null}
+   actions={<Link href="/shop/vendors/apply">List your business</Link>}
+   search={<form role="search" className={shell.searchField} onSubmit={e=>e.preventDefault()}>
+    <PodscapeLineIcon name="search"/><input aria-label="Find a vendor" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search vendors, specialties or locations…" maxLength={90}/>
+    <button type="submit" aria-label="Search vendors"><PodscapeLineIcon name="arrow-right"/></button>
+   </form>}/>
+  <details><summary>Filter by location or shipping</summary>
   <div className={styles.directoryFilters}>
-   <label className={styles.searchField}><span><PodscapeLineIcon name="search"/> Find a vendor</span><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Business, specialty, location…" maxLength={90}/></label>
    <label><span>Based in</span><select value={origin} onChange={e=>setOrigin(e.target.value)}><option value="">All countries</option>{options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
    <label><span>Ships to</span><select value={destination} onChange={e=>setDestination(e.target.value)}><option value="">Any destination</option>{options.map(o=><option key={o.value} value={o.value}>{o.label}</option>)}</select></label>
   </div>
+  </details>
   <div className={styles.topline}><strong>{visible.length} {visible.length===1?"vendor":"vendors"} found</strong>{origin||destination||query?<button type="button" className={styles.clearFilters} onClick={()=>{setQuery("");setOrigin("");setDestination("");}}>Clear filters</button>:<span>Showing approved listings</span>}</div>
   {visible.length?<div className={styles.cards}>{visible.map(v=><VendorCard key={v.id} vendor={v}/>)}</div>:<div className={styles.empty}><h2>No matching vendors yet.</h2><p>Try another country or remove the shipping filter. Vendors must provide their shipping information before appearing in destination searches.</p><button type="button" className={styles.outline} onClick={()=>{setQuery("");setOrigin("");setDestination("");}}>Show all vendors</button></div>}
   <p className={styles.note}>Shipping coverage is provided by each vendor and is not a guarantee of delivery. Live-animal shipping depends on local laws, weather, carrier rules, and product type. Contact the vendor before ordering.</p>

@@ -9,8 +9,9 @@ const statuses = ["planning","establishing","stable","thriving","declining","no-
 const breedingValues = ["unknown","not-observed","observed","active"];
 const eventKinds = ["feeding","maintenance","breeding","observation","inventory"];
 
-export async function createEnclosure(input: { speciesId: string; name: string; label?:string }): Promise<Result> {
+export async function createEnclosure(input: { speciesId: string; name: string; label?:string; quantity?: number }): Promise<Result> {
  await requireCustomerPreviewAccess();
+ if(input.quantity!==undefined&&(!Number.isInteger(input.quantity)||input.quantity<0||input.quantity>99999))return {success:false,error:"Enter a starting population from 0 to 99,999."};
  const name = input.name?.trim();
  if(input.label!==undefined&&typeof input.label!=="string")return{success:false,error:"Provide a valid location."};
  const label=input.label?.trim()||"";
@@ -28,7 +29,7 @@ export async function createEnclosure(input: { speciesId: string; name: string; 
   const {error:saveError}=await db.from("member_species_collection").insert({user_id:user.id,species_id:input.speciesId});
   if(saveError&&saveError.code!=="23505")return{success:false,error:"Could not add this species to your collection."};
  }
- const { data, error } = await db.from("keeper_enclosures").insert({ user_id:user.id,species_id:input.speciesId,name,label }).select("id").single();
+ const { data, error } = await db.from("keeper_enclosures").insert({ user_id:user.id,species_id:input.speciesId,name,label,...(input.quantity===undefined?{}:{quantity:input.quantity}) }).select("id").single();
  // On a failed bin creation, do not silently leave behind a surprise bookmark.
  // Retain a concurrent user's bookmark if another request already created it.
 

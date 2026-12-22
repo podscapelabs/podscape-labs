@@ -28,6 +28,7 @@ export function NewBinForm({species,initialSpeciesId,embedded=false,onCreated}:{
  const [showOptions,setShowOptions]=useState(false);
  const [mode,setMode]=useState<Mode>("single");
  const [quantity,setQuantity]=useState(2);
+ const [startingPopulation,setStartingPopulation]=useState("");
  const [customName,setCustomName]=useState("");
  const [label,setLabel]=useState("");
  const [error,setError]=useState("");
@@ -57,7 +58,7 @@ export function NewBinForm({species,initialSpeciesId,embedded=false,onCreated}:{
      if(result.success){if(embedded){onCreated?.([]);router.refresh();}else{router.push("/keeper/collection?created="+quantity);router.refresh();}}
      else setError(result.error||"Couldn't create these bins.");
     }else{
-     const result=await createEnclosure({speciesId:current.id,name:singleName,label:label.trim()});
+     const result=await createEnclosure({speciesId:current.id,name:singleName,label:label.trim(),quantity:startingPopulation===""?undefined:Number(startingPopulation)});
      if(result.success&&result.id){if(embedded){onCreated?.([result.id]);router.refresh();}else{router.push("/keeper/"+result.id+"?created=1");router.refresh();}}
      else setError(result.error||"Couldn't create this bin.");
     }
@@ -101,6 +102,9 @@ export function NewBinForm({species,initialSpeciesId,embedded=false,onCreated}:{
    </label>:<label className={styles.field}>Bin name <small>Optional — a numbered name is generated automatically</small>
     <input maxLength={80} value={customName} onChange={event=>setCustomName(event.target.value)} disabled={pending} placeholder={generated[0]||"Choose a species first"} autoComplete="off"/>
    </label>}
+  {mode==="single"?<label className={styles.field}>Starting population <small>Optional</small>
+   <input type="number" min={0} max={99999} step={1} value={startingPopulation} onChange={event=>setStartingPopulation(event.target.value)} disabled={pending}/>
+  </label>:null}
   <label className={styles.field}>Location <small>Optional · Applied to every new bin</small>
    <input maxLength={70} value={label} onChange={event=>setLabel(event.target.value)} disabled={pending} placeholder="Rack A · Shelf 2"/>
   </label>

@@ -18,7 +18,8 @@ const sortOptions=["recent","name","scientific","bin-name","count"] as const;
 type SortOption=typeof sortOptions[number];
 function isSortOption(value:unknown):value is SortOption{return sortOptions.includes(value as SortOption);}
 
-export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",fixedMode,explicitView=false,externalQuery,onQueryChange }: {
+export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",fixedMode,explicitView=false,externalQuery,onQueryChange,onPopulation }: {
+  onPopulation?:(binId:string)=>void;
   scope?:string;
   externalQuery?:string;
   onQueryChange?:(query:string)=>void;
@@ -155,6 +156,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
         {open?<div id={"species-bins-"+record.id} className={styles.groupDetails}>
           {owned.length?owned.map(bin=><div className={styles.groupBin} key={bin.id}>
             <Link href={binHref(bin.id)}><strong>{binCardIdentity(bin,record).title}</strong><small>{binCardIdentity(bin,record).scientific}</small><small>{binCardSummary(bin,record)}</small></Link>
+            {!archivedView&&onPopulation?<button type="button" onClick={()=>onPopulation(bin.id)}>Population</button>:null}
             {!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
           </div>):<p className={styles.noBins}>This species is saved for reference. No enclosure has been created.</p>}
 
@@ -172,7 +174,8 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
           <span className={styles.binRowPhoto}><PortalMedia src={record?.image} kind="thumbnail" icon="bin" focalX={record?.imagePositionX??50} focalY={record?.imagePositionY??50}/></span>
           <span className={styles.binRowDetails}><strong>{binCardIdentity(bin,record).title}</strong><small>{binCardIdentity(bin,record).scientific}</small><small>{binCardSummary(bin,record)}</small></span><span aria-hidden="true" className={styles.arrow}>›</span>
         </Link>
-        <div className={styles.binRowActions}>{!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
+        <div className={styles.binRowActions}>{!archivedView&&onPopulation?<button type="button" onClick={()=>onPopulation(bin.id)}>Population</button>:null}
+            {!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
         {record?.status==="published"&&!record.archivedAt?<Link className={styles.profileLink} href={"/ledger/"+record.slug}>Species profile →</Link>:null}</div>
       </div>;
     })}
