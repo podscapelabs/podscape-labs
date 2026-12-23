@@ -1,3 +1,4 @@
+import {SpeciesWishlistPanel} from "@/components/SpeciesWishlistPanel";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {SpeciesMarketValue} from "@/components/SpeciesMarketValue";
@@ -140,6 +141,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         </SpeciesProfileNavigator>
         <div className={styles.dashboardBody}>
           {!previewRequested&&!unpublished?<CollectionButton speciesId={record.id} speciesName={displayName} initialCollected={Boolean(collectionEntry)} initialWished={wishlistIds.includes(record.id)} signedIn={member.signedIn} scope={user?.id||"guest"} profileActions/>:null}
+          {user&&!unpublished&&!previewRequested&&<SpeciesWishlistPanel species={record.id} user={user.id} wished={wishlistIds.includes(record.id)}/>}
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             marketValue:{small:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="small"/>,medium:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="medium"/>},
             substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},

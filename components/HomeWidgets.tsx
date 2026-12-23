@@ -37,10 +37,11 @@ type BlockId=CoreId|WidgetId;
 const coreIds:CoreId[]=["greeting","shortcuts"];
 const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Shortcuts"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="collectionSummary"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan"|"podbound"|"shopRecent"|"newVendors";
+type WidgetId="index"|"collectionSummary"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan"|"podbound"|"shopRecent"|"newVendors";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
+ index:{name:"Index",description:"Browse the featured isopod.",icon:"leaf",group:"Discovery",preview:"Featured species",size:"wide"},
  shopRecent:{name:"Recent Products",description:"Latest published product updates.",icon:"shop",group:"Discovery",preview:"Recent listings",size:"wide"},
  newVendors:{name:"Newest Vendors",description:"Most recently approved vendors.",icon:"vendor",group:"Discovery",preview:"New vendor listings",size:"wide"},
  podbound:{name:"PodBound News",description:"Latest published PodBound updates.",icon:"podbound",group:"Play & Community",preview:"Card game updates",size:"compact"},
@@ -62,7 +63,7 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound"];
+const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound","index"];
 const defaultVisible:WidgetId[]=["spotlight","recent","collectionSummary","todayPlan"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
@@ -78,7 +79,7 @@ function readLayout(userId?:string|null):Layout{
  }catch{return {order:[...defaultOrder],visible:[...defaultVisible]}}
 }
 
-export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],recentGroups,colony,progress,collectionSummary,careBinIds,latestCommunity,pinOptions,userId,greeting,search,shortcuts,spotlight}:{podboundNews?:RecentItem[];shopProducts?:(RecentItem&{priceCurrency?:string})[];newestVendors?:RecentItem[];recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestCommunity?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
+export function HomeWidgets({indexSpecies,podboundNews=[],shopProducts=[],newestVendors=[],recentGroups,colony,progress,collectionSummary,careBinIds,latestCommunity,pinOptions,userId,greeting,search,shortcuts,spotlight}:{indexSpecies?:{name:string;about:string;slug:string};podboundNews?:RecentItem[];shopProducts?:(RecentItem&{priceCurrency?:string})[];newestVendors?:RecentItem[];recentGroups:RecentGroup[];colony:HomeColony;progress:HomeProgress;collectionSummary?:HomeCollectionSummary;careBinIds?:string[]|null;latestCommunity?:RecentItem|null;pinOptions:PinOption[];userId:string|null;greeting:ReactNode;search:ReactNode;shortcuts:ReactNode;spotlight:ReactNode}){
   const [layout,setLayout]=useState<Layout>({order:defaultOrder,visible:defaultVisible});
   const sizes=useWidgetSizes("home",userId||"guest");
   const [editing,setEditing]=useState(false);
@@ -158,6 +159,7 @@ export function HomeWidgets({podboundNews=[],shopProducts=[],newestVendors=[],re
     </Link>
   );
  const renderWidget=(id:WidgetId,size:WidgetSize)=>{
+      if(id==="index")return <WidgetBulletin title="Index" icon="leaf" headline={indexSpecies?.name||"Browse species"} description={size==="large"?indexSpecies?.about:undefined} href={indexSpecies?"/ledger/"+indexSpecies.slug:"/ledger"} action="Open"/>;
 
       if(id==="podbound")return <RotatingUpdateWidget title="PodBound News" icon="podbound" heroImage items={distinctNews} href="/podbound" empty="Explore the PodBound card gallery"/>;
       if(id==="todayPlan")return <TodayPlanWidget key={userId||"guest"} scope={userId||"guest"} size={size}/>;

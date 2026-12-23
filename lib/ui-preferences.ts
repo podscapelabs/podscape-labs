@@ -5,8 +5,8 @@ import {cleanPreference,initialBottom,initialHome,navigationStorageKey,readPrefe
 export const HOME_KEY = "podscape-home-widgets-v3";
 export const homeStorageKey=(id?:string|null)=>HOME_KEY+":"+(id||"guest");
 export const HOME_LEGACY_KEY = "podscape-home-widgets-v1";
-export const homeOrder = ["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound"] as const;
-const optionalWidgets = ["spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound"] as const;
+export const homeOrder = ["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound","index"] as const;
+const optionalWidgets = ["spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound","index"] as const;
 type HomeId = (typeof homeOrder)[number];
 type WidgetId = (typeof optionalWidgets)[number];
 export const managerOrder = ["hero","tools","care","enclosures","stats","activity","insights","quickBin","substrate","watch"] as const;

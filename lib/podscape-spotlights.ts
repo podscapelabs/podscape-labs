@@ -24,7 +24,7 @@ export async function getSpotlightOptions(selectedHrefs?:string[]): Promise<Spot
     ...products.filter(p=>!p.archivedAt&&p.status==="published")
       .map(p=>({href:"/shop/"+p.slug,title:p.title,label:"SHOP",description:p.summary||"Explore this Podscape creation.",image:p.image,alt:p.imageAlt})),
     // Platform destinations are featureable independently of individual entries.
-    {href:"/ledger",title:"Leaf Ledger",label:"SPECIES ARCHIVE",description:"Discover isopod species and build your own collection.",image:null,alt:""},
+    {href:"/ledger",title:"Index",label:"SPECIES ARCHIVE",description:"Discover isopod species and build your own collection.",image:null,alt:""},
     {href:"/field-guide",title:"Field Guide",label:"LEARN",description:"Browse isopod care and husbandry resources.",image:null,alt:""},
     {href:"/shop",title:"PodScape Shop",label:"SHOP",description:"Explore products and creations from PodScape Labs.",image:null,alt:""},
     {href:"/community",title:"Community",label:"COMMUNITY",description:"Find your place in the PodScape community.",image:null,alt:""},

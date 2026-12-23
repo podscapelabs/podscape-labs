@@ -108,11 +108,15 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
       else setError(result.error||"Could not update wishlist.");
     }catch{setError("Could not update wishlist.");}});
   };
-  if(profileActions)return <div><PortalShortcutDock portal="species-profile" label="Species shortcuts" scope={scope} defaults={["collection","wishlist","bins","care","progress"]} features={[
+  if(profileActions)return <div><PortalShortcutDock portal="species-profile" label="Species shortcuts" scope={scope} defaults={signedIn?["collection","wishlist",collected?"bins":"addBin","care","photos"]:["care","photos","wishlist"]} features={[
     {id:"collection",label:collected?"Collected":"Collection",icon:collected?"check":"bookmark",active:collected,disabled:pending,onClick:()=>signedIn?toggle():router.push("/account/login")},
     {id:"wishlist",label:"Wishlist",icon:"heart",active:wished,disabled:pending||collected,onClick:()=>signedIn?chooseStatus(wished?"neutral":"wishlist"):router.push("/account/login")},
     {id:"bins",label:"My Bins",icon:"bin",href:signedIn?managerCollectionHref({species:speciesId})+"#colonies":"/account/login"},
     {id:"care",label:"Care",icon:"book",onClick:()=>{const target=document.getElementById("species-care")||document.querySelector<HTMLElement>('[data-workspace-scope="species"][data-workspace-block="care"]');if(target){target.scrollIntoView({block:"start"});setFeedback("")}else window.dispatchEvent(new Event("podscape:show-species-care"))}},
+    {id:"addBin",label:"Add bin",icon:"bin",href:signedIn?"/keeper/new?species="+encodeURIComponent(speciesId):"/account/login"},
+    {id:"photos",label:"Photos",icon:"camera",onClick:()=>window.dispatchEvent(new CustomEvent("podscape:show-species-widget",{detail:"photos"}))},
+    {id:"marketValue",label:"Market value",icon:"market",onClick:()=>window.dispatchEvent(new CustomEvent("podscape:show-species-widget",{detail:"marketValue"}))},
+    {id:"sources",label:"Sources",icon:"book",onClick:()=>window.dispatchEvent(new CustomEvent("podscape:show-species-widget",{detail:"sources"}))},
     {id:"progress",label:"Progress",icon:"trophy",href:"/account/progress?q="+encodeURIComponent(speciesName)}
   ]}/>{confirmation}{feedback?<p role="status">{feedback}</p>:null}{error?<p role="alert">{error}</p>:null}</div>;
   if(compact&&statusSelector)return <div className={styles.ownershipControl}>
