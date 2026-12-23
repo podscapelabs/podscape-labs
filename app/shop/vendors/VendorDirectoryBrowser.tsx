@@ -9,7 +9,7 @@ import {formatVendorLocation,vendorCountryName,vendorCountryOptions,vendorShippi
 import styles from "./vendors.module.css";
 
 export type PublicVendor={
- id:string;business_name:string;tagline:string;description:string;location_label:string;
+ canEdit?:boolean;id:string;business_name:string;tagline:string;description:string;location_label:string;
  website_url:string;instagram_url:string;facebook_url:string;logo_url:string|null;
  country_code:string;shipping_mode:VendorShippingMode;shipping_countries:string[];
  shipping_notes:string;live_animal_shipping:string;
@@ -43,7 +43,7 @@ function VendorCard({vendor:v}:{vendor:PublicVendor}){
    <span className={styles.shippingIcon} aria-hidden="true"><PodscapeLineIcon name="shop"/></span>
    <span><strong><ShippingText vendor={v}/></strong><small>{v.live_animal_shipping==="yes"?"Live isopod shipping offered where permitted":v.live_animal_shipping==="no"?"No live-isopod shipping":"Live-isopod shipping: ask vendor"}</small></span>
   </div>
-  <div className={styles.links}>{links.map(link=><a href={safeLink(link.url)!} target="_blank" rel="noopener noreferrer nofollow" key={link.name} aria-label={"Visit "+v.business_name+" on "+link.label}><VendorSocialIcon name={link.name}/><span>{link.label}</span></a>)}</div>
+  <div className={styles.links}>{v.canEdit&&<Link href="/shop/vendors/apply">Edit my listing</Link>}{links.map(link=><a href={safeLink(link.url)!} target="_blank" rel="noopener noreferrer nofollow" key={link.name} aria-label={"Visit "+v.business_name+" on "+link.label}><VendorSocialIcon name={link.name}/><span>{link.label}</span></a>)}</div>
   {(v.description||v.shipping_notes||v.shipping_countries.length>0)?<details className={styles.vendorDetails}><summary>View vendor profile <PodscapeLineIcon name="arrow-down"/></summary>
    {v.description?<div className={styles.vendorBio}>{v.description}</div>:null}
    {v.shipping_mode==="selected"?<div className={styles.shipDetail}><strong>Shipping destinations</strong><p>{v.shipping_countries.map(vendorCountryName).join(" · ")}</p></div>:null}
@@ -63,7 +63,7 @@ export function VendorDirectoryBrowser({vendors}:{vendors:PublicVendor[]}){
  const options=vendorCountryOptions;
  return <>
   <PortalShell title="Vendor Directory" icon="vendor" shortcuts={null}
-   actions={<Link href="/shop/vendors/apply">List your business</Link>}
+   actions={<Link href="/shop/vendors/apply">{vendors.some(v=>v.canEdit)?"Manage my listing":"List your business"}</Link>}
    search={<form role="search" className={shell.searchField} onSubmit={e=>e.preventDefault()}>
     <PodscapeLineIcon name="search"/><input aria-label="Find a vendor" type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search vendors, specialties or locations…" maxLength={90}/>
     <button type="submit" aria-label="Search vendors"><PodscapeLineIcon name="arrow-right"/></button>

@@ -45,6 +45,7 @@ export function VendorApplication({draft}:{draft:VendorDraft|null}){
   </div>
   {preview?<div className={styles.logoPreview}><img src={preview} alt="Selected logo preview"/></div>:draft?.logo_path?<p className={styles.note}>Your existing logo stays in place unless you upload a replacement.</p>:null}
   <p className={styles.note}>Shipping regions and availability are vendor-reported and may vary by product, weather, and legal requirements. Only approved profiles appear in the public directory. This is a discovery listing; PodScape does not process vendor sales or guarantee external purchases.</p>
+  {draft?.status==="approved"&&<p className={styles.note}>Submitting edits takes your listing out of the directory until an owner approves it again.</p>}
   <button className={styles.submit} type="submit" disabled={pending}>{pending?"Submitting…":draft?"Resubmit for review":"Submit vendor application"}</button>
   {message?<p className={ok?styles.success:styles.error} role={ok?"status":"alert"}>{message}</p>:null}
  </form>;

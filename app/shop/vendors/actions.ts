@@ -46,6 +46,13 @@ export async function submitVendorProfile(form:FormData):Promise<Outcome>{
  if(name.length<2||name.length>80||tagline.length>140||description.length>1000||!location||location.length>100
   ||![website,instagram,facebook].every(safeUrl))
   return{success:false,message:"Provide your business name and province, state or region, and review text lengths and HTTPS links."};
+ const refinementPreview=process.env.VERCEL_ENV==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="refinement/new-year-2027";
+ if(refinementPreview){
+  const logo=form.get("logo");
+  if(logo instanceof File&&logo.size&&(logo.size>2097152||!validImage(new Uint8Array(await logo.arrayBuffer()),logo.type)))
+   return {success:false,message:"Choose a PNG, JPG, or WebP logo under 2 MB."};
+  return {success:true,message:"Preview validated. Your published listing and review status are unchanged."};
+ }
  const admin=getSupabaseAdmin();
  if(!admin)return{success:false,message:"Vendor applications are temporarily unavailable."};
  const {data:existing,error:lookupError}=await admin.from("vendor_profiles").select("id,logo_path,status")
