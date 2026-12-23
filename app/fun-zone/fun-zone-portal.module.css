@@ -433,3 +433,5 @@
 .quickStartHeading strong{font:500 clamp(1.2rem,3vw,1.45rem)/1.2 var(--display)}
 .quickStartHeading span{font-size:11px}
 @media(max-width:720px){.quickStart{margin:10px 0 16px;padding:0;border:0;border-radius:0;background:transparent}.quickStartHeading{margin-bottom:8px}.quickStartHeading strong{font-size:1.2rem}.quickStartHeading span{font-size:10px}}
+
+.categoryPicker{display:grid;gap:5px;margin-block:12px;font-weight:650}.categoryPicker select{width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit}

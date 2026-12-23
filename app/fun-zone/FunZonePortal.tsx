@@ -135,7 +135,7 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
   if(id==="categories")return <section className={styles.card} aria-label="Game categories">
    <div className={styles.blockTitle}><div><h2>Pick a game.</h2></div><span className={styles.subtle}>{ARCADE_GAMES.length} games</span></div>
    <details className={styles.learningTrail} aria-label="Suggested beginner learning path"><summary><span>New here? Start with the basics</span><PodscapeLineIcon name="arrow-right"/></summary>
-    <div><span className={styles.learningTrailEyebrow}>NEW TO THE HOBBY?</span><strong>Start simple. Learn as you play.</strong><p>These games introduce everyday keeper words before the more scientific challenges.</p></div>
+    
     <div className={styles.learningTrailLinks}>
      <Link href="/fun-zone/species-quiz">1 · Isopod basics</Link>
      <Link href="/fun-zone/word-search">2 · Spot familiar words</Link>
@@ -143,11 +143,12 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
      <Link href="/fun-zone/colony-connections">4 · Connect the ideas</Link>
     </div>
    </details>
-   <div className={styles.categoryGrid}>{ARCADE_CATEGORIES.map(item=><button key={item} type="button" aria-pressed={category===item} onClick={()=>setCategory(item)}>
-    <span className={styles.categoryIcon}><PodscapeLineIcon name={item==="Word Games"?"letters":item==="Puzzles & Logic"?"connections":item==="Trivia & Knowledge"?"quiz":item==="Simulations"?"gamepad":"podbound"}/></span>
-    <strong>{item}</strong><small>{item==="PodBound"?"Card game project":`${categoryCounts[item]} ${categoryCounts[item]===1?"game":"games"}`}</small>
-   </button>)}</div>
-   <div className={styles.categoryListing}><div className={styles.categoryHeading}><h3>{category}</h3></div>
+   <label className={styles.categoryPicker}>Game category
+    <select value={category} onChange={e=>setCategory(e.target.value as ArcadeCategory)}>
+     {ARCADE_CATEGORIES.map(item=><option key={item} value={item}>{item}{item==="PodBound"?"":" ("+categoryCounts[item]+")"}</option>)}
+    </select>
+   </label>
+   <div className={styles.categoryListing}>
     {category==="PodBound"?<div className={styles.inlineLinks}><Link href="/podbound">Explore PodBound →</Link><Link href="/podbound/cards">Card catalogue →</Link></div>:ARCADE_GAMES.filter(game=>game.category===category).length?<div className={styles.categoryGames}>{ARCADE_GAMES.filter(game=>game.category===category).map(game=><GameCard key={game.key} game={game} isFavourite={favourites.includes(game.key)} onToggle={toggleFavourite}/>)}</div>:<p className={styles.empty}>More games are coming to this category.</p>}
    </div>
   </section>;
