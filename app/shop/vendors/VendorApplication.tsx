@@ -4,7 +4,7 @@ import {useRouter} from "next/navigation";
 import {submitVendorProfile} from "./actions";
 import styles from "./vendors.module.css";
 import {vendorCountryOptions,vendorCountryName,vendorShippingModes,type VendorShippingMode} from "@/lib/vendor-regions";
-export type VendorDraft={business_name:string;tagline:string;description:string;location_label:string;
+export type VendorDraft={business_name:string;tagline:string;city?:string;dispatch_notes?:string;description:string;location_label:string;
  website_url:string;instagram_url:string;facebook_url:string;logo_path:string;status:string;
  country_code:string;shipping_mode:VendorShippingMode;shipping_countries:string[];shipping_notes:string;live_animal_shipping:string};
 export function VendorApplication({draft}:{draft:VendorDraft|null}){
@@ -29,10 +29,12 @@ export function VendorApplication({draft}:{draft:VendorDraft|null}){
    <label>Shipping coverage <span>Vendor-stated, subject to laws</span><select name="shippingMode" value={shippingMode} onChange={e=>{setShippingMode(e.target.value as VendorShippingMode);setDestinations([]);}}>{vendorShippingModes.map(mode=><option key={mode.value} value={mode.value}>{mode.label}</option>)}</select></label>
    {shippingMode==="selected"?<div className={styles.wide}><label>Countries you ship to <span>Select one country at a time</span></label><div className={styles.destinationChooser}><select aria-label="Select shipping destination" value={newDestination} onChange={e=>setNewDestination(e.target.value)}><option value="">Choose destination</option>{vendorCountryOptions.filter(item=>!destinations.includes(item.value)).map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select><button className={styles.outline} type="button" disabled={!newDestination} onClick={()=>{if(newDestination&&!destinations.includes(newDestination))setDestinations(prev=>[...prev,newDestination]);setNewDestination("");}}>Add country</button></div><div className={styles.chips}>{destinations.map(code=><button type="button" key={code} onClick={()=>setDestinations(prev=>prev.filter(item=>item!==code))} aria-label={"Remove "+vendorCountryName(code)}>{vendorCountryName(code)} ×</button>)}</div></div>:null}
    <input type="hidden" name="shippingCountries" value={shippingMode==="selected"?destinations.join(","):""}/>
+   <label>City <span>Optional</span><input name="city" maxLength={100} defaultValue={draft?.city||""}/></label>
+   <label>Dispatch and pickup preferences <input name="dispatchNotes" maxLength={240} defaultValue={draft?.dispatch_notes||""} placeholder="e.g. Monday shipping, depot pickup preferred"/></label>
    <label>Shipping live isopods? <span>Subject to destination restrictions</span><select name="liveAnimalShipping" defaultValue={draft?.live_animal_shipping||"ask"}><option value="ask">Ask vendor / varies</option><option value="yes">Yes, where legally permitted</option><option value="no">No</option></select></label>
    <label className={styles.wide}>Shipping details <span>Optional · 400 characters, e.g. seasonal limits or pickup notes</span><textarea name="shippingNotes" rows={3} maxLength={400} defaultValue={draft?.shipping_notes||""} placeholder="Shipping availability depends on season, destination, and product type. Contact us to confirm."/></label>
    <label className={styles.wide}>Short introduction <span>140 characters</span><input name="tagline" maxLength={140} defaultValue={draft?.tagline||""} placeholder="A little about what you offer"/></label>
-   <label className={styles.wide}>About your business <span>Up to 1,000 characters</span><textarea name="description" rows={4} maxLength={1000} defaultValue={draft?.description||""} placeholder="What do you breed, make, or specialize in?"/></label>
+   <label className={styles.wide}>About your business <span>Up to 3,000 characters</span><textarea name="description" rows={6} maxLength={3000} defaultValue={draft?.description||""} placeholder="What do you breed, make, or specialize in?"/></label>
    <label>Website <span>HTTPS URL</span><input name="website" type="url" maxLength={500} defaultValue={draft?.website_url||""} placeholder="https://yourshop.com"/></label>
    <label>Instagram <span>HTTPS URL</span><input name="instagram" type="url" maxLength={500} defaultValue={draft?.instagram_url||""} placeholder="https://instagram.com/..."/></label>
    <label>Facebook <span>HTTPS URL</span><input name="facebook" type="url" maxLength={500} defaultValue={draft?.facebook_url||""} placeholder="https://facebook.com/..."/></label>

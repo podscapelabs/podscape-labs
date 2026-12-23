@@ -1,3 +1,4 @@
+import {formatVendorLocation} from "@/lib/vendor-regions";
 import {PortalInlinePanel} from "@/components/PortalInlinePanel";
 import {RotatingUpdateWidget} from "@/components/RotatingUpdateWidget";
 import {OnSaleWidget} from "@/components/OnSaleWidget";
@@ -50,7 +51,7 @@ function ShopPanel({title,action,children}:{title:string;action?:ReactNode;child
 async function vendorPreview(){
  const db=getSupabaseAdmin();if(!db)return null;
  try{
-  const {data,error,count}=await db.from("vendor_profiles").select("id,business_name,location_label,logo_path",{count:"exact"}).eq("status","approved").order("business_name",{ascending:true}).limit(3);
+  const {data,error,count}=await db.from("vendor_profiles").select("id,business_name,location_label,country_code,logo_path",{count:"exact"}).eq("status","approved").order("business_name",{ascending:true}).limit(3);
   if(error||!data||count===null)return null;
   return {count,rows:data.map(v=>({...v,image:v.logo_path?db.storage.from("vendor-logos").getPublicUrl(v.logo_path).data.publicUrl:undefined}))};
  }catch{return null}
@@ -97,7 +98,7 @@ export default async function ShopPage({searchParams}:{searchParams:Promise<{vie
   recent:{large:fullWidgets.recent,small:<WidgetMetric title="Recently Added" icon="news" metrics={[{label:"Published listings",value:recent.length}]} href="/shop?view=recent" action="Browse"/>,medium:<RotatingUpdateWidget title="Recently Added" icon="news" items={recent.slice(0,8).map(p=>({title:p.title,description:p.category,href:"/shop/"+p.slug,image:p.image,label:formatProductPrice(p),meta:productAvailabilityLabel(p.availability)}))} href="/shop?view=recent" empty="No published products"/>},
   categories:{large:fullWidgets.categories,small:<WidgetMetric title="Shop Categories" icon="grid" metrics={[{label:"Categories",value:productCategories.length}]} href="/shop?view=categories" action="Browse"/>,medium:<CategoryBrowseWidget size="medium" categories={productCategories.map(name=>({name,count:categoryCounts.get(name)||0,href:href({view:"categories",category:name})}))}/>},
   availability:{large:fullWidgets.availability,small:<WidgetMetric title="Availability" icon="shop" metrics={[{label:"In stock listings",value:products.filter(p=>p.availability==="in-stock").length}]} href="/shop?view=products&availability=in-stock" action="Browse"/>,medium:<WidgetMetric title="Availability" icon="shop" metrics={availabilityOptions.map(option=>({label:option.label,value:products.filter(p=>p.availability===option.id).length}))} href="/shop?view=products" action="Catalogue" note="Checkout not yet available."/>},
-  vendors:{large:fullWidgets.vendors,small:<WidgetMetric title="Vendor Discovery" icon="vendor" metrics={[{label:"Approved vendors",value:vendors?.count??"—"}]} href="/shop?view=vendors" action="Directory"/>,medium:<RotatingUpdateWidget title="Vendor Discovery" icon="vendor" items={(vendors?.rows||[]).map(v=>({title:v.business_name,description:v.location_label||"Approved vendor",image:v.image,imageFit:"contain" as const,href:"/shop?view=vendors"}))} href="/shop?view=vendors" empty="Explore the vendor directory"/>}
+  vendors:{large:fullWidgets.vendors,small:<WidgetMetric title="Vendor Discovery" icon="vendor" metrics={[{label:"Approved vendors",value:vendors?.count??"—"}]} href="/shop?view=vendors" action="Directory"/>,medium:<RotatingUpdateWidget title="Vendor Discovery" icon="vendor" items={(vendors?.rows||[]).map(v=>({title:v.business_name,description:"",label:formatVendorLocation(v.location_label,v.country_code),image:v.image,imageFit:"contain" as const,href:"/shop?view=vendors"}))} href="/shop?view=vendors" empty="Explore the vendor directory"/>}
  };
  const search=<form id="shop-search" data-portal-search-field className={styles.search} action="/shop" method="get" role="search" aria-label="Search Shop products"><PodscapeLineIcon name="search"/><input type="hidden" name="view" value="products"/><input name="q" type="search" aria-label="Search Shop products" placeholder="Search products…" defaultValue={query} maxLength={100} autoComplete="off"/><button type="submit" aria-label="Search products"><PodscapeLineIcon name="arrow-right"/></button></form>;
  return <PlatformShell><main className={styles.page}><div className={styles.wrap}>

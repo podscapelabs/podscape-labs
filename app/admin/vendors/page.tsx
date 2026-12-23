@@ -13,7 +13,7 @@ export const metadata={title:"Vendor Desk | Owner Studio",robots:{index:false,fo
 export default async function VendorReviewDesk(){
  if(!(await isAdminAuthenticated()))redirect("/admin");
  const db=getSupabaseAdmin();
- const {data,error}=db?await db.from("vendor_profiles").select("id,user_id,business_name,tagline,description,location_label,website_url,instagram_url,facebook_url,logo_path,status,updated_at,country_code,shipping_mode,shipping_countries,shipping_notes,live_animal_shipping")
+ const {data,error}=db?await db.from("vendor_profiles").select("*")
   .order("updated_at",{ascending:false}).limit(200):{data:null,error:null};
  const vendors=data||[];
  return <main className={styles.page}><div className={styles.wrap}>

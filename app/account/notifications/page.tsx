@@ -3,6 +3,8 @@ import {milestoneFamilies} from "@/lib/achievement-engine/families";
 import {expandMilestones} from "@/lib/achievement-engine/milestones";
 import {milestoneTitle} from "@/lib/achievement-engine/names";
 import {getSpeciesRecords} from "@/lib/species-store";
+import {PreviewMessages} from "./vendor/PreviewMessages";
+import {previewMessages} from "./vendor/thread";
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {customerSupabase} from "@/lib/customer-auth/server";
@@ -63,6 +65,7 @@ export default async function Notifications({searchParams}:{searchParams:Promise
  
  <nav aria-label="Inbox categories" style={{display:"flex",gap:16,flexWrap:"wrap"}}>{categories.map(c=><Link key={c} href={inboxUrl(view,c)} aria-current={c===category?"page":undefined}>{c==="all"?"All activity":c[0].toUpperCase()+c.slice(1)}</Link>)}</nav>
  <nav aria-label="Inbox filters" style={{display:"flex",gap:16,flexWrap:"wrap"}}>{["all","unread","read"].map(filter=><Link key={filter} aria-current={view===filter?"page":undefined} href={inboxUrl(filter,category)}>{filter[0].toUpperCase()+filter.slice(1)}</Link>)}<Link href="/account?view=preferences">Notification settings</Link></nav>
- {error?<p role="alert">Your inbox is temporarily unavailable.</p>:!data?.length?<article className={styles.card}><h2>{view==="read"?"No read messages":view==="unread"?"No unread messages":"You’re all caught up."}</h2><p>No entries match these filters.</p></article>:data.map(n=>{const unlock=n.event_key.startsWith("achievement_unlocked:");const achievement=unlock?details.get(n.event_key.slice(prefix.length)):undefined;return <article className={styles.card} key={n.id}><small>{n.read_at?"Read":"New"} · {new Date(n.created_at).toLocaleDateString("en-CA")}</small><h2>{achievement?.title||n.title}</h2><p>{achievement?.description||n.body}</p><Link href={n.href}>{unlock?"View My Progress":"View details"} →</Link>{!n.read_at&&<form action={markNotificationRead}><input type="hidden" name="id" value={n.id}/><button type="submit">Mark read</button></form>}</article>})}
+ {previewMessages()&&view!=="unread"&&(category==="all"||category==="messages")&&<PreviewMessages user={user.id} empty={!error&&!data?.length}/>}
+ {error?<p role="alert">Your inbox is temporarily unavailable.</p>:!data?.length&&previewMessages()&&(category==="messages"||category==="all")&&view!=="unread"?null:!data?.length?<article className={styles.card}><h2>{view==="read"?"No read messages":view==="unread"?"No unread messages":"You’re all caught up."}</h2><p>No entries match these filters.</p></article>:data.map(n=>{const unlock=n.event_key.startsWith("achievement_unlocked:");const achievement=unlock?details.get(n.event_key.slice(prefix.length)):undefined;return <article className={styles.card} key={n.id}><small>{n.read_at?"Read":"New"} · {new Date(n.created_at).toLocaleDateString("en-CA")}</small><h2>{achievement?.title||n.title}</h2><p>{achievement?.description||n.body}</p><Link href={n.href}>{unlock?"View My Progress":"View details"} →</Link>{!n.read_at&&<form action={markNotificationRead}><input type="hidden" name="id" value={n.id}/><button type="submit">Mark read</button></form>}</article>})}
  </main>
 }

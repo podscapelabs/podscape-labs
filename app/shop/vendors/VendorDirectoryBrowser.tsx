@@ -9,7 +9,7 @@ import {formatVendorLocation,vendorCountryName,vendorCountryOptions,vendorShippi
 import styles from "./vendors.module.css";
 
 export type PublicVendor={
- canEdit?:boolean;id:string;business_name:string;tagline:string;description:string;location_label:string;
+ linked?:boolean;city?:string;dispatch_notes?:string;canEdit?:boolean;id:string;business_name:string;tagline:string;description:string;location_label:string;
  website_url:string;instagram_url:string;facebook_url:string;logo_url:string|null;
  country_code:string;shipping_mode:VendorShippingMode;shipping_countries:string[];
  shipping_notes:string;live_animal_shipping:string;
@@ -43,8 +43,9 @@ function VendorCard({vendor:v}:{vendor:PublicVendor}){
    <span className={styles.shippingIcon} aria-hidden="true"><PodscapeLineIcon name="shop"/></span>
    <span><strong><ShippingText vendor={v}/></strong><small>{v.live_animal_shipping==="yes"?"Live isopod shipping offered where permitted":v.live_animal_shipping==="no"?"No live-isopod shipping":"Live-isopod shipping: ask vendor"}</small></span>
   </div>
-  <div className={styles.links}>{v.canEdit&&<Link href="/shop/vendors/apply">Edit my listing</Link>}{links.map(link=><a href={safeLink(link.url)!} target="_blank" rel="noopener noreferrer nofollow" key={link.name} aria-label={"Visit "+v.business_name+" on "+link.label}><VendorSocialIcon name={link.name}/><span>{link.label}</span></a>)}</div>
-  {(v.description||v.shipping_notes||v.shipping_countries.length>0)?<details className={styles.vendorDetails}><summary>View vendor profile <PodscapeLineIcon name="arrow-down"/></summary>
+  <div className={styles.links}>{v.linked&&!v.canEdit&&<Link href={"/account/notifications/vendor?vendor="+v.id}>Message vendor</Link>}{v.canEdit&&<Link href="/shop/vendors/apply">Edit my listing</Link>}{links.map(link=><a href={safeLink(link.url)!} target="_blank" rel="noopener noreferrer nofollow" key={link.name} aria-label={"Visit "+v.business_name+" on "+link.label}><VendorSocialIcon name={link.name}/><span>{link.label}</span></a>)}</div>
+  {(v.city||v.dispatch_notes||v.description||v.shipping_notes||v.shipping_countries.length>0)?<details className={styles.vendorDetails}><summary>View vendor profile <PodscapeLineIcon name="arrow-down"/></summary>
+   {v.city&&<p><strong>City</strong> {v.city}</p>}{v.dispatch_notes&&<p><strong>Dispatch and pickup</strong> {v.dispatch_notes}</p>}
    {v.description?<div className={styles.vendorBio}>{v.description}</div>:null}
    {v.shipping_mode==="selected"?<div className={styles.shipDetail}><strong>Shipping destinations</strong><p>{v.shipping_countries.map(vendorCountryName).join(" · ")}</p></div>:null}
    {v.shipping_notes?<div className={styles.shipDetail}><strong>Shipping information</strong><p>{v.shipping_notes}</p></div>:null}
@@ -58,7 +59,7 @@ export function VendorDirectoryBrowser({vendors}:{vendors:PublicVendor[]}){
  const [destination,setDestination]=useState("");
  const visible=useMemo(()=>{
   const q=query.trim().toLocaleLowerCase();
-  return vendors.filter(v=>(!origin||v.country_code===origin)&&vendorShipsTo(v,destination)&&(!q||[v.business_name,v.tagline,v.description,v.location_label,v.country_code?vendorCountryName(v.country_code):""].some(x=>x.toLocaleLowerCase().includes(q))));
+  return vendors.filter(v=>(!origin||v.country_code===origin)&&vendorShipsTo(v,destination)&&(!q||[v.business_name,v.tagline,v.description,v.city||"",v.location_label,v.country_code?vendorCountryName(v.country_code):""].some(x=>x.toLocaleLowerCase().includes(q))));
  },[vendors,query,origin,destination]);
  const options=vendorCountryOptions;
  return <>

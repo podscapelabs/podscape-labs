@@ -26,9 +26,10 @@ export async function submitVendorProfile(form:FormData):Promise<Outcome>{
  const {data:{user}}=db?await db.auth.getUser():{data:{user:null}};
  if(!user?.id||!user.email_confirmed_at)return{success:false,message:"Sign in with a verified member account first."};
  const name=clean(form.get("businessName"),80),tagline=clean(form.get("tagline"),140),
- description=clean(form.get("description"),1000),location=clean(form.get("location"),100);
+ description=clean(form.get("description"),3000),location=clean(form.get("location"),100);
  const website=clean(form.get("website"),500),instagram=clean(form.get("instagram"),500),
  facebook=clean(form.get("facebook"),500);
+ const city=clean(form.get("city"),100),dispatch=clean(form.get("dispatchNotes"),240);
  const countryCode=clean(form.get("countryCode"),2).toUpperCase();
  const shippingMode=clean(form.get("shippingMode"),30);
  const shippingNotes=clean(form.get("shippingNotes"),400);
@@ -43,7 +44,7 @@ export async function submitVendorProfile(form:FormData):Promise<Outcome>{
   (shippingMode==="selected"&&shippingCountries.length===0)||
   (shippingMode!=="selected"&&shippingCountries.length>0))
   return {success:false,message:"Check your country, shipping destinations, and live-animal delivery settings."};
- if(name.length<2||name.length>80||tagline.length>140||description.length>1000||!location||location.length>100
+ if(name.length<2||name.length>80||tagline.length>140||description.length>3000||city.length>100||dispatch.length>240||!location||location.length>100
   ||![website,instagram,facebook].every(safeUrl))
   return{success:false,message:"Provide your business name and province, state or region, and review text lengths and HTTPS links."};
  const refinementPreview=process.env.VERCEL_ENV==="preview"&&process.env.VERCEL_GIT_COMMIT_REF==="refinement/new-year-2027";
@@ -71,7 +72,7 @@ export async function submitVendorProfile(form:FormData):Promise<Outcome>{
   if(uploadError)return{success:false,message:"Logo upload failed. Please try again."};
   logoPath=path;
  }
- const payload={user_id:user.id,business_name:name,tagline,description,location_label:location,
+ const payload={user_id:user.id,business_name:name,tagline,description,city,dispatch_notes:dispatch,location_label:location,
   website_url:website,instagram_url:instagram,facebook_url:facebook,logo_path:logoPath,
   country_code:countryCode,shipping_mode:shippingMode,shipping_countries:shippingCountries,
   shipping_notes:shippingNotes,live_animal_shipping:liveAnimalShipping,
