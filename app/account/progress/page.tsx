@@ -60,7 +60,7 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   const masteryPromise=admin?admin.rpc("search_achievement_mastery_families",{p_user_id:user.id,p_families:Object.keys(familyCategories),p_after_family:"",p_after_subject:"",p_limit:25,p_subjects:["account"]}):null;
   const [rarityRows,masteryResult,dynamicUnlocks]=await Promise.all([rarityPromise,masteryPromise,db.from("dynamic_achievement_unlocks").select("achievement_key,unlocked_at").eq("user_id",user.id)]);
   const rarityByKey=new Map((rarityRows?.data||[]).map(r=>[r.achievement_key,r]));
-  const classified=achievementCatalog.filter(a=>earned.has(a.key)&&rarityByKey.has(a.key)).map(a=>({title:a.title,percentage:Number(rarityByKey.get(a.key)!.percentage),rarity:String(rarityByKey.get(a.key)!.rarity)})).sort((a,b)=>a.percentage-b.percentage);
+  const classified=achievementCatalog.filter(a=>earned.has(a.key)&&rarityByKey.has(a.key)).map(a=>({cohort:"keepers active in the last 90 days",title:a.title,percentage:Number(rarityByKey.get(a.key)!.percentage),rarity:String(rarityByKey.get(a.key)!.rarity)})).sort((a,b)=>a.percentage-b.percentage);
   const tracked=[{prefix:"ledger_",keys:["first","five","ten","twenty","fifty"],suffix:"_species",thresholds:[1,5,10,20,50],value:speciesViews,label:"Index Explorer"},{prefix:"collection_",keys:["first","three","five","ten","twenty","fifty","seventy_five","one_hundred"],suffix:"_species",thresholds:[1,3,5,10,20,50,75,100],value:collectionSpecies,label:"Collection Mastery"}];
   const mastery=tracked.map(f=>({title:f.label,total:f.keys.length,earned:f.keys.filter(k=>earned.has(f.prefix+k+f.suffix)).length}));
   if(masteryResult){
@@ -91,7 +91,7 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   const speciesMasteries=[...speciesSubjects].map(id=>({id,title:labels.get(id)||id}));
   const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
   const badgesByKey=new Map(dynamicBadges.map(b=>[b.key,b]));
-  for(const r of dynamicRarityRows){const badge=badgesByKey.get(r.achievement_key);if(badge)classified.push({title:badge.title,percentage:r.percentage,rarity:r.rarity});}
+  for(const r of dynamicRarityRows){const badge=badgesByKey.get(r.achievement_key);if(badge)classified.push({cohort:"keepers eligible for this milestone",title:badge.title,percentage:r.percentage,rarity:r.rarity});}
   classified.sort((a,b)=>a.percentage-b.percentage);
   const newestDynamic=dynamicBadges.sort((a,b)=>b.unlockedAt.localeCompare(a.unlockedAt))[0];
   const newest=newestDynamic&&(!recent||newestDynamic.unlockedAt>String(earned.get(recent.key)))?newestDynamic:recent;
