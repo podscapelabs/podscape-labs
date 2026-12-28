@@ -1,5 +1,6 @@
 "use server";
 
+import {catalogueNumberForSave, nextCatalogueNumber} from "@/lib/species-catalogue-number";
 import {parseIdentificationImport} from "@/lib/species-identification-import";
 import {mergeIdentification} from "@/lib/species-identification";
 import { randomUUID } from "node:crypto";
@@ -37,7 +38,6 @@ export async function createSpeciesRecord(formData:FormData) {
   const records = await getSpeciesRecords();
   const group=formData.get("organismGroup")==="springtail"?"springtail":"isopod";
   const id = `species-${randomUUID()}`;
-  const sequence = records.filter((record) => record.kind === "species").length + 1;
   const record: SpeciesRecord = {
     id,
     slug: `draft-${id.slice(-8)}`,
@@ -50,7 +50,7 @@ export async function createSpeciesRecord(formData:FormData) {
     genus: "",
     species: "",
     morph: "",
-    catalogueNumber: group==="springtail"?`ST-${String(records.filter(record=>record.kind==="species"&&record.organismGroup==="springtail").length+1).padStart(3,"0")}`:`LL-${String(sequence).padStart(3, "0")}`,
+    catalogueNumber: nextCatalogueNumber(records, group),
     image: null,
     imageAlt: "",
     imagePositionX: 50,
@@ -165,7 +165,7 @@ export async function saveSpeciesRecord(formData: FormData) {
     genus: field(formData, "genus", 100),
     species: field(formData, "species", 100),
     morph: field(formData, "morph", 120),
-    catalogueNumber: field(formData, "catalogueNumber", 40) || current.catalogueNumber,
+    catalogueNumber: kind === "species" ? catalogueNumberForSave(records, current, organismGroup) : current.catalogueNumber,
     image,
     approvedShopReferenceImage: formData.get("approveShopReferenceImage")==="yes" && image && (image===current.image || current.approvedShopReferenceImage!==current.image) ? image : null,
     imageAlt: field(formData, "imageAlt", 240),
