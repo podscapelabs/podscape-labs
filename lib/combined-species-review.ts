@@ -11,18 +11,21 @@ function message(error: unknown) {
 
 export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replace: boolean) {
   if (raw.length > 710000) throw Error("Research exceeds 710,000 characters.");
+  if (/^PodScape (Leaf Ledger|Index)/i.test(raw.trimStart())) throw Error("This is the research prompt. Paste the JSON answer returned by your research tool, then validate again.");
   let data = JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, ""));
   if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Expected a research object.");
   if (data.speciesId !== undefined && data.speciesId !== record.id) throw Error("Species ID must match this record.");
   if (data.schemaVersion === 1 && Array.isArray(data.species)) data = {speciesId: record.id, market: data};
   else if (data.identification?.version === 1 && data.organismGroup && !data.care && !data.market)
     data = {speciesId: data.speciesId, identification: data};
-  else if (!data.care && !data.identification && !data.market && ((data.commonName === record.commonName && data.scientificName === record.scientificName) || (record.status === "draft" && !record.commonName && !record.scientificName && typeof data.commonName === "string" && typeof data.scientificName === "string")))
+  else if (!data.care && !data.identification && !data.market && ((data.commonName === record.commonName && data.scientificName === record.scientificName) || (record.status === "draft" && !record.commonName && !record.scientificName && [data.commonName, data.scientificName].some(name => typeof name === "string" && name.trim()))))
     data = {speciesId: record.id, care: data};
   const blankDraft = record.status === "draft" && !record.commonName && !record.scientificName;
-  if (blankDraft && data.speciesId === undefined && data.care && typeof data.care.commonName === "string" && data.care.commonName.trim() && typeof data.care.scientificName === "string" && data.care.scientificName.trim()) {
-    data.speciesId = record.id;
-    if (data.identification && data.identification.speciesId === undefined) data.identification.speciesId = record.id;
+  const hasIncomingName = [data.care?.commonName, data.care?.scientificName].some(name => typeof name === "string" && name.trim());
+  if (blankDraft && hasIncomingName && !data.market) {
+    data.speciesId ??= record.id;
+    if (data.identification && typeof data.identification === "object" && data.identification.speciesId === undefined)
+      data.identification.speciesId = record.id;
   }
   if (data.speciesId !== record.id) throw Error("Species ID must match this record.");
   if (!data.care && !data.identification && !data.market) throw Error("Provide care, identification or market research.");
@@ -69,12 +72,13 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
       if (next.genus !== record.genus || next.species !== record.species || next.slug !== record.slug) next.tags = generateSpeciesSearchTags(next);
     } catch (error) { warnings.push("Care: " + message(error)); }
   }
-  if (data.identification && (!blankDraft || (next.commonName && next.scientificName))) {
+  if (data.identification && (!blankDraft || next.commonName || next.scientificName)) {
     const result = parseIdentificationImport(JSON.stringify(data.identification), record.id, group);
     warnings.push(...result.warnings);
     if (result.error) warnings.push("Identification: " + result.error);
     else if (result.data) next.identification = mergeIdentification(record.identification, result.data, replace);
   }
+  else if (data.identification) warnings.push("Add a supported common or scientific name to the draft or care section before importing identification.");
   const claims = applicableIdentificationFields(group).flatMap(field => {
     const claim = next.identification?.claims[field.key];
     return claim && JSON.stringify(claim) !== JSON.stringify(record.identification?.claims[field.key])
