@@ -7,6 +7,7 @@ export type OrganismGroup = "isopod" | "springtail";
 export function speciesOrganismGroup(record:Pick<SpeciesRecord,"organismGroup">):OrganismGroup{return record.organismGroup==="springtail"?"springtail":"isopod"}
 
 export type SpeciesRecord = {
+  requestedName?: string;
   /** Optional evidence-led identification; legacy records remain valid. */
   identification?: IdentificationData;
   id: string;

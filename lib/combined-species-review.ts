@@ -15,6 +15,7 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
   let data = JSON.parse(raw.trim().replace(/^\x60\x60\x60(?:json)?\s*/i, "").replace(/\s*\x60\x60\x60$/, ""));
   if (!data || typeof data !== "object" || Array.isArray(data)) throw Error("Expected a research object.");
   if (data.speciesId !== undefined && data.speciesId !== record.id) throw Error("Species ID must match this record.");
+  if (record.requestedName && data.speciesId !== record.id) throw Error("Copy the prompt from this request’s record. The result must include its record ID.");
   if (data.schemaVersion === 1 && Array.isArray(data.species)) data = {speciesId: record.id, market: data};
   else if (data.identification?.version === 1 && data.organismGroup && !data.care && !data.market)
     data = {speciesId: data.speciesId, identification: data};
@@ -22,6 +23,13 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
     data = {speciesId: record.id, care: data};
   const blankDraft = record.status === "draft" && !record.commonName && !record.scientificName;
   const hasIncomingName = [data.care?.commonName, data.care?.scientificName].some(name => typeof name === "string" && name.trim());
+  if (blankDraft && !hasIncomingName) throw Error("This draft needs a supported common or scientific name in the care section before research can be saved.");
+  if (data.identification?.speciesId !== undefined && data.identification.speciesId !== record.id) throw Error("Identification belongs to a different species record.");
+  const group = record.organismGroup || "isopod";
+  if ([data.care?.organismGroup, data.identification?.organismGroup].some(value => value !== undefined && value !== group)) throw Error("The research organism group differs from this record.");
+  for (const key of ["commonName", "scientificName", "morph"] as const) {
+    if (data.care?.[key] !== undefined && data.care[key] !== record[key] && !(record.status === "draft" && !record[key])) throw Error("Research identity differs from the record: " + key);
+  }
   if (blankDraft && hasIncomingName && !data.market) {
     data.speciesId ??= record.id;
     if (data.identification && typeof data.identification === "object" && data.identification.speciesId === undefined)
@@ -30,17 +38,12 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
   if (data.speciesId !== record.id) throw Error("Species ID must match this record.");
   if (!data.care && !data.identification && !data.market) throw Error("Provide care, identification or market research.");
 
-  const group = record.organismGroup || "isopod";
   const next = {...record};
   const care: {field: string; label: string; before: string; after: string}[] = [];
   const warnings: string[] = [];
   if (data.care) {
     try {
       if (typeof data.care !== "object" || Array.isArray(data.care)) throw Error("Expected a care object.");
-      for (const key of ["commonName", "scientificName", "morph"] as const) {
-        if (data.care[key] !== undefined && data.care[key] !== record[key] && !(record.status === "draft" && !record[key])) throw Error("Identity mismatch for " + key);
-      }
-      if (data.care.organismGroup !== undefined && data.care.organismGroup !== group) throw Error("Organism group mismatch.");
       const parsed = parseSpeciesImport(JSON.stringify({...data.care, organismGroup: group}));
       warnings.push(...parsed.warnings);
       if (parsed.error) throw Error(parsed.error);

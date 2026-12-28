@@ -11,7 +11,6 @@ import {OwnerDeskHeader,OwnerDeskNotice} from "@/components/OwnerDeskFoundation"
 import { redirect } from "next/navigation";
 import { AdminPhotoEditor } from "@/components/AdminPhotoEditor";
 import { LedgerUnsavedGuard } from "@/components/LedgerUnsavedGuard";
-import { LedgerDeskWorkflow } from "@/components/LedgerDeskWorkflow";
 import { SpeciesResearchEditor } from "@/components/SpeciesResearchEditor";
 import { NotableTraitPicker } from "@/components/NotableTraitPicker";
 
@@ -81,7 +80,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
   if(params.sort==="priority")visibleRecords.sort((a,b)=>(regionalAvailable?(region==="all"?vendorCount(a.id)-vendorCount(b.id):Math.min(vendorCount(a.id),10)-Math.min(vendorCount(b.id),10)):0)+gaps(b)-gaps(a)||compareCatalogue(a,b));
   if(params.sort==="research")visibleRecords.sort((a,b)=>gaps(b)-gaps(a)||compareCatalogue(a,b));
   const filterHref=(research:string,sort=params.sort||"catalogue")=>"/admin/species?"+new URLSearchParams({view:archivedView?"archived":"active",research,region,sort,q:params.q||""}).toString();
-  const selected = params.record ? visibleRecords.find((record) => record.id === params.record) : visibleRecords[0];
+  const selected = params.record ? visibleRecords.find((record) => record.id === params.record) : undefined;
   const readiness = selected ? speciesReadiness(selected) : null;
   const selectedCoverage=db&&selected?await db.from("market_unit_summary").select("country,vendors,listings").eq("species_id",selected.id):null;
   const regionalCoverage=selectedCoverage&&!selectedCoverage.error?Object.keys(markets).map(country=>{const row=selectedCoverage.data?.find(r=>r.country===country);return {country,vendors:Number(row?.vendors||0),listings:Number(row?.listings||0)};}):[];
@@ -101,17 +100,18 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
       </aside>
 
       {selected ? <section id="species-workspace" className={`admin-record-editor ${styles.editor}`} key={selected.id}>
-        <header className={styles.compactSpeciesHead}>{(selected.image||galleryThumbs[selected.id])?<img src={selected.image||galleryThumbs[selected.id]} alt={selected.imageAlt||speciesDisplayName(selected)} style={{objectPosition:`${selected.imagePositionX??50}% ${selected.imagePositionY??50}%`}}/>:<div className={styles.speciesFallback} aria-label="No photo">SP</div>}<div><small>{selected.catalogueNumber}</small><h2>{speciesDisplayName(selected)}</h2><p>{selected.scientificName||speciesRecordLabel(selected)}</p><small>Last saved {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div></header>
+        <header className={styles.compactSpeciesHead}>{(selected.image||galleryThumbs[selected.id])?<img src={selected.image||galleryThumbs[selected.id]} alt={selected.imageAlt||speciesDisplayName(selected)} style={{objectPosition:`${selected.imagePositionX??50}% ${selected.imagePositionY??50}%`}}/>:<div className={styles.speciesFallback} aria-label="No photo">SP</div>}<div><small>{selected.catalogueNumber}</small><h2>{selected.commonName || selected.scientificName || selected.requestedName || speciesDisplayName(selected)}</h2><p>{selected.scientificName||speciesRecordLabel(selected)}</p><small>Last saved {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div></header>
         {params.saved ? <OwnerDeskNotice kind="success">Record saved. The Ledger and search index now use this version.</OwnerDeskNotice> : null}
-        {params.created ? <OwnerDeskNotice kind="success">Blank record created. Its permanent ID will not change.</OwnerDeskNotice> : null}
+        {params.created ? <OwnerDeskNotice kind="success">Record ready for research.</OwnerDeskNotice> : null}
         {params.error ? <OwnerDeskNotice kind="error">{params.error}</OwnerDeskNotice> : null}
-<SpeciesDeskTabs initialTab={params.review==="singles"||params.tab==="Market"?"Market":params.tab==="Overview"?"Overview":"Research"} overview={<>        <div className={styles.deskCompletion}><strong>Research coverage</strong><span>{region==="all"?"Global":region} pricing coverage: {confidence(selected.id)}{regionalAvailable?(region==="all"?` · ${marketCount(selected.id)}/${Object.keys(markets).length} markets · ${weakCount(selected.id)} weak or missing`:` · ${vendorCount(selected.id)} independent seller identities`):""}</span><small>Confidence is a seller-coverage indicator, not independent verification of accuracy.</small>{region==="all"&&regionalAvailable?<details><summary>Regional breakdown</summary>{Object.keys(markets).sort((a,b)=>(globalCoverage.get(selected.id)?.get(a)||0)-(globalCoverage.get(selected.id)?.get(b)||0)).map(country=><div className={styles.coverageRow} key={country}><strong>{country}</strong><small>{globalCoverage.get(selected.id)?.get(country)||0} sellers</small></div>)}</details>:null}<span>Core care: {speciesCoreCare(selected).ready?"Recorded":"Incomplete"} · Current pricing: {!pricingAvailable?"Unavailable":pricingBySpecies.has(selected.id)?"Available":"No current estimate"}</span><small>Last current price observation: {pricingAvailable&&pricingBySpecies.has(selected.id)?new Date(pricingBySpecies.get(selected.id)!).toLocaleDateString("en-CA",{timeZone:"UTC"}):"Not available"} · Record last saved: {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div>
+<SpeciesDeskTabs marketEnabled={selected.status==="published" && selected.kind==="species" && !selected.archivedAt} initialTab={params.review==="singles"||params.tab==="Market"?"Market":params.tab==="Profile"||params.saved?"Profile":"Research"} overview={<>        <div className={styles.deskCompletion}><strong>Research coverage</strong><span>{region==="all"?"Global":region} pricing coverage: {confidence(selected.id)}{regionalAvailable?(region==="all"?` · ${marketCount(selected.id)}/${Object.keys(markets).length} markets · ${weakCount(selected.id)} weak or missing`:` · ${vendorCount(selected.id)} independent seller identities`):""}</span><small>Confidence is a seller-coverage indicator, not independent verification of accuracy.</small>{region==="all"&&regionalAvailable?<details><summary>Regional breakdown</summary>{Object.keys(markets).sort((a,b)=>(globalCoverage.get(selected.id)?.get(a)||0)-(globalCoverage.get(selected.id)?.get(b)||0)).map(country=><div className={styles.coverageRow} key={country}><strong>{country}</strong><small>{globalCoverage.get(selected.id)?.get(country)||0} sellers</small></div>)}</details>:null}<span>Core care: {speciesCoreCare(selected).ready?"Recorded":"Incomplete"} · Current pricing: {!pricingAvailable?"Unavailable":pricingBySpecies.has(selected.id)?"Available":"No current estimate"}</span><small>Last current price observation: {pricingAvailable&&pricingBySpecies.has(selected.id)?new Date(pricingBySpecies.get(selected.id)!).toLocaleDateString("en-CA",{timeZone:"UTC"}):"Not available"} · Record last saved: {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div>
 </>} research={<>        <CombinedSpeciesResearch record={selected} regionalCoverage={regionalCoverage} missingFields={speciesResearchCoverage(selected).filter(field=>field.status==="Missing / unconfirmed").map(field=>field.key)} vendors={vendors} identity={{id:selected.id,commonName:selected.commonName,scientificName:selected.scientificName,morph:selected.morph,organismGroup:selected.organismGroup,identification:selected.identification}} marketEnabled={selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt}/>
 
 </>} evidence={<>        <details className={styles.optionalSection}><summary>Field-by-field research coverage</summary><p>Recorded fields are not independently verified. Unsupported fields have documented evidence limitations and are excluded from the outstanding research count.</p><p>{gaps(selected)} need research · {unsupportedCount(selected)} researched but unsupported</p><p>Last care review: {selected.lastReviewed||"Not recorded"}</p><div className={styles.coverageRows}>{speciesResearchCoverage(selected).map(field=><div key={field.key} className={styles.coverageRow}><strong>{field.label}</strong><small>{field.status}{field.status==="Researched · unsupported"?` — ${(selected.evidenceNotes||"").split(/\r?\n/).find(line=>line.startsWith("Unsupported: "+field.key+" — "))?.split(" — ").slice(1).join(" — ")||""}`:""}</small></div>)}</div></details>
 </>} market={<>        {selected.status==="published"&&selected.kind==="species"&&!selected.archivedAt?<details open id="combined-market-review" className={styles.optionalSection}><summary>Market research · {speciesDisplayName(selected)}</summary><p>Use the Research tab to import market listings.</p><SpeciesMarketEvidence selected={selected} singleReview={params.review==="singles"}/></details>:null}
-</>} profile={<>        <form id="ledger-species-editor" className={`admin-species-form ${styles.speciesForm}`} action={saveSpeciesRecord} key={selected.id}>
+</>} profile={<>        <form id="ledger-species-editor" className={`admin-species-form ${styles.speciesForm}`} action={saveSpeciesRecord} key={selected.id+selected.updatedAt}>
           <LedgerUnsavedGuard />
+          <input type="hidden" name="recordVersion" value={selected.updatedAt}/>
           <input type="hidden" name="id" value={selected.id} />
           <p className={styles.editingNotice}>Editing <strong>{speciesDisplayName(selected)}</strong> · {selected.catalogueNumber}</p>
           <div className={styles.deskQuickBar}>
@@ -122,34 +122,29 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
             </div>
           </div>
           
-          <LedgerDeskWorkflow recordId={selected.id}>
-          <div data-ledger-stage="identity" id="ledger-stage-identity">
-          <fieldset id="ledger-identity"><legend>Identity</legend><div className="admin-form-grid two"><label><span>Common name</span><input name="commonName" defaultValue={selected.commonName} placeholder="Leave blank until assigned" /></label><label><span>Scientific name</span><input name="scientificName" defaultValue={selected.scientificName} placeholder="Leave blank until assigned" /></label><label><span>Organism group</span><select name="organismGroup" defaultValue={selected.organismGroup==="springtail"?"springtail":"isopod"}><option value="isopod">Isopods</option><option value="springtail">Springtails (Collembola)</option></select><small>Springtails have their own Ledger category and are not isopods.</small></label><label><span>Genus</span><input name="genus" list="ledger-genus-options" defaultValue={selected.genus} placeholder="Select or type confirmed genus" /><datalist id="ledger-genus-options">{[...new Set(records.map(r=>r.genus).filter(Boolean))].sort().map(genus=><option key={genus} value={genus}/>)}</datalist><small>Suggestions from your existing records. Verify scientific identification before selecting.</small></label><label><span>Species</span><input name="species" defaultValue={selected.species} /></label><label><span>Morph or variety</span><input name="morph" defaultValue={selected.morph} /></label></div></fieldset>
-          </div>
-          <div data-ledger-stage="profile" id="ledger-stage-profile">
+
+          <details className={styles.optionalSection} open><summary>Identity</summary>
+          <fieldset id="ledger-identity"><legend>Identity</legend><div className="admin-form-grid two"><label><span>Common name</span><input name="commonName" defaultValue={selected.commonName} placeholder="Leave blank until assigned" /></label><label><span>Scientific name</span><input name="scientificName" defaultValue={selected.scientificName} placeholder="Leave blank until assigned" /></label><label><span>Organism group</span><select name="organismGroup" defaultValue={selected.organismGroup==="springtail"?"springtail":"isopod"}><option value="isopod">Isopods</option><option value="springtail">Springtails (Collembola)</option></select><small>Springtails have their own Ledger category and are not isopods.</small></label><label><span>Genus</span><input name="genus" list="ledger-genus-options" defaultValue={selected.genus} placeholder="Select or type confirmed genus" /><datalist id="ledger-genus-options">{[...new Set(records.map(r=>r.genus).filter(Boolean))].sort().map(genus=><option key={genus} value={genus}/>)}</datalist><small>Suggestions from your existing records. Verify scientific identification before selecting.</small></label><label><span>Species</span><input name="species" defaultValue={selected.species} /></label><label><span>Morph or variety</span><input name="morph" defaultValue={selected.morph} /></label></div></fieldset></details>
+          <details className={styles.optionalSection}><summary>Description</summary>
           <div id="ledger-profile" className={styles.workflowSection}>
             <div className={styles.workflowSectionHeading}>Species profile <small>One primary About description; catalogue excerpt is automatic</small></div>
             <fieldset aria-label="Species profile description">
               <label><span>About · public species introduction</span><textarea name="about" defaultValue={selected.about} rows={4} placeholder="Brief description of what makes this species recognizable and interesting." /></label>
               <input type="hidden" name="summary" value={selected.summary} /><small>Catalogue cards use an automatic excerpt of About. Existing legacy summaries are retained as fallback until reviewed.</small>
             </fieldset>
-          </div>
-          </div>
-          <div data-ledger-stage="status" id="ledger-stage-status">
-          <fieldset id="ledger-status"><legend>Record control</legend><div className="admin-form-grid three"><label><span>Record type</span><select name="kind" defaultValue={selected.kind}><option value="species">Species record</option><option value="photo-test">Temporary photo test</option></select></label><label><span>Identity status</span><select name="identityStatus" defaultValue={selected.identityStatus}><option value="unassigned">Unassigned</option><option value="provisional">Provisional</option><option value="verified">Verified</option></select></label><label><span>Publication</span><select name="status" defaultValue={selected.archivedAt ? "archived" : selected.status}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label></div><div className="admin-form-grid two"><label><span>Catalogue number</span><input value={selected.catalogueNumber} readOnly /></label><label><span>URL slug</span><input name="slug" defaultValue={selected.slug} /></label></div></fieldset>
-          </div>
-          <div data-ledger-stage="photo" id="ledger-stage-photo">
-          <div id="ledger-photo" className={styles.workflowSection}><div className={styles.workflowSectionHeading}>Photography <small>Upload, crop, and describe the specimen</small></div><fieldset aria-label="Photography and summary"><AdminPhotoEditor officialPhotos={officialPhotos} key={selected.id} image={selected.image} imagePositionX={selected.imagePositionX} imagePositionY={selected.imagePositionY} imageZoom={selected.imageZoom} /><label className="admin-check-control"><input type="checkbox" name="approveShopReferenceImage" value="yes" defaultChecked={Boolean(selected.image&&selected.approvedShopReferenceImage===selected.image)}/><span>Allow this photograph in Shop listings (I own it or have commercial reuse permission). Review this choice when replacing the photo.</span></label><label><span>Accessible image description</span><input name="imageAlt" defaultValue={selected.imageAlt} placeholder="Describe the visible specimen without guessing its identity" /></label></fieldset></div>
-          </div>
-          <div data-ledger-stage="traits" id="ledger-stage-traits">
+          </div></details>
+          <details className={styles.optionalSection}><summary>Publication and catalogue</summary>
+          <fieldset id="ledger-status"><legend>Record control</legend><div className="admin-form-grid three"><label><span>Record type</span><select name="kind" defaultValue={selected.kind}><option value="species">Species record</option><option value="photo-test">Temporary photo test</option></select></label><label><span>Identity status</span><select name="identityStatus" defaultValue={selected.identityStatus}><option value="unassigned">Unassigned</option><option value="provisional">Provisional</option><option value="verified">Verified</option></select></label><label><span>Publication</span><select name="status" defaultValue={selected.archivedAt ? "archived" : selected.status}><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select></label></div><div className="admin-form-grid two"><label><span>Catalogue number</span><input value={selected.catalogueNumber} readOnly /></label><label><span>URL slug</span><input name="slug" defaultValue={selected.slug} /></label></div></fieldset></details>
+          <details className={styles.optionalSection}><summary>Photography</summary>
+          <div id="ledger-photo" className={styles.workflowSection}><div className={styles.workflowSectionHeading}>Photography <small>Upload, crop, and describe the specimen</small></div><fieldset aria-label="Photography and summary"><AdminPhotoEditor officialPhotos={officialPhotos} key={selected.id} image={selected.image} imagePositionX={selected.imagePositionX} imagePositionY={selected.imagePositionY} imageZoom={selected.imageZoom} /><label className="admin-check-control"><input type="checkbox" name="approveShopReferenceImage" value="yes" defaultChecked={Boolean(selected.image&&selected.approvedShopReferenceImage===selected.image)}/><span>Allow this photograph in Shop listings (I own it or have commercial reuse permission). Review this choice when replacing the photo.</span></label><label><span>Accessible image description</span><input name="imageAlt" defaultValue={selected.imageAlt} placeholder="Describe the visible specimen without guessing its identity" /></label></fieldset></div></details>
+          <details className={styles.optionalSection}><summary>Notable traits</summary>
           <div id="ledger-traits" className={styles.workflowSection}>
             <div className={styles.workflowSectionHeading}>Notable traits <small>Up to five defined biological characteristics, including feeding traits</small></div>
             <fieldset aria-label="Notable traits">
               <NotableTraitPicker key={selected.id} initialTraits={selected.notableTraits || []} />
             </fieldset>
-          </div>
-          </div>
-          <div data-ledger-stage="care" id="ledger-stage-care">
+          </div></details>
+          <details className={styles.optionalSection}><summary>Care</summary>
           <div id="ledger-care" className={styles.workflowSection}>
             <div className={styles.workflowSectionHeading}>At a glance <small>General species tendencies · quick reference, not care instructions</small></div>
             <fieldset aria-label="General species snapshot">
@@ -185,17 +180,15 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
                 </div>
               </details>
             </fieldset>
-          </div>
-          </div>
-          <div data-ledger-stage="notes" id="ledger-stage-notes">
-          <div id="ledger-notes" className={styles.workflowSection}><div className={styles.workflowSectionHeading}>Editorial notes <small>Internal keeper notes and reference links</small></div><fieldset aria-label="Editorial notes"><label><span>Keeper notes</span><textarea name="keeperNotes" defaultValue={selected.keeperNotes} rows={7} /></label><label><span>Field Guide links · one path per line</span><textarea name="fieldGuideLinks" defaultValue={selected.fieldGuideLinks.join("\n")} rows={4} /></label></fieldset><SpeciesResearchEditor record={selected}/></div>
-          </div>
-          </LedgerDeskWorkflow>
+          </div></details>
+          <details className={styles.optionalSection}><summary>Notes and research fields</summary>
+          <div id="ledger-notes" className={styles.workflowSection}><div className={styles.workflowSectionHeading}>Editorial notes <small>Internal keeper notes and reference links</small></div><fieldset aria-label="Editorial notes"><label><span>Keeper notes</span><textarea name="keeperNotes" defaultValue={selected.keeperNotes} rows={7} /></label><label><span>Field Guide links · one path per line</span><textarea name="fieldGuideLinks" defaultValue={selected.fieldGuideLinks.join("\n")} rows={4} /></label></fieldset><SpeciesResearchEditor record={selected}/></div></details>
+
 
         </form>
         <form className="admin-archive-form" action={toggleSpeciesArchive}><input type="hidden" name="id" value={selected.id} /><div><strong>{selected.archivedAt ? "Restore this record" : "Archive this record"}</strong><p>{selected.archivedAt ? "Restoring returns it to the active Ledger desk and private preview." : "Archiving hides it from the Ledger and search without deleting its data or photograph."}</p></div><button className="button button-outline" type="submit">{selected.archivedAt ? "Restore record" : "Archive record"}</button></form>
 </>}/>
-      </section> : <section className="admin-record-editor"><p>{params.record ? "The selected record was not found in this view. Choose another species from the list." : "No species records exist yet."}</p></section>}
+      </section> : <section className="admin-record-editor"><p>{params.record ? "The selected record was not found in this view. Choose another species from the list." : "Choose a species from the catalogue or create a new record."}</p></section>}
     </div>
   </main>;
 }

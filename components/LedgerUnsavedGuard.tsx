@@ -54,11 +54,11 @@ export function LedgerUnsavedGuard(){
       window.removeEventListener("beforeunload",beforeUnload);
     };
   },[]);
-  return <span ref={marker} className="ledger-unsaved-indicator" role="status" aria-live="polite">{dirty?"● Unsaved changes":"All changes saved"}</span>;
+  return <span data-profile-dirty={dirty} ref={marker} className="ledger-unsaved-indicator" role="status" aria-live="polite">{dirty?"● Unsaved changes":"All changes saved"}</span>;
 }
 
 function snapshot(form:HTMLFormElement){
   return Array.from(new FormData(form).entries()).map(([key,value])=>
-    [key,typeof value==="string"?value:[value.name,value.size,value.lastModified].join(":")]
+    [key,typeof value==="string"?value:[value.name,value.size,value.size ? value.lastModified : 0].join(":")]
   ).map(item=>JSON.stringify(item)).join("|");
 }

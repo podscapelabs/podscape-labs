@@ -11,6 +11,7 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { generateSpeciesSearchTags } from "@/lib/species-search-tags";
 import {flatSpeciesResearchFields,validateSpeciesResearchField} from "@/lib/species-research-fields";
 import {officialPhotoLibrary} from "@/lib/official-media";
+import {getWritableSupabaseAdmin} from "@/lib/supabase-admin";
 import {getProductRecords} from "@/lib/product-store";
 import { appendSpeciesRecord, getSpeciesRecords, replaceSpeciesRecord, saveSpeciesPhoto } from "@/lib/species-store";
 
@@ -37,9 +38,19 @@ export async function createSpeciesRecord(formData:FormData) {
   if (!(await isAdminAuthenticated())) redirect("/admin");
   const records = await getSpeciesRecords();
   const group=formData.get("organismGroup")==="springtail"?"springtail":"isopod";
-  const id = `species-${randomUUID()}`;
+  const requestId = field(formData, "requestId", 120);
+  let requestedName: string | undefined;
+  if (requestId) {
+    const db = getWritableSupabaseAdmin();
+    const request = db && await db.from("species_requests").select("name").eq("id",requestId).eq("handled",false).maybeSingle();
+    if (!request?.data?.name) throw Error("This request is unavailable. Reopen Species Requests.");
+    requestedName = request.data.name;
+  }
+  const id = `species-${requestId || randomUUID()}`;
+  if (requestId && records.some(record => record.id === id)) studioRedirect(id,"created");
   const record: SpeciesRecord = {
     id,
+    ...(requestedName ? {requestedName} : {}),
     slug: `draft-${id.slice(-8)}`,
     kind: "species",
     organismGroup: group,
@@ -82,7 +93,14 @@ export async function createSpeciesRecord(formData:FormData) {
     fieldGuideLinks: [],
     updatedAt: new Date().toISOString(),
   };
-  await appendSpeciesRecord(record);
+  try {
+    await appendSpeciesRecord(record);
+  } catch (error) {
+    if (!requestId) throw error;
+    const db = getWritableSupabaseAdmin();
+    const existing = db && await db.from("species_records").select("id").eq("id",id).maybeSingle();
+    if (!existing?.data) throw error;
+  }
   revalidatePath("/ledger");
   studioRedirect(id, "created");
 }
@@ -94,6 +112,8 @@ export async function saveSpeciesRecord(formData: FormData) {
   const current = records.find((record) => record.id === id);
   if (!current) studioRedirect(id, "error", "Record not found");
   const view = current.archivedAt ? "archived" : "active";
+
+  if (formData.get("recordVersion") !== current.updatedAt) studioRedirect(id, "error", "The record changed after this editor opened. Review the latest values before saving.", view);
 
   const commonName = field(formData, "commonName", 120);
   const scientificName = field(formData, "scientificName", 160);
