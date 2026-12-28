@@ -6,7 +6,6 @@ import {SpeciesDeskTabs} from "@/components/SpeciesDeskTabs";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {CombinedSpeciesResearch} from "@/components/CombinedSpeciesResearch";
 import SpeciesMarketEvidence from "@/app/account/owner-tools/market-insights/species-evidence";
-import {PortalShortcutDock} from "@/components/PortalShortcutDock";
 import {OwnerDeskHeader,OwnerDeskNotice} from "@/components/OwnerDeskFoundation";
 import { redirect } from "next/navigation";
 import { AdminPhotoEditor } from "@/components/AdminPhotoEditor";
@@ -19,7 +18,7 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import {officialPhotoLibrary} from "@/lib/official-media";
 import {getProductRecords} from "@/lib/product-store";
 import { getSpeciesRecords } from "@/lib/species-store";
-import { speciesReadiness,speciesResearchCoverage ,speciesCoreCare} from "@/lib/species-readiness";
+import { speciesResearchCoverage ,speciesCoreCare} from "@/lib/species-readiness";
 import { createSpeciesRecord, saveSpeciesRecord, toggleSpeciesArchive } from "./actions";
 import styles from "./ledger-desk.module.css";
 
@@ -79,25 +78,34 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
   if(params.sort==="confidence"&&regionalAvailable)visibleRecords.sort((a,b)=>(region==="all"?weakCount(b.id)-weakCount(a.id):0)||vendorCount(a.id)-vendorCount(b.id)||compareCatalogue(a,b));
   if(params.sort==="priority")visibleRecords.sort((a,b)=>(regionalAvailable?(region==="all"?vendorCount(a.id)-vendorCount(b.id):Math.min(vendorCount(a.id),10)-Math.min(vendorCount(b.id),10)):0)+gaps(b)-gaps(a)||compareCatalogue(a,b));
   if(params.sort==="research")visibleRecords.sort((a,b)=>gaps(b)-gaps(a)||compareCatalogue(a,b));
-  const filterHref=(research:string,sort=params.sort||"catalogue")=>"/admin/species?"+new URLSearchParams({view:archivedView?"archived":"active",research,region,sort,q:params.q||""}).toString();
   const selected = params.record ? visibleRecords.find((record) => record.id === params.record) : undefined;
-  const readiness = selected ? speciesReadiness(selected) : null;
   const selectedCoverage=db&&selected?await db.from("market_unit_summary").select("country,vendors,listings").eq("species_id",selected.id):null;
   const regionalCoverage=selectedCoverage&&!selectedCoverage.error?Object.keys(markets).map(country=>{const row=selectedCoverage.data?.find(r=>r.country===country);return {country,vendors:Number(row?.vendors||0),listings:Number(row?.listings||0)};}):[];
 
   return <main className={`admin-shell admin-ledger-desk ${styles.ownerSpeciesPage}`}>
     <OwnerDeskHeader area="Owner tools" title="Species Desk" description="Manage your Index and research." icon="leaf" actions={[]}/>
 
-    <div className={styles.deskMetrics}><Link href="/admin/species"><strong>{activeRecords.length}</strong><small>Species</small></Link><Link href="/admin/species?research=missing-care"><strong>{activeRecords.filter(r=>!speciesCoreCare(r).ready).length}</strong><small>Need care</small></Link><Link href="/admin/species?research=missing-pricing"><strong>{pricingAvailable?activeRecords.filter(missingPricing).length:"—"}</strong><small>Weak pricing</small></Link></div><PortalShortcutDock portal="species-desk" label="Species Desk shortcuts" scope="owner" defaults={["index","gaps","queue","vendors","new","studio"]} features={[{id:"index",label:"Index",icon:"book",href:"/ledger"},{id:"gaps",label:"Research gaps",icon:"search",href:"/admin/species?research=missing-fields"},{id:"queue",label:"Queue",icon:"note",href:"/admin/species?queue=active#research-queue"},{id:"vendors",label:"Vendors",icon:"vendor",href:"/account/owner-tools/market-insights?tools=1"},{id:"new",label:"New species",icon:"edit",href:"/admin/species#new-species"},{id:"studio",label:"Owner tools",icon:"grid",href:"/account/owner-tools"}]}/>
-    <details id="research-queue" open={!!params.queue} className={styles.optionalSection}><summary>Saved research queue</summary><ResearchQueue view={params.queue}/></details>
-    <div className="admin-ledger-layout">
-      <aside className={styles.cataloguePanel}>
+    {selected && <Link href={`/admin/species?${new URLSearchParams({q:params.q||"",view:archivedView?"archived":"active",research:params.research||"",sort:params.sort||"catalogue",region})}`}>← Catalogue</Link>}
+    <div>
+      {!selected && <aside className={styles.cataloguePanel}>
+        <div className={styles.catalogueFilters}><Link href="/account/owner-tools/species-requests">Species requests</Link>
+        <details id="new-species"><summary>New species</summary><form className={styles.newSpeciesActions} action={createSpeciesRecord}><button name="organismGroup" value="isopod">New isopod</button><button name="organismGroup" value="springtail">New springtail</button></form></details></div>
         <div className={styles.catalogueCount}><span>{params.q||params.research?"Matching records":archivedView?"Archived records":"Active records"}</span><strong>{visibleRecords.length}</strong></div>
-        <div className={styles.catalogueFilters}><Link className={!archivedView ? "is-active" : ""} href="/admin/species">Active · {activeRecords.length}</Link><Link className={archivedView ? "is-active" : ""} href="/admin/species?view=archived">Archived · {archivedRecords.length}</Link></div>
-        <div className={styles.catalogueFilters}><Link aria-current={!params.research?"page":undefined} href={filterHref("")}>All research</Link><Link aria-current={params.research==="missing-care"?"page":undefined} href={filterHref("missing-care","research")}>Need care · {baseRecords.filter(r=>!speciesCoreCare(r).ready).length}</Link>{pricingAvailable?<Link aria-current={params.research==="missing-pricing"?"page":undefined} href={filterHref("missing-pricing","confidence")}>Weak pricing · {baseRecords.filter(missingPricing).length}</Link>:<small>Pricing coverage unavailable</small>}<Link aria-current={params.research==="missing-fields"?"page":undefined} href={filterHref("missing-fields","research")}>Research gaps</Link></div><div className={styles.priorityActions}><Link href={filterHref("","priority")}>Start priority research →</Link><Link href={filterHref("","confidence")}>Weakest markets →</Link></div>
-        <form method="get" className={styles.catalogueSearch}><input type="hidden" name="view" value={archivedView?"archived":"active"}/><input type="hidden" name="research" value={params.research||""}/><label><span>Search species</span><input name="q" defaultValue={params.q||""} placeholder="Name, morph or catalogue number"/></label><label><span>Market region</span><select name="region" defaultValue={region}><option value="all">All regions</option>{Object.entries(markets).map(([country,currency])=><option key={country} value={country}>{country} · {currency}</option>)}</select></label><label><span>Sort by</span><select name="sort" defaultValue={params.sort||"catalogue"}><option value="catalogue">Catalogue</option><option value="priority">Research priority</option><option value="confidence">Lowest pricing confidence</option><option value="research">Most missing fields</option></select></label><button className="button button-primary" type="submit">Apply</button></form><nav className={styles.compactRecordLinks} aria-label="Species records">{visibleRecords.map((record) => <Link className={record.id === selected?.id ? "is-active" : ""} href={`/admin/species?view=${archivedView ? "archived" : "active"}&research=${encodeURIComponent(params.research||"")}&q=${encodeURIComponent(params.q||"")}&region=${encodeURIComponent(region)}&sort=${encodeURIComponent(params.sort||"")}&record=${encodeURIComponent(record.id)}&tab=Research#species-workspace`} prefetch={false} key={record.id}><div className={styles.recordThumb}>{(record.image||galleryThumbs[record.id])?<img loading="lazy" src={record.image||galleryThumbs[record.id]} alt=""/>:<span>SP</span>}</div><div><b>{speciesDisplayName(record)}</b><em>{speciesScientificName(record)}</em><small>{record.catalogueNumber} · {record.status}</small><div className={styles.recordSignals}><span data-confidence={confidence(record.id)}>{region==="all"?"Global":region} · {confidence(record.id)}</span><small>{regionalAvailable?(region==="all"?marketCount(record.id)+"/"+Object.keys(markets).length+" markets · "+weakCount(record.id)+" weak · ":vendorCount(record.id)+" sellers · "):""}{gaps(record)} gaps{unsupportedCount(record)>0?` · ${unsupportedCount(record)} unsupported`:""}</small></div></div><span aria-hidden="true">›</span></Link>)}</nav>
-        {!archivedView ? <form id="new-species" className={styles.newSpeciesActions} action={createSpeciesRecord}><button className="button button-outline" name="organismGroup" value="isopod" type="submit">+ New isopod record</button><button className="button button-outline" name="organismGroup" value="springtail" type="submit">+ New springtail record</button></form> : null}
-      </aside>
+        <form method="get">
+          <label className={styles.researchField}>Search species<input type="search" name="q" defaultValue={params.q||""} placeholder="Name, morph or catalogue number" enterKeyHint="search"/></label>
+          <details className={styles.optionalSection} open={!!params.research||archivedView||region!=="all"||!!(params.sort && params.sort!=="catalogue")}><summary>Filters and sorting</summary>
+            <div className={styles.catalogueSearch}>
+              <label>Records<select name="view" defaultValue={archivedView?"archived":"active"}><option value="active">Active</option><option value="archived">Archived</option></select></label>
+              <label>Research<select name="research" defaultValue={params.research||""}><option value="">All records</option><option value="missing-fields">Research gaps</option><option value="missing-care">Missing care</option><option value="missing-pricing">Weak pricing</option></select></label>
+              <label>Market region<select name="region" defaultValue={region}><option value="all">All regions</option>{Object.entries(markets).map(([country,currency])=><option key={country} value={country}>{country} · {currency}</option>)}</select></label>
+              <label>Sort by<select name="sort" defaultValue={params.sort||"catalogue"}><option value="catalogue">Catalogue</option><option value="priority">Research priority</option><option value="confidence">Lowest pricing confidence</option><option value="research">Most missing fields</option></select></label>
+              <button type="submit">Apply filters</button><Link href="/admin/species">Reset</Link>
+            </div>
+          </details>
+        </form><nav className={styles.compactRecordLinks} aria-label="Species records">{visibleRecords.map((record) => <Link href={`/admin/species?view=${archivedView ? "archived" : "active"}&research=${encodeURIComponent(params.research||"")}&q=${encodeURIComponent(params.q||"")}&region=${encodeURIComponent(region)}&sort=${encodeURIComponent(params.sort||"")}&record=${encodeURIComponent(record.id)}&tab=Research#species-workspace`} prefetch={false} key={record.id}><div className={styles.recordThumb}>{(record.image||galleryThumbs[record.id])?<img loading="lazy" src={record.image||galleryThumbs[record.id]} alt=""/>:<span>SP</span>}</div><div><b>{speciesDisplayName(record)}</b><em>{speciesScientificName(record)}</em><small>{record.catalogueNumber} · {record.status}</small></div><span aria-hidden="true">›</span></Link>)}</nav>
+        <details id="research-queue" open={!!params.queue} className={styles.optionalSection}><summary>Saved research queue</summary><ResearchQueue view={params.queue}/></details>
+        <Link href="/account/owner-tools/market-insights?tools=1">Vendor tools</Link>
+      </aside>}
 
       {selected ? <section id="species-workspace" className={`admin-record-editor ${styles.editor}`} key={selected.id}>
         <header className={styles.compactSpeciesHead}>{(selected.image||galleryThumbs[selected.id])?<img src={selected.image||galleryThumbs[selected.id]} alt={selected.imageAlt||speciesDisplayName(selected)} style={{objectPosition:`${selected.imagePositionX??50}% ${selected.imagePositionY??50}%`}}/>:<div className={styles.speciesFallback} aria-label="No photo">SP</div>}<div><small>{selected.catalogueNumber}</small><h2>{selected.commonName || selected.scientificName || selected.requestedName || speciesDisplayName(selected)}</h2><p>{selected.scientificName||speciesRecordLabel(selected)}</p><small>Last saved {new Date(selected.updatedAt).toLocaleDateString("en-CA")}</small></div></header>
@@ -113,9 +121,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
           <LedgerUnsavedGuard />
           <input type="hidden" name="recordVersion" value={selected.updatedAt}/>
           <input type="hidden" name="id" value={selected.id} />
-          <p className={styles.editingNotice}>Editing <strong>{speciesDisplayName(selected)}</strong> · {selected.catalogueNumber}</p>
           <div className={styles.deskQuickBar}>
-            <div className={styles.deskCompletion} role="status"><strong>{readiness?.ready ? "Ready for review" : "Entry in progress"}</strong><span>{readiness?.ready ? "Core snapshot filled — verify accuracy before publishing." : `Still useful to add: ${readiness?.missing.slice(0,3).join(", ")}${(readiness?.missing.length||0)>3?"…":""}`}</span></div>
             <div className={styles.deskQuickActions}>
               <Link className={styles.previewLink} href={`/ledger/${selected.slug}?ownerPreview=1`} target="_blank" rel="noopener noreferrer">Preview species ↗</Link>
               <button className="button button-primary" type="submit">Save changes</button>
@@ -188,7 +194,7 @@ export default async function SpeciesDeskPage({ searchParams }: SpeciesDeskProps
         </form>
         <form className="admin-archive-form" action={toggleSpeciesArchive}><input type="hidden" name="id" value={selected.id} /><div><strong>{selected.archivedAt ? "Restore this record" : "Archive this record"}</strong><p>{selected.archivedAt ? "Restoring returns it to the active Ledger desk and private preview." : "Archiving hides it from the Ledger and search without deleting its data or photograph."}</p></div><button className="button button-outline" type="submit">{selected.archivedAt ? "Restore record" : "Archive record"}</button></form>
 </>}/>
-      </section> : <section className="admin-record-editor"><p>{params.record ? "The selected record was not found in this view. Choose another species from the list." : "Choose a species from the catalogue or create a new record."}</p></section>}
+      </section> : params.record ? <p>Record unavailable in this view. Choose a species from the catalogue.</p> : null}
     </div>
   </main>;
 }
