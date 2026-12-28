@@ -54,7 +54,7 @@ export function LedgerUnsavedGuard(){
       window.removeEventListener("beforeunload",beforeUnload);
     };
   },[]);
-  return <span data-profile-dirty={dirty} ref={marker} className="ledger-unsaved-indicator" role="status" aria-live="polite">{dirty?"● Unsaved changes":"All changes saved"}</span>;
+  return <span data-profile-dirty={dirty} ref={marker} hidden={!dirty} className="ledger-unsaved-indicator" role="status" aria-live="polite">{dirty?"Unsaved changes":""}</span>;
 }
 
 function snapshot(form:HTMLFormElement){
