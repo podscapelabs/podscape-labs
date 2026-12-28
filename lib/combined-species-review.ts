@@ -67,8 +67,8 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
           ["moistureRangeStart","moistureRangeEnd"].includes(field) ? Number(after) : after;
         Object.assign(next, {[field]: value});
       }
-      if (blankDraft && next.commonName && next.scientificName && record.slug.startsWith("draft-")) {
-        const slug = [next.scientificName,next.morph].filter(Boolean).join(" ").normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
+      if (blankDraft && (next.commonName || next.scientificName) && record.slug.startsWith("draft-")) {
+        const slug = (next.scientificName ? [next.scientificName,next.morph].filter(Boolean).join(" ") : next.commonName).normalize("NFKD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,100);
         if (slug) { next.slug = slug; care.push({field:"slug",label:"Generated URL slug",before:record.slug,after:slug}); }
         if (next.identityStatus === "unassigned") { next.identityStatus = "provisional"; care.push({field:"identityStatus",label:"Identity status",before:"unassigned",after:"provisional"}); }
       }
