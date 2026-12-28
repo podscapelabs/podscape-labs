@@ -1,13 +1,29 @@
 "use client";
 import Link from "next/link";
-import {useState} from "react";
-import {identificationFields} from "@/lib/species-identification";
-import {IMPORT_RESEARCH_PROMPT} from "@/lib/species-quick-import";
-import {IndexSpeciesPicker} from "./QuickIndexLookup";
+import {createSpeciesRecord} from "@/app/admin/species/actions";
 import {fulfillSpeciesRequest} from "@/app/ledger/requests/actions";
 import type {SpeciesRecord} from "@/data/species";
-export function FulfillSpeciesRequest({id,records,requestName}:{id:string;records:SpeciesRecord[];requestName:string}){
-const [status,setStatus]=useState("");
-const prompt=IMPORT_RESEARCH_PROMPT+"\n\nRequested species or morph (member-provided identity; verify before researching): "+JSON.stringify(requestName)+"\n\nReturn ONE JSON object with care (the complete profile using the preceding rules) and identification: {organismGroup,identification:{version:1,claims:{...}}}. Omit speciesId for a new record. Include the supported common or trade name in care.commonName when the scientific name is unresolved. Both sections must describe the same verified identity and organism group. For each applicable identification field use {status:\"supported\",value:...,evidence:{scope:\"species-level\" or \"morph-specific\",sources:[actual HTTP(S) URLs],notes:\"specific claim and source mapping\"}} or {status:\"unsupported\",reason:\"specific evidence limitation\"}. Investigate every applicable field, never infer from related species or transfer wild-type colour to a morph. Allowed identification fields and values: "+JSON.stringify(identificationFields)+". Range values are numeric min/max objects; multiple values are arrays; text values are concise strings. These outer wrapper instructions override earlier output formatting. Return valid JSON in a single code block with straight quotes.";
-return <><button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(prompt);setStatus("Prompt copied. Paste it into your research tool, then paste its JSON answer into a new record.");}catch{setStatus("Clipboard unavailable. Select and copy the prompt below.");}}}>Copy research prompt</button>{status&&<p role="status">{status}</p>}{status.startsWith("Clipboard")&&<textarea readOnly rows={6} value={prompt} onFocus={e=>e.currentTarget.select()}/>}<p><Link href="/admin/species#new-species">Open Species Desk to create a record</Link></p><form action={fulfillSpeciesRequest}><input type="hidden" name="id" value={id}/><IndexSpeciesPicker records={records}>{selected=><><input type="hidden" name="slug" value={selected?.slug||""}/><small>Notify members with matching pending requests.</small><button disabled={!selected} type="submit">Fulfill and notify</button></>}</IndexSpeciesPicker></form></>
+import {IndexSpeciesPicker} from "./QuickIndexLookup";
+
+export function FulfillSpeciesRequest({id, records}:{id:string;records:SpeciesRecord[]}) {
+  const linked = records.find(record => record.id === "species-"+id);
+  return <>
+    {linked ? <Link href={`/admin/species?record=${linked.id}&view=${linked.archivedAt?"archived":"active"}#species-workspace`}>Open {linked.catalogueNumber} in Species Desk</Link> :
+      <form action={createSpeciesRecord}>
+        <input type="hidden" name="requestId" value={id}/>
+        <label>Organism group <select name="organismGroup"><option value="isopod">Isopod</option><option value="springtail">Springtail</option></select></label>
+        <button type="submit">Start research</button>
+      </form>}
+    {linked?.status==="published" && !linked.archivedAt && linked.kind==="species" ? <form action={fulfillSpeciesRequest}>
+      <input type="hidden" name="id" value={id}/>
+      <input type="hidden" name="slug" value={linked.slug}/>
+      <button type="submit">Fulfill with {linked.commonName} and notify</button>
+    </form> : <details><summary>Fulfill with a published species</summary><form action={fulfillSpeciesRequest}>
+      <input type="hidden" name="id" value={id}/>
+      <IndexSpeciesPicker records={records.filter(record=>record.status==="published"&&!record.archivedAt&&record.kind==="species")}>{selected=><>
+        <input type="hidden" name="slug" value={selected?.slug||""}/>
+        <button disabled={!selected} type="submit">Fulfill and notify</button>
+      </>}</IndexSpeciesPicker>
+    </form></details>}
+  </>;
 }
