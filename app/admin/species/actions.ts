@@ -130,8 +130,8 @@ export async function saveSpeciesRecord(formData: FormData) {
   if (!["unassigned", "provisional", "verified"].includes(identityStatus)) studioRedirect(id, "error", "Invalid identity status", view);
   if (!["photo-test", "species"].includes(kind)) studioRedirect(id, "error", "Invalid record type", view);
   if (!["isopod","springtail"].includes(organismGroup)) studioRedirect(id,"error","Invalid organism group",view);
-  if (publication === "published" && (!commonName || !scientificName || identityStatus === "unassigned")) {
-    studioRedirect(id, "error", "Published records need approved common and scientific names", view);
+  if (publication === "published" && !commonName && !scientificName) {
+    studioRedirect(id, "error", "Enter a common, trade or scientific name before publishing.", view);
   }
 
   let image = current.image;
@@ -179,7 +179,7 @@ export async function saveSpeciesRecord(formData: FormData) {
     organismGroup:organismGroup as "isopod"|"springtail",
     status,
     archivedAt,
-    identityStatus,
+    identityStatus: publication === "published" && identityStatus === "unassigned" ? "provisional" : identityStatus,
     commonName,
     scientificName,
     genus: field(formData, "genus", 100),
