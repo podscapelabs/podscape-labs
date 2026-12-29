@@ -41,15 +41,16 @@ export function canReturnToColoniesPortal(){
  return observedRoutes.at(-1)==="/keeper/collection?workspace"&&observedRoutes.at(-2)==="/keeper/collection";
 }
 /** Only use browser Back for an Add Bin entrance observed within this app. */
-export function canReturnFromAddBin(){
+export function canReturnFromWorkspace(routeKey:string){
  const previous=observedRoutes.at(-2);
- return observedRoutes.at(-1)==="/keeper/new"&&!!previous&&previous!=="/keeper/new"&&previous!=="/"&&!previous.startsWith("/auth")&&!previous.startsWith("/account/login")&&!previous.startsWith("/account/register");
+ return observedRoutes.at(-1)===routeKey&&!!previous&&previous!==routeKey&&previous!=="/"&&!previous.startsWith("/auth")&&!previous.startsWith("/account/login")&&!previous.startsWith("/account/register");
 }
+export function canReturnFromAddBin(){return canReturnFromWorkspace("/keeper/new")}
 export function AppSwipeBack(){
  const pathname=usePathname();
  const searchParams=useSearchParams();
  // The portal and directory share a pathname, but are separate navigation destinations.
- const routeKey=pathname==="/keeper/collection"&&(["view","species","q","intent"].some(key=>!!searchParams.get(key))||["care","bulk","population"].includes(searchParams.get("workflow")||""))?pathname+"?workspace":pathname;
+ const routeKey=pathname==="/keeper/collection"&&(["view","species","q","intent"].some(key=>!!searchParams.get(key))||["care","bulk","population","schedule"].includes(searchParams.get("workflow")||""))?pathname+"?workspace":pathname;
  const router=useRouter();
  const historyRef=useRef<string[]>([]);
  const popped=useRef(false);

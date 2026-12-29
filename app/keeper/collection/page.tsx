@@ -19,7 +19,7 @@ export default async function MyColoniesPage({searchParams}:{searchParams:Promis
  const directoryTask=resolveColonyDirectoryTask(options.workflow);
  const member=await getMemberCollectionState();
  if(!member.signedIn)return <PlatformShell><main className={styles.page}><section className={styles.empty}><h2>Your collection is private.</h2><Link href="/account/login">Member sign in →</Link></section></main></PlatformShell>;
- const [recordsResult,binsResult,activityResult,careResult]=await Promise.allSettled([getSpeciesRecords(),listEnclosures(),listManagerActivity(30),(!!directoryTask||(options.view==="active"||!!options.species||!!options.q||!!options.intent)&&options.view!=="saved"&&options.view!=="archived")?listCareSessionDates():Promise.resolve(null)]);
+ const [recordsResult,binsResult,activityResult,careResult]=await Promise.allSettled([getSpeciesRecords(),listEnclosures(),listManagerActivity(30),(directoryTask==="care"||(!directoryTask&&(options.view==="active"||!!options.species||!!options.q||!!options.intent))&&options.view!=="saved"&&options.view!=="archived")?listCareSessionDates():Promise.resolve(null)]);
  if(binsResult.status==="rejected")return <PlatformShell><main className={styles.page}><section className={styles.empty} role="alert">Your colonies are temporarily unavailable.</section></main></PlatformShell>;
  const bins=binsResult.value;
  const initialSelectedBin=directoryTask==="care"?resolveCareSelection(options.selectedBin,bins):undefined;

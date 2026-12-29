@@ -22,7 +22,8 @@ assert.match(read("lib/keeper.ts"),/eq\("user_id",user.id\).eq\("is_archived",fa
 assert.match(read("lib/keeper.ts"),/limit\(1,\{referencedTable:"keeper_events"\}\)/);
 assert.match(read("components/ColoniesPortal.tsx"),/onLoggedChange=\{careSession\?setSessionLogged:undefined\}/);
 assert.match(read("components/ManagerWorkflowPanel.tsx"),/updateLogged\(logged.filter/);
-assert.match(read("components/ManagerColonies.tsx"),/title="Colony Care"/);
+assert.match(read("components/ManagerColonies.tsx"),/workspaceTitle=choosingPopulation\?"Population":"Colony Care"/);
+assert.match(read("components/ManagerColonies.tsx"),/title=\{workspaceTitle\}/);
 assert.match(read("app/keeper/new/page.tsx"),/<PortalShell title="Add Bin"/);
 assert.match(read("app/keeper/new/NewBinForm.tsx"),/createEnclosureBatch\(\{speciesId:current.id,names,label:label.trim\(\)\}\)/);
 
@@ -42,3 +43,11 @@ assert.match(read("app/keeper/new/CloseAddBin.tsx"),/if\(!canLeaveInlineWorkflow
 assert.match(read("app/keeper/new/CloseAddBin.tsx"),/if\(canReturnFromAddBin\(\)\)router.back\(\);/);
 assert.match(read("app/keeper/new/CloseAddBin.tsx"),/else router.replace\("\/keeper\/collection"\);/);
 assert.match(read("app/keeper/new/NewBinForm.tsx"),/data-saving=\{!embedded&&pending\?"true":undefined\}/);
+
+// Both dismissal and completion reset bin selection, but changing selection keeps it.
+const portal=read("components/ColoniesPortal.tsx");
+assert.match(portal,/onClose=\{\(\)=>\{if\(careSession\)setSelectionVersion\(v=>v\+1\);setFocused\(null\)\}\}/);
+assert.match(portal,/onChangeSelection=\{\(\)=>setFocused\(null\)\}/);
+assert.match(portal,/title="My Colonies" icon="grid" actions=\{null\} search=\{null\}/);
+assert.match(portal,/router.push\("\/keeper\/collection\?workflow=schedule"\)/);
+assert.match(read("app/keeper/scan/page.tsx"),/<ColonyWorkspaceClose title="Scan QR"/);
