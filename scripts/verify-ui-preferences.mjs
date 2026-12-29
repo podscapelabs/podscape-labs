@@ -10,11 +10,12 @@ function execute(source,dependencies={},globals={}){
  const compiledModule={exports:{}};
  runInNewContext(code,{...globals,module:compiledModule,exports:compiledModule.exports,require:(id)=>{
   if(id==="./navigation-customization"||id==="@/components/navigation-customization")return dependencies.nav;
+  if(id==="@/lib/colony-workspace-navigation")return dependencies.colonyNavigation;
   throw new Error("Unexpected module "+id);
  }});
  return compiledModule.exports;
 }
-const nav=execute(navSource);
+const nav=execute(navSource,{colonyNavigation:execute(read("lib/colony-workspace-navigation.ts"))});
 const memory=new Map();
 const storage={getItem(key){return memory.get(key)??null},setItem(key,val){memory.set(key,String(val))},removeItem(key){memory.delete(key)}};
 const model=execute(modelSource,{nav},{localStorage:storage});

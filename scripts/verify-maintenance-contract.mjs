@@ -6,7 +6,8 @@ assert.match(manager,/visible:\["hero","tools","care","quickBin","activity","sub
 assert.match(manager,/onCare=\{id=>openWorkflow\("care",id,"care"\)\}/);
 assert.match(legacyPage,/redirect\("\/keeper\/collection"/);
 assert.match(page,/<ColoniesPortal\b/);
-assert.match(page,/initialWorkflow=\{options\.workflow==="care"/);
+assert.match(page,/initialDirectoryTask=\{directoryTask\}/);
+assert.match(page,/resolveColonyDirectoryTask\(options\.workflow\)/);
 assert.match(manager,/initialBinId=\{workflowBin\}/);
 assert.match(workflow,/const initialBin=bins\.find\(item=>item\.id===initialBinId\);/);
 assert.match(workflow,/pendingTargets\.length>1/);

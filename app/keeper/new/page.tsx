@@ -6,11 +6,12 @@ import {getMemberCollectionState} from "@/lib/member-collection";
 import {getSpeciesRecords} from "@/lib/species-store";
 import {isSpeciesRecordActive,speciesDisplayName,speciesScientificName} from "@/data/species";
 import {listEnclosures} from "@/lib/keeper";
+import {COLONY_WORKSPACE_HREFS} from "@/lib/colony-workspace-navigation";
 import {NewBinForm} from "./NewBinForm";
 import styles from "./page.module.css";
 
 export const dynamic="force-dynamic";
-export const metadata:Metadata={title:"Add Bin | PodScape Manager",robots:{index:false,follow:false}};
+export const metadata:Metadata={title:"Add Bin | PodScape Labs",robots:{index:false,follow:false}};
 
 export default async function NewBinPage({searchParams}:{searchParams:Promise<{species?:string}>}){
  const member=await getMemberCollectionState();
@@ -27,8 +28,8 @@ export default async function NewBinPage({searchParams}:{searchParams:Promise<{s
  }
  return <PlatformShell>
   <main className={styles.page}><div className={styles.inner}>
-   <Link className={styles.back} href="/keeper">← Manager Dashboard</Link>
-   <header className={styles.header}><p>MANAGER / NEW ENCLOSURE</p><h1>Add a bin</h1><span>Choose a species and name the enclosure. Creating a bin also saves that species in My Collection.</span></header>
+   <Link className={styles.back} href={COLONY_WORKSPACE_HREFS.bins}>← All bins</Link>
+   <header className={styles.header}><p>MY COLONIES</p><h1>Add a bin</h1><span>Choose a species and name the enclosure. Creating a bin also saves that species in My Collection.</span></header>
    {!member.signedIn?<div className={styles.empty}><h2>Your bins are private.</h2><p>Sign in to create and manage your own colonies.</p><Link href="/account/login">Sign in →</Link></div>
     :unavailable?<div className={styles.empty} role="alert"><h2>Species are temporarily unavailable.</h2><p>Try again when the Leaf Ledger connection is available.</p></div>
     :species.length?<NewBinForm species={species} initialSpeciesId={selectedSpecies}/>

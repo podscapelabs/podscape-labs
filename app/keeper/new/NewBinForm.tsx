@@ -55,7 +55,7 @@ export function NewBinForm({species,initialSpeciesId,embedded=false,onCreated}:{
    try{
     if(mode==="multiple"){
      const result=await createEnclosureBatch({speciesId:current.id,names,label:label.trim()});
-     if(result.success){if(embedded){onCreated?.([]);router.refresh();}else{router.push("/keeper/collection?created="+quantity);router.refresh();}}
+     if(result.success){if(embedded){onCreated?.([]);router.refresh();}else{router.push("/keeper/collection?view=active&created="+quantity);router.refresh();}}
      else setError(result.error||"Couldn't create these bins.");
     }else{
      const result=await createEnclosure({speciesId:current.id,name:singleName,label:label.trim(),quantity:startingPopulation===""?undefined:Number(startingPopulation)});

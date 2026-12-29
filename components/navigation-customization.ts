@@ -1,3 +1,4 @@
+import {COLONY_WORKSPACE_HREFS} from "@/lib/colony-workspace-navigation";
 import type { PodscapeIconName } from "./PodscapeLineIcon";
 
 export type NavGroup="Main"|"Discover"|"Keeper tools"|"Play & projects"|"Community & studio"|"Coming later"|"Owner";
@@ -19,13 +20,13 @@ export const navigationChoices:NavChoice[]=[
   {id:"collection",label:"My Colonies",href:"/keeper/collection",icon:"grid",tone:"sage",group:"Keeper tools",description:"Manage your active enclosures and colony records"},
   {id:"index-collection",label:"Species Collection",href:"/ledger?view=collection",icon:"bookmark",tone:"sage",group:"Discover",description:"Species you have collected in the Index"},
   {id:"wishlist",label:"Wishlist",href:"/ledger?view=wishlist",icon:"heart",tone:"rose",group:"Discover",description:"Species you would like to collect"},
-  {id:"quick-care",label:"Quick Care",href:"/keeper/collection?workflow=care",icon:"droplet",tone:"sage",group:"Keeper tools",description:"Choose a bin and record routine maintenance"},
-  {id:"multi-care",label:"Multi-care",href:"/keeper/collection?workflow=bulk",icon:"community",tone:"sage",group:"Keeper tools",description:"Record one care action for selected bins"},
-  {id:"population",label:"Population",href:"/keeper/collection?workflow=population",icon:"jar",tone:"sage",group:"Keeper tools",description:"Update recorded population and breeding status"},
+  {id:"quick-care",label:"Quick Care",href:COLONY_WORKSPACE_HREFS.care,icon:"droplet",tone:"sage",group:"Keeper tools",description:"Select bins and record routine maintenance"},
+  {id:"multi-care",label:"Multi-care",href:COLONY_WORKSPACE_HREFS.bulk,icon:"community",tone:"sage",group:"Keeper tools",description:"Record one care action for selected bins"},
+  {id:"population",label:"Population",href:COLONY_WORKSPACE_HREFS.population,icon:"jar",tone:"sage",group:"Keeper tools",description:"Update recorded population and breeding status"},
   {id:"observation",label:"Add observation",href:"/keeper/collection?workflow=notes",icon:"note",tone:"sage",group:"Keeper tools",description:"Record an observation for a chosen bin"},
   {id:"bulk-qr",label:"Bulk QR labels",href:"/keeper/qr?mode=bulk",icon:"qr",tone:"sage",group:"Keeper tools",description:"Generate multiple enclosure labels"},
   {id:"archived-bins",label:"Archived bins",href:"/keeper/collection?view=archived",icon:"bin",tone:"sage",group:"Keeper tools",description:"Browse archived enclosures"},
-  {id:"add-bin",label:"Add bin",href:"/keeper/collection?workflow=add",icon:"bin",tone:"sage",group:"Keeper tools",description:"Create a new enclosure"},
+  {id:"add-bin",label:"Add bin",href:COLONY_WORKSPACE_HREFS.add,icon:"bin",tone:"sage",group:"Keeper tools",description:"Create a new enclosure"},
   {id:"care-history",label:"Care History",href:"/keeper/collection?workflow=history",icon:"note",tone:"sage",group:"Keeper tools",description:"Review colony care records"},
   {id:"import-bins",label:"Import bins",href:"/keeper/import",icon:"grid",tone:"sage",group:"Keeper tools",description:"Import enclosure records"},
   {id:"picture-puzzles",label:"Picture Puzzles",href:"/fun-zone/picture-puzzles",icon:"grid",tone:"rose",group:"Play & projects",description:"Rebuild artwork and photographs"},
