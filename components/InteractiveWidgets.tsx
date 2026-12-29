@@ -47,9 +47,11 @@ export function BudgetFinderWidget({products,size}:{products:{id:string;title:st
  const matches=products.filter(p=>p.priceCents<=Number(budget)*100).sort((a,b)=>a.priceCents-b.priceCents);
  return <InteractiveWidgetPanel title="Budget Finder" icon="shop"><select aria-label="Maximum listed price in Canadian dollars" value={budget} onChange={e=>setBudget(e.target.value)}>{[10,25,50,100,250].map(n=><option value={n} key={n}>Up to C$ {n}</option>)}</select><div className={styles.body}><strong aria-live="polite">{matches.length} {matches.length===1?"listing":"listings"}</strong>{size==="large"?matches.slice(0,4).map(p=><Link key={p.id} href={p.href}>{p.title} · C$ {(p.priceCents/100).toFixed(2)}</Link>):null}</div><Link href={"/shop?view=products&maxPrice="+budget}>Browse matches →</Link>{size==="large"?<small>Listed starting prices; checkout not available.</small>:null}</InteractiveWidgetPanel>
 }
-export function SubstrateCalculatorWidget({size="large",indexDepth}:{size?:WidgetSize;indexDepth?:string|null}={}){
+export function SubstrateCalculatorWidget({size="large",indexDepth:profileDepth,options}:{size?:WidgetSize;indexDepth?:string|null;options?:{id:string;name:string;depth:string}[]}={}){
  const [unit,setUnit]=useState<SubstrateUnit>("metric");
- const [dimensions,setDimensions]=useState<DimensionInput[]>(()=>(indexDepth===undefined?["30","20","8"]:["","",""]).map(text=>({text,unit:"metric"})));
+ const [speciesId,setSpeciesId]=useState("");
+ const indexDepth=profileDepth ?? options?.find(option=>option.id===speciesId)?.depth;
+ const [dimensions,setDimensions]=useState<DimensionInput[]>(()=>["","",""].map(text=>({text,unit:"metric"})));
  const [expanded,setExpanded]=useState(false);
  useEffect(()=>{
   const load=()=>{try{setUnit(localStorage.getItem(SUBSTRATE_UNIT_KEY)==="imperial"?"imperial":"metric")}catch{}};
@@ -74,12 +76,15 @@ export function SubstrateCalculatorWidget({size="large",indexDepth}:{size?:Widge
  const result=useRange
   ? volumes.every(volume=>volume!==null)?volumes.map(volume=>substrateResult(volume!,unit)).join(" – "):"Enter floor dimensions"
   : litres===null?"Enter dimensions":substrateResult(litres,unit);
- const fields=<div className={styles.dimensions}>{(indexDepth===undefined?["Length","Width","Depth"]:["Inside length","Inside width","Fill depth"]).map((label,index)=><label key={label}>{label} ({symbol})<input type="number" min="0" max={metric?1000:1000/CM_PER_INCH} step="any" inputMode="decimal" value={dimensionDisplay(dimensions[index],unit)} onChange={e=>{const text=e.target.value;setDimensions(previous=>previous.map((value,i)=>i===index?{text,unit}:value))}}/></label>)}</div>;
+ const fields=<div className={styles.dimensions}>{["Inside length","Inside width","Fill depth"].map((label,index)=><label key={label}>{label} ({symbol})<input type="number" min="0" max={metric?1000:1000/CM_PER_INCH} step="any" inputMode="decimal" value={dimensionDisplay(dimensions[index],unit)} onChange={e=>{const text=e.target.value;setDimensions(previous=>previous.map((value,i)=>i===index?{text,unit}:value))}}/></label>)}</div>;
  return <section className={styles.panel+" "+styles.calculator} data-tool-size={size} aria-label="Substrate Calculator">
   <header><h2>Substrate Calculator</h2><button className={styles.unitToggle} type="button" aria-label={metric?"Switch to imperial (inches)":"Switch to metric (centimetres)"} onClick={changeUnit}><span data-active={metric}>cm</span><span aria-hidden="true">/</span><span data-active={!metric}>in</span></button></header>
+  {options&&<label>Species (optional)<select value={speciesId} onChange={event=>{
+   setSpeciesId(event.target.value);
+   setDimensions(previous=>[previous[0],previous[1],{text:"",unit}]);
+  }}><option value="">Custom depth</option>{options.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}</select></label>}
   {indexDepth!=null&&<small>{indexDepth?"Index substrate depth: "+indexDepth:"No substrate depth listed in the Index."} {plannedDepths.length?"Leave fill depth blank to use the Index depth.":"Enter your chosen fill depth."}</small>}
   {size==="small"&&!expanded?<div className={styles.calculatorSummary}><strong className={styles.result} aria-live="polite">{result}</strong><button type="button" onClick={()=>setExpanded(true)}>Edit {symbol}</button></div>:<>{fields}<div className={styles.calculatorSummary}><strong className={styles.result} aria-live="polite">{result}</strong>{size==="small"?<button type="button" onClick={()=>setExpanded(false)}>Done</button>:null}</div></>}
-  {size==="large"?<>{litres!==null?<small>{substrateResult(litres,metric?"imperial":"metric")} equivalent</small>:null}<small>Internal rectangular dimensions × chosen substrate depth. Estimated loose substrate volume.</small></>:null}
  </section>
 }
 export function MilestoneWidget({summary,size}:{summary:{isopods:number|null;springtails:number|null;bins:number|null;keepers:number|null};size:WidgetSize}){
