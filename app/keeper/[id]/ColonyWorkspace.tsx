@@ -133,11 +133,11 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  const inlineEvents=events.map(e=>({...e,enclosureId:colony.id,enclosureName:colony.name}));
  const openInline=(mode:ManagerWorkflow|"details")=>{
   if(pending||undoing)return;
-  if(inlineWorkflow===mode){document.getElementById("colony-inline-workflow")?.scrollIntoView({block:"nearest"});return;}
+  if(inlineWorkflow===mode){if(mode!=="care"&&mode!=="population")document.getElementById("colony-inline-workflow")?.scrollIntoView({block:"nearest"});return;}
   if(colony.archived&&mode!=="history"){if(mode==="details")navigate(detailsUrl);else if(mode==="schedule")navigate(scheduleUrl);return;}
   if(!canLeaveInlineWorkflow()||(observation.trim()&&!window.confirm("Discard your unsaved observation?")))return;
   setNotesOpen(false);setObservation("");setInlineWorkflow(mode);
-  requestAnimationFrame(()=>document.getElementById("colony-inline-workflow")?.scrollIntoView({block:"nearest"}));
+  if(mode!=="care"&&mode!=="population")requestAnimationFrame(()=>document.getElementById("colony-inline-workflow")?.scrollIntoView({block:"nearest"}));
  };
  const features:PortalShortcut[]=[
  {id:"care",label:"Care",icon:"droplet",disabled:colony.archived,onClick:()=>openInline("care")},
@@ -183,7 +183,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
    {error?<p className={styles.warning} role="alert">{error}</p>:null}
    {message?<div className={styles.notice} role="status"><span>{message}</span>{lastSaved?<button type="button" onClick={undo} disabled={undoing||pending}>{undoing?"Undoing…":"Undo"}</button>:null}</div>:null}
   {colony.archived?<div className={styles.archivedNotice} role="status"><strong>Archived colony</strong><span>Your records are available to review. Restore this colony from Settings before recording new care.</span><Link href={"/keeper/"+id+"/details"}>Open settings →</Link></div>:null}
-  {inlineWorkflow?<div id="colony-inline-workflow">{inlineWorkflow==="details"?<section className={styles.quickObservation} aria-label="Edit bin details"><div><strong>Edit bin details</strong><button data-ps-action="icon" type="button" onClick={()=>{if(canLeaveInlineWorkflow())setInlineWorkflow(null)}} aria-label="Close bin details"><PodscapeLineIcon name="close"/></button></div><KeeperControls entry={entry} showLogForm={false}/><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></section>:<ManagerWorkflowPanel key={inlineWorkflow} mode={inlineWorkflow} bins={colony.archived?[]:[inlineBin]} events={inlineEvents} initialBinId={colony.id} fixedBin onClose={()=>setInlineWorkflow(null)}/>}
+  {inlineWorkflow?<div id="colony-inline-workflow">{inlineWorkflow==="details"?<section className={styles.quickObservation} aria-label="Edit bin details"><div><strong>Edit bin details</strong><button data-ps-action="icon" type="button" onClick={()=>{if(canLeaveInlineWorkflow())setInlineWorkflow(null)}} aria-label="Close bin details"><PodscapeLineIcon name="close"/></button></div><KeeperControls entry={entry} showLogForm={false}/><BinLifecycleControls id={colony.id} name={colony.name} speciesId={colony.speciesId} archived={colony.archived} compact/></section>:<ManagerWorkflowPanel key={inlineWorkflow} mode={inlineWorkflow} bins={colony.archived?[]:[inlineBin]} events={inlineEvents} initialBinId={colony.id} fixedBin presentation={inlineWorkflow==="care"||inlineWorkflow==="population"?"sheet":"inline"} onClose={()=>setInlineWorkflow(null)} onPopulationSaved={text=>{setLastSaved(null);setMessage(text);setInlineWorkflow(null)}} onCareFinished={text=>{setLastSaved(null);setMessage(text);setInlineWorkflow(null)}}/>}
     {inlineWorkflow==="history"?<Link href={historyUrl} data-ps-action="text">Full history →</Link>:null}</div>:null}
   <PortalWidgetWorkspace portal="colony" title="Colony" scope={scope} widgets={widgets} defaults={["care","population","observations","activity"]} legacyStorageKey={"podscape-colony-dashboard-v1:"+legacyScope}/>
   {photosOpen&&photoGallery?<PodscapeInfoDialog title={colony.species} eyebrow="COLONY PHOTOS" icon="camera" onClose={()=>setPhotosOpen(false)}>{photoGallery}</PodscapeInfoDialog>:null}

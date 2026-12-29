@@ -4,7 +4,7 @@ import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import styles from "./FocusedColonySheet.module.css";
 
 /** Native modal top layer: prevents background interaction and nav overlap. */
-export function FocusedColonySheet({title,children,onClose,disabled,dirty,saving}:{title:string;children:ReactNode;onClose:()=>void;disabled:boolean;dirty:boolean;saving:boolean}){
+export function FocusedColonySheet({title,children,onClose,disabled,dirty,saving,footer}:{title:string;children:ReactNode;onClose:()=>void;disabled:boolean;dirty:boolean;saving:boolean;footer?:ReactNode}){
  const ref=useRef<HTMLDialogElement>(null);
  useEffect(()=>{
   const dialog=ref.current;if(!dialog)return;
@@ -19,6 +19,6 @@ export function FocusedColonySheet({title,children,onClose,disabled,dirty,saving
  },[]);
  return <dialog ref={ref} className={styles.sheet} aria-labelledby="focused-colony-title" data-ps-inline-panel data-dirty={dirty?"true":undefined} data-saving={saving?"true":undefined} onCancel={event=>{event.preventDefault();onClose()}}>
   <header className={styles.header}><h2 id="focused-colony-title">{title}</h2><button type="button" data-ps-action="icon" aria-label="Close workflow" disabled={disabled} onClick={onClose}><PodscapeLineIcon name="close"/></button></header>
-  <div className={styles.content}>{children}</div>
+  <div className={styles.content}>{children}</div>{footer?<footer className={styles.footer}>{footer}</footer>:null}
  </dialog>;
 }

@@ -5,6 +5,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setSpeciesWished } from "@/app/ledger/collection/wishlist-actions";
 import { setSpeciesCollected } from "@/app/ledger/collection/actions";
+import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {PodscapeConfirmDialog} from "./PodscapeConfirmDialog";
 import styles from "./CollectionControls.module.css";
 import {PortalShortcutDock} from "./PortalShortcutDock";
@@ -20,7 +21,7 @@ function OwnershipBookmark({ filled }: { filled: boolean }) {
 function StatusIcon({status}:{status:"neutral"|"wishlist"|"collected"}){
  return <svg width="21" height="21" viewBox="0 0 24 24" fill={status==="wishlist"?"currentColor":"none"} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{status==="collected"?<path d="m5 12 4 4L19 6"/>:status==="wishlist"?<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>:<path d="M12 5v14M5 12h14"/>}</svg>;
 }
-export function CollectionButton({ speciesId, speciesName, initialCollected, signedIn, detail = false, compact = false, initialWished = false, statusSelector = false, profileActions = false, scope = "guest" }: {
+export function CollectionButton({ speciesId, speciesName, initialCollected, signedIn, detail = false, compact = false, initialWished = false, statusSelector = false, profileActions = false, scope = "guest", savedRemoval=false }: {
   speciesId: string;
   speciesName: string;
   initialCollected: boolean;
@@ -31,6 +32,7 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
   statusSelector?: boolean;
   profileActions?: boolean;
   scope?: string;
+  savedRemoval?: boolean;
 }) {
   const [wished,setWished]=useState(initialWished);
   const [selectorOpen,setSelectorOpen]=useState(false);
@@ -130,6 +132,8 @@ export function CollectionButton({ speciesId, speciesName, initialCollected, sig
     {confirmation}{error?<p className={styles.toggleError} role="alert">{error}</p>:null}
     <span className={styles.srOnly} role="status">{pending?"Updating status":feedback}</span>
   </div>;
+
+  if(savedRemoval)return <div className={styles.savedRemoval}><button data-ps-action="icon" type="button" disabled={pending||!collected} onClick={toggle} aria-label={title} title={title}><PodscapeLineIcon name="close"/></button>{confirmation}{error?<p role="alert" className={styles.toggleError}>{error}</p>:null}</div>;
 
   if (compact) {
     return <div className={styles.ownershipControl}>

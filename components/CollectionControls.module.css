@@ -196,3 +196,4 @@
 .statusMenu button[data-status="wishlist"] svg { color:var(--index-wishlist); }
 .statusMenu button[data-status="collected"] svg { color:var(--index-collected); }
 .statusMenu button:focus-visible { outline:2px solid var(--focus); }
+.savedRemoval{min-width:0}.savedRemoval>button{width:44px;min-height:44px;display:grid;place-items:center;background:transparent;color:var(--theme-text-secondary,var(--text-secondary));border:1px solid var(--theme-border,var(--border));border-radius:10px}.savedRemoval>button svg{width:18px;height:18px}

@@ -62,12 +62,10 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   }
   setFocused(null);setAnchor(origin);setWorkflowBin(id);setWorkflow(mode);scrollPanel();
  };
- const focusedSheet=focused?<ManagerWorkflowPanel key={focused.mode+":"+focused.id} mode={focused.mode} initialBinId={focused.id} fixedBin={focused.mode!=="bulk"&&!!focused.id} presentation="sheet" bins={managerBins} onClose={()=>setFocused(null)} onSwitchWorkflow={(mode,id)=>setFocused({mode,id:id??null})} onPopulationSaved={message=>{setNotice(message);setFocused(null)}}/>:null;
+ const focusedSheet=focused?<ManagerWorkflowPanel key={focused.mode+":"+focused.id} mode={focused.mode} initialBinId={focused.id} fixedBin={focused.mode!=="bulk"&&!!focused.id} presentation="sheet" bins={managerBins} onClose={()=>setFocused(null)} onSwitchWorkflow={(mode,id)=>setFocused({mode,id:id??null})} onPopulationSaved={message=>{setNotice(message);setFocused(null)}} onCareFinished={message=>{setNotice(message);setFocused(null)}}/>:null;
  const feedback=notice?<p className={browser.feedback} role="status">{notice}<button type="button" aria-label="Dismiss confirmation" onClick={()=>setNotice("")}><PodscapeLineIcon name="close"/></button></p>:null;
  if(view)return <section className={browser.directory} aria-label="All bins">
   <Link className={browser.back} href="/keeper/collection">← My Colonies</Link>
-  <PortalShell title="All Bins" icon="jar" search={null} shortcuts={null} actions={<Link className={browser.add} data-ps-action="primary" href="/keeper/new"><span>+ Add bin</span></Link>}/>
-  <nav className={browser.viewTabs} aria-label="Collection views">{(["active","saved","archived"] as const).map(item=><Link key={item} href={"/keeper/collection?view="+item} aria-current={view===item?"page":undefined}>{item==="active"?"Active":item==="saved"?"Saved":"Archived"}</Link>)}</nav>
   <ManagerColonies key={view+":"+(initialSpecies||"")} scope={scope} explicitView dedicated records={initialSpecies?records.filter(record=>record.id===initialSpecies):records} bins={bins.filter(b=>b.isArchived===(view==="archived")&&(!initialSpecies||b.speciesId===initialSpecies))} allBins={bins} collectedIds={collectedIds} initialSpecies={initialSpecies} initialQuery={initialQuery} fixedMode={view==="saved"||initialSpecies&&byId.has(initialSpecies)?"species":initialSpecies?"bins":undefined} onCare={id=>open("care",null,id)} onPopulation={id=>open("population",null,id)} intent={intent} archivedView={view==="archived"} savedView={view==="saved"}/>
   {feedback}{focusedSheet}
  </section>;

@@ -19,7 +19,7 @@ export default async function MyColoniesPage({searchParams}:{searchParams:Promis
  if(binsResult.status==="rejected")return <PlatformShell><main className={styles.page}><section className={styles.empty} role="alert">Your colonies are temporarily unavailable.</section></main></PlatformShell>;
  const bins=binsResult.value;
  const baseRecords=(recordsResult.status==="fulfilled"?recordsResult.value:[]).filter(record=>record.kind==="species"&&(isSpeciesRecordActive(record)||bins.some(bin=>bin.speciesId===record.id)));
- const linkedIds=new Set(bins.map(bin=>bin.speciesId));
+ const linkedIds=new Set([...bins.map(bin=>bin.speciesId),...(options.view==="saved"?member.ids:[])]);
  const records=await Promise.all(baseRecords.map(async record=>{
   if(record.image||!linkedIds.has(record.id)||record.status!=="published")return record;
   try{const photo=(await getSpeciesPhotoGallery(record.id)).find(item=>item.status==="approved");return photo?{...record,image:photo.url}:record}catch{return record}
