@@ -2,7 +2,7 @@
 import {useEffect,useState} from "react";
 import Link from "next/link";
 import {uuid,threadHref} from "./thread";
-type Note={id:string;vendor:string;name:string;body:string};
+type Note={id:string;vendor:string;name:string;body:string;createdAt?:string};
 export function readPreviewNotes(user:string):Note[]{
  const parsed=JSON.parse(localStorage.getItem("ps-vendor-preview:"+user)||"[]");
  return Array.isArray(parsed)?parsed.filter(n=>n&&uuid.test(n.vendor)&&typeof n.body==="string"&&typeof n.name==="string"&&typeof n.id==="string"):[];

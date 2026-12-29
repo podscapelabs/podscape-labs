@@ -54,7 +54,7 @@ export default async function FeedbackDesk({searchParams}:{searchParams:Promise<
  return <main className={styles.page}><div className={styles.wrap}>
   <OwnerDeskHeader area="Community" title="Feedback Desk" description="Review member bugs, ideas, and improvement requests in one organized queue." icon="note"/>
   {params.notice==="updated"?<OwnerDeskNotice kind="success">Feedback status updated.</OwnerDeskNotice>:null}
-  {params.notice==="invalid"||params.notice==="unavailable"?<OwnerDeskNotice kind="error">That update could not be saved. Please try again.</OwnerDeskNotice>:null}
+  {params.notice==="invalid"||params.notice==="unavailable"?<OwnerDeskNotice kind="error">That update could not be saved. Resolved reports need a short explanation of what was fixed.</OwnerDeskNotice>:null}
   {params.notice==="notification-failed"?<OwnerDeskNotice kind="error">Feedback saved, but the inbox notification failed. Save the resolved report again to retry.</OwnerDeskNotice>:null}
   {error?<OwnerDeskNotice kind="error">{error}</OwnerDeskNotice>:null}
   <section className={styles.summary}><div><span>Matching feedback</span><strong>{total}</strong></div><div><span>Showing</span><strong>{items.length}</strong></div><p>Messages are private and can only be reviewed in Owner Studio. All times shown in Ontario time.</p></section>
@@ -63,7 +63,7 @@ export default async function FeedbackDesk({searchParams}:{searchParams:Promise<
    <div><strong>Type</strong><nav aria-label="Filter by feedback type">{categories.map(item=><Link aria-current={item===category?"page":undefined} key={item} href={linkFor(status,item)}>{item==="all"?"All":types[item]}</Link>)}</nav></div>
   </section>
   {!error?<section className={styles.list} aria-label="Feedback submissions">
-   {items.some(item=>item.status!=="resolved")?<form id="bulk-feedback" action={resolveSelectedFeedback}><button data-ps-action="secondary" type="submit">Resolve selected</button></form>:null}
+   {items.some(item=>item.status!=="resolved")?<form id="bulk-feedback" action={resolveSelectedFeedback} className={styles.actions}><label className={styles.ownerNote}>What we fixed (for selected reports)<textarea name="resolution_note" rows={2} maxLength={1000} required placeholder="Summarize the fix for these reports…"/></label><button data-ps-action="secondary" type="submit">Resolve selected</button></form>:null}
    {items.map(item=><article className={styles.card} key={item.id}>
     <div className={styles.cardTop}><div className={styles.chips}><span className={styles.category} data-type={item.category}>{types[item.category]||"Feedback"}</span><span className={styles.state} data-state={item.status}>{stateNames[item.status]||"New"}</span></div><time dateTime={item.created_at}>{formattedDate(item.created_at)}</time></div>
     {item.status!=="resolved"?<label><input type="checkbox" form="bulk-feedback" name="feedbackIds" value={item.id}/> Select for resolution</label>:null}
@@ -74,7 +74,7 @@ export default async function FeedbackDesk({searchParams}:{searchParams:Promise<
      <input type="hidden" name="id" value={item.id}/>
      <label>Progress<select name="status" defaultValue={item.status}><option value="new">New</option><option value="reviewing">Reviewing</option><option value="resolved">Resolved</option></select></label>
      <label className={styles.ownerNote}>Private owner note<textarea name="owner_note" rows={2} maxLength={1000} defaultValue={item.owner_note||""} placeholder="Next steps, reproduce steps, or resolution notes…"/></label>
-     <label className={styles.ownerNote}>Optional message to member (sent on resolution)<textarea name="resolution_note" rows={2} maxLength={1000} placeholder="What was fixed? Leave blank to send the standard thank-you."/></label>
+     <label className={styles.ownerNote}>What we fixed (required when resolving)<textarea name="resolution_note" rows={2} maxLength={1000} placeholder="Describe the actual fix in a short message."/></label>
      <button type="submit">Save changes</button>
     </form>
    </article>)}

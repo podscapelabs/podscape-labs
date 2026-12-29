@@ -3,31 +3,42 @@ import {milestoneFamilies} from "@/lib/achievement-engine/families";
 import {expandMilestones} from "@/lib/achievement-engine/milestones";
 import {milestoneTitle} from "@/lib/achievement-engine/names";
 import {getSpeciesRecords} from "@/lib/species-store";
-import {PreviewMessages} from "./vendor/PreviewMessages";
-import {previewMessages} from "./vendor/thread";
-import Link from "next/link";
 import {redirect} from "next/navigation";
 import {customerSupabase} from "@/lib/customer-auth/server";
-import {WorkspaceHeader} from "@/components/PodscapeWorkspaceUI";
-import {markNotificationRead} from "./actions";
-import styles from "@/app/ledger/requests/requests.module.css";
+import {getSupabaseAdmin} from "@/lib/supabase-admin";
+import {rewardFits} from "@/lib/achievement-engine/reward-retirement";
+import {feedbackResolution,feedbackTitle} from "@/lib/inbox/feedback";
+import {isRetainedNotification,safeInboxHref,type InboxItem,type InboxCategory,type InboxView} from "@/lib/inbox/model";
+import {previewMessages,uuid} from "./vendor/thread";
+import Inbox from "./Inbox";
 export const dynamic="force-dynamic";
 export default async function Notifications({searchParams}:{searchParams:Promise<{view?:string;category?:string}>}){
  const {view:requested,category:selected}=await searchParams;
- const categories=["all","notifications","achievements","messages"];
- const category=categories.includes(selected||"")?selected!:"all";
- const inboxUrl=(v:string,c:string)=>"/account/notifications?view="+v+"&category="+c;
- const view=requested==="read"||requested==="unread"?requested:"all";
+ const categories:InboxCategory[]=["all","notifications","achievements","messages"];
+ const category=categories.includes(selected as InboxCategory)?selected as InboxCategory:"all";
+ const view:InboxView=requested==="read"||requested==="unread"?requested:"all";
  const db=await customerSupabase();if(!db)redirect("/account/login");
  const {data:{user}}=await db.auth.getUser();if(!user)redirect("/account/login");
- let query=db.from("member_notifications").select("id,event_key,title,body,href,created_at,read_at").eq("user_id",user.id).order("created_at",{ascending:false});
- const achievementPattern="achievement\\_unlocked:%";
- if(category==="achievements")query=query.like("event_key",achievementPattern);
- if(category==="messages")query=query.like("event_key","message:%");
- if(category==="notifications")query=query.not("event_key","like",achievementPattern).not("event_key","like","message:%");
- if(view==="read")query=query.not("read_at","is",null);
- if(view==="unread")query=query.is("read_at",null);
- const {data,error}=await query.limit(100);
+ const base="id,event_key,title,body,href,created_at,read_at";
+ const probe=await db.from("member_notifications").select("dismissed_at").eq("user_id",user.id).limit(1);
+ const persistentDismissal=!probe.error;
+ const data:InboxItem[]=[];let error=false;
+ // Paginate rather than silently dropping older rows; retired events are excluded before display.
+ for(let offset=0;;offset+=250){
+  let query=db.from("member_notifications").select(persistentDismissal?base+",dismissed_at":base).eq("user_id",user.id);
+  if(persistentDismissal)query=query.is("dismissed_at",null);
+  const result=await query.order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+249);
+  if(result.error){error=true;break}
+  const rows=(result.data||[]) as unknown as InboxItem[];
+  data.push(...rows.filter(n=>isRetainedNotification(n.event_key,n.href,k=>rewardFits(k,new Set()))));
+  if(rows.length<250)break;
+ }
+ const feedbackIds=data.filter(n=>n.event_key.startsWith("feedback_resolved:")).map(n=>n.event_key.slice("feedback_resolved:".length)).filter(id=>uuid.test(id));
+ const reports=new Map<string,string>();const admin=getSupabaseAdmin();
+ if(admin)for(let i=0;i<feedbackIds.length;i+=100){
+  const result=await admin.from("member_feedback").select("id,message").eq("user_id",user.id).in("id",feedbackIds.slice(i,i+100));
+  if(!result.error)for(const item of result.data||[])reports.set(item.id,item.message);
+ }
  const prefix="achievement_unlocked:";
  const keys=new Set<string>((data||[]).map(n=>String(n.event_key)).filter(k=>k.startsWith(prefix)).map(k=>k.slice(prefix.length)));
  const details=new Map<string,{title:string;description:string}>();
@@ -61,11 +72,11 @@ export default async function Notifications({searchParams}:{searchParams:Promise
   };
   details.set(key,{title,description:descriptions[familyKey]||title});
  }
- return <main className={styles.page}><Link href="/account">← My Account</Link><WorkspaceHeader section="MY ACCOUNT" title="Inbox" description="Updates that matter to your hobby."/>
- 
- <nav aria-label="Inbox categories" style={{display:"flex",gap:16,flexWrap:"wrap"}}>{categories.map(c=><Link key={c} href={inboxUrl(view,c)} aria-current={c===category?"page":undefined}>{c==="all"?"All activity":c[0].toUpperCase()+c.slice(1)}</Link>)}</nav>
- <nav aria-label="Inbox filters" style={{display:"flex",gap:16,flexWrap:"wrap"}}>{["all","unread","read"].map(filter=><Link key={filter} aria-current={view===filter?"page":undefined} href={inboxUrl(filter,category)}>{filter[0].toUpperCase()+filter.slice(1)}</Link>)}<Link href="/account?view=preferences">Notification settings</Link></nav>
- {previewMessages()&&view!=="unread"&&(category==="all"||category==="messages")&&<PreviewMessages user={user.id} empty={!error&&!data?.length}/>}
- {error?<p role="alert">Your inbox is temporarily unavailable.</p>:!data?.length&&previewMessages()&&(category==="messages"||category==="all")&&view!=="unread"?null:!data?.length?<article className={styles.card}><h2>{view==="read"?"No read messages":view==="unread"?"No unread messages":"You’re all caught up."}</h2><p>No entries match these filters.</p></article>:data.map(n=>{const unlock=n.event_key.startsWith("achievement_unlocked:");const achievement=unlock?details.get(n.event_key.slice(prefix.length)):undefined;return <article className={styles.card} key={n.id}><small>{n.read_at?"Read":"New"} · {new Date(n.created_at).toLocaleDateString("en-CA")}</small><h2>{achievement?.title||n.title}</h2><p>{achievement?.description||n.body}</p><Link href={n.href}>{unlock?"View My Progress":"View details"} →</Link>{!n.read_at&&<form action={markNotificationRead}><input type="hidden" name="id" value={n.id}/><button type="submit">Mark read</button></form>}</article>})}
- </main>
+ const items=data.map(n=>{
+  const unlock=n.event_key.startsWith(prefix);
+  const achievement=unlock?details.get(n.event_key.slice(prefix.length)):undefined;
+  const feedback=n.event_key.startsWith("feedback_resolved:")?feedbackResolution(n.body,reports.get(n.event_key.slice("feedback_resolved:".length))):undefined;
+  return {...n,title:feedback?feedbackTitle:achievement?.title||n.title,body:achievement?.description||n.body,href:unlock?"/account/progress":safeInboxHref(n.href),feedback};
+ });
+ return <Inbox items={items} userId={user.id} persistentDismissal={persistentDismissal} preview={previewMessages()} initialCategory={category} initialView={view} error={error}/>;
 }
