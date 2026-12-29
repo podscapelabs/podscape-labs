@@ -5,14 +5,14 @@ import { PlatformShell } from "@/components/PlatformShell";
 import { getMemberWishlistIds } from "@/lib/member-wishlist";
 import { getMemberCollectionState } from "@/lib/member-collection";
 import {getApprovedSpeciesPhotos} from "@/lib/approved-species-photos";
-import { getSpeciesRecords } from "@/lib/species-store";
+import { getIndexDisplayRecords } from "@/lib/species-store";
 import styles from "./discover.module.css";
 
 export const metadata: Metadata = { title: "Index | PodScape Labs", robots: { index: false, follow: false } };
 export const dynamic = "force-dynamic";
 
 export default async function LedgerPage() {
-  const [speciesRecords, member, wishlistIds] = await Promise.all([getSpeciesRecords(), getMemberCollectionState(), getMemberWishlistIds()]);
+  const [speciesRecords, member, wishlistIds] = await Promise.all([getIndexDisplayRecords(), getMemberCollectionState(), getMemberWishlistIds()]);
   const records = speciesRecords.filter(record =>
     isSpeciesRecordActive(record) && record.kind === "species" && record.status === "published" &&
     record.identityStatus !== "unassigned" && Boolean(record.commonName.trim() || record.scientificName.trim())
