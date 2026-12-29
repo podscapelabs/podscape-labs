@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {matchesColonySearch} from "../lib/colony-search.ts";
+const fields=["Rubber Ducky","Cubaris sp. 'Rubber Ducky'","Bin 02","Shelf 2F"];
+assert.equal(matchesColonySearch("ducky cubaris",fields),true);
+assert.equal(matchesColonySearch("shelf 2f rubber",fields),true);
+assert.equal(matchesColonySearch("CUBARIS  BIN-02",fields),true);
+assert.equal(matchesColonySearch("rubber shelf 3",fields),false);
+assert.equal(matchesColonySearch(" ",fields),true);
+assert.equal(matchesColonySearch("cafe",["Café"]),true);
+console.log("Colony search matches names, taxonomy, and location terms across individual records.");
