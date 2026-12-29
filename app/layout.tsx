@@ -1,3 +1,4 @@
+import {RetiredGameStorage} from "@/components/RetiredGameStorage";
 import {Suspense} from "react";
 import {ThemePersistence} from "@/components/ThemePersistence";
 import {InitialAppSplash} from "@/components/InitialAppSplash";
@@ -60,7 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body><ThemePersistence/><OnlinePresenceProvider><InitialAppSplash/>{children}<AppSwipeBack /><ConnectionStatus /><AppVersionNotice initialVersion={process.env.VERCEL_GIT_COMMIT_SHA||null}/><AchievementToast /><Suspense fallback={null}><OwnerAwareMobileNav /></Suspense></OnlinePresenceProvider></body>
+      <body><RetiredGameStorage/><ThemePersistence/><OnlinePresenceProvider><InitialAppSplash/>{children}<AppSwipeBack /><ConnectionStatus /><AppVersionNotice initialVersion={process.env.VERCEL_GIT_COMMIT_SHA||null}/><AchievementToast /><Suspense fallback={null}><OwnerAwareMobileNav /></Suspense></OnlinePresenceProvider></body>
     </html>
   );
 }

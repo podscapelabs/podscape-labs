@@ -56,11 +56,8 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   const legacyObserver = earned.get("field_observer");
   if (legacyObserver && !earned.has("ledger_five_species")) earned.set("ledger_five_species",legacyObserver);
 
-  const rarityPromise=admin&&earned.size?admin.from("universal_achievement_rarity").select("achievement_key,percentage,rarity").in("achievement_key",[...earned.keys()].filter(k=>k!=="field_observer")):null;
   const masteryPromise=admin?admin.rpc("search_achievement_mastery_families",{p_user_id:user.id,p_families:Object.keys(familyCategories),p_after_family:"",p_after_subject:"",p_limit:25,p_subjects:["account"]}):null;
-  const [rarityRows,masteryResult,dynamicUnlocks]=await Promise.all([rarityPromise,masteryPromise,db.from("dynamic_achievement_unlocks").select("achievement_key,unlocked_at").eq("user_id",user.id)]);
-  const rarityByKey=new Map((rarityRows?.data||[]).map(r=>[r.achievement_key,r]));
-  const classified=achievementCatalog.filter(a=>earned.has(a.key)&&rarityByKey.has(a.key)).map(a=>({cohort:"keepers active in the last 90 days",title:a.title,percentage:Number(rarityByKey.get(a.key)!.percentage),rarity:String(rarityByKey.get(a.key)!.rarity)})).sort((a,b)=>a.percentage-b.percentage);
+  const [masteryResult,dynamicUnlocks]=await Promise.all([masteryPromise,db.from("dynamic_achievement_unlocks").select("achievement_key,unlocked_at").eq("user_id",user.id)]);
   const tracked=[{prefix:"ledger_",keys:["first","five","ten","twenty","fifty"],suffix:"_species",thresholds:[1,5,10,20,50],value:speciesViews,label:"Index Explorer"},{prefix:"collection_",keys:["first","three","five","ten","twenty","fifty","seventy_five","one_hundred"],suffix:"_species",thresholds:[1,3,5,10,20,50,75,100],value:collectionSpecies,label:"Collection Mastery"}];
   const mastery=tracked.map(f=>({title:f.label,total:f.keys.length,earned:f.keys.filter(k=>earned.has(f.prefix+k+f.suffix)).length}));
   if(masteryResult){
@@ -76,11 +73,9 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   const speciesSubjects=new Set<string>();
   const dynamicBadges:{key:string;title:string;description:string;unlockedAt:string}[]=[];
   const labels=new Map(records.map(r=>[r.id,r.commonName]));
-  const dynamicRarityRows:{achievement_key:string;percentage:number;rarity:string}[]=[];
   if(admin)for(let i=0;i<dynamicKeys.length;i+=100){
     const keys=dynamicKeys.slice(i,i+100);
-    const [defs,rarity]=await Promise.all([admin.from("dynamic_achievement_definitions").select("achievement_key,family_key,subject_id,threshold,exp,version,evidence").in("achievement_key",keys),admin.from("dynamic_achievement_rarity").select("achievement_key,percentage,rarity").in("achievement_key",keys)]);
-    for(const r of rarity.data||[])dynamicRarityRows.push({achievement_key:r.achievement_key,percentage:Number(r.percentage),rarity:String(r.rarity)});
+    const defs=await admin.from("dynamic_achievement_definitions").select("achievement_key,family_key,subject_id,threshold,exp,version,evidence").in("achievement_key",keys);
     for(const d of defs.data||[]){
       const unlockedAt=unlockedByKey.get(d.achievement_key);
       if(!unlockedAt)continue;
@@ -90,10 +85,7 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   }
   const speciesMasteries=[...speciesSubjects].map(id=>({id,title:labels.get(id)||id}));
   const recent=achievementCatalog.filter(a=>earned.has(a.key)).sort((a,b)=>String(earned.get(b.key)).localeCompare(String(earned.get(a.key))))[0];
-  const badgesByKey=new Map(dynamicBadges.map(b=>[b.key,b]));
-  for(const r of dynamicRarityRows){const badge=badgesByKey.get(r.achievement_key);if(badge)classified.push({cohort:"keepers eligible for this milestone",title:badge.title,percentage:r.percentage,rarity:r.rarity});}
-  classified.sort((a,b)=>a.percentage-b.percentage);
   const newestDynamic=dynamicBadges.sort((a,b)=>b.unlockedAt.localeCompare(a.unlockedAt))[0];
   const newest=newestDynamic&&(!recent||newestDynamic.unlockedAt>String(earned.get(recent.key)))?newestDynamic:recent;
-  return <AchievementPortal view={view} query={query} scope={user.id} showcaseOptions={[...achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title})),...dynamicBadges.map(a=>({key:a.key,title:a.title}))]} speciesMasteries={speciesMasteries} classified={classified} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys(),...dynamicKeys].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={newest?{title:newest.title,description:newest.description}:null}/>;
+  return <AchievementPortal view={view} query={query} scope={user.id} showcaseOptions={[...achievementCatalog.filter(a=>earned.has(a.key)).map(a=>({key:a.key,title:a.title})),...dynamicBadges.map(a=>({key:a.key,title:a.title}))]} speciesMasteries={speciesMasteries} nearby={nearby} mastery={mastery} exp={exp} level={level} count={new Set([...earned.keys(),...dynamicKeys].map(k=>k==="field_observer"?"ledger_five_species":k)).size} recent={newest?{title:newest.title,description:newest.description}:null}/>;
 }

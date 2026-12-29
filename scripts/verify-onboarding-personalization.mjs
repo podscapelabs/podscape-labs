@@ -31,7 +31,7 @@ assert.match(runtime,/themeColorScheme\(theme\)/,"Shared theme runtime must set 
 assert.match(presets,/if\(options\.homeSlots\|\|\(options\.shortcuts&&chosen\)\)/,"Preset may not modify shortcuts without permission");
 assert.match(presets,/chosen\?\[\.\.\.core,\.\.\.visible/,"Chosen widgets must appear first");
 assert.match(presets,/for\(const \[key,value\] of before\)/,"Failed writes must restore prior saved preferences");
-assert.match(presets,/marketNews/,"Preset orders must include all existing optional widgets");
+assert.doesNotMatch(presets,/marketNews/,"Retired game widgets must stay out of preset orders");
 assert.match(widgets,/podscape-home-widgets-v3/,"Presets should share the real Home storage key");
 assert.match(presets,/podscape-home-widgets-v3/);
 assert.match(tour,/\[visible\]/,"Scroll locking should remain tied to modal visibility, not steps");

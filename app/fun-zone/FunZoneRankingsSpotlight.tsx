@@ -8,37 +8,24 @@ import {WidgetMetric,type WidgetSize} from "@/components/WidgetGrid";
 type Player={name:string;position:number;mine:boolean;points?:number;exp?:number;level?:number;value?:number;returnPct?:number;weeklyPct?:number|null};
 type Arcade={rows:Player[];mine:Player|null;participating:boolean};
 type Lifetime={rows:Player[];mine:Player|null;participating:boolean};
-type MarketBoard={rows:Player[];mine:Player|null;count:number};
-type Market={wealth:MarketBoard;return:MarketBoard;weekly:MarketBoard;participating:boolean;weeklyReady:boolean};
-type Kind="arcade"|"lifetime"|"wealth"|"returns"|"movers";
+type Kind="arcade"|"lifetime";
 type Slide={id:Kind;title:string;eyebrow:string;description:string;href:string;icon:PodscapeIconName};
-const tabNames:Record<Kind,string>={arcade:"Arcade",lifetime:"EXP",wealth:"Rich List",returns:"Investors",movers:"Movers"};
+const tabNames:Record<Kind,string>={arcade:"Arcade",lifetime:"EXP"};
 const slides:Slide[]=[
  {id:"arcade",title:"Arcade Leaders",eyebrow:"WEEKLY · VERIFIED PUZZLES",description:"The top puzzle solvers this week",href:"/fun-zone/leaderboard",icon:"trophy"},
  {id:"lifetime",title:"Lifetime EXP",eyebrow:"ALL-TIME · KEEPER LEVELS",description:"PodScape's most experienced keepers",href:"/account/progress/rankings",icon:"achievement"},
- {id:"wealth",title:"The Rich List",eyebrow:"POD EXCHANGE · PORTFOLIO VALUE",description:"Fictional market wealth",href:"/fun-zone/pod-exchange/rankings",icon:"gamepad"},
- {id:"returns",title:"Top Investors",eyebrow:"POD EXCHANGE · TOTAL RETURN",description:"Investors with the best percentage growth",href:"/fun-zone/pod-exchange/rankings",icon:"trophy"},
- {id:"movers",title:"Market Movers",eyebrow:"POD EXCHANGE · THIS WEEK",description:"Performance since the Monday UTC snapshot",href:"/fun-zone/pod-exchange/rankings",icon:"gamepad"}
 ];
-type State={arcade?:Arcade;lifetime?:Lifetime;market?:Market;attempted:boolean};
+type State={arcade?:Arcade;lifetime?:Lifetime;attempted:boolean};
 const readable=(value:number)=>value.toLocaleString("en-CA",{maximumFractionDigits:0});
-const bucks=(value:number)=>value.toLocaleString("en-CA",{maximumFractionDigits:0})+" DB";
-const percentage=(value:number)=>(value>0?"+":"")+value.toFixed(1)+"%";
 function sliceFor(state:State,kind:Kind):{rows:Player[];mine:Player|null;participating:boolean;available:boolean;waiting:boolean}{
  if(kind==="arcade")return {rows:state.arcade?.rows||[],mine:state.arcade?.mine||null,participating:!!state.arcade?.participating,available:!!state.arcade,waiting:false};
- if(kind==="lifetime")return {rows:state.lifetime?.rows||[],mine:state.lifetime?.mine||null,participating:!!state.lifetime?.participating,available:!!state.lifetime,waiting:false};
- const name=kind==="wealth"?"wealth":kind==="returns"?"return":"weekly";
- return {rows:state.market?.[name]?.rows||[],mine:state.market?.[name]?.mine||null,
-  participating:!!state.market?.participating,available:!!state.market,
-  waiting:kind==="movers"&&!!state.market&&!state.market.weeklyReady};
+ return {rows:state.lifetime?.rows||[],mine:state.lifetime?.mine||null,participating:!!state.lifetime?.participating,available:!!state.lifetime,waiting:false};
+
 }
 function amount(row:Player,kind:Kind){
  switch(kind){
   case "arcade":return readable(row.points||0)+" pts";
   case "lifetime":return readable(row.exp||0)+" EXP";
-  case "wealth":return bucks(row.value||0);
-  case "returns":return percentage(row.returnPct||0);
-  case "movers":return percentage(row.weeklyPct||0);
  }
 }
 async function fetchBoard<T>(url:string,signal:AbortSignal):Promise<T|undefined>{
@@ -55,12 +42,11 @@ export function FunZoneRankingsSpotlight({size="large"}:{size?:WidgetSize}={}){
   let live=true;
   const controller=new AbortController();
   const refresh=async()=>{
-   const [arcade,lifetime,market]=await Promise.all([
+   const [arcade,lifetime]=await Promise.all([
     fetchBoard<Arcade>("/api/fun-zone/rankings?period=weekly&game=all",controller.signal),
     fetchBoard<Lifetime>("/api/progress/rankings",controller.signal),
-    fetchBoard<Market>("/api/fun-zone/pod-exchange/rankings",controller.signal)
    ]);
-   if(live)setData({arcade,lifetime,market,attempted:true});
+   if(live)setData({arcade,lifetime,attempted:true});
   };
   void refresh();
   const timer=window.setInterval(()=>{if(!document.hidden)void refresh()},60_000);
@@ -102,7 +88,7 @@ export function FunZoneRankingsSpotlight({size="large"}:{size?:WidgetSize}={}){
    {slides.map(slide=>{
     const board=sliceFor(data,slide.id);
     const top=board.rows.slice(0,3);
-    const detail=slide.id==="lifetime"?"Your level":slide.id==="arcade"?"Your puzzle score":"Your market score";
+    const detail=slide.id==="lifetime"?"Your level":"Your puzzle score";
     return <article key={slide.id} className={styles.rankingsSlide} aria-label={slide.title}>
      <div className={styles.rankingsSlideTitle}>
       <span className={styles.rankingsSlideIcon}><PodscapeLineIcon name={slide.icon}/></span>
@@ -116,7 +102,7 @@ export function FunZoneRankingsSpotlight({size="large"}:{size?:WidgetSize}={}){
        <strong>{amount(person,slide.id)}</strong>
       </div>)}</div>:
       <div className={styles.rankingsEmpty}>
-       {!data.attempted?"Checking standings…":!board.available?"Standings temporarily unavailable":board.waiting?"Market Movers begins with the next weekly snapshot":"The podium is waiting for its first ranked players."}
+       {!data.attempted?"Checking standings…":!board.available?"Standings temporarily unavailable":"The podium is waiting for its first ranked players."}
       </div>}
      {board.mine?<p className={styles.rankingsSlideFoot}><span><strong>Your rank #{board.mine.position}</strong> · {detail}: {amount(board.mine,slide.id)}</span></p>:null}
     </article>;

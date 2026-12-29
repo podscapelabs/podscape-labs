@@ -24,7 +24,6 @@ import {RotatingUpdateWidget} from "./RotatingUpdateWidget";
 import {LatestReadingWidget} from "./ReadingPortalWidgets";
 import {TodayPlanWidget} from "./InteractiveWidgets";
 import {HomeCareSummary} from "./HomeCareSummary";
-import {HomeMarketNews} from "./HomeMarketNews";
 import {WidgetLibraryFilter,WidgetLibraryEmptyState,widgetMatchesView,type WidgetLibraryView} from "./WidgetLibraryFilter";
 import {widgetMatchesSearch} from "./widget-library-search";
 import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose,widgetLibraryGroup} from "./workspace-widget-policy";
@@ -37,7 +36,7 @@ type BlockId=CoreId|WidgetId;
 const coreIds:CoreId[]=["greeting","shortcuts"];
 const coreLabels:Record<CoreId,string>={greeting:"Welcome",shortcuts:"Shortcuts"};
 const isCore=(id:BlockId):id is CoreId=>coreIds.includes(id as CoreId);
-type WidgetId="index"|"collectionSummary"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"marketNews"|"todayPlan"|"podbound"|"shopRecent"|"newVendors";
+type WidgetId="index"|"collectionSummary"|"spotlight"|"recent"|"colony"|"games"|"progress"|"schedule"|"guides"|"community"|"pins"|"todayPlan"|"podbound"|"shopRecent"|"newVendors";
 type WidgetGroup="Discovery"|"My Keeper Tools"|"Play & Community";
 type WidgetDef={name:string;description:string;icon:PodscapeIconName;group:WidgetGroup;preview:string;size:"wide"|"compact"};
 const definitions:Record<WidgetId,WidgetDef>={
@@ -53,7 +52,6 @@ const definitions:Record<WidgetId,WidgetDef>={
   colony:{name:homeWidgetNames.colony,description:"Quick access to your most recently updated enclosure.",icon:"jar",group:"My Keeper Tools",preview:"Colony · Species · Recorded count",size:"compact"},
   progress:{name:homeWidgetNames.progress,description:"View your level and earned EXP at a glance.",icon:"achievement",group:"My Keeper Tools",preview:"Keeper level · Earned EXP",size:"compact"},
   schedule:{name:homeWidgetNames.schedule,description:"See due, overdue and configured misting schedules.",icon:"calendar",group:"My Keeper Tools",preview:"Due today · Overdue · Scheduled",size:"wide"},
-  marketNews:{name:"Market News",description:"Latest fictional headlines from The Pod Exchange, with a direct link to trade.",icon:"news",group:"Play & Community",preview:"The Leaf Street Journal · Latest headlines",size:"compact"},
   games:{name:homeWidgetNames.games,description:"Discover three games from the live arcade catalogue.",icon:"gamepad",group:"Play & Community",preview:"Three playable arcade entries",size:"wide"},
   community:{name:homeWidgetNames.community,description:"Latest published community announcement, when available.",icon:"community",group:"Play & Community",preview:"Community announcements",size:"compact"},
   pins:{name:homeWidgetNames.pins,description:"Your saved species, games and colonies in one place.",icon:"bookmark",group:"Discovery",preview:"Pinned species · Games · Colonies",size:"wide"}
@@ -63,7 +61,7 @@ const groups=portalWidgetGroups.home;
 const storageKey="podscape-home-widgets-v3";
 const previousKey="podscape-home-widgets-v2";
 const legacyKey="podscape-home-widgets-v1";
-const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound","index"];
+const defaultOrder:BlockId[]=["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","todayPlan","podbound","index"];
 const defaultVisible:WidgetId[]=["spotlight","recent","collectionSummary","todayPlan"];
 type Layout={order:BlockId[];visible:WidgetId[]};
 
@@ -197,7 +195,6 @@ export function HomeWidgets({indexSpecies,podboundNews=[],shopProducts=[],newest
         {homeRecentGroups.length?<RecentCategoryCards groups={homeRecentGroups}/>:<FirstActionEmptyState icon="news" eyebrow={definitions.recent.name.toUpperCase()} title="There’s more to explore." description="New updates will appear here when published. In the meantime, discover species and keeper resources across PodScape." primary={{href:"/ledger",label:"Explore species"}} secondary={{href:"/field-guide",label:"Read guides"}} compact/>}
       </section>;
       if(id==="collectionSummary")return <section className={styles.summaryWidget} aria-label={definitions.collectionSummary.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.collectionSummary.name}</h2><PodscapeLineIcon name="jar"/></div>{collectionSummary?<div className={styles.summaryWidgetGrid}>{[{name:"Bins",value:collectionSummary.bins,href:"/keeper/collection"},{name:"Recorded pods",value:collectionSummary.population,href:"/keeper"},{name:"My species",value:collectionSummary.species,href:"/ledger?view=collection"},{name:"Wishlist",value:collectionSummary.wishlist,href:"/ledger?view=wishlist"}].map(item=><Link href={item.href} key={item.name}><strong>{item.value.toLocaleString("en-CA")}</strong><small>{item.name}</small></Link>)}</div>:<p>{userId?"Collection totals are unavailable right now.":"Sign in to see your own collection totals."} <Link href={userId?"/keeper":"/account/login"}>{userId?"Open Manager":"Sign in"} →</Link></p>}</section>;
-      if(id==="marketNews")return <HomeMarketNews size={size}/>;
       if(id==="games")return <section className={styles.summaryWidget} aria-label={definitions.games.name}><div className={styles.summaryWidgetHeading}><h2>{definitions.games.name}</h2><Link href="/fun-zone">All games →</Link></div><div className={styles.widgetMiniList}>{ARCADE_GAMES.filter(game=>game.category!=="Simulations").slice(0,3).map(game=><Link href={game.href} key={game.key}><PodscapeLineIcon name={game.icon}/><span><strong>{game.title}</strong><small>{game.category}</small></span><PodscapeLineIcon name="arrow-right"/></Link>)}</div></section>;
       if(id==="progress")return <Link href="/account/progress" aria-label="Open My Progress" style={{display:"block",height:"100%",color:"inherit",textDecoration:"none"}}><WidgetMetric title="My Progress" icon="achievement" metrics={[{label:"Keeper level",value:progress?.level??"—"},{label:"Lifetime EXP",value:progress?.exp.toLocaleString("en-CA")??"—"}]} note="Explore achievements and milestones in My Progress."/></Link>;
       if(id==="schedule")return <HomeCareSummary binIds={careBinIds??null} userId={userId} size={size}/>;

@@ -83,15 +83,7 @@ export const achievementCatalog: AchievementDefinition[] = [
   { key:"picture_all_six_sliding", title:"Sliding Specialist", description:"Complete six different sliding puzzles.", exp:90, icon:"◇", href:"/fun-zone/picture-puzzles", status:"available" },
   { key:"picture_all_twelve", title:"Picture Puzzle Master", description:"Complete twelve different picture puzzles.", exp:150, icon:"✺", href:"/fun-zone/picture-puzzles", status:"available" },
 
-  { key:"exchange_first_trade", title:"First Quack on Wall Street", description:"Place your first trade on The Pod Exchange.", exp:15, icon:"◇", href:"/fun-zone/pod-exchange", status:"available" },
-  { key:"exchange_first_sale", title:"Paper Wings", description:"Make your first sale in the fictional stock market.", exp:20, icon:"✧", href:"/fun-zone/pod-exchange", status:"available" },
-  { key:"exchange_five_trades", title:"Tiny Trader", description:"Complete five Pod Exchange trades.", exp:30, icon:"▦", href:"/fun-zone/pod-exchange", status:"available" },
-  { key:"exchange_three_companies", title:"Diversified Burrow", description:"Trade shares in three different fictional companies.", exp:35, icon:"❧", href:"/fun-zone/pod-exchange", status:"available" },
-  { key:"exchange_fifteen_trades", title:"The Big Quacker", description:"Complete fifteen Pod Exchange trades.", exp:60, icon:"✺", href:"/fun-zone/pod-exchange", status:"available" },
   // Market Rankings placements are verified only at the weekly Monday checkpoint.
-  { key:"exchange_market_mogul", title:"Market Mogul", description:"Lead The Rich List with a profitable portfolio at a competitive weekly checkpoint.", exp:150, icon:"✺", href:"/fun-zone/pod-exchange/rankings", status:"available" },
-  { key:"exchange_sharp_trader", title:"Sharp Investor", description:"Top the investor-return board with at least 10% growth at a weekly checkpoint.", exp:125, icon:"✦", href:"/fun-zone/pod-exchange/rankings", status:"available" },
-  { key:"exchange_weekly_mover", title:"The Bell Tolls for Moss", description:"Lead a competitive Market Movers week with at least 5% growth.", exp:100, icon:"✧", href:"/fun-zone/pod-exchange/rankings", status:"available", hidden:true },
   // Level milestones are permanent and use lifetime EXP, even after future Molt cycles.
   { key:"level_ten", title:"Finding Your Feet", description:"Reach Keeper Level 10.", exp:50, icon:"✦", href:"/account/progress", status:"available" },
   { key:"level_twenty_five", title:"Seasoned Keeper", description:"Reach Keeper Level 25.", exp:150, icon:"✺", href:"/account/progress", status:"available" },

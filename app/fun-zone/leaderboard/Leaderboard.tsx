@@ -11,7 +11,7 @@ type Standing={name:string;points:number;completions:number;position:number;mine
 type Award={board:string;period:string;place:number;exp:number;date:string};
 type Board={rows:Standing[];mine:Standing|null;participating:boolean;hideUsername:boolean;signedIn:boolean;timezone:string;awards:Award[]};
 const periods:{id:Period;label:string}[]=[{id:"daily",label:"Daily"},{id:"weekly",label:"Weekly"},{id:"monthly",label:"Monthly"},{id:"all-time",label:"All time"}];
-const games=ARCADE_GAMES.filter(game=>game.key!=="pod-exchange");
+const games=ARCADE_GAMES;
 const format=(n:number)=>n.toLocaleString("en-CA");
 export default function Leaderboard(){
  const [period,setPeriod]=useState<Period>("weekly");

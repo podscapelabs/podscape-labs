@@ -24,7 +24,6 @@ export const widgetPlacement={
   schedule:{group:"Keep",purpose:"Due, overdue and configured misting schedules saved on this device",placement:"optional"},
   progress:{group:"Personal",purpose:"See your keeper level and EXP",placement:"optional"},
   games:{group:"Play",purpose:"Three playable games from the live arcade catalogue",placement:"optional"},
-  marketNews:{group:"Play",purpose:"Follow the latest fictional market headline",placement:"optional"},
   community:{group:"Discover",purpose:"Latest published community announcement and community access",placement:"optional"},
  },
  manager:{
@@ -80,7 +79,6 @@ export const widgetPlacement={
   categories:{group:"Discover Games",purpose:"Browse available games by type",placement:"optional"},
   favourites:{group:"My Arcade",purpose:"Launch saved favourite games",placement:"optional"},
   progress:{group:"My Arcade",purpose:"EXP and completed puzzles",placement:"optional"},
-  exchange:{group:"Pod Exchange",purpose:"Fictional market watchlist only; trading stays in the Exchange",placement:"optional"},
  }
 } as const satisfies Record<WidgetPortal,Record<string,Placement>>;
 export const portalWidgetGroups={
@@ -99,7 +97,7 @@ export const portalWidgetGroups={
  "field-guide":["Reading","Explore","Keeper tools"],
  podbound:["Card catalogue","Artwork","Real species","Shop","The game"],
  shop:["Discover","Catalogue","Community","Account"],
- "fun-zone":["Discover Games","My Arcade","Pod Exchange"]
+ "fun-zone":["Discover Games","My Arcade"]
 } as const;
 export function widgetAllowed(portal:WidgetPortal,id:string):boolean{
  return Object.prototype.hasOwnProperty.call(widgetPlacement[portal],id)||(portal==="fun-zone"&&id.startsWith("game:"))||(portal==="owner-studio"&&id.startsWith("desk:"));
