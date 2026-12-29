@@ -1,0 +1,26 @@
+# My Progress compact album and reward retirement — review only
+
+The preview uses the same eight species milestones and eight keeper milestones agreed for the album. The only live data access is read-only; no award rules, balances, achievements, or production settings have been changed.
+
+## Keep
+- Species: first colony (evidence only), population 10/25/50/100, first recorded breeding day, keeping for 90/365 days.
+- Keeper: first colony, five colonies, 10/25 active Index profiles, collection population 100, 30 distinct care days, first breeding, 50 Index views.
+- Existing exact dynamic milestone rewards for these thresholds; legacy breeding_first and ledger_fifty_species.
+- Legacy keeper_first_enclosure / keeper_five_enclosures reward only where the corresponding dynamic active_colony_count reward was not also paid; when both were paid, retain the canonical dynamic reward.
+- Non-achievement ranking EXP and other non-achievement ledger entries; account evidence, unlock history, enclosures, care events and source records.
+- Higher previously earned tiers remain historical evidence for qualifying lower milestones, but their retired-tier EXP is excluded.
+
+## Retire
+- Genus/morph and overlapping collection chains, wishlist, customization/onboarding, hidden achievements, puzzle achievement rewards, vanity, level-for-level bonuses, excessive population/longevity/breeding/care thresholds and market valuation milestone definitions. Game activity and ranking payouts are independent.
+- No reward for a new first-colony seal merely because the read-only preview identifies it.
+- 89 static catalogue definitions reviewed; the 4 legacy keys above are eligible for retention. Generated genus keys are retired.
+- Dynamic registry snapshot: 5,347 definitions, 811 selected thresholds (including archived species); 4,536 outside the new path; of 2,627 enabled definitions, 2,019 would be retired and 608 retained.
+- Live ledger audit: 43 accounts matched their recorded ledger exactly, totaling 30,655 EXP. Proposed cleanup: 533 reward events, 17,635 EXP retired, 13,020 remaining across 43 affected members. Values are a point-in-time snapshot and must be recomputed at cutover.
+
+## Cutover requirements (not executed)
+1. Verify the entire ledger against balances, recompute using current definitions and historical award/credit events; abort for any mismatch or a negative projected balance.
+2. Pause new award generation during the reviewed migration; prevent obsolete legacy and dynamic rules from granting future unlocks or EXP, including cron registry activation and reward-credit backfills. Do not simply delete definitions: legacy award procedures have fallback reward values. Audit legacy award entry points, queue, ranking, notifications, home and rankings before enabling the new reward allowlist.
+3. Preserve original immutable unlocks and events. The existing ledger has exp_delta >= 0; a migration must explicitly permit only signed retirement entries with source achievement-retirement, key achievement-retirement:v1:<original event_key>, and coin_delta=0. Insert a single negative adjustment for each actual retired award or associated credit. Use the unique (user_id,event_key) key; only apply newly inserted offsets to member_progress. Validate totals pre/post transaction and roll back on discrepancy. Never subtract the current catalogue's advertised amount instead of the amount actually paid.
+4. Prevent future duplicate legacy / canonical colony reward aliases. Disable retired dynamic definitions and constrain future activation. Backfill permanent qualifying mastery evidence separately, with no duplicate EXP.
+5. Confirm Home, ranking caches and Molt/level projections all use reconciled total_exp, and no more obsolete achievement notifications or awards are generated. Keep original award records available solely as historical evidence and rollback/audit data.
+6. Run the migration and award-trigger tests on an isolated database before live execution. The shared live database was not modified in preview. No staging database is currently connected; signed-in visual review and database cutover validation remain open.

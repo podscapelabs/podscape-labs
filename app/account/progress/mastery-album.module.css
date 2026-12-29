@@ -69,3 +69,41 @@
 .notice{padding:12px;background:var(--theme-status-warning-bg);border:1px solid var(--theme-border);border-radius:var(--theme-radius-small);font-size:.8rem}
 @media(max-width:560px){.seals{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 8px}.milestoneGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.keeper{padding:15px;gap:12px}.keeperMark{width:54px;height:54px;flex-basis:54px}.keeperMark svg{width:30px;height:30px}}
 @media(max-width:340px){.wrap{width:calc(100% - 20px)}.album,.milestones{padding:15px 9px}.sectionHead span{font-size:.68rem}.seal strong{font-size:.73rem}}
+
+/* Static compact album overview; open separate collection/milestone views for depth. */
+.wrap{gap:12px}
+.header{margin:0!important}
+.keeper{padding:13px;gap:12px}
+.keeperMark{width:52px;height:52px;flex-basis:52px}.keeperMark svg{width:28px;height:28px}
+.keeperCopy{gap:3px}
+.album,.milestones{padding:13px 12px;gap:10px}
+.seals{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 6px}
+.seal{gap:2px;padding:2px 0}
+.seal strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:.75rem;line-height:1.2}
+.medallion{width:min(100%,86px)}
+.medallion[data-large=true]{width:84px;max-width:100%}
+.viewAll{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;border-top:1px solid var(--theme-border);padding-top:6px;color:var(--theme-accent);font-size:.78rem;font-weight:700}
+.viewAll svg{width:17px;height:17px}
+.milestoneGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.milestone{padding:5px 2px;background:transparent;border-color:transparent}
+.milestone summary{min-height:66px}
+.milestoneIcon{width:34px;height:34px}.milestoneIcon svg{width:20px;height:20px}
+.milestone strong{font-size:.7rem;line-height:1.2}
+.milestone small{font-size:.63rem}
+.rebalance{font-size:.71rem;color:var(--theme-text-secondary)}
+.rebalance summary{cursor:pointer;color:var(--theme-accent);font-weight:700}
+.rebalance p{font-size:.72rem;margin-top:4px}
+.path{gap:10px}
+.back{min-height:36px}
+.pathHero{display:flex;justify-content:flex-start;align-items:center;gap:14px;text-align:left;padding:12px}
+.pathHero h1{font-size:clamp(1.25rem,5vw,1.9rem)}
+.pathHero p{font-size:.76rem}
+.timeline{padding:14px 12px}
+.timeline li{grid-template-columns:30px minmax(0,1fr);gap:10px;padding-bottom:13px}
+.timeline li:not(:last-child)::before{left:14px;top:30px}
+.pathMark{width:30px;height:30px}.pathMark svg{width:17px;height:17px}
+.timeline li>div{padding-top:1px;gap:2px}
+.timeline strong{font-size:.85rem}
+.timeline small{font-size:.69rem}
+.finish{padding:12px;gap:10px}.finish svg{width:30px;height:30px}
+@media(max-width:340px){.seal strong{font-size:.67rem}.album,.milestones{padding:12px 8px}.milestone strong{font-size:.64rem}}
