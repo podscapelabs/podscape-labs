@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type {ReactNode} from "react";
+import {PortalShell} from "@/components/PortalShell";
+import {PodscapeLineIcon,type PodscapeIconName} from "@/components/PodscapeLineIcon";
 import styles from "./account-dashboard.module.css";
 
 type Section = "personal" | "preferences" | "security" | "shipping";
@@ -15,24 +17,31 @@ export default function AccountPortal({name,joined,owner,sections,view,query,ver
   view:Section | ""; query:string; verified:boolean; signout:ReactNode;
 }) {
   const links = [
-    {label:headings.personal,href:"/account?view=personal",detail:"Username and email"},
-    {label:headings.preferences,href:"/account?view=preferences",detail:"Appearance, currency, units and notifications"},
-    {label:headings.security,href:"/account?view=security",detail:"Password and email verification"},
-    {label:headings.shipping,href:"/account?view=shipping",detail:"Private delivery address"},
-    {label:"Inbox",href:"/account/notifications",detail:"Messages and alerts"},
-    {label:"My Progress",href:"/account/progress",detail:"Achievements and keeper level"},
-    ...(owner ? [{label:"Owner Tools",href:"/account/owner-tools",detail:"Manage PodScape"}] : []),
+    {group:"Account details",icon:"community" as PodscapeIconName,label:headings.personal,href:"/account?view=personal",detail:"Username and email"},
+    {group:"Your PodScape",icon:"creative" as PodscapeIconName,label:headings.preferences,href:"/account?view=preferences",detail:"Appearance, currency, units and notifications"},
+    {group:"Account details",icon:"check" as PodscapeIconName,label:headings.security,href:"/account?view=security",detail:"Password and email verification"},
+    {group:"Account details",icon:"shop" as PodscapeIconName,label:headings.shipping,href:"/account?view=shipping",detail:"Private delivery address"},
+    {group:"Your PodScape",icon:"note" as PodscapeIconName,label:"Inbox",href:"/account/notifications",detail:"Messages and alerts"},
+    {group:"Your PodScape",icon:"trophy" as PodscapeIconName,label:"My Progress",href:"/account/progress",detail:"Achievements and keeper level"},
+    ...(owner ? [{group:"Administration",icon:"manager" as PodscapeIconName,label:"Owner Tools",href:"/account/owner-tools",detail:"Manage PodScape"}] : []),
   ].filter(item=>(item.label+" "+item.detail).toLowerCase().includes(query.toLowerCase()));
   return <main className={styles.settingsMenu}>
     {view && <Link href="/account">← My Account</Link>}
-    <h1>{view ? headings[view] : "My Account"}</h1>
+    <PortalShell title={view ? headings[view] : "My Account"} icon="community"
+      description={view ? undefined : name+" · Member since "+joined}
+      shortcuts={null} search={view ? null : <form action="/account" role="search" data-portal-search-field>
+        <PodscapeLineIcon name="search"/><input type="search" name="q" aria-label="Find a setting" placeholder="Find a setting…" defaultValue={query}/>
+        <button type="submit" aria-label="Search settings"><PodscapeLineIcon name="arrow-right"/></button>
+      </form>}/>
     {verified && <p role="status">Email confirmed.</p>}
     {view ? sections[view] : <>
-      <p>{name} · Member since {joined}</p>
-      <nav aria-label="Account settings">{links.map(item=><Link key={item.href} href={item.href}>
-        <span><strong>{item.label}</strong><small>{item.detail}</small></span>
+
+      <nav aria-label="Account settings">{["Account details","Your PodScape","Administration"].map(group=>{
+        const rows=links.filter(item=>item.group===group);
+        return rows.length ? <section key={group} className={styles.settingsGroup}><h2>{group}</h2>{rows.map(item=><Link key={item.href} href={item.href}>
+        <span className={styles.settingsIcon}><PodscapeLineIcon name={item.icon}/></span><span><strong>{item.label}</strong><small>{item.detail}</small></span>
         <span aria-hidden="true">›</span>
-      </Link>)}</nav>
+      </Link>)}</section> : null;})}</nav>
       {query && <p>{!links.length && "No matching settings. "}<Link href="/account">Show all settings</Link></p>}
       {signout}
     </>}
