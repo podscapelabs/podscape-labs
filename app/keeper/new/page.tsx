@@ -30,7 +30,7 @@ export default async function NewBinPage({searchParams}:{searchParams:Promise<{s
  }
  return <PlatformShell>
   <main className={styles.page}><div className={styles.inner}>
-   <PortalShell title="Add Bin" icon="bin" actions={<Link data-ps-action="secondary" href={COLONY_WORKSPACE_HREFS.bins}><PodscapeLineIcon name="grid"/>All bins</Link>} search={null} shortcuts={null}/>
+   <PortalShell title="Add Bin" icon="bin" actions={<Link data-ps-action="secondary" href={COLONY_WORKSPACE_HREFS.bins}><PodscapeLineIcon name="droplet"/>Colony Care</Link>} search={null} shortcuts={null}/>
    {!member.signedIn?<div className={styles.empty}><h2>Your bins are private.</h2><p>Sign in to create and manage your own colonies.</p><Link href="/account/login">Sign in →</Link></div>
     :unavailable?<div className={styles.empty} role="alert"><h2>Species are temporarily unavailable.</h2><p>Try again when the Leaf Ledger connection is available.</p></div>
     :species.length?<NewBinForm species={species} initialSpeciesId={selectedSpecies}/>

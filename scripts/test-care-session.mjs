@@ -22,6 +22,15 @@ assert.match(read("lib/keeper.ts"),/eq\("user_id",user.id\).eq\("is_archived",fa
 assert.match(read("lib/keeper.ts"),/limit\(1,\{referencedTable:"keeper_events"\}\)/);
 assert.match(read("components/ColoniesPortal.tsx"),/onLoggedChange=\{careSession\?setSessionLogged:undefined\}/);
 assert.match(read("components/ManagerWorkflowPanel.tsx"),/updateLogged\(logged.filter/);
-assert.match(read("components/ManagerColonies.tsx"),/title=\{careSession\?"Quick Care":"All Bins"\}/);
+assert.match(read("components/ManagerColonies.tsx"),/title="Colony Care"/);
 assert.match(read("app/keeper/new/page.tsx"),/<PortalShell title="Add Bin"/);
 assert.match(read("app/keeper/new/NewBinForm.tsx"),/createEnclosureBatch\(\{speciesId:current.id,names,label:label.trim\(\)\}\)/);
+
+assert.match(read("components/ManagerColonies.tsx"),/const careSession=selecting&&dedicated/);
+assert.match(read("components/ManagerColonies.tsx"),/onClick=\{stopSelecting\}/);
+assert.match(read("components/ManagerColonies.tsx"),/onSessionEnd\?\.\(\)/);
+assert.match(read("components/ManagerColonies.tsx"),/setSelectedIds\(\[selectionRequest.binId\]\)/);
+assert.match(read("components/ManagerWorkflowPanel.tsx"),/if\(onRequestSelection\)\{onRequestSelection\(bin.id\);return\}/);
+assert.match(read("components/PortalShortcutDock.tsx"),/colonies:\{manager:"bins",colonies:"bins",care:"bins",bulkcare:"bins"\}/);
+assert.doesNotMatch(read("components/ColoniesPortal.tsx"),/id:"care",label:"Care"/);
+assert.match(read("components/ColoniesPortal.tsx"),/defaults=\{\["bins","add","scan","schedule","history","population"\]\}/);

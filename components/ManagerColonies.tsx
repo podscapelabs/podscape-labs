@@ -26,13 +26,15 @@ const sortOptions=["recent","name","scientific","bin-name","count"] as const;
 type SortOption=typeof sortOptions[number];
 function isSortOption(value:unknown):value is SortOption{return sortOptions.includes(value as SortOption);}
 
-export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",fixedMode,explicitView=false,externalQuery,onQueryChange,onPopulation,onCare,onBulkCare,selectionVersion=0,initialTask,initialSelectedBin,careDates=null,sessionLogged=[],dedicated=false }: {
+export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",fixedMode,explicitView=false,externalQuery,onQueryChange,onPopulation,onCare,onBulkCare,selectionVersion=0,initialTask,initialSelectedBin,careDates=null,sessionLogged=[],selectionRequest,onSessionEnd,dedicated=false }: {
   onBulkCare?:(ids:string[])=>void;
   selectionVersion?:number;
   initialTask?:ColonyDirectoryTask;
   initialSelectedBin?:string;
   careDates?:Record<string,string|null>|null;
   sessionLogged?:string[];
+  selectionRequest?:{binId:string;version:number}|null;
+  onSessionEnd?:()=>void;
   onPopulation?:(binId:string)=>void;
   onCare?:(binId:string)=>void;
   dedicated?:boolean;
@@ -58,7 +60,9 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
   const [selecting,setSelecting]=useState(initialTask==="care"&&!archivedView&&!savedView);
   const [choosingPopulation,setChoosingPopulation]=useState(initialTask==="population"&&!archivedView&&!savedView);
   const [selectedIds,setSelectedIds]=useState<string[]>(()=>initialTask==="care"&&initialSelectedBin&&bins.some(bin=>bin.id===initialSelectedBin&&!bin.isArchived)?[initialSelectedBin]:[]);
-  const careSession=initialTask==="care"&&!archivedView&&!savedView;
+  const careSession=selecting&&dedicated&&!archivedView&&!savedView;
+  const seenSelectionRequest=useRef<number|null>(null);
+  useEffect(()=>{if(selectionRequest&&seenSelectionRequest.current!==selectionRequest.version){seenSelectionRequest.current=selectionRequest.version;setSelecting(true);setChoosingPopulation(false);setSelectedIds([selectionRequest.binId]);}},[selectionRequest]);
   const [sessionFilter,setSessionFilter]=useState<CareSessionFilter>("all");
   const [reminders,setReminders]=useState<Record<string,CareReminder>>({});
   const [scheduleLoaded,setScheduleLoaded]=useState(false);
@@ -73,7 +77,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
   const dueCount=bins.filter(bin=>(careDays.get(bin.id)??Infinity)<=0).length;
   const loggedCount=bins.filter(bin=>logged.has(bin.id)).length;
   const previousSelectionVersion=useRef(selectionVersion);
-  useEffect(()=>{if(previousSelectionVersion.current!==selectionVersion){previousSelectionVersion.current=selectionVersion;setSelecting(initialTask==="care");setSelectedIds([])}},[selectionVersion,initialTask]);
+  useEffect(()=>{if(previousSelectionVersion.current!==selectionVersion){previousSelectionVersion.current=selectionVersion;setSelectedIds([])}},[selectionVersion]);
   const taskMode=selecting||choosingPopulation;
   const tab=taskMode?"bins":fixedMode??preferredTab;
   const [expanded,setExpanded]=useState<string|null>(initialSpecies||null);
@@ -163,7 +167,7 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
   const allVisible=visibleIds.length>0&&visibleIds.every(id=>selection.includes(id));
   const hiddenCount=selection.filter(id=>!visibleIds.includes(id)).length;
   const toggleBin=(id:string)=>setSelectedIds(old=>old.includes(id)?old.filter(value=>value!==id):old.length<500?[...old,id]:old);
-  const stopSelecting=()=>{setSelecting(false);setSelectedIds([])};
+  const stopSelecting=()=>{setSelecting(false);setSelectedIds([]);setSessionFilter("all");onSessionEnd?.()};
   const activeFilters=genus!=="all"||care!=="all"||sort!=="recent"||(!fixedMode&&preferredTab==="species"&&!savedView);
   function reset(){if(careSession)setSessionFilter("all");setQuery("");setGenus("all");setCare("all");setSort("recent");if(dedicated&&!fixedMode&&!selecting)setTab("bins");}
   const filterButton=<button type="button" className={dedicated?styles.directoryFilter:styles.filterToggle} aria-label={activeFilters&&dedicated?"Filters and sorting, active":"Filters and sorting"} aria-expanded={filtersOpen} aria-haspopup={dedicated?"dialog":undefined} aria-controls={filtersOpen?"colony-collection-filters":undefined} onClick={()=>setFiltersOpen(v=>!v)}><PodscapeLineIcon name="filter"/><span>Filter</span>{dedicated&&activeFilters?<i className={styles.filterDot} aria-hidden="true"/>:null}</button>;
@@ -184,13 +188,13 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
       <select aria-label="Sort records" value={tab==="species"&&sort==="bin-name"?"name":sort} onChange={e=>{if(isSortOption(e.target.value))setSort(e.target.value)}}><option value="recent">Sort: Recent</option><option value="name">Sort: Morph name (A–Z)</option><option value="scientific">Sort: Scientific name (A–Z)</option>{tab==="bins"?<option value="bin-name">Sort: Bin name (A–Z)</option>:null}{!savedView?<option value="count">Sort: Count</option>:null}</select>
 </>}
     </>;
-  return <section id="colonies" className={dedicated?styles.directory+(selecting?" "+styles.selecting:""):styles.section} aria-label="My Colonies">
-    {dedicated?<PortalShell title={careSession?"Quick Care":"All Bins"} icon={careSession?"droplet":"grid"} actions={careSession?<Link data-ps-action="secondary" href={COLONY_WORKSPACE_HREFS.bins} aria-label="Finish care session and return to all bins"><PodscapeLineIcon name="check"/>Finish</Link>:<Link className={browser.add} href={addBinHref()} data-ps-action="secondary"><PodscapeLineIcon name="bin"/>Add bin</Link>} search={<form className={shell.searchField} role="search" aria-label="Search your collection" onSubmit={e=>{e.preventDefault();(document.activeElement as HTMLElement)?.blur();requestAnimationFrame(()=>document.getElementById("colony-results")?.scrollIntoView({block:"start"}))}}><PodscapeLineIcon name="search"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={savedView?"Search saved species…":"Search bins or species…"} aria-label="Search your colonies" autoComplete="off" spellCheck={false} maxLength={200}/>{query?<button type="button" aria-label="Clear search" onClick={()=>setQuery("")}><PodscapeLineIcon name="close"/></button>:null}<button type="submit" aria-label="Show matching records"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={careSession?<div className={styles.sessionOverview}>
-      <div className={styles.sessionMetrics}><div><strong>{loggedCount}<small> / {bins.length}</small></strong><span>Bins logged this session</span></div><div><strong>{scheduleLoaded?dueCount:"—"}</strong><span>Misting due</span></div></div>
+  return <section id="colonies" className={dedicated?styles.directory+(selecting?" "+styles.selecting:""):styles.section} aria-label={dedicated?"Colony Care":"My Colonies"}>
+    {dedicated?<PortalShell title="Colony Care" icon="droplet" actions={careSession?<button data-ps-action="secondary" type="button" onClick={stopSelecting} aria-label="Finish care session and return to bin profiles"><PodscapeLineIcon name="check"/>Finish</button>:<Link className={browser.add} href={addBinHref()} data-ps-action="secondary"><PodscapeLineIcon name="bin"/>Add bin</Link>} search={<form className={shell.searchField} role="search" aria-label="Search your collection" onSubmit={e=>{e.preventDefault();(document.activeElement as HTMLElement)?.blur();requestAnimationFrame(()=>document.getElementById("colony-results")?.scrollIntoView({block:"start"}))}}><PodscapeLineIcon name="search"/><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={savedView?"Search saved species…":"Search bins or species…"} aria-label="Search your colonies" autoComplete="off" spellCheck={false} maxLength={200}/>{query?<button type="button" aria-label="Clear search" onClick={()=>setQuery("")}><PodscapeLineIcon name="close"/></button>:null}<button type="submit" aria-label="Show matching records"><PodscapeLineIcon name="arrow-right"/></button></form>} shortcuts={careSession?<div className={styles.sessionOverview}>
+      <div className={styles.sessionMetrics}><span><strong>{loggedCount}/{bins.length}</strong> logged</span><span><strong>{scheduleLoaded?dueCount:"—"}</strong> misting due</span></div>
       <progress className={styles.sessionProgress} aria-label="Bins with care or inspection logged this session" value={loggedCount} max={Math.max(1,bins.length)}/>
       <div className={browser.viewTabs} role="group" aria-label="Care session filter">{(["all","due","logged"] as const).map(item=><button key={item} type="button" aria-pressed={sessionFilter===item} onClick={()=>setSessionFilter(item)}>{item==="all"?"All bins":item==="due"?"Needs care":"Logged"}</button>)}</div>
     </div>:viewTabs}/>:null}
-    <div className={styles.titleRow}>{!dedicated&&<div><h2>{savedView?"Saved for later":archivedView?"Archived bins":tab==="species"?"Your species":"Your bins"}</h2></div>}<span className={styles.browserCount}>{savedView?visibleSpecies.length:tab==="species"?visibleSpecies.length:visibleBins.length} {tab==="species"||savedView?"species":"bins"}</span>{dedicated?<div className={styles.directoryTools}>{filterButton}{canSelect&&!careSession?<button className={styles.directorySelect} type="button" aria-pressed={selecting} onClick={()=>selecting?stopSelecting():setSelecting(true)}><PodscapeLineIcon name={selecting?"close":"check"}/>{selecting?"Cancel":"Select bins"}</button>:null}{choosingPopulation?<button className={styles.directorySelect} data-cancel="true" type="button" onClick={()=>setChoosingPopulation(false)}><PodscapeLineIcon name="close"/>Cancel</button>:null}</div>:null}</div>
+    <div className={styles.titleRow}>{!dedicated&&<div><h2>{savedView?"Saved for later":archivedView?"Archived bins":tab==="species"?"Your species":"Your bins"}</h2></div>}<span className={styles.browserCount}>{savedView?visibleSpecies.length:tab==="species"?visibleSpecies.length:visibleBins.length} {tab==="species"||savedView?"species":"bins"}</span>{dedicated?<div className={styles.directoryTools}>{filterButton}{canSelect&&!careSession?<button className={styles.directorySelect} type="button" aria-pressed={selecting} onClick={()=>selecting?stopSelecting():setSelecting(true)}><PodscapeLineIcon name={selecting?"close":"check"}/>{selecting?"Finish":"Select bins"}</button>:null}{choosingPopulation?<button className={styles.directorySelect} data-cancel="true" type="button" onClick={()=>setChoosingPopulation(false)}><PodscapeLineIcon name="close"/>Cancel</button>:null}</div>:null}</div>
     {choosingPopulation?<p className={styles.populationPrompt}>Choose a bin to update its population.</p>:null}
     {selecting?<div className={styles.selectionControls}><span>{careSession?"Select bins to record care":"Tap bins to select"}</span><button type="button" className={styles.selectShown} disabled={!visibleIds.length} onClick={()=>setSelectedIds(old=>allVisible?old.filter(id=>!visibleIds.includes(id)):[...new Set([...old,...visibleIds])].slice(0,500))}>{allVisible?"Deselect shown":visibleIds.length===bins.length?"Select all":"Select shown"}</button></div>:null}
     {!dedicated&&!fixedMode&&!savedView?<div className={styles.browseMode}><span>Group by</span><div className={styles.tabs} role="group" aria-label="Group collection by">

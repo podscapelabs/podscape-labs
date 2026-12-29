@@ -42,7 +42,7 @@ assert.match(list,/matchesColonySearch\(query,\[bin.name,bin.label/);
 assert.match(list,/onBulkCare\?\.\(selection\)/);
 assert.match(list,/aria-pressed=\{selection.includes\(bin.id\)\}/);
 assert.match(portal,/initialBinIds=\{focused.ids\}/);
-assert.match(portal,/id:"care",label:"Care",icon:"droplet",href:COLONY_WORKSPACE_HREFS.care/);
+assert.match(portal,/id:"bins",label:"Colony Care",icon:"droplet",href:COLONY_WORKSPACE_HREFS.bins/);
 assert.match(portal,/id:"population",label:"Population",icon:"community",href:COLONY_WORKSPACE_HREFS.population/);
 assert.match(portal,/id:"add",label:"Add bin",icon:"bin",href:COLONY_WORKSPACE_HREFS.add/);
 assert.match(route,/initialView=\{directoryTask\?"active"/);

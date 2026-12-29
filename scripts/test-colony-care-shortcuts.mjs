@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {runInNewContext} from "node:vm";
+import ts from "typescript";
+import {COLONY_WORKSPACE_HREFS} from "../lib/colony-workspace-navigation.ts";
+const source=readFileSync(new URL("../components/navigation-customization.ts",import.meta.url),"utf8");
+const code=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+const module={exports:{}};
+runInNewContext(code,{module,exports:module.exports,require:id=>{assert.equal(id,"@/lib/colony-workspace-navigation");return{COLONY_WORKSPACE_HREFS}}});
+const {cleanPreference,navigationChoices}=module.exports;
+const old=["home","multi-care","quick-care","scan","collection"];
+const migrated=Array.from(cleanPreference(old,"bottom"));
+assert.equal(migrated.length,5);
+assert.deepEqual(migrated.slice(0,4),["home","quick-care","scan","collection"]);
+assert.equal(navigationChoices.filter(x=>x.label==="Colony Care").length,1);
+assert.equal(navigationChoices.find(x=>x.id==="quick-care").href,COLONY_WORKSPACE_HREFS.bins);
+assert.ok(!navigationChoices.some(x=>x.id==="multi-care"));
+console.log("Saved care shortcuts converge on one Colony Care entrance without losing the other saved choices.");

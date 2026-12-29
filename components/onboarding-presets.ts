@@ -23,7 +23,7 @@ export const starterChoices:StarterChoice[] = [
  visible:["recent","guides","pins"],homeShortcuts:["ledger","guides","search","shop","community","podbound"],bottomShortcuts:["home","ledger","search","guides","menu"],
  preview:[{label:homeWidgetNames.recent,icon:"news"},{label:homeWidgetNames.guides,icon:"book"},{label:homeWidgetNames.pins,icon:"bookmark"}]},
  {id:"keeper",title:"Keeper",description:"Put your colonies, care schedule and progress up front.",icon:"jar",
- visible:["collectionSummary","colony","schedule","progress","recent"],homeShortcuts:["manager","quick-care","multi-care","collection","scan","schedule"],bottomShortcuts:["home","manager","scan","collection","menu"],
+ visible:["collectionSummary","colony","schedule","progress","recent"],homeShortcuts:["collection","quick-care","add-bin","scan","schedule","index-collection"],bottomShortcuts:["home","collection","scan","quick-care","menu"],
  preview:[{label:homeWidgetNames.colony,icon:"jar"},{label:homeWidgetNames.schedule,icon:"calendar"},{label:homeWidgetNames.progress,icon:"achievement"}]},
  {id:"collector",title:"Collector",description:"Keep favourite species and your own colonies close.",icon:"bookmark",
  visible:["collectionSummary","pins","colony","recent"],homeShortcuts:["ledger","index-collection","wishlist","manager","shop","guides"],bottomShortcuts:["home","ledger","index-collection","shop","menu"],

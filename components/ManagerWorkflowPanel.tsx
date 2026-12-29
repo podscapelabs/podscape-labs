@@ -20,7 +20,7 @@ const taskOrder=[...routineCareTasks,"complete-all",careTasks[careTasks.length-1
 type UndoRecord={id:string;binId:string;label:string;previous?:string|null};
 function mistReminder(id:string){try{const k="podscape-keeper-reminder-"+id,old=localStorage.getItem(k);if(!old)return undefined;const obj=JSON.parse(old);if(!Number.isInteger(obj.intervalDays))return undefined;const now=new Date(),day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");localStorage.setItem(k,JSON.stringify({...obj,lastMisted:day,updatedAt:now.toISOString()}));window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));return old}catch{return undefined}}
 function restoreReminder(id:string,value:string|null|undefined){if(value===undefined)return;try{const k="podscape-keeper-reminder-"+id;if(value===null)localStorage.removeItem(k);else localStorage.setItem(k,value);window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));}catch{}}
-export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId,initialBinIds,speciesOptions=[],onBinCreated,events=[],activityAvailable=true,onSwitchWorkflow,fixedBin:fixedBinProp=false,presentation="inline",onPopulationSaved,onCareFinished,initialLogged=[],onLoggedChange}:{bins:ManagerBin[];mode:ManagerWorkflow;onClose:()=>void;initialBinId?:string|null;initialBinIds?:string[];speciesOptions?:{id:string;name:string;scientific:string;existingNames:string[]}[];onBinCreated?:()=>void;events?:ManagerEvent[];activityAvailable?:boolean;onSwitchWorkflow?:(mode:ManagerWorkflow,id?:string)=>void;fixedBin?:boolean;presentation?:"inline"|"sheet";onPopulationSaved?:(message:string)=>void;onCareFinished?:(message:string)=>void;initialLogged?:string[];onLoggedChange?:(logged:string[])=>void}){
+export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId,initialBinIds,speciesOptions=[],onBinCreated,events=[],activityAvailable=true,onSwitchWorkflow,fixedBin:fixedBinProp=false,presentation="inline",onPopulationSaved,onCareFinished,initialLogged=[],onLoggedChange,onRequestSelection}:{bins:ManagerBin[];mode:ManagerWorkflow;onClose:()=>void;initialBinId?:string|null;initialBinIds?:string[];speciesOptions?:{id:string;name:string;scientific:string;existingNames:string[]}[];onBinCreated?:()=>void;events?:ManagerEvent[];activityAvailable?:boolean;onSwitchWorkflow?:(mode:ManagerWorkflow,id?:string)=>void;fixedBin?:boolean;presentation?:"inline"|"sheet";onPopulationSaved?:(message:string)=>void;onCareFinished?:(message:string)=>void;initialLogged?:string[];onLoggedChange?:(logged:string[])=>void;onRequestSelection?:(binId:string)=>void}){
  const [mode,setMode]=useState(initialMode);
  const initialBin=bins.find(item=>item.id===initialBinId);
  const directSelection=initialMode==="bulk"&&!!initialBinIds?.length;
@@ -52,7 +52,7 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
  const careTargets=mode==="bulk"?selectedTargets:bin?[bin.id]:[];
  const completePlan=planRoutineCare(careTargets,logged);
  const finishCare=()=>{if(pending||saving.current||confirm||completeConfirm)return;if(newlyLogged.length&&onCareFinished)onCareFinished(newlyLogged.length+" care "+(newlyLogged.length===1?"entry":"entries")+" recorded.");else onClose()};
- const title=mode==="schedule"?"Care Schedule":mode==="history"?"Care History":mode==="colonies"?"All Colonies":mode==="add"?"Add a Bin":mode==="care"?"Quick Care":mode==="notes"?"Add an observation":mode==="population"?(presentation==="sheet"?"Update population":"Colony details"):"Care for multiple bins";
+ const title=mode==="schedule"?"Care Schedule":mode==="history"?"Care History":mode==="colonies"?"All Colonies":mode==="add"?"Add a Bin":mode==="care"?"Log care":mode==="notes"?"Add an observation":mode==="population"?(presentation==="sheet"?"Update population":"Colony details"):"Care for selected bins";
  function saveCare(kind:string,label:string,targets:string[],confirmed=false){
   if(!targets.length||pending||saving.current||uncertain)return;
   const pendingTargets=availableCareTargets(targets.filter(id=>bins.some(bin=>bin.id===id)),label,logged);
@@ -122,8 +122,8 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
  {pending?<p role="status" className={styles.footer}>Saving your changes…</p>:null}
  {message?<div className={styles.message} role="status">{message}{undo?<button data-ps-action="secondary" type="button" disabled={pending} onClick={undoCare}>Undo</button>:null}</div>:null}
  {error?<p role="alert" className={styles.error}>{error}</p>:null}
- {presentation==="sheet"&&mode==="care"&&fixedBin&&bin&&!logged.length?<button className={styles.multiCare} type="button" disabled={pending||!!confirm||!!completeConfirm||uncertain} onClick={()=>{if(saving.current)return;onClose();router.push(careSelectionHref(bin.id));}}>Care for multiple bins →</button>:null}
- {!fixedBin&&presentation==="inline"?<p className={styles.footer}>Uses the same private records as Quick Care and My Colonies. <Link href="/keeper/collection?view=active">All bins →</Link></p>:null}
+ {presentation==="sheet"&&mode==="care"&&fixedBin&&bin&&!logged.length?<button className={styles.multiCare} type="button" disabled={pending||!!confirm||!!completeConfirm||uncertain} onClick={()=>{if(saving.current)return;if(onRequestSelection){onRequestSelection(bin.id);return}onClose();router.push(careSelectionHref(bin.id));}}>Care for multiple bins →</button>:null}
+ {!fixedBin&&presentation==="inline"?<p className={styles.footer}><Link href="/keeper/collection?view=active">Colony Care →</Link></p>:null}
  </>}
  </Container>;
 }

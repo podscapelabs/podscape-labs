@@ -20,8 +20,7 @@ export const navigationChoices:NavChoice[]=[
   {id:"collection",label:"My Colonies",href:"/keeper/collection",icon:"grid",tone:"sage",group:"Keeper tools",description:"Manage your active enclosures and colony records"},
   {id:"index-collection",label:"Species Collection",href:"/ledger?view=collection",icon:"bookmark",tone:"sage",group:"Discover",description:"Species you have collected in the Index"},
   {id:"wishlist",label:"Wishlist",href:"/ledger?view=wishlist",icon:"heart",tone:"rose",group:"Discover",description:"Species you would like to collect"},
-  {id:"quick-care",label:"Quick Care",href:COLONY_WORKSPACE_HREFS.care,icon:"droplet",tone:"sage",group:"Keeper tools",description:"Select bins and record routine maintenance"},
-  {id:"multi-care",label:"Multi-care",href:COLONY_WORKSPACE_HREFS.bulk,icon:"community",tone:"sage",group:"Keeper tools",description:"Record one care action for selected bins"},
+  {id:"quick-care",label:"Colony Care",href:COLONY_WORKSPACE_HREFS.bins,icon:"droplet",tone:"sage",group:"Keeper tools",description:"Browse bins, update population and log individual or bulk care"},
   {id:"population",label:"Population",href:COLONY_WORKSPACE_HREFS.population,icon:"jar",tone:"sage",group:"Keeper tools",description:"Update recorded population and breeding status"},
   {id:"observation",label:"Add observation",href:"/keeper/collection?workflow=notes",icon:"note",tone:"sage",group:"Keeper tools",description:"Record an observation for a chosen bin"},
   {id:"bulk-qr",label:"Bulk QR labels",href:"/keeper/qr?mode=bulk",icon:"qr",tone:"sage",group:"Keeper tools",description:"Generate multiple enclosure labels"},
@@ -72,7 +71,7 @@ export function cleanPreference(value:unknown,area:PreferenceArea,isOwner=false)
   const defaults=area==="bottom"?initialBottom:initialHome;
   const expected=defaults.length;
   if(!Array.isArray(value))return [...defaults];
-  const valid=value.map(id=>id==="manager"?"collection":id).filter((id):id is string=>typeof id==="string"&&choiceById.has(id)&&(isOwner||!choiceById.get(id)?.ownerOnly));
+  const valid=value.map(id=>id==="manager"?"collection":id==="multi-care"?"quick-care":id).filter((id):id is string=>typeof id==="string"&&choiceById.has(id)&&(isOwner||!choiceById.get(id)?.ownerOnly));
   return [...new Set([...valid,...defaults])].slice(0,expected);
 }
 export const navigationStorageKey=(area:PreferenceArea,userId?:string|null)=>"podscape-nav-v1-"+area+":"+(userId||"guest");
