@@ -1,11 +1,11 @@
 # My Progress compact album and reward retirement — review only
 
-The preview uses the same eight species milestones and eight keeper milestones agreed for the album. The only live data access is read-only; no award rules, balances, achievements, or production settings have been changed.
+The preview uses the eight species milestones and sixteen keeper milestones, in compact inline panels. The only live data access is read-only; no award rules, balances, achievements, or production settings have been changed.
 
 ## Keep
 - Species: first colony (evidence only), population 10/25/50/100, first recorded breeding day, keeping for 90/365 days.
-- Keeper: first colony, five colonies, 10/25 active Index profiles, collection population 100, 30 distinct care days, first breeding, 50 Index views.
-- Existing exact dynamic milestone rewards for these thresholds; legacy breeding_first and ledger_fifty_species.
+- Keeper: first colony, five and ten colonies, 5/10/25/50 active Index profiles, collection population 100/500/1,000, first care and 7/30/90 distinct care days, first breeding, 50 Index views.
+- Existing exact dynamic milestone rewards for these thresholds; legacy breeding_first, ledger_fifty_species, keeper_first_care and care_seven_days.
 - Legacy keeper_first_enclosure / keeper_five_enclosures reward only where the corresponding dynamic active_colony_count reward was not also paid; when both were paid, retain the canonical dynamic reward.
 - Non-achievement ranking EXP and other non-achievement ledger entries; account evidence, unlock history, enclosures, care events and source records.
 - Higher previously earned tiers remain historical evidence for qualifying lower milestones, but their retired-tier EXP is excluded.
@@ -13,9 +13,9 @@ The preview uses the same eight species milestones and eight keeper milestones a
 ## Retire
 - Genus/morph and overlapping collection chains, wishlist, customization/onboarding, hidden achievements, puzzle achievement rewards, vanity, level-for-level bonuses, excessive population/longevity/breeding/care thresholds and market valuation milestone definitions. Game activity and ranking payouts are independent.
 - No reward for a new first-colony seal merely because the read-only preview identifies it.
-- 89 static catalogue definitions reviewed; the 4 legacy keys above are eligible for retention. Generated genus keys are retired.
-- Dynamic registry snapshot: 5,347 definitions, 811 selected thresholds (including archived species); 4,536 outside the new path; of 2,627 enabled definitions, 2,019 would be retired and 608 retained.
-- Live ledger audit: 43 accounts matched their recorded ledger exactly, totaling 30,655 EXP. Proposed cleanup: 533 reward events, 17,635 EXP retired, 13,020 remaining across 43 affected members. Values are a point-in-time snapshot and must be recomputed at cutover.
+- 89 static catalogue definitions reviewed; the 6 legacy keys above are eligible for retention. Generated genus keys are retired.
+- Dynamic registry snapshot: 5,347 definitions, 817 selected thresholds (including archived species); 4,530 outside the new path; of 2,627 enabled definitions, 2,013 would be retired and 614 retained.
+- Live ledger audit: 44 accounts matched their recorded ledger exactly, totaling 30,690 EXP. Proposed cleanup: 491 reward events, 16,155 EXP retired, 14,535 remaining across 44 affected members. Values are a point-in-time snapshot and must be recomputed at cutover.
 
 ## Cutover requirements (not executed)
 1. Verify the entire ledger against balances, recompute using current definitions and historical award/credit events; abort for any mismatch or a negative projected balance.

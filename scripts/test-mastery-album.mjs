@@ -19,3 +19,15 @@ test("legacy milestones are recognized and do not write or mutate inputs",()=>{
 test("planning-only colonies and valuation milestones cannot create mastery",()=>{
  const a=masteryAlbum({...base,colonies:[{species_id:"a",quantity:0,status:"planning",acquired_on:null,is_archived:false}],unlocks:[{achievement_key:"milestone:species_value_cad_cents:b:10000",unlocked_at:"2026-01-01"}]});assert.equal(a.seals.length,0);
 });
+test("expanded keeper milestones use distinct collection and care thresholds",()=>{
+ const a=masteryAlbum({...base,observations:[{family_key:"care_days",subject_id:"account",observed:7},{family_key:"collection_population",subject_id:"account",observed:500},{family_key:"active_species_diversity",subject_id:"account",observed:5}],unlocks:[{achievement_key:"milestone:active_colony_count:account:10",unlocked_at:"2026-01-01"},{achievement_key:"milestone:care_days:account:90",unlocked_at:"2026-02-01"}]});
+ assert.equal(a.keeper.length,16);
+ const byId=id=>a.keeper.find(s=>s.id===id);
+ for(const id of ["first_care:1","care_days:7","care_days:90","collection_population:500","active_species_diversity:5","active_colony_count:10"]) assert.equal(byId(id).complete,true,id);
+ for(const id of ["collection_population:1000","active_species_diversity:50"])assert.equal(byId(id).complete,false,id);
+ assert.equal(byId("care_days:90").earnedAt,"2026-02-01");
+});
+test("legacy week of care unlock preserves both qualifying care accomplishments",()=>{
+ const a=masteryAlbum({...base,legacy:[{achievement_key:"care_seven_days",unlocked_at:"2026-03-01"}]});
+ assert.deepEqual(a.keeper.filter(s=>s.complete).map(s=>s.id),["first_care:1","care_days:7"]);
+});

@@ -26,3 +26,9 @@ test("keeper milestone allowlist excludes unrelated catalogue keys and unused ti
  assert.equal(rewardFits("milestone:species_value_cad_cents:duck:10000",new Set()),false);
  assert.equal(rewardFits("puzzle_all_thirty_two",new Set()),false);
 });
+test("restored keeper milestones preserve exact existing rewards without minting new EXP",()=>{
+ const keys=["keeper_first_care","care_seven_days","milestone:active_colony_count:account:10","milestone:active_species_diversity:account:5","milestone:active_species_diversity:account:50","milestone:collection_population:account:500","milestone:collection_population:account:1000","milestone:care_days:account:90"];
+ const events=keys.map(key=>event("achievement:"+key,25));
+ assert.deepEqual(forecastRetirement(200,events),{projected:200,retiredExp:0,balanced:true});
+ assert.equal(rewardFits("care_journal",new Set()),false);
+});

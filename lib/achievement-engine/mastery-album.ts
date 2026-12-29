@@ -2,9 +2,9 @@ export type Observation={family_key:string;subject_id:string;observed:number|str
 export type Unlock={achievement_key:string;unlocked_at:string};
 export type Colony={species_id:string;quantity:number;status:string;acquired_on:string|null;is_archived:boolean};
 export type SpeciesArt={id:string;name:string;image:string|null;imagePositionX:number;imagePositionY:number;imageZoom:number};
-export type Step={id:string;title:string;detail:string;complete:boolean;value:number;target:number;unit:string;earnedAt:string|null};
+export type Step={group?:"collection"|"care"|"discovery";id:string;title:string;detail:string;complete:boolean;value:number;target:number;unit:string;earnedAt:string|null};
 export type Seal=SpeciesArt & {steps:Step[];earned:number;total:number};
-type Criterion={family:string;target:number;title:string;detail:string;unit:string};
+type Criterion={group?:Step["group"];family:string;target:number;title:string;detail:string;unit:string};
 const speciesCriteria:Criterion[]=[
  {family:"first_colony",target:1,title:"First colony",detail:"Establish a colony of this species.",unit:"colony"},
  {family:"species_population",target:10,title:"Population of 10",detail:"Reach 10 individuals across your active colonies.",unit:"individuals"},
@@ -16,14 +16,22 @@ const speciesCriteria:Criterion[]=[
  {family:"species_longevity",target:365,title:"One year of keeping",detail:"Keep a colony for 365 days.",unit:"days"},
 ];
 const keeperCriteria:(Criterion & {legacy?:string[]})[]=[
- {family:"active_colony_count",target:1,title:"First colony",detail:"Establish your first colony.",unit:"colonies",legacy:["keeper_first_enclosure"]},
- {family:"active_colony_count",target:5,title:"Growing keeper",detail:"Keep five colonies.",unit:"colonies",legacy:["keeper_five_enclosures"]},
- {family:"active_species_diversity",target:10,title:"Ten species",detail:"Keep ten different species or morphs.",unit:"species"},
- {family:"collection_population",target:100,title:"A hundred little lives",detail:"Reach 100 individuals across active colonies.",unit:"individuals"},
- {family:"care_days",target:30,title:"Care dedication",detail:"Record care on 30 different days.",unit:"days"},
- {family:"first_breeding",target:1,title:"New life",detail:"Record your first breeding observation.",unit:"observation",legacy:["breeding_first","breeding_five"]},
- {family:"index_views",target:50,title:"Index explorer",detail:"Explore 50 different Index profiles.",unit:"profiles",legacy:["ledger_fifty_species"]},
- {family:"active_species_diversity",target:25,title:"Collection keeper",detail:"Keep 25 different species or morphs.",unit:"species"},
+ {group:"collection",family:"active_colony_count",target:1,title:"First colony",detail:"Establish your first colony.",unit:"colonies",legacy:["keeper_first_enclosure"]},
+ {group:"collection",family:"active_colony_count",target:5,title:"Growing keeper",detail:"Keep five colonies.",unit:"colonies",legacy:["keeper_five_enclosures"]},
+ {group:"collection",family:"active_species_diversity",target:10,title:"Ten species",detail:"Keep ten different species or morphs.",unit:"species"},
+ {group:"collection",family:"collection_population",target:100,title:"A hundred little lives",detail:"Reach 100 individuals across active colonies.",unit:"individuals"},
+ {group:"care",family:"first_care",target:1,title:"First care",detail:"Record your first colony care activity.",unit:"day",legacy:["keeper_first_care","care_journal","care_seven_days"]},
+ {group:"care",family:"care_days",target:7,title:"Week of care",detail:"Record care on seven different days.",unit:"days",legacy:["care_seven_days"]},
+ {group:"care",family:"care_days",target:30,title:"Care dedication",detail:"Record care on 30 different days.",unit:"days"},
+ {group:"care",family:"first_breeding",target:1,title:"New life",detail:"Record your first breeding observation.",unit:"observation",legacy:["breeding_first","breeding_five"]},
+ {group:"discovery",family:"index_views",target:50,title:"Index explorer",detail:"Explore 50 different Index profiles.",unit:"profiles",legacy:["ledger_fifty_species"]},
+ {group:"collection",family:"active_species_diversity",target:25,title:"Collection keeper",detail:"Keep 25 different species or morphs.",unit:"species"},
+ {group:"collection",family:"active_species_diversity",target:5,title:"Five species",detail:"Keep five different species or morphs.",unit:"species"},
+ {group:"collection",family:"active_colony_count",target:10,title:"Ten colonies",detail:"Maintain ten active colonies.",unit:"colonies"},
+ {group:"collection",family:"active_species_diversity",target:50,title:"Grand collection",detail:"Keep 50 different species or morphs.",unit:"species"},
+ {group:"collection",family:"collection_population",target:500,title:"Five hundred little lives",detail:"Reach 500 individuals across active colonies.",unit:"individuals"},
+ {group:"collection",family:"collection_population",target:1000,title:"A thousand little lives",detail:"Reach 1,000 individuals across active colonies.",unit:"individuals"},
+ {group:"care",family:"care_days",target:90,title:"Dedicated keeper",detail:"Record care on 90 different days.",unit:"days"},
 ];
 const key=(f:string,s:string)=>JSON.stringify([f,s]);
 const safe=(n:unknown)=>{const v=Number(n);return Number.isFinite(v)&&v>0?Math.floor(v):0};
@@ -59,10 +67,11 @@ export function masteryAlbum({art,colonies,observations,unlocks,legacy,indexView
    date=earliest(proof);
    value=historical.has(subject)||date||["species_population","species_longevity"].some(f=>(metrics.get(key(f,subject))||0)>0)?1:0;
   }
+  if(c.family==="first_care"){value=(metrics.get(key("care_days","account"))||0)>0?1:0;date=evidence("care_days","account",1);}
   if(c.family==="index_views")value=safe(indexViews);
   if(c.family==="first_breeding")value=hasBreeding?1:0;
   if(c.legacy)date=earliest([...(date?[date]:[]),...c.legacy.map(k=>legacyDates.get(k)||"")]);
-  return {id:c.family+":"+c.target,title:c.title,detail:c.detail,complete:!!date||value>=c.target,value,target:c.target,unit:c.unit,earnedAt:date};
+  return {group:c.group,id:c.family+":"+c.target,title:c.title,detail:c.detail,complete:!!date||value>=c.target,value,target:c.target,unit:c.unit,earnedAt:date};
  }
  const images=new Map(art.map(a=>[a.id,a]));
  const seals:Seal[]=[...subjects].filter(s=>s!=="account").map(id=>{

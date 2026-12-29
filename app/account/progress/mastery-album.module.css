@@ -107,3 +107,28 @@
 .timeline small{font-size:.69rem}
 .finish{padding:12px;gap:10px}.finish svg{width:30px;height:30px}
 @media(max-width:340px){.seal strong{font-size:.67rem}.album,.milestones{padding:12px 8px}.milestone strong{font-size:.64rem}}
+
+/* Same-page panels and single uniform milestone detail, using existing theme roles. */
+.overview{display:grid;gap:12px}.overview[hidden]{display:none}
+button.seal,button.milestone,button.viewAll{appearance:none;font:inherit;color:inherit;cursor:pointer}
+button.seal{width:100%;background:none;border:0}
+button.milestone{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:66px;width:100%;text-align:center}
+button.viewAll{width:100%;border:0;border-top:1px solid var(--theme-border);background:none;text-align:left;color:var(--theme-accent);font-size:.78rem;font-weight:700}
+button.seal:focus-visible,button.milestone:focus-visible,button.viewAll:focus-visible{outline:2px solid var(--theme-focus,var(--theme-accent));outline-offset:2px}
+.inlinePanel{min-width:0;scroll-margin-top:80px}.inlinePanel>section{margin:0}
+.inlinePanel .pathHero h3{font-family:var(--theme-display);font-size:clamp(1.25rem,5vw,1.9rem);line-height:1.1;margin:0}
+.panelCount{font-size:.77rem;color:var(--theme-text-secondary);padding:6px 0}
+.keeperGroups{display:grid;gap:13px}.keeperGroup{border-top:1px solid var(--theme-border);padding-top:10px;display:grid;gap:7px}
+.keeperGroup h3{font-size:.85rem;margin:0;font-weight:700;color:var(--theme-text-primary)}
+.milestoneDetail{display:grid;justify-items:center;text-align:center;gap:10px;padding:18px 12px;border:1px solid var(--theme-border);border-radius:var(--theme-radius-medium);background:var(--theme-surface)}
+.detailIcon{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;border:1px solid var(--theme-border);color:var(--theme-text-secondary);background:var(--theme-surface-secondary)}
+.detailIcon svg{width:35px;height:35px}.milestoneDetail[data-complete=true] .detailIcon{color:var(--theme-accent);background:var(--theme-status-positive-bg)}
+.detailTitle{display:grid;justify-items:center;gap:5px}.detailTitle h3{font-family:var(--theme-display);font-size:clamp(1.25rem,5vw,1.65rem);line-height:1.1;margin:0;overflow-wrap:anywhere}
+.detailStatus{display:flex;align-items:center;gap:4px;font-size:.71rem;font-weight:700;color:var(--theme-text-secondary);background:var(--theme-surface-secondary);padding:4px 9px;border-radius:99px}
+.milestoneDetail[data-complete=true] .detailStatus{color:var(--theme-accent);background:var(--theme-status-positive-bg)}
+.detailStatus svg{width:13px;height:13px}
+.milestoneDetail p{max-width:320px;font-size:.86rem;color:var(--theme-text-secondary);line-height:1.5}
+.detailProgress{display:grid;gap:6px;width:min(100%,280px);font-size:.76rem;color:var(--theme-text-primary);font-weight:700}
+.milestoneDetail small{color:var(--theme-text-secondary);font-size:.73rem}
+
+.inlinePanel>section>header{position:sticky;top:0;z-index:2;background:var(--theme-surface-raised);padding:4px 0}

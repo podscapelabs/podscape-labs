@@ -1,10 +1,10 @@
-// This policy is derived from the eight species and eight keeper milestones.
+// This policy is derived from the eight species and sixteen keeper milestones.
 // Forecast using actual ledger entries, never the current catalogue's reward values.
 export type RewardEvent={event_key:string;exp_delta:number|string;source:string};
-const direct=new Set(["breeding_first","ledger_fifty_species",
- "milestone:active_colony_count:account:1","milestone:active_colony_count:account:5",
- "milestone:active_species_diversity:account:10","milestone:active_species_diversity:account:25",
- "milestone:collection_population:account:100","milestone:care_days:account:30"]);
+const direct=new Set(["breeding_first","ledger_fifty_species","keeper_first_care","care_seven_days",
+ "milestone:active_colony_count:account:1","milestone:active_colony_count:account:5","milestone:active_colony_count:account:10",
+ "milestone:active_species_diversity:account:5","milestone:active_species_diversity:account:10","milestone:active_species_diversity:account:25","milestone:active_species_diversity:account:50",
+ "milestone:collection_population:account:100","milestone:collection_population:account:500","milestone:collection_population:account:1000","milestone:care_days:account:30","milestone:care_days:account:90"]);
 const aliases:Record<string,string>={keeper_first_enclosure:"milestone:active_colony_count:account:1",keeper_five_enclosures:"milestone:active_colony_count:account:5"};
 const adjustmentPrefix="achievement-retirement:v1:";
 export function achievementKey(eventKey:string):string|null{
