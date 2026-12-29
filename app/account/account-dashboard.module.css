@@ -226,3 +226,11 @@
 .settingsMenu nav a{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.5rem;padding:.6rem .25rem;border-bottom:1px solid var(--ps-border);color:inherit;text-decoration:none}
 .settingsMenu nav small{display:block;margin-top:.15rem;color:var(--ps-text-muted);font-size:.875rem}
 .settingsMenu nav a:hover strong,.settingsMenu nav a:focus-visible strong{text-decoration:underline}
+.settingsMenu nav{border:0;display:grid;gap:1.25rem}
+.settingsGroup{border:1px solid var(--ps-border);border-radius:var(--ps-radius-panel,16px);background:var(--ps-surface);overflow:hidden}
+.settingsGroup h2{margin:0;padding:.9rem 1rem .45rem;font-size:1rem;color:var(--ps-accent)}
+.settingsMenu .settingsGroup a{padding:.65rem 1rem;justify-content:flex-start}
+.settingsGroup a:last-child{border-bottom:0}
+.settingsGroup a>span:last-child{margin-left:auto}
+.settingsIcon{display:grid;place-items:center;width:2rem;height:2rem;flex:none;color:var(--ps-accent)}
+.settingsIcon svg{width:1.25rem;height:1.25rem}
