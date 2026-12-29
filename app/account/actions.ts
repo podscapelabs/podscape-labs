@@ -202,6 +202,34 @@ export async function updateCustomerProfile(_prev: CustomerFormState, form: Form
   return { error: "", message: "Username saved." };
 }
 
+export async function changeCustomerEmail(_prev: CustomerFormState, form: FormData): Promise<CustomerFormState> {
+  await requireCustomerPreviewAccess();
+  const db = await customerSupabase();
+  const origin = customerAuthSiteUrl();
+  const user = db ? (await db.auth.getUser()).data.user : null;
+  if (!db || !origin || !user?.email) return {error:"Sign in again to change your email.",message:""};
+  const email = emailFrom(form);
+  if (!validEmail(email) || email === user.email.toLowerCase()) return {error:"Enter a different valid email address.",message:""};
+  const password = String(form.get("currentPassword") || "");
+  const verified = await db.auth.signInWithPassword({email:user.email,password});
+  if (verified.error || verified.data.user?.id !== user.id) return {error:"Check your current password.",message:""};
+  if (user.app_metadata?.role !== "owner" && !(await isApprovedTesterEmail(email))) {
+    return {error:"The new address needs Early Access approval before you switch to it.",message:""};
+  }
+  const result = await db.auth.updateUser({email},{emailRedirectTo:origin+"/auth/customer-callback?flow=email-change"});
+  if (result.error) return {error:"Unable to request the email change. Check the address and try again.",message:""};
+  revalidatePath("/account");
+  return {error:"",message:"Check your email for the confirmation instructions. Keep access to both inboxes until the change completes."};
+}
+
+export async function signOutOtherSessions(_prev: CustomerFormState): Promise<CustomerFormState> {
+  const db = await customerSupabase();
+  if (!db || !(await db.auth.getUser()).data.user) return {error:"Sign in again to manage sessions.",message:""};
+  const result = await db.auth.signOut({scope:"others"});
+  return result.error ? {error:"Could not sign out other sessions. Try again.",message:""} :
+    {error:"",message:"Other sessions have been signed out. Existing access tokens can remain active until they expire."};
+}
+
 export async function signOutCustomer() {
   const db = await customerSupabase();
   if (db) await db.auth.signOut();

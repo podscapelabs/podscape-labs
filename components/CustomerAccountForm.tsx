@@ -2,6 +2,8 @@
 
 import { useActionState, useState } from "react";
 import {
+  changeCustomerEmail,
+  signOutOtherSessions,
   changeCustomerPassword,
   changeAuthenticatedCustomerPassword,
   requestCustomerPasswordReset,
@@ -12,11 +14,13 @@ import {
 } from "@/app/account/actions";
 import styles from "@/app/account/customer-auth.module.css";
 
-type FormKind = "login" | "sign-up" | "forgot" | "reset" | "profile" | "change";
+type FormKind = "login" | "sign-up" | "forgot" | "reset" | "profile" | "change" | "email" | "sessions";
 
 const INITIAL_STATE = { error: "", message: "" };
 
 const formActions = {
+  email: changeCustomerEmail,
+  sessions: signOutOtherSessions,
   login: signInCustomer,
   "sign-up": signUpCustomer,
   forgot: requestCustomerPasswordReset,
@@ -58,13 +62,13 @@ export function CustomerAccountForm({ kind, initialName = "", embedded = false }
           <small>Unique across PodScape · 3–24 letters, numbers or underscores · No spaces</small>
         </div>
       ) : null}
-      {["login", "sign-up", "forgot"].includes(kind) ? (
+      {["login", "sign-up", "forgot","email"].includes(kind) ? (
         <div className={styles.field}>
-          <label htmlFor="customer-email">Email</label>
+          <label htmlFor="customer-email">{kind==="email"?"New email address":"Email"}</label>
           <input id="customer-email" type="email" name="email" autoComplete="email" maxLength={254} required />
         </div>
       ) : null}
-      {kind === "change" ? <div className={styles.field}><label htmlFor="customer-current-password">Current password</label><input id="customer-current-password" type="password" name="currentPassword" autoComplete="current-password" required /></div> : null}
+      {kind === "change" || kind === "email" ? <div className={styles.field}><label htmlFor="customer-current-password">Current password</label><input id="customer-current-password" type="password" name="currentPassword" autoComplete="current-password" required /></div> : null}
       {["login", "sign-up", "reset", "change"].includes(kind) ? (
         <div className={styles.field}>
           <label htmlFor="customer-password">{kind === "reset" || kind === "change" ? "New password" : "Password"}</label>
@@ -85,7 +89,7 @@ export function CustomerAccountForm({ kind, initialName = "", embedded = false }
       {state.error ? <p className={styles.error} role="alert">{state.error}</p> : null}
       {state.message ? <p className={styles.success} role="status">{state.message}</p> : null}
       <button type="submit" disabled={pending} className={styles.submit}>
-        {pending ? "Working…" : ({ login: "Sign in", "sign-up": "Create account", forgot: "Send recovery link", reset: "Update password", profile: "Save profile", change: "Change password" })[kind]}
+        {pending ? "Working…" : ({ email:"Request email change", sessions:"Sign out of other devices", login: "Sign in", "sign-up": "Create account", forgot: "Send recovery link", reset: "Update password", profile: "Save profile", change: "Change password" })[kind]}
         <span aria-hidden="true">→</span>
       </button>
       {kind === "login" ? (
