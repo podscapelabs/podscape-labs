@@ -32,7 +32,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const record = await getSpeciesRecord((await params).slug);
-  return { title: record ? `${speciesDisplayName(record)} — ${speciesScientificName(record)} | Podscape Index` : "Species record", robots: { index: false, follow: false } };
+  return { title: record ? `${[...new Set([speciesDisplayName(record), speciesScientificName(record)])].join(" — ")} | Podscape Index` : "Species record", robots: { index: false, follow: false } };
 }
 
 /** A short introductory extract, not a second full husbandry article. */
@@ -134,7 +134,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
           <div className={homeStyles.heroContent}>
             <p className={homeStyles.eyebrow}>INDEX · SPECIES PROFILE{record.catalogueNumber ? ` · ${record.catalogueNumber}` : ""}</p>
             <h1>{displayName}</h1>
-            <p className={styles.speciesHeroScientific}><em>{scientificName}</em></p>
+            {scientificName !== displayName && <p className={styles.speciesHeroScientific}><em>{scientificName}</em></p>}
             <p className={styles.speciesHeroIdentity}>{speciesGenus(record)} <span aria-hidden="true">·</span> {speciesRecordLabel(record)}</p>
           </div>
         </header>
