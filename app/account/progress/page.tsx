@@ -18,11 +18,12 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
  const admin=getSupabaseAdmin();
  // Preview is a read-only projection: no sync/reconciliation calls, new unlocks,
  // EXP ledger changes, or schema writes. Historically earned keys remain authoritative.
- const [progress,views,metrics,records]=await Promise.all([
+ const [progress,views,metrics,records,verifiedMetrics]=await Promise.all([
   db.from("member_progress").select("total_exp").eq("user_id",user.id).maybeSingle(),
   db.from("member_species_views").select("species_id",{count:"exact",head:true}).eq("user_id",user.id),
   admin?admin.rpc("read_achievement_progress",{p_user_id:user.id}):null,
-  getSpeciesRecords()
+  getSpeciesRecords(),
+  admin?admin.rpc("read_mastery_verified_progress",{p_user_id:user.id}):null
  ]);
  const colonies:Colony[]=[],unlocks:Unlock[]=[],legacy:Unlock[]=[];
  let partial=!!(progress.error||views.error||!metrics||metrics.error);
@@ -49,7 +50,7 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   }
  })()]);
  const art=records.filter(r=>r.kind==="species"&&r.status==="published").map(r=>({id:r.id,name:speciesDisplayName(r),image:r.image,imagePositionX:r.imagePositionX,imagePositionY:r.imagePositionY,imageZoom:r.imageZoom}));
- const album=masteryAlbum({art,colonies,observations:(metrics?.data||[]) as Observation[],unlocks,legacy,indexViews:views.count||0});
+ const album=masteryAlbum({art,colonies,observations:(metrics?.data||[]) as Observation[],unlocks,legacy,indexViews:views.count||0,verifiedObservations:verifiedMetrics&&!verifiedMetrics.error?(verifiedMetrics.data||[]) as Observation[]:null});
  const query=typeof params.q==="string"?params.q.trim().slice(0,100):"";
  const selected=typeof params.species==="string"?album.seals.find(s=>s.id===params.species):undefined;
  const actualExp=progress.error?null:Math.max(0,Number(progress.data?.total_exp||0));

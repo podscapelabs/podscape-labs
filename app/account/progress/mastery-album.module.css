@@ -134,3 +134,5 @@ button.seal:focus-visible,button.milestone:focus-visible,button.viewAll:focus-vi
 .inlinePanel>section>header{position:sticky;top:0;z-index:2;background:var(--theme-surface-raised);padding:4px 0}
 
 .pathHero .keepingDuration{margin-top:4px;color:var(--theme-accent);font-size:.77rem;font-weight:700}
+
+.timeline .verification,.milestoneDetail .verification{color:var(--theme-accent);font-size:.72rem;font-weight:700;line-height:1.35}

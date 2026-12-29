@@ -9,7 +9,7 @@ test("historical high tiers credit lower tiers even with no currently active col
  assert.equal(a.seals[0].earned,5);assert.equal(a.seals[0].steps[0].complete,true);assert.equal(a.seals[0].steps[5].earnedAt,"2026-01-01");
 });
 test("canonical artwork, exact species scope, golden seal only at full mastery",()=>{
- const a=masteryAlbum({...base,art:[{id:"a",name:"Ducky",image:"/ducky.jpg",imagePositionX:50,imagePositionY:50,imageZoom:1}],asOf:new Date("2026-12-28T12:00:00Z"),colonies:[{species_id:"a",quantity:100,status:"active",acquired_on:null,created_at:"2025-12-28T12:00:00Z",is_archived:false}],observations:[{family_key:"species_population",subject_id:"a",observed:100},{family_key:"species_longevity",subject_id:"a",observed:365},{family_key:"species_breeding",subject_id:"a",observed:1},{family_key:"species_population",subject_id:"b",observed:10}]});
+ const a=masteryAlbum({...base,art:[{id:"a",name:"Ducky",image:"/ducky.jpg",imagePositionX:50,imagePositionY:50,imageZoom:1}],asOf:new Date("2026-12-28T12:00:00Z"),colonies:[{species_id:"a",quantity:100,status:"active",acquired_on:null,created_at:"2025-12-28T12:00:00Z",is_archived:false}],observations:[{family_key:"species_population",subject_id:"a",observed:100},{family_key:"species_longevity",subject_id:"a",observed:365},{family_key:"species_breeding",subject_id:"a",observed:1},{family_key:"species_population",subject_id:"b",observed:10}],verifiedObservations:[{family_key:"species_population",subject_id:"a",observed:100},...([10,25,50,100].map(t=>({family_key:"species_population_hold:"+t,subject_id:"a",observed:7}))),{family_key:"species_breeding",subject_id:"a",observed:1},{family_key:"species_population",subject_id:"b",observed:10},{family_key:"species_population_hold:10",subject_id:"b",observed:7}]});
  assert.equal(a.seals[0].earned,8);assert.equal(a.seals[0].image,"/ducky.jpg");assert.equal(a.seals[1].earned,2);
 });
 test("legacy milestones are recognized and do not write or mutate inputs",()=>{
@@ -20,7 +20,7 @@ test("planning-only colonies and valuation milestones cannot create mastery",()=
  const a=masteryAlbum({...base,colonies:[{species_id:"a",quantity:0,status:"planning",acquired_on:null,is_archived:false}],unlocks:[{achievement_key:"milestone:species_value_cad_cents:b:10000",unlocked_at:"2026-01-01"}]});assert.equal(a.seals.length,0);
 });
 test("expanded keeper milestones use distinct collection and care thresholds",()=>{
- const a=masteryAlbum({...base,observations:[{family_key:"care_days",subject_id:"account",observed:7},{family_key:"collection_population",subject_id:"account",observed:500},{family_key:"active_species_diversity",subject_id:"account",observed:5}],unlocks:[{achievement_key:"milestone:active_colony_count:account:10",unlocked_at:"2026-01-01"},{achievement_key:"milestone:care_days:account:90",unlocked_at:"2026-02-01"}]});
+ const a=masteryAlbum({...base,observations:[{family_key:"care_days",subject_id:"account",observed:7},{family_key:"collection_population",subject_id:"account",observed:500},{family_key:"active_species_diversity",subject_id:"account",observed:5}],verifiedObservations:[{family_key:"care_days",subject_id:"account",observed:7},{family_key:"collection_population",subject_id:"account",observed:500},...([100,500].map(t=>({family_key:"collection_population_hold:"+t,subject_id:"account",observed:7})))],unlocks:[{achievement_key:"milestone:active_colony_count:account:10",unlocked_at:"2026-01-01"},{achievement_key:"milestone:care_days:account:90",unlocked_at:"2026-02-01"}]});
  assert.equal(a.keeper.length,16);
  const byId=id=>a.keeper.find(s=>s.id===id);
  for(const id of ["first_care:1","care_days:7","care_days:90","collection_population:500","active_species_diversity:5","active_colony_count:10"]) assert.equal(byId(id).complete,true,id);
@@ -40,4 +40,15 @@ test("keeping uses original added date, ignores acquisition date and excludes no
 test("brand-new colony displays zero days, historical longevity remains earned",()=>{
  const a=masteryAlbum({...base,asOf:new Date("2026-12-28T12:00:00Z"),colonies:[{species_id:"a",quantity:10,status:"active",is_archived:false,acquired_on:null,created_at:"2026-12-28T01:00:00Z"}],unlocks:[{achievement_key:"milestone:species_longevity:a:365",unlocked_at:"2026-11-01"}]});
  assert.equal(a.seals[0].keepingDays,0);assert.equal(a.seals[0].steps.find(s=>s.id==="species_longevity:365").complete,true);
+});
+
+test("instantly inflated population and backdated care/breeding cannot complete new milestones",()=>{
+ const a=masteryAlbum({...base,observations:[{family_key:"species_population",subject_id:"a",observed:99999},{family_key:"species_breeding",subject_id:"a",observed:99},{family_key:"care_days",subject_id:"account",observed:90},{family_key:"collection_population",subject_id:"account",observed:99999}]});
+ assert.equal(a.seals[0].steps.find(s=>s.id==="species_population:100").complete,false);assert.equal(a.seals[0].steps.find(s=>s.id==="species_breeding:1").complete,false);assert.equal(a.keeper.find(s=>s.id==="care_days:90").complete,false);assert.equal(a.keeper.find(s=>s.id==="collection_population:1000").complete,false);
+});
+test("six days or a different species' hold never completes a threshold, seven days does",()=>{
+ const input={...base,observations:[{family_key:"species_population",subject_id:"a",observed:100}]};
+ const verify=days=>[{family_key:"species_population",subject_id:"a",observed:100},{family_key:"species_population_hold:100",subject_id:"a",observed:days},{family_key:"species_population_hold:25",subject_id:"b",observed:7}];
+ const six=masteryAlbum({...input,verifiedObservations:verify(6)});const seven=masteryAlbum({...input,verifiedObservations:verify(7)});
+ assert.equal(six.seals[0].steps.find(s=>s.id==="species_population:100").complete,false);assert.equal(seven.seals[0].steps.find(s=>s.id==="species_population:100").complete,true);assert.equal(seven.seals[0].steps.find(s=>s.id==="species_population:25").complete,false);
 });

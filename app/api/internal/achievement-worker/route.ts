@@ -25,6 +25,8 @@ export async function GET(req:NextRequest){
  }
  if(task!=="queue")return NextResponse.json({error:"Unknown task"},{status:400});
  if(process.env.ACHIEVEMENT_REWARDS_ENABLED!=="true")return NextResponse.json({processed:0,activation:"staged"});
+ const due=await db.rpc("enqueue_due_mastery_accounts");
+ if(due.error&&due.error.code!=="PGRST202")throw due.error;
  let processed=0;const deadline=Date.now()+40000;
  while(processed<50&&Date.now()<deadline){const {data,error}=await db.rpc("process_dynamic_achievement_queue_item");if(error)throw error;if(!data)break;processed++}
  return NextResponse.json({processed});

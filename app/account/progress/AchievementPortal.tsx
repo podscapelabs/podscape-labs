@@ -31,7 +31,7 @@ function Path({seal}:{seal:Seal}){
   <ol className={styles.timeline}>
    {seal.steps.map(step=><li key={step.id} data-complete={step.complete}>
     <span className={styles.pathMark}><PodscapeLineIcon name={step.complete?"check":"lock"}/></span>
-    <div><strong>{step.title}</strong>{step.complete?<small>{step.earnedAt?"Earned "+earnedDate(step.earnedAt):"Requirement met"}</small>:<><small>{count(step.value)} / {count(step.target)} {step.unit}</small><progress aria-label={step.title+" progress"} value={Math.min(step.value,step.target)} max={step.target}/></>}</div>
+    <div><strong>{step.title}</strong>{step.complete?<small>{step.earnedAt?"Earned "+earnedDate(step.earnedAt):"Requirement met"}</small>:<><small>{count(Math.min(step.value,step.target))} / {count(step.target)} {step.unit}</small><progress aria-label={step.title+" progress"} value={Math.min(step.value,step.target)} max={step.target}/>{step.verification&&<small className={styles.verification}>{step.verification}</small>}</>}</div>
    </li>)}
   </ol>
   <div className={styles.finish} data-complete={seal.earned===seal.total}><PodscapeLineIcon name="trophy"/><div><strong>{seal.earned===seal.total?"Golden mastery seal earned":"Golden mastery seal"}</strong><p>{seal.earned===seal.total?"Every milestone completed.":"Complete every milestone to earn your golden seal."}</p></div></div>
@@ -41,7 +41,7 @@ function SealGrid({seals,onOpen}:{seals:Seal[];onOpen:(id:string,el:HTMLElement)
  return <div className={styles.seals}>{seals.map(seal=><button type="button" key={seal.id} className={styles.seal} onClick={e=>onOpen(seal.id,e.currentTarget)} aria-label={seal.name+", "+seal.earned+" of "+seal.total+" milestones. View mastery path."}><Medallion seal={seal}/><strong title={seal.name}>{seal.name}</strong><small data-mastered={seal.earned===seal.total}>{seal.earned===seal.total?"Mastered":seal.earned+" / "+seal.total}</small></button>)}</div>;
 }
 function MilestoneGrid({steps,onOpen}:{steps:Step[];onOpen:(id:string,el:HTMLElement)=>void}){
- return <div className={styles.milestoneGrid}>{steps.map(step=><button type="button" className={styles.milestone} key={step.id} data-complete={step.complete} onClick={e=>onOpen(step.id,e.currentTarget)} aria-label={step.title+", "+(step.complete?"completed":"not yet completed")}><span className={styles.milestoneIcon}><PodscapeLineIcon name={step.complete?"trophy":"lock"}/></span><strong>{step.title}</strong><small>{step.complete?"Completed":count(Math.min(step.value,step.target))+" / "+count(step.target)}</small></button>)}</div>;
+ return <div className={styles.milestoneGrid}>{steps.map(step=><button type="button" className={styles.milestone} key={step.id} data-complete={step.complete} onClick={e=>onOpen(step.id,e.currentTarget)} aria-label={step.title+", "+(step.complete?"completed":"not yet completed")}><span className={styles.milestoneIcon}><PodscapeLineIcon name={step.complete?"trophy":"lock"}/></span><strong>{step.title}</strong><small>{step.complete?"Completed":step.holdDays!==undefined&&step.value>=step.target?"Holding · "+step.holdDays+"/7":count(Math.min(step.value,step.target))+" / "+count(step.target)}</small></button>)}</div>;
 }
 function MilestoneDetail({step}:{step:Step}){
  const value=step.complete?step.target:Math.min(step.value,step.target);
@@ -50,6 +50,7 @@ function MilestoneDetail({step}:{step:Step}){
   <div className={styles.detailTitle}><h3>{step.title}</h3><span className={styles.detailStatus}>{step.complete?<><PodscapeLineIcon name="check"/> Achieved</>:"In progress"}</span></div>
   <p>{step.detail}</p>
   <div className={styles.detailProgress}><span>{count(value)} / {count(step.target)} {step.unit}</span><progress aria-label={step.title+" progress"} value={value} max={step.target}/></div>
+  {step.verification&&<p className={styles.verification}>{step.verification}</p>}
   {step.earnedAt&&<small>Earned {earnedDate(step.earnedAt)}</small>}
  </div>;
 }
