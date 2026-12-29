@@ -21,7 +21,7 @@ type Focus=StarterFocus|null;
 const proofFocus:Record<StarterFocus,"default"|"discover"|"keep"|"collect"|"play">={
  balanced:"default",explorer:"discover",keeper:"keep",collector:"collect",play:"play"
 };
-const widgetLabels:Record<string,string>={...homeWidgetNames,hero:"Featured Discovery",spotlight:"PodScape Spotlight",marketNews:"Market News"};
+const widgetLabels:Record<string,string>={...homeWidgetNames,hero:"Featured Discovery",spotlight:"PodScape Spotlight"};
 export function ShortcutWelcomeTip({userId,isOwner=false}:{userId:string|null;isOwner?:boolean}){
  const [step,setStep]=useState(0);
  const [visible,setVisible]=useState(false);

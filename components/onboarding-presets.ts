@@ -14,7 +14,7 @@ export type StarterChoice = {
  id:StarterFocus;title:string;description:string;icon:PodscapeIconName;
  visible:string[];homeShortcuts:string[];bottomShortcuts:string[];preview:{label:string;icon:PodscapeIconName}[];
 };
-export const homeWidgetOrder = ["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","marketNews","todayPlan","podbound"] as const;
+export const homeWidgetOrder = ["greeting","shortcuts","spotlight","recent","progress","collectionSummary","shopRecent","newVendors","colony","games","schedule","guides","community","pins","todayPlan","podbound"] as const;
 export const starterChoices:StarterChoice[] = [
  {id:"balanced",title:"Balanced",description:"A little of everything, with fresh discoveries first.",icon:"home",
  visible:["spotlight","recent","progress","collectionSummary","shopRecent","newVendors"],homeShortcuts:[...initialHome],bottomShortcuts:[...initialBottom],

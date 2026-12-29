@@ -18,18 +18,17 @@ import {widgetMatchesSearch} from "@/components/widget-library-search";
 import {portalWidgetGroups,widgetAllowed,widgetGroup,widgetPurpose,widgetLibraryGroup} from "@/components/workspace-widget-policy";
 import {ARCADE_CATEGORIES,ARCADE_GAMES,ARCADE_GAME_KEYS,ARCADE_LAYOUT_KEY,GAME_FAVOURITES_KEY,categoryCounts,normaliseFavourites,type ArcadeCategory,type ArcadeGame} from "@/lib/fun-zone-arcade";
 import {FunZoneCarousel} from "./FunZoneCarousel";
-import {PodExchangeWatchlist} from "./PodExchangeWatchlist";
 import {FunZoneRankingsSpotlight} from "./FunZoneRankingsSpotlight";
 import styles from "./fun-zone-portal.module.css";
 import homeEditStyles from "@/components/PodscapeHome.module.css";
 
-type CoreWidget="rankings"|"featured"|"categories"|"favourites"|"progress"|"exchange"|"surprise"|"gameCoverage";
+type CoreWidget="rankings"|"featured"|"categories"|"favourites"|"progress"|"surprise"|"gameCoverage";
 type WidgetKey=CoreWidget|`game:${string}`;
 type SavedLayout={order:WidgetKey[];visible:WidgetKey[]};
-const defaultOrder:WidgetKey[]=["featured","categories","rankings","exchange","favourites","progress","surprise","gameCoverage",...ARCADE_GAME_KEYS.map(key=>`game:${key}` as const)];
+const defaultOrder:WidgetKey[]=["featured","categories","rankings","favourites","progress","surprise","gameCoverage",...ARCADE_GAME_KEYS.map(key=>`game:${key}` as const)];
 const defaultVisible:WidgetKey[]=["featured","surprise","progress"];
-const widgetNames:Record<CoreWidget,string>={rankings:"Rankings Spotlight",featured:"Featured Games",categories:"Game Categories",favourites:"My Favourite Games",progress:"My Play Progress",exchange:"Duck Bucks Watchlist",surprise:"Surprise Me",gameCoverage:"Games Explored"};
-const widgetIcons:Record<CoreWidget,PodscapeIconName>={rankings:"trophy",featured:"gamepad",categories:"grid",favourites:"bookmark",progress:"achievement",exchange:"gamepad",surprise:"gamepad",gameCoverage:"achievement"};
+const widgetNames:Record<CoreWidget,string>={rankings:"Rankings Spotlight",featured:"Featured Games",categories:"Game Categories",favourites:"My Favourite Games",progress:"My Play Progress",surprise:"Surprise Me",gameCoverage:"Games Explored"};
+const widgetIcons:Record<CoreWidget,PodscapeIconName>={rankings:"trophy",featured:"gamepad",categories:"grid",favourites:"bookmark",progress:"achievement",surprise:"gamepad",gameCoverage:"achievement"};
 function label(id:WidgetKey):string{return id.startsWith("game:")?ARCADE_GAMES.find(game=>game.key===id.slice(5))?.title||id:widgetNames[id as CoreWidget];}
 function icon(id:WidgetKey):PodscapeIconName{return id.startsWith("game:")?ARCADE_GAMES.find(game=>game.key===id.slice(5))?.icon||"gamepad":widgetIcons[id as CoreWidget];}
 function readStored<T>(key:string,fallback:T):T{
@@ -159,7 +158,6 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
    <div className={styles.statGrid}><div><strong>{userId?exp.toLocaleString("en-CA"):"—"}</strong><small>Lifetime EXP</small></div><div><strong>{trackingAvailable?done:"—"}</strong><small>Puzzles completed</small></div></div>
    <div className={styles.inlineLinks}><Link href="/account/progress">View My Progress →</Link></div>
   </section>;
-  if(id==="exchange")return <PodExchangeWatchlist size={size}/>;
   if(id.startsWith("game:")){
    const game=ARCADE_GAMES.find(g=>g.key===id.slice(5));
    if(game&&size!=="large")return <WidgetMetric title={game.title} icon={game.icon} metrics={trackingAvailable?[{label:"Recorded completions",value:completedByGame[game.key]||0},...(size==="medium"?[{label:"Category",value:game.category}]:[])]:[{label:"Category",value:game.category}]} href={game.href} action="Play"/>;
@@ -173,18 +171,16 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
 
  return <div className={`${styles.portal} ${editing?homeEditStyles.homeCanvasEditing:""}`} data-workspace-root="fun-zone" onPointerMove={e=>{if(editing)moveDrag(e)}} onPointerUp={()=>{if(editing)stopDrag()}} onPointerCancel={()=>{if(editing)stopDrag()}}>
   <PortalShell title="Fun Zone" icon="gamepad" description="Games, puzzles and challenges." search={<div role="search" aria-label="Search games"><form className={shellStyles.searchField} onSubmit={e=>{e.preventDefault();if(gameQuery.trim())document.getElementById("portal-game-results")?.focus();else if(active.includes("categories")&&sizes.sizeFor("categories")==="large")document.getElementById("arcade-games")?.scrollIntoView({block:"start"});else setShortcutPanel("categories");}}><PodscapeLineIcon name="search"/><input type="search" aria-label="Find a game" placeholder="Find a game…" value={gameQuery} onChange={e=>setGameQuery(e.target.value)}/><button type="submit" aria-label="Show matching games"><PodscapeLineIcon name="arrow-right"/></button></form>{gameQuery.trim()?<div id="portal-game-results" tabIndex={-1} className={shellStyles.results} aria-live="polite">{ARCADE_GAMES.filter(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase())).map(game=><Link key={game.key} href={game.href}>{game.title} →</Link>)}{!ARCADE_GAMES.some(game=>`${game.title} ${game.description}`.toLowerCase().includes(gameQuery.trim().toLowerCase()))?<p>No matching games.</p>:null}</div>:null}</div>} shortcuts={<PortalShortcutDock portal="fun-zone" label="Fun Zone shortcuts" scope={scopeKey}
-    defaults={["categories","favourites","rankings","exchange","picture","progress"]}
+    defaults={["categories","favourites","rankings","picture","progress"]}
     features={[
      {id:"categories",label:"Categories",icon:"grid",...(active.includes("categories")&&sizes.sizeFor("categories")==="large"?{href:"#arcade-games"}:{onClick:()=>setShortcutPanel(value=>value==="categories"?null:"categories")})},
      {id:"favourites",label:"My games",icon:"bookmark",...(active.includes("favourites")&&sizes.sizeFor("favourites")==="large"?{href:"#arcade-favourites"}:{onClick:()=>setShortcutPanel(value=>value==="favourites"?null:"favourites")})},
      {id:"rankings",label:"Rankings",icon:"trophy",href:"/fun-zone/leaderboard"},
-     {id:"exchange",label:"Pod Exchange",icon:"gamepad",href:"/fun-zone/pod-exchange"},
      {id:"picture",label:"Picture puzzles",icon:"grid",href:"/fun-zone/picture-puzzles"},
      {id:"progress",label:"My progress",icon:"achievement",href:"/account/progress"},
-     {id:"market-rank",label:"Market rankings",icon:"trophy",href:"/fun-zone/pod-exchange/rankings"},
      {id:"podbound",label:"PodBound",icon:"podbound",href:"/podbound"},{id:"all-puzzles",label:"Puzzle library",icon:"grid",href:"/fun-zone/picture-puzzles",legacy:true},
      {id:"ledger",label:"Index",icon:"leaf",href:"/ledger"},
-     ...ARCADE_GAMES.map(game=>({id:"game:"+game.key,label:game.title,icon:game.icon,href:game.href,legacy:game.key==="picture-puzzles"||game.key==="pod-exchange"}))
+     ...ARCADE_GAMES.map(game=>({id:"game:"+game.key,label:game.title,icon:game.icon,href:game.href,legacy:game.key==="picture-puzzles"}))
      ] satisfies PortalShortcut[]}/>}/>
    {shortcutPanel&&(!active.includes(shortcutPanel)||sizes.sizeFor(shortcutPanel)!=="large")?<div className={styles.shortcutContent} role="region" aria-label={shortcutPanel==="categories"?"Browse game categories":"Your saved games"}>
     <button data-ps-action="secondary" type="button" className={styles.shortcutClose} onClick={()=>setShortcutPanel(null)} aria-label="Close shortcut details">Close <PodscapeLineIcon name="close"/></button>

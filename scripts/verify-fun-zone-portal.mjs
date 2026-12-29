@@ -6,14 +6,11 @@ const registry=read("lib/fun-zone-arcade.ts");
 const portal=read("app/fun-zone/FunZonePortal.tsx");
 const page=read("app/fun-zone/page.tsx");
 const styles=read("app/fun-zone/fun-zone-portal.module.css");
-const game=read("app/fun-zone/pod-exchange/page.tsx");
-const gameUi=read("app/fun-zone/pod-exchange/PodExchange.tsx");
-const watchlist=read("app/fun-zone/PodExchangeWatchlist.tsx");
 for(const category of ["Word Games","Puzzles & Logic","Trivia & Knowledge","Simulations","PodBound"]){
  assert.ok(registry.includes('"'+category+'"'),"Missing category: "+category);
 }
 assert.match(registry,/\.\.\.puzzles\.map\(game=>/,"Existing puzzle routes must be discovered from canonical catalogue");
-assert.match(registry,/key:"pod-exchange"/,"The Duck Bucks beta should appear automatically");
+assert.doesNotMatch(registry,/key:"pod-exchange"/);
 assert.match(registry,/GAME_FAVOURITES_KEY/,"Favourite games need persistent storage");
 assert.match(portal,/WorkspaceEditBlock,WorkspaceEditToolbar,useWorkspaceDrag/,"Portal must reuse existing edit gestures");
 assert.match(portal,/useWorkspaceEditorDialog/,"Widget library must reuse focus-trap and Escape behaviour");
@@ -21,7 +18,7 @@ assert.match(portal,/ARCADE_LAYOUT_KEY/,"Portal layout must persist separately")
 assert.match(portal,/userId\|\|"guest"/,"Guest and user storage keys must be isolated");
 assert.match(portal,/normaliseFavourites/,"Favourites must tolerate removed or stale game keys");
 assert.match(portal,/data-workspace-root="fun-zone"/,"Drag-and-drop scope must be isolated");
-for(const widget of ["featured","categories","favourites","progress","exchange"]){
+for(const widget of ["featured","categories","favourites","progress"]){
  assert.ok(portal.includes('"'+widget+'"'),"Missing widget "+widget);
 }
 assert.match(portal,/id\.startsWith\("game:"\)/,"Individual game pin widgets should be supported");
@@ -47,18 +44,10 @@ assert.match(page,/member_puzzle_completions/,"Existing completion data must be 
 assert.match(page,/member_progress/,"Existing EXP progress must remain available");
 assert.match(styles,/var\(--portal-hero-start\)/,"Use theme environment hero tokens");
 assert.match(styles,/var\(--surface\)/,"Use semantic surfaces");
-assert.match(game,/PodExchange/,"Exchange route must remain available");
-assert.match(gameUi,/Duck Bucks/,"Exchange must use Duck Bucks");
-assert.match(portal,/PodExchangeWatchlist/,"Portal must render the actual watchlist widget");
-assert.ok(watchlist.includes("totalValue(portfolio,cycle,quote||undefined)"),"Watchlist must show saved portfolio value using the shared market quote");
-assert.ok(watchlist.includes('priceAt("DUCK",cycle)'),"Watchlist must show DUCK ticker");
-assert.match(watchlist,/STORAGE_KEY/,"Watchlist must share exchange wallet storage");
 // Keep the default dashboard inviting, with deeper tools accessible by customization.
 assert.match(portal,/const defaultVisible:WidgetKey\[\]=\["featured","surprise","progress"\]/,"New dashboards should start with three purposeful widgets");
-assert.match(portal,/const defaultOrder:WidgetKey\[\]=\["featured","categories","rankings","exchange","favourites","progress"/,"Optional widgets must remain in the library");
+assert.match(portal,/const defaultOrder:WidgetKey\[\]=\["featured","categories","rankings","favourites","progress"/,"Optional widgets must remain in the library");
 assert.match(portal,/<details className=\{styles\.learningTrail\}/,"Beginner lesson trail should be collapsible");
 assert.match(portal,/favoritesKey/,"Keep saved favourites scoped to each account");
 assert.match(portal,/localStorage\.setItem\(layoutKey/,"Keep user-customized layouts saved");
-assert.match(watchlist,/Market Watch/,"Watchlist uses concise title");
-assert.doesNotMatch(watchlist,/marketRankingsShortcut/,"Do not repeat rankings navigation");
-console.log("Fun Zone portal source checks passed: categories, editable widgets, saved favourites, theme roles, existing progress, and Duck Bucks route.");
+console.log("Fun Zone portal source checks passed: categories, editable widgets, saved favourites, theme roles, existing progress.");
