@@ -67,7 +67,8 @@ export function NewBinForm({species,initialSpeciesId,embedded=false,onCreated}:{
    }catch{setError("Connection interrupted. Check My Colonies before trying again.");}
   });
  };
- return <form className={`${styles.form} ${embedded?styles.embeddedForm:""}`} onSubmit={submit}>
+ const dirty=selected!==(initial?.id||"")||mode!=="single"||quantity!==2||Boolean(startingPopulation||customName.trim()||label.trim());
+ return <form data-ps-inline-panel={!embedded?true:undefined} data-dirty={!embedded&&dirty?"true":undefined} data-saving={!embedded&&pending?"true":undefined} className={`${styles.form} ${embedded?styles.embeddedForm:""}`} onSubmit={submit}>
   {!embedded?<h2 className={styles.sectionTitle}>Species</h2>:null}
   <div className={styles.searchPicker}>
    {current&&!showOptions?null:<><label htmlFor="new-bin-species-search" className={styles.fieldTitle}>Find a species</label>

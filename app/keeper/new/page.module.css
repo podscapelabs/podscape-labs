@@ -121,3 +121,15 @@
 .form .field{font-size:.84rem}.form .field small{font-size:.72rem}.form .field input{background:var(--theme-surface-secondary,var(--surface-secondary));border-color:var(--theme-border,var(--border))}
 .form .submit{width:100%;min-height:48px;border-radius:var(--ps-action-radius,12px);margin:2px 0 0}
 @media(max-width:720px){.inner{gap:12px}.form{padding:14px;gap:12px}.sectionTitle{font-size:1.35rem}.modePicker button strong{font-size:.8rem}}
+
+
+/* Add Bin shares the focused Colony Care workspace chrome. */
+.page[data-add-bin-workspace]{padding:8px 0 24px}
+.page[data-add-bin-workspace] .inner{gap:10px}
+.page[data-add-bin-workspace] .inner>header{margin:0;padding:12px}
+:global(body):has(.page[data-add-bin-workspace]) :global(nav[aria-label="PodScape mobile navigation"]),
+:global(body):has(.page[data-add-bin-workspace]) :global([aria-label="Customize bottom navigation"]),
+:global(body):has(.page[data-add-bin-workspace]) :global(button[aria-label="Send PodScape feedback"]),
+:global(body):has(.page[data-add-bin-workspace]) :global(div:has(> div > button[aria-label="Owner theme quick switcher"])),
+:global(.v2-site):has(.page[data-add-bin-workspace]) > :global(.v2-header){display:none!important}
+@media(max-width:720px){:global(body):has(.page[data-add-bin-workspace]){padding-bottom:env(safe-area-inset-bottom,0px)}}

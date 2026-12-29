@@ -2,13 +2,12 @@ import type {Metadata} from "next";
 import Link from "next/link";
 import {PlatformShell} from "@/components/PlatformShell";
 import {PortalShell} from "@/components/PortalShell";
-import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import {KeeperMobileNav} from "@/components/KeeperMobileNav";
 import {getMemberCollectionState} from "@/lib/member-collection";
 import {getSpeciesRecords} from "@/lib/species-store";
 import {isSpeciesRecordActive,speciesDisplayName,speciesScientificName} from "@/data/species";
 import {listEnclosures} from "@/lib/keeper";
-import {COLONY_WORKSPACE_HREFS} from "@/lib/colony-workspace-navigation";
+import {CloseAddBin} from "./CloseAddBin";
 import {NewBinForm} from "./NewBinForm";
 import styles from "./page.module.css";
 
@@ -29,8 +28,8 @@ export default async function NewBinPage({searchParams}:{searchParams:Promise<{s
   }catch{unavailable=true;}
  }
  return <PlatformShell>
-  <main className={styles.page}><div className={styles.inner}>
-   <PortalShell title="Add Bin" icon="bin" actions={<Link data-ps-action="secondary" href={COLONY_WORKSPACE_HREFS.bins}><PodscapeLineIcon name="droplet"/>Colony Care</Link>} search={null} shortcuts={null}/>
+  <main className={styles.page} data-add-bin-workspace><div className={styles.inner}>
+   <PortalShell title="Add Bin" icon="bin" actions={<CloseAddBin/>} search={null} shortcuts={null}/>
    {!member.signedIn?<div className={styles.empty}><h2>Your bins are private.</h2><p>Sign in to create and manage your own colonies.</p><Link href="/account/login">Sign in →</Link></div>
     :unavailable?<div className={styles.empty} role="alert"><h2>Species are temporarily unavailable.</h2><p>Try again when the Leaf Ledger connection is available.</p></div>
     :species.length?<NewBinForm species={species} initialSpeciesId={selectedSpecies}/>

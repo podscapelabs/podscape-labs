@@ -40,6 +40,11 @@ let observedRoutes:string[]=[];
 export function canReturnToColoniesPortal(){
  return observedRoutes.at(-1)==="/keeper/collection?workspace"&&observedRoutes.at(-2)==="/keeper/collection";
 }
+/** Only use browser Back for an Add Bin entrance observed within this app. */
+export function canReturnFromAddBin(){
+ const previous=observedRoutes.at(-2);
+ return observedRoutes.at(-1)==="/keeper/new"&&!!previous&&previous!=="/keeper/new"&&previous!=="/"&&!previous.startsWith("/auth")&&!previous.startsWith("/account/login")&&!previous.startsWith("/account/register");
+}
 export function AppSwipeBack(){
  const pathname=usePathname();
  const searchParams=useSearchParams();

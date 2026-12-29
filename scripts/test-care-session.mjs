@@ -34,3 +34,11 @@ assert.match(read("components/ManagerWorkflowPanel.tsx"),/if\(onRequestSelection
 assert.match(read("components/PortalShortcutDock.tsx"),/colonies:\{manager:"bins",colonies:"bins",care:"bins",bulkcare:"bins"\}/);
 assert.doesNotMatch(read("components/ColoniesPortal.tsx"),/id:"care",label:"Care"/);
 assert.match(read("components/ColoniesPortal.tsx"),/defaults=\{\["bins","add","scan","schedule","history","population"\]\}/);
+
+// Add Bin closes to the observed origin, with a safe portal fallback and dirty form guard.
+assert.match(read("app/keeper/new/page.tsx"),/actions=\{<CloseAddBin\/>\}/);
+assert.match(read("app/keeper/new/CloseAddBin.tsx"),/data-ps-action="icon".*aria-label="Close Add Bin"/);
+assert.match(read("app/keeper/new/CloseAddBin.tsx"),/if\(!canLeaveInlineWorkflow\(\)\)return;/);
+assert.match(read("app/keeper/new/CloseAddBin.tsx"),/if\(canReturnFromAddBin\(\)\)router.back\(\);/);
+assert.match(read("app/keeper/new/CloseAddBin.tsx"),/else router.replace\("\/keeper\/collection"\);/);
+assert.match(read("app/keeper/new/NewBinForm.tsx"),/data-saving=\{!embedded&&pending\?"true":undefined\}/);
