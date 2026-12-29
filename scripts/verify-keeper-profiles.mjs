@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import ts from "typescript";
+const read=p=>readFileSync(p,"utf8");
+const compiled=ts.transpile(read("lib/keeper-profile.ts"),{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022});
+const m=await import("data:text/javascript;base64,"+Buffer.from(compiled).toString("base64"));
+assert.deepEqual(Object.values(m.privateKeeper()),[false,false,false,false,false]);
+assert.equal(m.validKeeperPrivacy(m.privateKeeper()),true);
+assert.equal(m.validKeeperPrivacy({...m.privateKeeper(),id:"another-user"}),false);
+assert.equal(m.validKeeperPrivacy({...m.privateKeeper(),wishlist_public:"true"}),false);
+assert.equal(m.parseKeeperPrivacy({wishlist_public:"true"}).wishlist_public,false);
+assert.equal(m.validKeeperUsername("name@example.com"),false);
+assert.equal(m.validKeeperUsername("me"),false);
+assert.deepEqual(m.earnedMasteryIds(["milestone:species_population:pod:100","milestone:species_longevity:pod:365","milestone:species_breeding:pod:1"]),["pod"]);
+assert.deepEqual(m.earnedMasteryIds(["milestone:species_population:pod:100","milestone:species_longevity:pod:90","milestone:species_breeding:pod:1"]),[]);
+const sql=read("docs/keeper-profile-privacy-cutover.sql");
+for(const col of m.sharingKeys.filter(k=>k!=="wishlist_public"))assert.match(sql,new RegExp(col+" boolean not null default false"));
+assert.match(sql,/where p.keeper_profile_public/);
+assert.match(sql,/p.id=p_user_id and p.wishlist_public and p.keeper_profile_public/);
+for(const col of m.sharingKeys.slice(1))assert.match(sql,new RegExp("case when p\\."+col+" then"));
+assert.match(sql,/from public,anon,authenticated/);
+assert.match(sql,/to service_role/);
+assert.doesNotMatch(sql,/c\.(notes|name|label|source|acquired_on)|u\.email[,)]/);
+assert.match(read("app/community/keepers/actions.ts"),/eq\("id",user.id\)/);
+assert.match(read("app/community/keepers/actions.ts"),/VERCEL_ENV==="preview"/);
+for(const file of ["app/community/keepers/page.tsx","app/community/keepers/[username]/page.tsx"]){
+ assert.match(read(file),/user\?\.email_confirmed_at/);
+ assert.match(read(file),/force-dynamic/);
+}
+assert.match(read("app/community/keepers/[username]/page.tsx"),/if\(preview\|\|!validKeeperUsername/);
+assert.match(read("app/community/keepers/page.tsx"),/preview\?demoKeepers/);
+assert.match(read("app/account/wishlist/[id]/page.tsx"),/preview"&&!ownPreview\)notFound/);
+console.log("Keeper privacy, mastery, demo and route source checks passed.");

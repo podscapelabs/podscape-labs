@@ -24,7 +24,8 @@ export default function AccountPortal({name,joined,owner,sections,view,query,ver
     {group:"Account details",icon:"check" as PodscapeIconName,label:headings.security,href:"/account?view=security",detail:"Password and email verification"},
     {group:"Account details",icon:"shop" as PodscapeIconName,label:headings.shipping,href:"/account?view=shipping",detail:"Private delivery address"},
     {group:"Your PodScape",icon:"note" as PodscapeIconName,label:headings.notifications,href:"/account?view=notifications",detail:"Inbox and push notifications"},
-    {group:"Account details",icon:"community" as PodscapeIconName,label:headings.privacy,href:"/account?view=privacy",detail:"Wishlist visibility and leaderboard usernames"},
+    {group:"Account details",icon:"community" as PodscapeIconName,label:headings.privacy,href:"/account?view=privacy",detail:"Keeper profile, wishlist and leaderboard privacy"},
+    {group:"Your PodScape",icon:"community" as PodscapeIconName,label:"My Keeper Profile",href:"/community/keepers/me",detail:"Preview your shared profile"},
     {group:"Your PodScape",icon:"trophy" as PodscapeIconName,label:"My Progress",href:"/account/progress",detail:"Achievements and keeper level"},
     ...(owner ? [{group:"Administration",icon:"manager" as PodscapeIconName,label:"Owner Tools",href:"/account/owner-tools",detail:"Manage PodScape"}] : []),
   ].filter(item=>(item.label+" "+item.detail).toLowerCase().includes(query.toLowerCase()));

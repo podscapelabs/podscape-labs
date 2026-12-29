@@ -13,8 +13,9 @@ export default async function SharedWishlist({params}:{params:Promise<{id:string
  const db=await customerSupabase();if(!db)redirect("/account/login");
  const {data:{user}}=await db.auth.getUser();if(!user?.email_confirmed_at)redirect("/account/login");
  const admin=getSupabaseAdmin();if(!admin)notFound();
- let {data,error}=await admin.rpc("read_shared_wishlist",{p_user_id:id});
  const ownPreview=process.env.VERCEL_ENV==="preview"&&user.id===id;
+ if(process.env.VERCEL_ENV==="preview"&&!ownPreview)notFound();
+ let {data,error}=await admin.rpc("read_shared_wishlist",{p_user_id:id});
  if((error||!data)&&ownPreview){
   const [profile,wishes]=await Promise.all([db.from("customer_profiles").select("display_name").eq("id",id).maybeSingle(),db.from("member_species_wishlist").select("species_id").eq("user_id",id)]);
   if(profile.error||wishes.error)notFound();
