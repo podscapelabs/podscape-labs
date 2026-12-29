@@ -9,7 +9,7 @@ test("historical high tiers credit lower tiers even with no currently active col
  assert.equal(a.seals[0].earned,5);assert.equal(a.seals[0].steps[0].complete,true);assert.equal(a.seals[0].steps[5].earnedAt,"2026-01-01");
 });
 test("canonical artwork, exact species scope, golden seal only at full mastery",()=>{
- const a=masteryAlbum({...base,art:[{id:"a",name:"Ducky",image:"/ducky.jpg",imagePositionX:50,imagePositionY:50,imageZoom:1}],observations:[{family_key:"species_population",subject_id:"a",observed:100},{family_key:"species_longevity",subject_id:"a",observed:365},{family_key:"species_breeding",subject_id:"a",observed:1},{family_key:"species_population",subject_id:"b",observed:10}]});
+ const a=masteryAlbum({...base,art:[{id:"a",name:"Ducky",image:"/ducky.jpg",imagePositionX:50,imagePositionY:50,imageZoom:1}],asOf:new Date("2026-12-28T12:00:00Z"),colonies:[{species_id:"a",quantity:100,status:"active",acquired_on:null,created_at:"2025-12-28T12:00:00Z",is_archived:false}],observations:[{family_key:"species_population",subject_id:"a",observed:100},{family_key:"species_longevity",subject_id:"a",observed:365},{family_key:"species_breeding",subject_id:"a",observed:1},{family_key:"species_population",subject_id:"b",observed:10}]});
  assert.equal(a.seals[0].earned,8);assert.equal(a.seals[0].image,"/ducky.jpg");assert.equal(a.seals[1].earned,2);
 });
 test("legacy milestones are recognized and do not write or mutate inputs",()=>{
@@ -30,4 +30,14 @@ test("expanded keeper milestones use distinct collection and care thresholds",()
 test("legacy week of care unlock preserves both qualifying care accomplishments",()=>{
  const a=masteryAlbum({...base,legacy:[{achievement_key:"care_seven_days",unlocked_at:"2026-03-01"}]});
  assert.deepEqual(a.keeper.filter(s=>s.complete).map(s=>s.id),["first_care:1","care_days:7"]);
+});
+
+test("keeping uses original added date, ignores acquisition date and excludes non-active colonies",()=>{
+ const colony=(date,extra={})=>({species_id:"a",quantity:10,status:"active",is_archived:false,acquired_on:null,created_at:date,...extra});
+ const a=masteryAlbum({...base,asOf:new Date("2026-12-28T12:00:00Z"),colonies:[colony("2026-11-01T23:00:00Z"),colony("2026-12-28T01:00:00Z",{acquired_on:"2020-01-01"}),colony("2025-01-01T00:00:00Z",{is_archived:true}),colony("2024-01-01T00:00:00Z",{status:"planning"}),colony("2023-01-01T00:00:00Z",{status:"no-longer-kept"}),colony("2022-01-01T00:00:00Z",{quantity:0}),colony("2027-01-01T00:00:00Z")],observations:[{family_key:"species_longevity",subject_id:"a",observed:500}]});
+ assert.equal(a.seals[0].keepingDays,57);assert.equal(a.seals[0].steps.find(s=>s.id==="species_longevity:90").value,57);assert.equal(a.seals[0].steps.find(s=>s.id==="species_longevity:90").complete,false);
+});
+test("brand-new colony displays zero days, historical longevity remains earned",()=>{
+ const a=masteryAlbum({...base,asOf:new Date("2026-12-28T12:00:00Z"),colonies:[{species_id:"a",quantity:10,status:"active",is_archived:false,acquired_on:null,created_at:"2026-12-28T01:00:00Z"}],unlocks:[{achievement_key:"milestone:species_longevity:a:365",unlocked_at:"2026-11-01"}]});
+ assert.equal(a.seals[0].keepingDays,0);assert.equal(a.seals[0].steps.find(s=>s.id==="species_longevity:365").complete,true);
 });

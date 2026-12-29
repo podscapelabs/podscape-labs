@@ -1,19 +1,19 @@
 export type Observation={family_key:string;subject_id:string;observed:number|string};
 export type Unlock={achievement_key:string;unlocked_at:string};
-export type Colony={species_id:string;quantity:number;status:string;acquired_on:string|null;is_archived:boolean};
+export type Colony={species_id:string;quantity:number;status:string;acquired_on:string|null;created_at:string;is_archived:boolean};
 export type SpeciesArt={id:string;name:string;image:string|null;imagePositionX:number;imagePositionY:number;imageZoom:number};
 export type Step={group?:"collection"|"care"|"discovery";id:string;title:string;detail:string;complete:boolean;value:number;target:number;unit:string;earnedAt:string|null};
-export type Seal=SpeciesArt & {steps:Step[];earned:number;total:number};
+export type Seal=SpeciesArt & {steps:Step[];earned:number;total:number;keepingDays:number|null};
 type Criterion={group?:Step["group"];family:string;target:number;title:string;detail:string;unit:string};
 const speciesCriteria:Criterion[]=[
  {family:"first_colony",target:1,title:"First colony",detail:"Establish a colony of this species.",unit:"colony"},
  {family:"species_population",target:10,title:"Population of 10",detail:"Reach 10 individuals across your active colonies.",unit:"individuals"},
  {family:"species_population",target:25,title:"Population of 25",detail:"Reach 25 individuals across your active colonies.",unit:"individuals"},
  {family:"species_breeding",target:1,title:"First breeding observation",detail:"Record breeding on one day.",unit:"day"},
- {family:"species_longevity",target:90,title:"90 days of keeping",detail:"Keep a colony for at least 90 days.",unit:"days"},
+ {family:"species_longevity",target:90,title:"90 days of keeping",detail:"Keep an active colony in My Colonies for at least 90 days from its original added date.",unit:"days"},
  {family:"species_population",target:50,title:"Population of 50",detail:"Reach 50 individuals across your active colonies.",unit:"individuals"},
  {family:"species_population",target:100,title:"Population of 100",detail:"Reach 100 individuals across your active colonies.",unit:"individuals"},
- {family:"species_longevity",target:365,title:"One year of keeping",detail:"Keep a colony for 365 days.",unit:"days"},
+ {family:"species_longevity",target:365,title:"One year of keeping",detail:"Keep an active colony in My Colonies for 365 days from its original added date.",unit:"days"},
 ];
 const keeperCriteria:(Criterion & {legacy?:string[]})[]=[
  {group:"collection",family:"active_colony_count",target:1,title:"First colony",detail:"Establish your first colony.",unit:"colonies",legacy:["keeper_first_enclosure"]},
@@ -36,11 +36,25 @@ const keeperCriteria:(Criterion & {legacy?:string[]})[]=[
 const key=(f:string,s:string)=>JSON.stringify([f,s]);
 const safe=(n:unknown)=>{const v=Number(n);return Number.isFinite(v)&&v>0?Math.floor(v):0};
 const speciesFamilies=new Set(["species_population","species_longevity","species_breeding"]);
-export function masteryAlbum({art,colonies,observations,unlocks,legacy,indexViews}:{art:SpeciesArt[];colonies:Colony[];observations:Observation[];unlocks:Unlock[];legacy:Unlock[];indexViews:number}){
+export function masteryAlbum({art,colonies,observations,unlocks,legacy,indexViews,asOf=new Date()}:{art:SpeciesArt[];colonies:Colony[];observations:Observation[];unlocks:Unlock[];legacy:Unlock[];indexViews:number;asOf?:Date}){
  const metrics=new Map<string,number>();
  const earned=new Map<string,{threshold:number;date:string}[]>();
  const subjects=new Set<string>();
+ const keepingDays=new Map<string,number>();
+ const today=Math.floor(asOf.getTime()/86400000);
+ // The immutable original added date, not editable acquisition date. Calendar days in UTC.
+ for(const c of colonies){
+  if(c.is_archived||c.quantity<=0||c.status==="planning"||c.status==="no-longer-kept")continue;
+  const added=Date.parse(c.created_at);
+  if(!Number.isFinite(added)||added>asOf.getTime())continue;
+  const days=today-Math.floor(added/86400000);
+  keepingDays.set(c.species_id,Math.max(keepingDays.get(c.species_id)??0,days));
+  subjects.add(c.species_id);
+ }
+ // The live RPC still uses acquisition date until approved cutover; never mix clocks.
+ for(const [id,days] of keepingDays)metrics.set(key("species_longevity",id),days);
  for(const o of observations){
+  if(o.family_key==="species_longevity")continue;
   const k=key(o.family_key,o.subject_id);
   metrics.set(k,Math.max(metrics.get(k)||0,safe(o.observed)));
   if(speciesFamilies.has(o.family_key)&&safe(o.observed)>0)subjects.add(o.subject_id);
@@ -76,7 +90,7 @@ export function masteryAlbum({art,colonies,observations,unlocks,legacy,indexView
  const images=new Map(art.map(a=>[a.id,a]));
  const seals:Seal[]=[...subjects].filter(s=>s!=="account").map(id=>{
   const artwork=images.get(id)||{id,name:"Former species · "+id.slice(-6),image:null,imagePositionX:50,imagePositionY:50,imageZoom:1};
-  const steps=speciesCriteria.map(c=>step(c,id));return {...artwork,steps,earned:steps.filter(s=>s.complete).length,total:steps.length};
+  const steps=speciesCriteria.map(c=>step(c,id));return {...artwork,steps,keepingDays:keepingDays.get(id)??null,earned:steps.filter(s=>s.complete).length,total:steps.length};
  }).sort((a,b)=>b.earned/b.total-a.earned/a.total||a.name.localeCompare(b.name)||a.id.localeCompare(b.id));
  const keeper=keeperCriteria.map(c=>step(c,"account"));
  return {seals,keeper};

@@ -17,6 +17,10 @@ The preview uses the eight species milestones and sixteen keeper milestones, in 
 - Dynamic registry snapshot: 5,347 definitions, 817 selected thresholds (including archived species); 4,530 outside the new path; of 2,627 enabled definitions, 2,013 would be retired and 614 retained.
 - Live ledger audit: 44 accounts matched their recorded ledger exactly, totaling 30,690 EXP. Proposed cleanup: 491 reward events, 16,155 EXP retired, 14,535 remaining across 44 affected members. Values are a point-in-time snapshot and must be recomputed at cutover.
 
+## Keeping duration
+- Preview measures the oldest qualifying active colony by its immutable original `created_at` (UTC calendar days), regardless of acquisition date. Previously earned longevity milestones remain historical evidence.
+- Before release, review and test `my-progress-added-date-cutover.sql` to align the database read and award functions with preview behavior. No live schema/reward changes have been made. Reconcile only under the final approved reward allowlist, not before.
+
 ## Cutover requirements (not executed)
 1. Verify the entire ledger against balances, recompute using current definitions and historical award/credit events; abort for any mismatch or a negative projected balance.
 2. Pause new award generation during the reviewed migration; prevent obsolete legacy and dynamic rules from granting future unlocks or EXP, including cron registry activation and reward-credit backfills. Do not simply delete definitions: legacy award procedures have fallback reward values. Audit legacy award entry points, queue, ranking, notifications, home and rankings before enabling the new reward allowlist.

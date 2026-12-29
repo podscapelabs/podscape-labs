@@ -43,7 +43,7 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
   }
  })(),(async()=>{
   for(let offset=0;;offset+=500){
-   const result=await db.from("keeper_enclosures").select("species_id,quantity,status,acquired_on,is_archived").eq("user_id",user.id).order("id").range(offset,offset+499);
+   const result=await db.from("keeper_enclosures").select("species_id,quantity,status,acquired_on,created_at,is_archived").eq("user_id",user.id).order("id").range(offset,offset+499);
    if(result.error){partial=true;break}
    const rows=(result.data||[]) as Colony[];colonies.push(...rows);if(rows.length<500)break;
   }

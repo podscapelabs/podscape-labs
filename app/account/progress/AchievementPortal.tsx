@@ -26,7 +26,7 @@ function Path({seal}:{seal:Seal}){
  return <div className={styles.path}>
   <header className={styles.pathHero}>
    <Medallion seal={seal} large/>
-   <div><h3>{seal.name}</h3><p>{seal.earned===seal.total?"Mastery complete":seal.earned+" of "+seal.total+" milestones completed"}</p></div>
+   <div><h3>{seal.name}</h3><p>{seal.earned===seal.total?"Mastery complete":seal.earned+" of "+seal.total+" milestones completed"}</p>{seal.keepingDays!==null&&<p className={styles.keepingDuration}>Keeping for {count(seal.keepingDays)} {seal.keepingDays===1?"day":"days"}</p>}</div>
   </header>
   <ol className={styles.timeline}>
    {seal.steps.map(step=><li key={step.id} data-complete={step.complete}>
