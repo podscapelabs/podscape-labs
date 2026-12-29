@@ -1,4 +1,5 @@
 "use client";
+import {marketPriceWidgetTitle} from "@/lib/market-widget-label";
 import {WidgetLibraryHeading} from "@/components/WidgetLibraryChrome";
 
 import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from "react";
@@ -56,7 +57,8 @@ function normalize(value:unknown):Layout{
 }
 
 /** The storage scope never contains a species ID: one layout is shared by every species page. */
-export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,preview=false}:{widgets:Partial<Record<SpeciesWidgetId,ReactNode>>;compactWidgets?:Partial<Record<SpeciesWidgetId,Partial<Record<WidgetSize,ReactNode>>>>;scope:string;preview?:boolean}){
+export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,organismGroup,preview=false}:{widgets:Partial<Record<SpeciesWidgetId,ReactNode>>;compactWidgets?:Partial<Record<SpeciesWidgetId,Partial<Record<WidgetSize,ReactNode>>>>;scope:string;organismGroup?:string;preview?:boolean}){
+ const widgetLabel=(id:SpeciesWidgetId)=>id==="marketValue"?marketPriceWidgetTitle(organismGroup):speciesWidgetLabels[id];
  const storageKey=speciesStorageKey(scope);
  const sizes=useWidgetSizes("species",scope);
  const [layout,setLayout]=useState<Layout>(defaultLayout);
@@ -114,14 +116,14 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
  };
  const toggle=(id:SpeciesWidgetId)=>update({...layout,visible:layout.visible.includes(id)?layout.visible.filter(v=>v!==id):[...layout.visible,id]});
  const libraryIds:SpeciesWidgetId[]=available.filter(id=>widgetAllowed("species",id));
- const matchesWidget=(id:SpeciesWidgetId)=>libraryIds.includes(id)&&widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,speciesWidgetLabels[id],descriptions[id],widgetGroup("species",id));
+ const matchesWidget=(id:SpeciesWidgetId)=>libraryIds.includes(id)&&widgetMatchesView(layout.visible.includes(id),libraryView)&&widgetMatchesSearch(widgetQuery,widgetLabel(id),descriptions[id],widgetGroup("species",id));
  const widgetMatchCount=libraryIds.filter(matchesWidget).length;
 
  return <div className={`${styles.speciesWorkspace} ${canvasEditing?homeStyles.homeCanvasEditing:""}`} data-workspace-root="species" onPointerMove={event=>{if(canvasEditing)dragMove(event)}} onPointerUp={()=>{if(canvasEditing)stop()}} onPointerCancel={()=>{if(canvasEditing)stop()}}>
 {jump&&!available.includes(jump)?<p role="status">This information is not yet recorded for this species.</p>:null}
 {!preview&&!canvasEditing&&<button type="button" className={homeStyles.desktopDashboardEdit} onClick={()=>enterCanvas()} aria-label="Edit species dashboard"><PodscapeLineIcon name="edit"/> Edit Species Dashboard</button>}
   {canvasEditing&&<WorkspaceEditToolbar title="Arrange species profiles" description="Drag blocks to move them. Changes apply to every species profile." onAdd={()=>{done();setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)}} onReset={reset} onDone={done}/>}
-  <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="species" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={speciesWidgetLabels[id]} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={false} onMove={move} onRemove={item=>toggle(item)} begin={begin} move={dragMove} stop={stop} onLongPress={!preview?()=>enterCanvas(id):undefined}>{compactWidgets[id]?.[sizes.sizeFor(id)]??widgets[id]}</WorkspaceEditBlock>)}</WidgetGrid>
+  <WidgetGrid>{visible.map((id,index)=><WorkspaceEditBlock key={id} id={id} scope="species" size={sizes.sizeFor(id)} allowedSizes={sizes.supported(id)} onResize={size=>sizes.resize(id,size)} label={widgetLabel(id)} index={index} count={visible.length} editing={canvasEditing} dragging={dragging===id} required={false} onMove={move} onRemove={item=>toggle(item)} begin={begin} move={dragMove} stop={stop} onLongPress={!preview?()=>enterCanvas(id):undefined}>{compactWidgets[id]?.[sizes.sizeFor(id)]??widgets[id]}</WorkspaceEditBlock>)}</WidgetGrid>
   {sizes.notice?<p role="status">{sizes.notice}</p>:null}
   {!preview&&hydrated&&!canvasEditing&&<div className={homeStyles.addWidgetFooter}><button type="button" className={homeStyles.addWidgetButton} onClick={()=>{setWidgetQuery("");setLibraryView("all");setLibraryOpen(true)}}><span aria-hidden="true">＋</span> Add Widget</button></div>}
   {available.length===0&&<p className={styles.empty}>Species information is being prepared.</p>}
@@ -131,7 +133,7 @@ export function SpeciesDashboardWorkspace({widgets,compactWidgets={},scope,previ
     
     <WidgetLibraryFilter view={libraryView} onChange={setLibraryView} added={libraryIds.filter(id=>layout.visible.includes(id)).length} total={libraryIds.length} query={widgetQuery} onQueryChange={setWidgetQuery} matchCount={widgetMatchCount}/>
     {widgetMatchCount===0?<WidgetLibraryEmptyState view={libraryView} query={widgetQuery} onClear={()=>setWidgetQuery("")}/>:null}
-          <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={libraryIds.filter(matchesWidget).map(id=>({id,title:speciesWidgetLabels[id],description:descriptions[id],icon:speciesWidgetIcons[id],group:widgetLibraryGroup("species",id,layout.visible.includes(id)),added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>compactWidgets[id]?.[size]??widgets[id],onSize:size=>sizes.resize(id,size),onToggle:()=>toggle(id),unavailable:!available.includes(id)}))}/></div>
+          <div className={homeStyles.widgetLibraryGroups}><VisualWidgetGallery entries={libraryIds.filter(matchesWidget).map(id=>({id,title:widgetLabel(id),description:descriptions[id],icon:speciesWidgetIcons[id],group:widgetLibraryGroup("species",id,layout.visible.includes(id)),added:layout.visible.includes(id),size:sizes.sizeFor(id),options:sizes.supported(id),render:size=>compactWidgets[id]?.[size]??widgets[id],onSize:size=>sizes.resize(id,size),onToggle:()=>toggle(id),unavailable:!available.includes(id)}))}/></div>
     
    </div>
   </dialog>}

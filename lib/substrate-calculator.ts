@@ -36,3 +36,10 @@ export function indexDepths(value: string): DimensionInput[] {
  const cm = depths.map(dimensionInCm);
  return cm.every(n => n > 0 && n <= 1000) && !(cm[1] < cm[0]) ? depths : [];
 }
+
+/** Display a bounded Index recommendation with one shared volume unit. */
+export function substrateResultRange(volumes:readonly number[],unit:SubstrateUnit):string{
+ const suffix=unit==="imperial"?" US qt":" L";
+ const labels=[...new Set(volumes.map(volume=>substrateResult(volume,unit).slice(0,-suffix.length)))];
+ return labels.join("–")+suffix;
+}

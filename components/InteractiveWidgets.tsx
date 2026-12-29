@@ -4,8 +4,10 @@ import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import type {WidgetSize} from "./WidgetGrid";
 import styles from "./InteractiveWidgets.module.css";
+import calc from "./SubstrateCalculatorWidget.module.css";
+import {FocusedColonySheet} from "./FocusedColonySheet";
 import {taskWidgetPage} from "@/lib/task-widget-pages";
-import {indexDepths,dimensionDisplay,substrateLitres,substrateResult,SUBSTRATE_UNIT_KEY,CM_PER_INCH,type DimensionInput,type SubstrateUnit} from "@/lib/substrate-calculator";
+import {indexDepths,dimensionDisplay,substrateLitres,substrateResult,substrateResultRange,SUBSTRATE_UNIT_KEY,CM_PER_INCH,type DimensionInput,type SubstrateUnit} from "@/lib/substrate-calculator";
 type Choice={id:string;title:string;href:string;detail?:string;group?:string};
 export function InteractiveWidgetPanel({title,icon,children,inline=false}:{title:string;icon:PodscapeIconName;children:ReactNode;inline?:boolean}){
  return <section className={styles.panel+(inline?" "+styles.inlineTool:"")} aria-label={title}>{!inline&&<header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>}{children}</section>;
@@ -55,7 +57,9 @@ export function SubstrateCalculatorWidget({size="large",indexDepth:profileDepth,
  const [unit,setUnit]=useState<SubstrateUnit>("metric");
  const [speciesId,setSpeciesId]=useState(initialSpeciesId);
  const [custom,setCustom]=useState(false);
- const indexDepth=options ? options.find(option=>option.id===speciesId)?.depth : profileDepth;
+ const [open,setOpen]=useState(false);
+ const selectedSpecies=options?.find(option=>option.id===speciesId);
+ const indexDepth=options ? selectedSpecies?.depth : profileDepth;
  const [dimensions,setDimensions]=useState<DimensionInput[]>(()=>["","",""].map(text=>({text,unit:"metric"})));
  useEffect(()=>{
   const load=()=>{try{setUnit(localStorage.getItem(SUBSTRATE_UNIT_KEY)==="imperial"?"imperial":"metric")}catch{}};
@@ -78,22 +82,36 @@ export function SubstrateCalculatorWidget({size="large",indexDepth:profileDepth,
  const volumes=plannedDepths.map(depth=>substrateLitres([dimensions[0],dimensions[1],depth]));
  const useRange=!custom && volumes.length>0;
  const result=useRange
-  ? volumes.every(volume=>volume!==null)?volumes.map(volume=>substrateResult(volume!,unit)).join(" – "):"Enter floor dimensions"
-  : litres===null?"Enter dimensions":substrateResult(litres,unit);
- const fields=<div className={styles.dimensions}>{(useRange?["Inside length","Inside width"]:["Inside length","Inside width","Custom depth"]).map((label,index)=><label key={label}>{label} ({symbol})<input type="number" min="0" max={metric?1000:1000/CM_PER_INCH} step="any" inputMode="decimal" value={dimensionDisplay(dimensions[index],unit)} onChange={e=>{const text=e.target.value;setDimensions(previous=>previous.map((value,i)=>i===index?{text,unit}:value))}}/></label>)}</div>;
- return <section className={styles.panel+" "+styles.calculator} data-tool-size={size} aria-label="Substrate Calculator">
-  <header><h2>Substrate Calculator</h2><button className={styles.unitToggle} type="button" aria-label={metric?"Switch to imperial (inches)":"Switch to metric (centimetres)"} onClick={changeUnit}><span data-active={metric}>cm</span><span aria-hidden="true">/</span><span data-active={!metric}>in</span></button></header>
-  {options&&<label>Species<select value={speciesId} onChange={event=>{
+  ? volumes.every(volume=>volume!==null)?substrateResultRange(volumes as number[],unit):null
+  : litres===null?null:substrateResult(litres,unit);
+ const depthLabel=plannedDepths.map(depth=>Number(dimensionDisplay(depth,unit)).toLocaleString("en-CA",{maximumFractionDigits:2})).join("–")+" "+symbol;
+ const unitToggle=<button className={calc.unitToggle} type="button" aria-label={metric?"Switch to imperial (inches)":"Switch to metric (centimetres)"} onClick={changeUnit}><span data-active={metric}>cm</span><span aria-hidden="true">/</span><span data-active={!metric}>in</span></button>;
+ const fields=<div className={calc.dimensions} data-custom={!useRange}>{(useRange?["Length","Width"]:["Length","Width","Depth"]).map((label,index)=><label key={label}>{label} ({symbol})<input aria-label={(index===2?"Substrate depth":"Inside "+label.toLowerCase())+" ("+symbol+")"} type="number" min="0" max={metric?1000:1000/CM_PER_INCH} step="any" inputMode="decimal" placeholder="—" value={dimensionDisplay(dimensions[index],unit)} onChange={e=>{const text=e.target.value;setDimensions(previous=>previous.map((value,i)=>i===index?{text,unit}:value))}}/></label>)}</div>;
+ const form=<div className={calc.form}>
+  {options&&<label className={calc.species}>Species<select value={speciesId} onChange={event=>{
    setSpeciesId(event.target.value);
    setCustom(false);
    setDimensions(previous=>[previous[0],previous[1],{text:"",unit}]);
-  }}><option value="">Choose species or enter your own depth</option>{options.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}</select></label>}
+  }}><option value="">Custom substrate depth</option>{options.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}</select></label>}
+  <div className={calc.depthRow}>
+   <small>{useRange?"Index depth: "+depthLabel:plannedDepths.length?"Custom depth":speciesId||indexDepth?"No exact Index depth · enter your own":"Enter your own depth"}</small>
+   {plannedDepths.length>0?<button type="button" className={calc.depthChoice} onClick={()=>setCustom(!custom)}>{custom?"Use Index depth":"Custom depth"}</button>:null}
+  </div>
   {fields}
-  {plannedDepths.length>0 ? <label><input type="checkbox" checked={custom} onChange={event=>setCustom(event.target.checked)}/> Use my own depth</label> : null}
-  {indexDepth && <small>Index depth: {indexDepth}</small>}
-  {speciesId && !plannedDepths.length && <small>Enter a depth for this calculation.</small>}
-  <output className={styles.calculatorSummary} aria-live="polite"><span>Substrate needed</span><strong className={styles.result}>{result}</strong></output>
- </section>
+  <output className={calc.output} aria-live="polite"><span>Substrate needed</span><strong>{result??"—"}</strong></output>
+ </div>;
+ return <>
+  <section className={calc.card} data-tool-size={size} aria-label="Substrate Calculator">
+   <header><h2>Substrate Calculator</h2>{size==="large"?unitToggle:<PodscapeLineIcon name="jar"/>}</header>
+   {size==="large"?form:<div className={calc.compact}>
+    <div className={calc.readout}><strong aria-live="polite">{result??(size==="medium"?"—":"Estimate volume")}</strong><small>{result?(selectedSpecies?.name||"Custom depth"):size==="medium"?"Substrate needed":"Species & bin dimensions"}</small></div>
+    <button type="button" className={calc.open} onClick={()=>setOpen(true)} aria-label="Open substrate calculator">{result?"Edit":"Calculate"}<PodscapeLineIcon name="arrow-right"/></button>
+   </div>}
+  </section>
+  {open&&size!=="large"?<FocusedColonySheet title="Substrate Calculator" onClose={()=>setOpen(false)} disabled={false} dirty={false} saving={false} footer={<button type="button" data-ps-action="primary" className={calc.done} onClick={()=>setOpen(false)}>Done</button>}>
+   <div className={calc.sheetForm}><div className={calc.sheetUnits}><span>Inside bin measurements</span>{unitToggle}</div>{form}{indexDepth&&!plannedDepths.length?<p className={calc.indexNote}>Index guidance: {indexDepth}</p>:null}</div>
+  </FocusedColonySheet>:null}
+ </>
 }
 export function MilestoneWidget({summary,size}:{summary:{isopods:number|null;springtails:number|null;bins:number|null;keepers:number|null};size:WidgetSize}){
  const [notice,setNotice]=useState("");

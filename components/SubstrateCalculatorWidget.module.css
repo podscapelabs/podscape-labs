@@ -1,0 +1,45 @@
+.card,.sheetForm{--calc-accent:var(--ps-accent,var(--accent));color:var(--ps-text,var(--text-primary));min-width:0;box-sizing:border-box}
+.card{display:flex;flex-direction:column;gap:9px;height:100%;padding:12px;border:1px solid var(--ps-border,var(--border));border-radius:var(--ps-widget-radius,14px);background:var(--ps-surface,var(--surface))}
+.card[data-tool-size=large]{height:auto}
+.card header{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;flex:none}
+.card h2{margin:0;min-width:0;font:700 .82rem/1.2 var(--ps-font-ui,system-ui,sans-serif);overflow-wrap:anywhere}
+.card header>svg{flex:none;width:21px;height:21px;color:var(--calc-accent)}
+.compact{flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;min-height:0}
+.readout{display:grid;gap:3px;min-width:0}
+.readout strong{font:600 clamp(.89rem,4vw,1.2rem)/1.14 var(--ps-font-ui,system-ui,sans-serif);color:var(--calc-accent);overflow-wrap:anywhere}
+.readout small,.depthRow small,.sheetUnits span,.indexNote{font-size:.73rem;color:var(--ps-text-secondary,var(--text-secondary));line-height:1.25;overflow-wrap:anywhere}
+.readout small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.open,.unitToggle,.depthChoice{display:flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--ps-border,var(--border));border-radius:9px;color:var(--calc-accent);background:var(--ps-surface-secondary,var(--surface-secondary));font:700 .77rem/1.2 var(--ps-font-ui,system-ui,sans-serif);cursor:pointer}
+.open{min-height:40px;padding:6px 10px;flex:none}
+.open svg{width:16px;height:16px;flex:none}
+.card[data-tool-size=small]{padding:9px 11px;gap:4px}
+.card[data-tool-size=medium]{padding:9px;gap:5px}
+.card[data-tool-size=medium] header{align-items:flex-start}
+.card[data-tool-size=medium] header>svg{width:18px;height:18px}
+.card[data-tool-size=medium] .compact{flex-direction:column;align-items:stretch;justify-content:space-between;gap:5px}
+.card[data-tool-size=medium] .readout{flex:1;align-content:center}
+.card[data-tool-size=medium] .readout strong{font-size:1.16rem}
+.card[data-tool-size=medium] .open{min-height:36px;padding:4px 6px;justify-content:space-between}
+.form{display:grid;gap:8px;min-width:0}
+.form label{display:grid;gap:3px;min-width:0;font-size:.74rem;color:var(--ps-text-secondary,var(--text-secondary));line-height:1.2}
+.form :is(input,select){min-width:0;max-width:100%;width:100%;min-height:40px;border:1px solid var(--ps-border,var(--border));border-radius:9px;padding:5px 9px;box-sizing:border-box;background:var(--ps-surface-secondary,var(--surface-secondary));color:var(--ps-text,var(--text-primary));font:500 16px/1.2 var(--ps-font-ui,system-ui,sans-serif)}
+.depthRow{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:28px;min-width:0}
+.depthChoice{min-height:32px;padding:4px 9px;flex:none}
+.dimensions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.dimensions[data-custom=true]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.output{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px 10px;min-width:0;padding:9px 11px;border:1px solid var(--ps-border,var(--border));border-radius:10px;background:var(--ps-surface-secondary,var(--surface-secondary))}
+.output span{font-size:.73rem;color:var(--ps-text-secondary,var(--text-secondary))}
+.output strong{font:650 1.35rem/1.15 var(--ps-font-ui,system-ui,sans-serif);color:var(--calc-accent);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.unitToggle{min-height:32px;padding:4px 8px;white-space:nowrap;flex:none}
+.unitToggle span[data-active=true]{color:var(--ps-text,var(--text-primary));text-decoration:underline;text-underline-offset:2px}
+.unitToggle span[data-active=false]{color:var(--ps-text-secondary,var(--text-secondary))}
+.sheetForm{display:grid;gap:14px}
+.sheetUnits{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sheetForm .form{gap:14px}
+.sheetForm .form :is(input,select){min-height:48px}
+.sheetForm .form label{font-size:.85rem}
+.sheetForm .depthChoice,.sheetForm .unitToggle{min-height:44px}
+.sheetForm .output{padding:14px}
+.indexNote{margin:0}
+.done{width:100%;min-height:44px}
+.card :is(button,input,select):focus-visible,.sheetForm :is(button,input,select):focus-visible{outline:2px solid var(--ps-focus,var(--calc-accent));outline-offset:1px}

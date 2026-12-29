@@ -140,8 +140,8 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
         </SpeciesProfileNavigator>
         <div className={styles.dashboardBody}>
           {!previewRequested&&!unpublished?<CollectionButton speciesId={record.id} speciesName={displayName} initialCollected={Boolean(collectionEntry)} initialWished={wishlistIds.includes(record.id)} signedIn={member.signedIn} scope={user?.id||"guest"} profileActions/>:null}
-           <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
-            marketValue:{small:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="small"/>,medium:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="medium"/>},
+           <SpeciesDashboardWorkspace organismGroup={record.organismGroup} scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
+            marketValue:{small:<SpeciesMarketValue organismGroup={record.organismGroup} speciesId={record.id} scope={user?.id||"guest"} size="small"/>,medium:<SpeciesMarketValue organismGroup={record.organismGroup} speciesId={record.id} scope={user?.id||"guest"} size="medium"/>},
             substrate:{small:<SubstrateCalculatorWidget options={substrateOptions(allRecords)} initialSpeciesId={record.id} size="small"/>,medium:<SubstrateCalculatorWidget options={substrateOptions(allRecords)} initialSpeciesId={record.id} size="medium"/>},
             care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
             photos:{medium:<MemberPhotoGallery key={record.id} species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos} rotating official={record.image}/>},
@@ -154,7 +154,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
             behaviour:Object.fromEntries((["small","medium"] as const).map(size=>[size,<BehaviourEcologyWidget key={size} record={record} size={size}/>])),
             habitatAdvanced:Object.fromEntries((["small","medium"] as const).map(size=>[size,<HabitatSetupWidget key={size} record={record} size={size}/>]))
           }} widgets={{
-            marketValue:!unpublished?<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"}/>:null,
+            marketValue:!unpublished?<SpeciesMarketValue organismGroup={record.organismGroup} speciesId={record.id} scope={user?.id||"guest"}/>:null,
             substrate:<SubstrateCalculatorWidget options={substrateOptions(allRecords)} initialSpeciesId={record.id}/>,
             photos:record.kind==="species"&&record.status==="published"?<MemberPhotoGallery species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos}/>:null,
             search:<SpeciesProfileSearch/>,

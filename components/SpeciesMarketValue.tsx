@@ -2,9 +2,10 @@
 import {useEffect,useState} from "react";
 import {WidgetMetric,type WidgetSize} from "./WidgetGrid";
 import {readCurrency,convertCurrency,isCurrency,type ExchangeRates} from "@/lib/currency";
+import {marketPriceWidgetTitle} from "@/lib/market-widget-label";
 import {markets} from "@/lib/market-insights";
 type Unit={average_per_pod:number;currency:string;vendors:number;listings:number;confidence:string;scope:string};
-export function SpeciesMarketValue({speciesId,scope,size="large"}:{speciesId:string;scope:string;size?:WidgetSize}){
+export function SpeciesMarketValue({speciesId,scope,organismGroup,size="large"}:{speciesId:string;scope:string;organismGroup?:string;size?:WidgetSize}){
  const [value,setValue]=useState<{unit:Unit;amount:number;currency:string;country:string}|null>(null),[status,setStatus]=useState("Loading prices…");
  useEffect(()=>{let controller:AbortController|undefined;
  const load=async()=>{controller?.abort();const request=new AbortController();controller=request;setValue(null);setStatus("Loading prices…");
@@ -19,5 +20,5 @@ export function SpeciesMarketValue({speciesId,scope,size="large"}:{speciesId:str
  void load();const refresh=()=>void load();window.addEventListener("podscape-market-region-changed",refresh);window.addEventListener("podscape-workspace-layout-changed",refresh);window.addEventListener("storage",refresh);return()=>{controller?.abort();window.removeEventListener("podscape-market-region-changed",refresh);window.removeEventListener("podscape-workspace-layout-changed",refresh);window.removeEventListener("storage",refresh)};
  },[speciesId,scope]);
  const money=value?new Intl.NumberFormat(undefined,{style:"currency",currency:value.currency,currencyDisplay:"code",maximumFractionDigits:4}).format(value.amount):"—";
- return <WidgetMetric title="Average Price per Pod" icon="market" metrics={[{label:value?"Average market price":status,value:money},...(value&&size==="large"?[{label:"Vendors",value:value.unit.vendors}]:[])]} note={size==="large"&&value?value.unit.listings+" offers · "+value.unit.confidence+" confidence · "+(value.unit.scope==="local"?value.country:"Global evidence"):undefined}>{size==="large"&&value?<p>Vendor-balanced average of estimated retail asking prices; not a completed sale price.</p>:null}</WidgetMetric>
+ return <WidgetMetric title={marketPriceWidgetTitle(organismGroup)} icon="market" metrics={[{label:value?"Average market price":status,value:money},...(value&&size==="large"?[{label:"Vendors",value:value.unit.vendors}]:[])]} note={size==="large"&&value?value.unit.listings+" offers · "+value.unit.confidence+" confidence · "+(value.unit.scope==="local"?value.country:"Global evidence"):undefined}>{size==="large"&&value?<p>Vendor-balanced average of estimated retail asking prices; not a completed sale price.</p>:null}</WidgetMetric>
 }
