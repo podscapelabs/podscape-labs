@@ -220,3 +220,9 @@
 .ownerStudioLink:focus-visible{outline:3px solid var(--ps-focus,var(--focus));outline-offset:3px}
 
 .shippingForm{display:grid;gap:12px;max-width:600px}.shippingForm label{display:grid;gap:5px;color:var(--ink);font-weight:650}.shippingForm input{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper-strong);color:var(--ink);font:inherit;font-size:16px}.shippingForm button{min-height:44px;border:0;border-radius:10px;background:var(--ps-accent);color:var(--ps-accent-text);font-weight:750}
+
+.settingsMenu{max-width:42rem;margin:auto;padding:2rem 1rem 7rem;color:var(--ink)}
+.settingsMenu nav{margin:1.5rem 0;border-top:1px solid var(--ps-border)}
+.settingsMenu nav a{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:3.5rem;padding:.6rem .25rem;border-bottom:1px solid var(--ps-border);color:inherit;text-decoration:none}
+.settingsMenu nav small{display:block;margin-top:.15rem;color:var(--ps-text-muted);font-size:.875rem}
+.settingsMenu nav a:hover strong,.settingsMenu nav a:focus-visible strong{text-decoration:underline}
