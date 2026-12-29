@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import {planRoutineCare,availableCareTargets,inspectionLabel} from "../lib/quick-care-plan.ts";
+const a="a",b="b";
+assert.equal(planRoutineCare([a,b,a],[]).length,8);
+assert.equal(planRoutineCare([a,b],["Fed:a","Misted:b"]).length,6);
+assert.equal(planRoutineCare([a,b],[inspectionLabel+":a"]).length,4);
+assert.ok(planRoutineCare([a],[]).every(entry=>entry.label!==inspectionLabel));
+assert.deepEqual(availableCareTargets([a,b],inspectionLabel,["Misted:a"]),[b]);
+assert.deepEqual(availableCareTargets([a,b],"Fed",["Fed:a",inspectionLabel+":b"]),[]);
+assert.equal(planRoutineCare([a],["Fed:a","Misted:a","Spot cleaned:a","Leaf litter added:a"]).length,0);
+console.log("Quick care plan: unique bin/activity pairs, skip recorded care, mutually exclusive no-care inspection.");

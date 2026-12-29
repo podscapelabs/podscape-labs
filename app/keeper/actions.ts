@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { keeperContext } from "@/lib/keeper";
 import { requireCustomerPreviewAccess } from "@/lib/customer-auth/access";
+import {routineCareTasks,MAX_CARE_ENTRIES,type RoutineCareEntry} from "@/lib/quick-care-plan";
 import { getSpeciesRecords } from "@/lib/species-store";
 
 type Result = { success: boolean; error?: string; id?: string };
@@ -166,6 +167,23 @@ export async function logKeeperEventBatch(input:{ids:string[];kind:string;note:s
  revalidatePath("/keeper");revalidatePath("/keeper/activity");
  for(const id of ids)revalidatePath("/keeper/"+id);
  return{success:true,events:data.map(row=>({id:String(row.id),enclosureId:String(row.enclosure_id)}))};
+}
+
+/** Atomically save the explicitly confirmed, still-unlogged routine activities. */
+export async function completeRoutineCare(input:{entries:RoutineCareEntry[]}):Promise<{success:boolean;error?:string;events?:{id:string;enclosureId:string;label:RoutineCareEntry["label"]}[]}>{
+ await requireCustomerPreviewAccess();
+ const entries=input.entries;
+ if(!Array.isArray(entries)||!entries.length||entries.length>MAX_CARE_ENTRIES||entries.some(item=>!item||typeof item.binId!=="string"||!/^[a-f0-9-]{36}$/i.test(item.binId)||!routineCareTasks.some(task=>task.label===item.label))||new Set(entries.map(item=>item.binId+":"+item.label)).size!==entries.length)return{success:false,error:"Choose up to 500 distinct routine care activities."};
+ const ids=[...new Set(entries.map(item=>item.binId))];
+ const {db,user}=await keeperContext();if(!db||!user)return{success:false,error:"Sign in first."};
+ const {data:owned,error:checkError}=await db.from("keeper_enclosures").select("id").eq("user_id",user.id).eq("is_archived",false).in("id",ids);
+ if(checkError||!owned||owned.length!==ids.length)return{success:false,error:"Some selected bins are no longer active or do not belong to you."};
+ const timestamp=new Date().toISOString();
+ const rows=entries.map(entry=>({user_id:user.id,enclosure_id:entry.binId,kind:routineCareTasks.find(task=>task.label===entry.label)!.kind,note:entry.label,created_at:timestamp}));
+ const {data,error}=await db.from("keeper_events").insert(rows).select("id,enclosure_id,note");
+ if(error||!data||data.length!==entries.length)return{success:false,error:"Could not confirm all care records. Check your care history before retrying."};
+ revalidatePath("/keeper");revalidatePath("/keeper/activity");for(const id of ids)revalidatePath("/keeper/"+id);
+ return{success:true,events:data.map(row=>({id:String(row.id),enclosureId:String(row.enclosure_id),label:row.note as RoutineCareEntry["label"]}))};
 }
 
 /** Undo every record from one successful multi-care operation, never other keepers' entries. */

@@ -4,7 +4,7 @@ import {useRef,useState,useTransition} from "react";
 import {useUnsavedBinChanges} from "./useUnsavedBinChanges";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
-import {logKeeperEvent,logKeeperEventBatch,undoKeeperEvent,undoKeeperEventBatch,updateEnclosureEssentials} from "@/app/keeper/actions";
+import {logKeeperEvent,logKeeperEventBatch,completeRoutineCare,undoKeeperEvent,undoKeeperEventBatch,updateEnclosureEssentials} from "@/app/keeper/actions";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import type {ManagerBin,ManagerEvent} from "./ManagerCareWidgets";
 import {NewBinForm} from "@/app/keeper/new/NewBinForm";
@@ -13,22 +13,26 @@ import {ManagerActivityHistory} from "./ManagerActivityHistory";
 import {FocusedColonySheet} from "./FocusedColonySheet";
 import {PortalInlinePanel} from "./PortalInlinePanel";
 import styles from "./ManagerWorkflowPanel.module.css";
+import {careTasks as tasks,availableCareTargets,planRoutineCare,MAX_CARE_ENTRIES,type RoutineCareEntry} from "@/lib/quick-care-plan";
 export type ManagerWorkflow="care"|"notes"|"population"|"bulk"|"add"|"schedule"|"history"|"colonies";
-const tasks=[{label:"Misted",kind:"maintenance",icon:"droplet"},{label:"Fed",kind:"feeding",icon:"jar"},{label:"Spot cleaned",kind:"maintenance",icon:"bin"},{label:"Leaf litter added",kind:"maintenance",icon:"leaf"},{label:"Inspected · No care",kind:"observation",icon:"search"}] as const;
 type UndoRecord={id:string;binId:string;label:string;previous?:string|null};
 function mistReminder(id:string){try{const k="podscape-keeper-reminder-"+id,old=localStorage.getItem(k);if(!old)return undefined;const obj=JSON.parse(old);if(!Number.isInteger(obj.intervalDays))return undefined;const now=new Date(),day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");localStorage.setItem(k,JSON.stringify({...obj,lastMisted:day,updatedAt:now.toISOString()}));window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));return old}catch{return undefined}}
 function restoreReminder(id:string,value:string|null|undefined){if(value===undefined)return;try{const k="podscape-keeper-reminder-"+id;if(value===null)localStorage.removeItem(k);else localStorage.setItem(k,value);window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));}catch{}}
-export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId,speciesOptions=[],onBinCreated,events=[],activityAvailable=true,onSwitchWorkflow,fixedBin=false,presentation="inline",onPopulationSaved,onCareFinished}:{bins:ManagerBin[];mode:ManagerWorkflow;onClose:()=>void;initialBinId?:string|null;speciesOptions?:{id:string;name:string;scientific:string;existingNames:string[]}[];onBinCreated?:()=>void;events?:ManagerEvent[];activityAvailable?:boolean;onSwitchWorkflow?:(mode:ManagerWorkflow,id?:string)=>void;fixedBin?:boolean;presentation?:"inline"|"sheet";onPopulationSaved?:(message:string)=>void;onCareFinished?:(message:string)=>void}){
+export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId,initialBinIds,speciesOptions=[],onBinCreated,events=[],activityAvailable=true,onSwitchWorkflow,fixedBin:fixedBinProp=false,presentation="inline",onPopulationSaved,onCareFinished}:{bins:ManagerBin[];mode:ManagerWorkflow;onClose:()=>void;initialBinId?:string|null;initialBinIds?:string[];speciesOptions?:{id:string;name:string;scientific:string;existingNames:string[]}[];onBinCreated?:()=>void;events?:ManagerEvent[];activityAvailable?:boolean;onSwitchWorkflow?:(mode:ManagerWorkflow,id?:string)=>void;fixedBin?:boolean;presentation?:"inline"|"sheet";onPopulationSaved?:(message:string)=>void;onCareFinished?:(message:string)=>void}){
  const [mode,setMode]=useState(initialMode);
  const initialBin=bins.find(item=>item.id===initialBinId);
- const [pickerOpen,setPickerOpen]=useState(!fixedBin);
- const router=useRouter(),[selected,setSelected]=useState(initialBin?.id||""),[query,setQuery]=useState(""),[note,setNote]=useState(""),[count,setCount]=useState(String(initialBin?.quantity??0)),[breeding,setBreeding]=useState(initialBin?.breeding||"unknown"),[ids,setIds]=useState<string[]>(initialBin?[initialBin.id]:[]),[pending,start]=useTransition(),[error,setError]=useState(""),[message,setMessage]=useState(""),[undo,setUndo]=useState<UndoRecord[]|null>(null),[logged,setLogged]=useState<string[]>([]),[confirm,setConfirm]=useState<{kind:string;label:string;ids:string[]}|null>(null);
+ const directSelection=initialMode==="bulk"&&!!initialBinIds?.length;
+ const fixedBin=fixedBinProp&&mode!=="bulk";
+ const [pickerOpen,setPickerOpen]=useState(!fixedBin&&!directSelection);
+ const router=useRouter(),[selected,setSelected]=useState(initialBin?.id||""),[query,setQuery]=useState(""),[note,setNote]=useState(""),[count,setCount]=useState(String(initialBin?.quantity??0)),[breeding,setBreeding]=useState(initialBin?.breeding||"unknown"),[ids,setIds]=useState<string[]>(()=>initialBinIds?[...new Set(initialBinIds)].filter(id=>bins.some(bin=>bin.id===id)).slice(0,500):initialBin?[initialBin.id]:[]),[pending,start]=useTransition(),[error,setError]=useState(""),[message,setMessage]=useState(""),[undo,setUndo]=useState<UndoRecord[]|null>(null),[logged,setLogged]=useState<string[]>([]),[confirm,setConfirm]=useState<{kind:string;label:string;ids:string[]}|null>(null);
  const matches=bins.filter(item=>[item.name,item.label,item.species,item.displayName,item.scientificName].some(v=>v.toLowerCase().includes(query.trim().toLowerCase())));
  const matched=matches.length>40&&selected&&!matches.slice(0,40).some(item=>item.id===selected)?[...matches.slice(0,39),...matches.filter(item=>item.id===selected)]:matches.slice(0,40);
  // Do not log against a previously selected, now-hidden bin while filtering.
  const bin=matches.find(item=>item.id===selected);
  const selectedBin=bins.find(item=>item.id===selected);
  const saving=useRef(false);
+ const [completeConfirm,setCompleteConfirm]=useState<RoutineCareEntry[]|null>(null);
+ const [uncertain,setUncertain]=useState(false);
  const [savedPopulation,setSavedPopulation]=useState<{id:string;count:string;breeding:string}|null>(null);
  const baseline=savedPopulation?.id===selected?savedPopulation:null;
  const dirty=mode==="notes"?Boolean(note.trim()):mode==="population"&&!!selectedBin&&(count!==(baseline?.count??String(selectedBin.quantity))||breeding!==(baseline?.breeding??(selectedBin.breeding||"unknown")));
@@ -38,13 +42,15 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
  const selectedTargets=ids.filter(id=>bins.some(item=>item.id===id));
  const hiddenSelected=selectedTargets.filter(id=>!matches.some(item=>item.id===id)).length;
  const isCare=mode==="care"||mode==="bulk";
- const showPicker=!fixedBin&&(presentation==="inline"||pickerOpen||(mode==="bulk"?!selectedTargets.length:!bin));
+ const showPicker=!fixedBin&&!directSelection&&(presentation==="inline"||pickerOpen||(mode==="bulk"?!selectedTargets.length:!bin));
  const showActions=presentation==="inline"||!showPicker;
- const finishCare=()=>{if(pending||saving.current||confirm)return;if(logged.length&&onCareFinished)onCareFinished(logged.length+" care "+(logged.length===1?"entry":"entries")+" recorded.");else onClose()};
+ const careTargets=mode==="bulk"?selectedTargets:bin?[bin.id]:[];
+ const completePlan=planRoutineCare(careTargets,logged);
+ const finishCare=()=>{if(pending||saving.current||confirm||completeConfirm)return;if(logged.length&&onCareFinished)onCareFinished(logged.length+" care "+(logged.length===1?"entry":"entries")+" recorded.");else onClose()};
  const title=mode==="schedule"?"Care Schedule":mode==="history"?"Care History":mode==="colonies"?"All Colonies":mode==="add"?"Add a Bin":mode==="care"?"Quick Care":mode==="notes"?"Add an observation":mode==="population"?(presentation==="sheet"?"Update population":"Colony details"):"Care for multiple bins";
  function saveCare(kind:string,label:string,targets:string[],confirmed=false){
-  if(!targets.length||pending||saving.current)return;
-  const pendingTargets=targets.filter(id=>bins.some(bin=>bin.id===id)&&!logged.includes(label+":"+id));
+  if(!targets.length||pending||saving.current||uncertain)return;
+  const pendingTargets=availableCareTargets(targets.filter(id=>bins.some(bin=>bin.id===id)),label,logged);
   if(!pendingTargets.length){setMessage(label+" already recorded for the selected bins in this session.");return}
   if(!confirmed&&pendingTargets.length>1){setConfirm({kind,label,ids:pendingTargets});return}
   setConfirm(null);setError("");setMessage("");
@@ -54,7 +60,17 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
     const result=await logKeeperEventBatch({ids:pendingTargets,kind,note:label});if(!result.success||!result.events){setError(result.error||"Bulk save failed.");return}records=result.events.map(item=>({id:item.id,binId:item.enclosureId,label,previous:label==="Misted"?mistReminder(item.enclosureId):undefined}));
    }
    setUndo(records);setLogged(old=>[...old,...records.map(item=>item.label+":"+item.binId)]);setMessage(label+" recorded for "+records.length+" "+(records.length===1?"bin":"bins")+".");router.refresh();
-  }catch{setError("Connection interrupted. Check your care history before retrying.")}finally{saving.current=false}});
+  }catch{setUncertain(true);setError("Connection interrupted. Close and check your care history before retrying.")}finally{saving.current=false}});
+ }
+ function saveCompleteCare(entries:RoutineCareEntry[]){
+  if(!entries.length||entries.length>MAX_CARE_ENTRIES||pending||saving.current||uncertain)return;
+  setCompleteConfirm(null);setError("");setMessage("");saving.current=true;
+  start(async()=>{try{
+   const result=await completeRoutineCare({entries});
+   if(!result.success||!result.events){setUncertain(true);setError(result.error||"Could not confirm care. Check history before retrying.");return;}
+   const records=result.events.map(item=>({id:item.id,binId:item.enclosureId,label:item.label,previous:item.label==="Misted"?mistReminder(item.enclosureId):undefined}));
+   setUndo(records);setLogged(old=>[...old,...records.map(item=>item.label+":"+item.binId)]);setMessage(records.length+" remaining care activities recorded.");router.refresh();
+  }catch{setUncertain(true);setError("Connection interrupted. Close and check your care history before retrying.")}finally{saving.current=false}});
  }
  function undoCare(){
   if(!undo?.length||pending||saving.current)return;const records=undo;saving.current=true;
@@ -63,9 +79,9 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
  function saveNote(){if(!bin||!note.trim()||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await logKeeperEvent({id:bin.id,kind:"observation",note:note.trim()});if(!result.success){setError(result.error||"Save failed.");return}setNote("");setMessage("Observation saved.");setError("");router.refresh()}catch{setError("Connection interrupted. Check observations before retrying.")}finally{saving.current=false}})}
  function saveCount(){if(!bin||!/^\d+$/.test(count)||Number(count)>99999||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await updateEnclosureEssentials({id:bin.id,quantity:Number(count),breeding});if(!result.success){setError(result.error||"Save failed.");return}setSavedPopulation({id:bin.id,count,breeding});setMessage("Colony details updated.");setError("");router.refresh();onPopulationSaved?.("Population updated for "+bin.displayName+".")}catch{setError("Save interrupted. Check the bin before retrying.")}finally{saving.current=false}})}
  const Container=presentation==="sheet"?FocusedColonySheet:PortalInlinePanel;
- const footer=presentation==="sheet"&&isCare?(mode==="bulk"&&showPicker?<button className={styles.continueCare} data-ps-action="primary" type="button" disabled={pending||!selectedTargets.length} onClick={()=>{setPickerOpen(false);setQuery("")}}>Continue with {selectedTargets.length} {selectedTargets.length===1?"bin":"bins"}</button>:<div className={styles.finishCare}><span role="status">{logged.length?logged.length+" recorded this session":"Activities save when tapped"}</span><button data-ps-action="primary" type="button" disabled={pending||!!confirm} onClick={finishCare}>{pending?"Saving…":"Done"}</button></div>):undefined;
+ const footer=presentation==="sheet"&&isCare?(mode==="bulk"&&showPicker?<button className={styles.continueCare} data-ps-action="primary" type="button" disabled={pending||!selectedTargets.length} onClick={()=>{setPickerOpen(false);setQuery("")}}>Continue with {selectedTargets.length} {selectedTargets.length===1?"bin":"bins"}</button>:<div className={styles.finishCare}><span role="status">{logged.length?logged.length+" recorded this session":"Activities save when tapped"}</span><button data-ps-action="primary" type="button" disabled={pending||!!confirm||!!completeConfirm} onClick={finishCare}>{pending?"Saving…":"Done"}</button></div>):undefined;
  return <Container title={title} onClose={close} disabled={pending} dirty={dirty} saving={pending} {...(footer?{footer}:{})}>
- {(mode==="care"||mode==="bulk")&&!fixedBin?<div className={presentation==="sheet"?styles.modeTabs:styles.selectTools} role="group" aria-label="Care mode">{(["care","bulk"] as const).map(next=><button key={next} type="button" aria-pressed={mode===next} disabled={pending||!!confirm} onClick={()=>{if(saving.current||mode===next)return;if(next==="bulk"&&selected)setIds(old=>old.length?old:[selected]);if(next==="care"&&ids.length===1)setSelected(ids[0]);setMode(next);setPickerOpen(true);setError("")}}>{next==="care"?"Single bin":"Multiple bins"}</button>)}</div>:null}
+ {(mode==="care"||mode==="bulk")&&!fixedBin&&!directSelection?<div className={presentation==="sheet"?styles.modeTabs:styles.selectTools} role="group" aria-label="Care mode">{(["care","bulk"] as const).map(next=><button key={next} type="button" aria-pressed={mode===next} disabled={pending||!!confirm||!!completeConfirm||uncertain} onClick={()=>{if(saving.current||mode===next)return;if(next==="bulk"&&selected)setIds(old=>old.length?old:[selected]);if(next==="care"&&ids.length===1)setSelected(ids[0]);setMode(next);setPickerOpen(true);setError("")}}>{next==="care"?"Single bin":"Multiple bins"}</button>)}</div>:null}
  {mode==="schedule"?<KeeperCareSchedule bins={bins.map(bin=>({id:bin.id,name:bin.binDetail||bin.name,species:bin.displayName,label:bin.label}))} embedded/>
  :mode==="history"?<ManagerActivityHistory events={events} unavailable={!activityAvailable} embedded/>
  :mode==="colonies"?<div className={styles.colonyDirectory}>
@@ -89,16 +105,20 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
  {presentation==="inline"&&mode!=="bulk"&&bin?<div className={styles.selectedSummary}><PodscapeLineIcon name="check"/><span><strong>{bin.displayName}</strong><small>{[bin.binDetail,bin.label].filter(Boolean).join(" · ")} · {bin.quantity} recorded</small></span><Link href={"/keeper/"+bin.id}>Details →</Link></div>:null}
  </>:null}
  {presentation==="sheet"&&!showPicker&&mode!=="bulk"&&bin?<div className={styles.targetSummary}><strong>{bin.displayName}</strong><small>{[bin.binDetail,bin.label].filter(Boolean).join(" · ")||bin.scientificName}</small>{!fixedBin?<button data-ps-action="text" type="button" disabled={pending} onClick={()=>{if(canDiscard()){setCount(baseline?.count??String(bin.quantity));setBreeding(baseline?.breeding??(bin.breeding||"unknown"));setNote("");setPickerOpen(true);setQuery("")}}}>Change bin</button>:null}</div>:null}
- {presentation==="sheet"&&!showPicker&&mode==="bulk"?<div className={styles.targetSummary}><strong>{selectedTargets.length} selected bins</strong><button data-ps-action="text" type="button" disabled={pending||!!confirm} onClick={()=>setPickerOpen(true)}>Change selection</button></div>:null}
+ {presentation==="sheet"&&!showPicker&&mode==="bulk"?<div className={styles.targetSummary}><strong>{selectedTargets.length} selected {selectedTargets.length===1?"bin":"bins"}</strong><small>{selectedTargets.slice(0,3).map(id=>{const item=bins.find(bin=>bin.id===id);return item?[item.displayName,item.binDetail].filter(Boolean).join(" · "):""}).join(" / ")}{selectedTargets.length>3?" + "+(selectedTargets.length-3)+" more":""}</small><button data-ps-action="text" type="button" disabled={pending||!!confirm||!!completeConfirm||(directSelection&&logged.length>0)} onClick={()=>directSelection?close():setPickerOpen(true)}>Change selection</button></div>:null}
  {presentation==="sheet"&&isCare&&showActions?<p className={styles.sheetHint}>Tap an activity to record it.</p>:null}
- {isCare&&showActions?<div className={styles.tasks}>{tasks.map(task=><button type="button" key={task.label} disabled={pending||!!confirm||(mode==="bulk"?!selectedTargets.length||selectedTargets.every(id=>logged.includes(task.label+":"+id)):!bin||logged.includes(task.label+":"+bin.id))} onClick={()=>saveCare(task.kind,task.label,mode==="bulk"?selectedTargets:bin?[bin.id]:[])}><PodscapeLineIcon name={task.icon}/>{task.label}{mode!=="bulk"&&bin&&logged.includes(task.label+":"+bin.id)?" ✓":""}</button>)}</div>:null}
+ {isCare&&showActions?<><div className={styles.tasks}>{tasks.map(task=>{const remaining=availableCareTargets(careTargets,task.label,logged);const done=careTargets.length>0&&careTargets.every(id=>logged.includes(task.label+":"+id));return <button type="button" key={task.label} disabled={pending||!!confirm||!!completeConfirm||uncertain||!remaining.length} data-completed={done?"true":undefined} onClick={()=>saveCare(task.kind,task.label,careTargets)}><PodscapeLineIcon name={task.icon}/>{task.label}{done?" ✓":""}</button>})}</div>
+ {completePlan.length>MAX_CARE_ENTRIES?<p className={styles.footer}>Complete all supports up to 500 remaining activities at once. Choose fewer bins or record individual activities.</p>:null}
+ <button className={styles.completeAll} data-ps-action="secondary" type="button" disabled={pending||!!confirm||!!completeConfirm||uncertain||!completePlan.length||completePlan.length>MAX_CARE_ENTRIES} onClick={()=>setCompleteConfirm(completePlan)}><PodscapeLineIcon name="check"/>Complete all routine care</button>
+ </>:null}
+ {completeConfirm?<div className={styles.confirm} role="alert"><p>Record {completeConfirm.length} remaining care {completeConfirm.length===1?"activity":"activities"} for {new Set(completeConfirm.map(item=>item.binId)).size} {new Set(completeConfirm.map(item=>item.binId)).size===1?"bin":"bins"}? This confirms misting, feeding, spot cleaning and leaf litter where not yet recorded. Only confirm care you performed.</p><button data-ps-action="secondary" type="button" onClick={()=>setCompleteConfirm(null)}>Cancel</button><button data-ps-action="primary" type="button" disabled={pending} onClick={()=>saveCompleteCare(completeConfirm)}>Confirm all</button></div>:null}
  {confirm?<div className={styles.confirm} role="alert"><p>Record “{confirm.label}” for {confirm.ids.length} selected bins?</p><button data-ps-action="secondary" type="button" onClick={()=>setConfirm(null)}>Cancel</button><button data-ps-action="primary" type="button" disabled={pending} onClick={()=>saveCare(confirm.kind,confirm.label,confirm.ids,true)}>Confirm care</button></div>:null}
  {mode==="notes"?<form className={styles.form} onSubmit={e=>{e.preventDefault();saveNote()}}><label>Observation<textarea required maxLength={1500} rows={3} disabled={pending} value={note} onChange={e=>setNote(e.target.value)} placeholder="New mancae, changes in activity, feeding observations…"/></label><button data-ps-action="primary" type="submit" disabled={pending||!bin||!note.trim()}>{pending?"Saving…":"Save observation"}</button></form>:null}
  {mode==="population"&&showActions?<form className={styles.form} onSubmit={e=>{e.preventDefault();saveCount()}}><label>Recorded population{presentation==="sheet"?<span className={styles.stepper}><button type="button" aria-label="Decrease population" disabled={pending||!/^\d+$/.test(count)||Number(count)<=0} onClick={()=>setCount(String(Math.max(0,Number(count)-1)))}>−</button><input aria-label="Recorded population" type="number" inputMode="numeric" min={0} max={99999} step={1} required disabled={pending} value={count} onChange={e=>setCount(e.target.value)}/><button type="button" aria-label="Increase population" disabled={pending||!/^\d+$/.test(count)||Number(count)>=99999} onClick={()=>setCount(String(Math.min(99999,Number(count)+1)))}>+</button></span>:<input type="number" min={0} max={99999} step={1} required disabled={pending} value={count} onChange={e=>setCount(e.target.value)}/>}</label><label>Breeding status<select disabled={pending} value={breeding} onChange={e=>setBreeding(e.target.value)}><option value="unknown">Unknown</option><option value="not-observed">Not observed</option><option value="observed">Observed</option><option value="active">Actively breeding</option></select></label><button data-ps-action="primary" type="submit" disabled={pending||!bin||!/^\d+$/.test(count)||Number(count)>99999}>{pending?"Saving…":presentation==="sheet"?"Save population":"Save colony details"}</button></form>:null}
  {pending?<p role="status" className={styles.footer}>Saving your changes…</p>:null}
  {message?<div className={styles.message} role="status">{message}{undo?<button data-ps-action="secondary" type="button" disabled={pending} onClick={undoCare}>Undo</button>:null}</div>:null}
  {error?<p role="alert" className={styles.error}>{error}</p>:null}
- {presentation==="sheet"&&mode==="care"&&fixedBin&&onSwitchWorkflow?<button className={styles.multiCare} type="button" disabled={pending} onClick={()=>onSwitchWorkflow("bulk",bin?.id)}>Care for multiple bins →</button>:null}
+ {presentation==="sheet"&&mode==="care"&&fixedBin&&onSwitchWorkflow?<button className={styles.multiCare} type="button" disabled={pending||!!confirm||!!completeConfirm||uncertain} onClick={()=>{if(bin)setIds([bin.id]);setMode("bulk");setPickerOpen(true)}}>Care for multiple bins →</button>:null}
  {!fixedBin&&presentation==="inline"?<p className={styles.footer}>Uses the same private records as Quick Care and My Colonies. <Link href="/keeper/collection?view=active">All bins →</Link></p>:null}
  </>}
  </Container>;
