@@ -144,7 +144,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
           {user&&!unpublished&&!previewRequested&&<SpeciesWishlistPanel species={record.id} user={user.id} wished={wishlistIds.includes(record.id)}/>}
            <SpeciesDashboardWorkspace scope={user?.id || "guest"} preview={previewRequested} compactWidgets={{
             marketValue:{small:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="small"/>,medium:<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"} size="medium"/>},
-            substrate:{small:<SubstrateCalculatorWidget size="small"/>,medium:<SubstrateCalculatorWidget size="medium"/>},
+            substrate:{small:<SubstrateCalculatorWidget indexDepth={record.substrateDepth || ""} size="small"/>,medium:<SubstrateCalculatorWidget indexDepth={record.substrateDepth || ""} size="medium"/>},
             care:Object.fromEntries((["small","medium"] as const).map(size=>[size,<SpeciesCompactWidget key={size} title="At a Glance" icon="jar" facts={quickFacts.map(f=>({label:f.label,value:f.value||"—"}))}><dl className={styles.dashboardFacts}>{quickFacts.map(f=><div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}</dl></SpeciesCompactWidget>])),
             photos:{medium:<MemberPhotoGallery key={record.id} species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos} rotating official={record.image}/>},
             traits:Object.fromEntries((["small","medium"] as const).map(size=>[size,<section key={size} className={styles.traitCard}><h2>Notable Traits</h2><ul data-swipe-navigation="local" tabIndex={0} aria-label="Notable traits" className={styles.compactTraits} data-size={size}>{notableTraits.map(trait=><li key={trait}>{trait}</li>)}</ul></section>])),
@@ -157,7 +157,7 @@ export default async function SpeciesPage({ params, searchParams }: { params: Pr
             habitatAdvanced:Object.fromEntries((["small","medium"] as const).map(size=>[size,<HabitatSetupWidget key={size} record={record} size={size}/>]))
           }} widgets={{
             marketValue:!unpublished?<SpeciesMarketValue speciesId={record.id} scope={user?.id||"guest"}/>:null,
-            substrate:<SubstrateCalculatorWidget/>,
+            substrate:<SubstrateCalculatorWidget indexDepth={record.substrateDepth || ""}/>,
             photos:record.kind==="species"&&record.status==="published"?<MemberPhotoGallery species={[{id:record.id,name:displayName}]} signedIn={member.signedIn} initialPhotos={communityPhotos}/>:null,
             search:<SpeciesProfileSearch/>,
             about:about ? <details className={styles.dashboardAbout}>
