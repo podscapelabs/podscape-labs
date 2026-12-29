@@ -98,3 +98,26 @@
 .embeddedForm .field input{min-height:43px;padding:9px 12px}
 .embeddedForm .submit{width:100%;min-height:44px;margin:2px 0 0}
 .embeddedForm>.helper{margin-top:0}
+
+/* Same portal/card vocabulary as All Bins and the Index. */
+.inner{width:min(780px,calc(100% - 28px));display:grid;gap:14px}
+.form{gap:13px;border-radius:var(--ps-radius-card,18px);background:var(--theme-surface,var(--surface));border-color:var(--theme-border,var(--border))}
+.sectionTitle{margin:0;font:400 1.45rem/1.2 var(--display);color:var(--theme-text-primary,var(--text-primary))}
+.form .separator{margin:3px 0;background:var(--theme-border,var(--border))}
+.searchControl{background:var(--theme-surface-secondary,var(--surface-secondary));border-color:var(--theme-border,var(--border));border-radius:var(--ps-action-radius,12px)}
+.clearSearch{width:44px;height:44px;background:none;display:grid;place-items:center;color:var(--theme-accent,var(--accent))}
+.clearSearch svg{width:20px;height:20px}
+.speciesOption,.chosenSpecies{display:flex;gap:10px;align-items:center;min-height:62px}
+.speciesOption .speciesPhoto,.chosenSpecies .speciesPhoto{display:block;width:48px;height:48px;flex:none;overflow:hidden;border-radius:10px}
+.speciesOption .speciesText,.chosenSpecies .speciesText{display:grid;flex:1;min-width:0;gap:3px;text-align:left}
+.speciesOption strong,.chosenSpecies strong{font:400 1.15rem/1.1 var(--display)}
+.speciesOption small,.chosenSpecies small{font-size:.76rem;font-style:italic}
+.chosenSpecies button{min-height:44px}
+.modePicker{padding:3px;border:1px solid var(--theme-border,var(--border));background:var(--theme-surface-secondary,var(--surface-secondary));border-radius:12px;gap:4px}
+.modePicker button,.embeddedForm .modePicker button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:8px;border:0;border-radius:9px;background:transparent;color:var(--theme-text-primary,var(--text-primary));text-align:center;box-shadow:none}
+.modePicker button[aria-pressed=true]{background:var(--theme-accent,var(--accent));color:var(--theme-accent-contrast,var(--accent-contrast));box-shadow:none}
+.modePicker button[aria-pressed=true] svg{color:inherit}
+.modePicker button strong{font-size:.83rem}
+.form .field{font-size:.84rem}.form .field small{font-size:.72rem}.form .field input{background:var(--theme-surface-secondary,var(--surface-secondary));border-color:var(--theme-border,var(--border))}
+.form .submit{width:100%;min-height:48px;border-radius:var(--ps-action-radius,12px);margin:2px 0 0}
+@media(max-width:720px){.inner{gap:12px}.form{padding:14px;gap:12px}.sectionTitle{font-size:1.35rem}.modePicker button strong{font-size:.8rem}}

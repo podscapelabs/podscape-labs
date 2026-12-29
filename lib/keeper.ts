@@ -112,3 +112,14 @@ export async function listQuickCareActivity(enclosureIds:string[]):Promise<Recor
  }
  return grouped;
 }
+
+/** One latest care/inspection event per active, owned bin; never the truncated activity feed. */
+export async function listCareSessionDates():Promise<Record<string,string|null>>{
+ const {db,user}=await keeperContext();if(!db||!user)return{};
+ const {data,error}=await db.from("keeper_enclosures").select("id,keeper_events(created_at)")
+  .eq("user_id",user.id).eq("is_archived",false).eq("keeper_events.user_id",user.id)
+  .or('kind.in.(maintenance,feeding),and(kind.eq.observation,note.eq."Inspected · No care")',{referencedTable:"keeper_events"})
+  .order("created_at",{ascending:false,referencedTable:"keeper_events"}).limit(1,{referencedTable:"keeper_events"});
+ if(error)throw new Error("Unable to load most recent care.");
+ return Object.fromEntries((data||[]).map(row=>[String(row.id),row.keeper_events?.[0]?.created_at??null]));
+}
