@@ -70,6 +70,15 @@ export async function getSpeciesRecords() {
   return (await readSpeciesRecordsForRender()).slice();
 }
 
+export async function getIndexDisplayRecords() {
+  return (await getSpeciesRecords()).map(record => {
+    const display = {...record};
+    delete display.evidenceNotes;
+    delete display.requestedName;
+    return display;
+  });
+}
+
 export async function getSpeciesRecord(slug: string) {
   const records = await getSpeciesRecords();
   return records.find((record) => record.slug === slug && isSpeciesRecordActive(record));
