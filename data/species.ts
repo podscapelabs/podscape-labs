@@ -106,7 +106,7 @@ export function isSpeciesRecordActive(record: SpeciesRecord) {
 }
 
 export function speciesDisplayName(record: SpeciesRecord) {
-  return record.commonName.trim() || "Identity not assigned";
+  return record.commonName.trim() || record.scientificName?.trim() || "Identity not assigned";
 }
 
 export function speciesScientificName(record: SpeciesRecord) {
