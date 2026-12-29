@@ -32,8 +32,8 @@ function dayLabel(timestamp:string){
  const d=new Date(timestamp);
  return Number.isNaN(d.getTime())?"Date unavailable":d.toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 }
-export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPanel,referenceUrl,indexDepth,scope,navigationBins=[],speciesBins=[],created=false,photoGallery}:{
- entry:Enclosure;colony:Colony;initialEvents:CareEvent[];careDates:Record<string,string>;initialPanel?:string;referenceUrl?:string;indexDepth?:string;scope:string;navigationBins?:SwitchableBin[];speciesBins?:Enclosure[];created?:boolean;photoGallery?:ReactNode
+export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPanel,referenceUrl,depthOptions,scope,navigationBins=[],speciesBins=[],created=false,photoGallery}:{
+ entry:Enclosure;colony:Colony;initialEvents:CareEvent[];careDates:Record<string,string>;initialPanel?:string;referenceUrl?:string;depthOptions:{id:string;name:string;depth:string}[];scope:string;navigationBins?:SwitchableBin[];speciesBins?:Enclosure[];created?:boolean;photoGallery?:ReactNode
 }){
  const router=useRouter();
  const [events,setEvents]=useState(initialEvents);
@@ -163,7 +163,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  {id:"environment",title:"Enclosure & environment",icon:"leaf",render:size=>size==="large"?richWidgets.environment:<WidgetMetric title="Enclosure & environment" icon="leaf" metrics={[{label:"Enclosure",value:colony.enclosureType||"Not recorded"},...(size==="medium"?[{label:"Location",value:colony.label||"Not assigned"}]:[])]} onAction={()=>openInline("details")} action="Details"/>},
  {id:"observations",title:"Colony notes",icon:"note",render:size=>size==="large"?richWidgets.observations:<WidgetBulletin title="Colony notes" icon="note" headline={latestObservation?.note||"No observations recorded"} label={size==="medium"&&latestObservation?dayLabel(latestObservation.createdAt):undefined} href={historyUrl} onAction={()=>openInline("history")} action="Notes"/>},
  {id:"activity",title:"Recent care",icon:"calendar",render:size=>size==="large"?richWidgets.activity:<WidgetBulletin title="Recent care" icon="calendar" headline={events[0]?.note||events[0]?.kind||"No activity recorded"} label={size==="medium"&&events[0]?dayLabel(events[0].createdAt):undefined} href={historyUrl} onAction={()=>openInline("history")} action="History"/>},
- {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget indexDepth={indexDepth} size={size}/>},
+ {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget options={depthOptions} initialSpeciesId={colony.speciesId} size={size}/>},
  {id:"photos",title:"Photo Gallery",icon:"camera",render:()=>photoGallery||<section className={styles.widgetPanel}><h2>Photo Gallery</h2><p>Link a species to view its photos.</p></section>}
  ];
  return <div className={styles.root}>
