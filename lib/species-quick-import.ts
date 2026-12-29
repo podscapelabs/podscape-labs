@@ -56,6 +56,7 @@ export const IMPORT_RESEARCH_PROMPT=[
  "Canonical Notable Traits: "+SPECIES_TRAIT_REGISTRY.map(trait=>trait.label).join("; "),
  "Exact field names and maximum lengths (characters):",
  ...IMPORT_FIELDS.map(([key,label,limit])=>key+" — "+label+" — max "+limit),
+ "Treat the member request as a search term only. Never derive commonName from the request, genus, species epithet or scientific name. If an independent source uses a common or trade name for this exact identity, cite it on an evidenceNotes line beginning commonName and include its URL in researchSources. Otherwise omit commonName; a scientific name alone is sufficient.",
  "Independently cross-check scientific name, genus, species, common name and morph against taxonomic and morph-specific evidence. Never transfer a trade name or morph from another species. If morph is unconfirmed or absent, omit it and explain uncertainty in evidenceNotes. Do not output administrative identity verification status, photos, publication status, slug or catalogue ID. Imported values are reviewed before saving."
 ].join("\n");
 export const IMPORT_TEMPLATE=JSON.stringify({
