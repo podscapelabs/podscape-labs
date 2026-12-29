@@ -22,6 +22,17 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
   else if (!data.care && !data.identification && !data.market && ((data.commonName === record.commonName && data.scientificName === record.scientificName) || (record.status === "draft" && !record.commonName && !record.scientificName && [data.commonName, data.scientificName].some(name => typeof name === "string" && name.trim()))))
     data = {speciesId: record.id, care: data};
   const blankDraft = record.status === "draft" && !record.commonName && !record.scientificName;
+  const warnings: string[] = [];
+  if (record.requestedName && !record.commonName && typeof data.care?.commonName === "string") {
+    const notes = String(data.care.evidenceNotes ?? "").split(/\r?\n/);
+    const sources = String(data.care.researchSources ?? "").split(/\r?\n/).map(url => url.trim()).filter(url => /^https?:\/\//i.test(url));
+    const mapped = notes.some(line => /\bcommonName\b/i.test(line) && sources.some((url, index) =>
+      line.includes(url) || [...line.matchAll(/\[([\d,\s]+)\]/g)].some(match => match[1].split(",").some(n => Number(n.trim()) === index + 1))));
+    if (!mapped || notes.some(line => /^Unsupported:\s*commonName\s*—/i.test(line.trim()))) {
+      delete data.care.commonName;
+      warnings.push("Common name skipped. Cite a source that uses this name for this species, or leave it blank.");
+    }
+  }
   const hasIncomingName = [data.care?.commonName, data.care?.scientificName].some(name => typeof name === "string" && name.trim());
   if (blankDraft && !hasIncomingName) throw Error("This draft needs a supported common or scientific name in the care section before research can be saved.");
   if (data.identification?.speciesId !== undefined && data.identification.speciesId !== record.id) throw Error("Identification belongs to a different species record.");
@@ -40,7 +51,6 @@ export function reviewSpeciesResearch(raw: string, record: SpeciesRecord, replac
 
   const next = {...record};
   const care: {field: string; label: string; before: string; after: string}[] = [];
-  const warnings: string[] = [];
   if (data.care) {
     try {
       if (typeof data.care !== "object" || Array.isArray(data.care)) throw Error("Expected a care object.");
