@@ -4,7 +4,7 @@ import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {ARCADE_GAMES} from "@/lib/fun-zone-arcade";
 export const dynamic="force-dynamic";
 const periods=["daily","weekly","monthly","all-time"] as const;
-const validGames=new Set(["all",...ARCADE_GAMES.filter(game=>game.key!=="pod-exchange").map(game=>game.key)]);
+const validGames=new Set(["all",...ARCADE_GAMES.map(game=>game.key)]);
 const noStore={"Cache-Control":"private, no-store, max-age=0"};
 export async function GET(request:Request){
  const url=new URL(request.url);

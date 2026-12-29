@@ -27,8 +27,6 @@ assert.match(css,/height:var\(--widget-unit\);min-height:0;max-height:var\(--wid
 assert.match(css,/data-widget-size="small"\]\{grid-column:span 1\}/);
 assert.match(css,/data-widget-size="medium"\]\{grid-column:span 2\}/);
 assert.match(css,/height:calc\(var\(--widget-unit\)\*2 \+ var\(--widget-gap\)\)/);
-assert.match(read("components/HomeMarketNews.tsx"),/return <WidgetBulletin/);
-assert.doesNotMatch(read("components/HomeMarketNews.tsx"),/className=\{styles\.storyLink\}/);
 
 assert.match(css,/data-widget-size="small"\]\{grid-column:1\/-1\}/);
 assert.match(css,/data-widget-size="medium"\]\{grid-column:span 1\}/);

@@ -14,7 +14,6 @@ type Achievement = {
 
 function achievementMark(key:string):PodscapeIconName{
  if(key.startsWith("ranking_"))return "trophy";
- if(key.startsWith("exchange_"))return "gamepad";
  if(key.startsWith("puzzle_")||key.startsWith("picture_")||key.startsWith("secret_arcade")||key.startsWith("secret_burrow"))return "challenge";
  if(key.startsWith("ledger_")||key.startsWith("collection_"))return "leaf";
  if(key.startsWith("care_")||key.startsWith("keeper_"))return "manager";
@@ -24,12 +23,11 @@ function achievementMark(key:string):PodscapeIconName{
  return "achievement";
 }
 
-type AchievementCategory="discovery"|"collection"|"fun-zone"|"exchange"|"rankings"|"customization"|"care"|"progression";
+type AchievementCategory="discovery"|"collection"|"fun-zone"|"rankings"|"customization"|"care"|"progression";
 const achievementCategories:{id:AchievementCategory;title:string;subtitle:string;icon:PodscapeIconName}[]=[
  {id:"discovery",title:"Discovery",subtitle:"Explore the Index and discover species",icon:"leaf"},
  {id:"collection",title:"Collection & Mastery",subtitle:"Species, morphs and genus milestones",icon:"leaf"},
  {id:"fun-zone",title:"Fun Zone",subtitle:"Puzzles and hidden arcade surprises",icon:"gamepad"},
- {id:"exchange",title:"Pod Exchange",subtitle:"Fictional market milestones",icon:"gamepad"},
  {id:"rankings",title:"Competitive Rankings",subtitle:"Verified arcade placements",icon:"trophy"},
  {id:"customization",title:"Customization & Navigation",subtitle:"Make PodScape yours, one workspace at a time",icon:"grid"},
  {id:"care",title:"Colony Care",subtitle:"Keeping and care milestones",icon:"manager"},
@@ -38,7 +36,6 @@ const achievementCategories:{id:AchievementCategory;title:string;subtitle:string
 function achievementCategory(key:string):AchievementCategory{
  if(key.startsWith("ledger_"))return "discovery";
  if(key.startsWith("collection_"))return "collection";
- if(key.startsWith("exchange_"))return "exchange";
  if(key.startsWith("ranking_"))return "rankings";
  if(key.startsWith("puzzle_")||key.startsWith("picture_")||
     key.startsWith("secret_arcade_")||key.startsWith("secret_burrow_"))return "fun-zone";

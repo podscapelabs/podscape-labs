@@ -1,4 +1,4 @@
-export const libraryCategories=["Collection","Species Mastery","Taxonomic Mastery","Valuation","Breeding","Husbandry","Discovery & Education","Photography","Research & Contribution","Keeper Tools","Customization","Wishlist","Community","Marketplace","Fun Zone","PodBound","Pod Exchange","Loyalty","Progression & Prestige","Secrets & Legacy"] as const;
+export const libraryCategories=["Collection","Species Mastery","Taxonomic Mastery","Valuation","Breeding","Husbandry","Discovery & Education","Photography","Research & Contribution","Keeper Tools","Customization","Wishlist","Community","Marketplace","Fun Zone","PodBound","Loyalty","Progression & Prestige","Secrets & Legacy"] as const;
 export type LibraryCategory=typeof libraryCategories[number];
 export const familyCategories:Record<string,LibraryCategory>={
  collection_population:"Collection",active_colony_count:"Collection",active_species_diversity:"Collection",
@@ -13,7 +13,6 @@ export function legacyCategory(key:string):LibraryCategory{
  if(key.startsWith("wishlist_"))return "Wishlist";
  if(key.startsWith("breeding_"))return "Breeding";
  if(key.startsWith("care_")||key.startsWith("enclosure_"))return "Husbandry";
- if(key.startsWith("exchange_"))return "Pod Exchange";
  if(key.startsWith("puzzle_")||key.startsWith("game_")||key.startsWith("arcade_"))return "Fun Zone";
  if(key.includes("personalized")||key.startsWith("customize_")||key==="onboarding_complete")return "Customization";
  return "Progression & Prestige";
