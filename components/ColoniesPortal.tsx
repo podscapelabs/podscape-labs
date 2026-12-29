@@ -8,7 +8,7 @@ import type {CollectionView} from "@/lib/collection-views";
 import browser from "./ColoniesPortal.module.css";
 import {ManagerWorkflowPanel,type ManagerWorkflow} from "./ManagerWorkflowPanel";
 import {ManagerCareOverview,ManagerActivityFeed,type ManagerBin,type ManagerEvent} from "./ManagerCareWidgets";
-import {speciesDisplayName,speciesScientificName,isSpeciesRecordActive} from "@/data/species";
+import {substrateOptions,speciesDisplayName,speciesScientificName,isSpeciesRecordActive} from "@/data/species";
 import {HabitatPlanner} from "./HabitatPlanner";
 
 import {PortalShell} from "./PortalShell";
@@ -16,7 +16,7 @@ import {PortalShortcutDock} from "./PortalShortcutDock";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "./PortalWidgetWorkspace";
 import {WidgetMetric} from "./WidgetGrid";
 import {ColonyRecordSummary} from "./ColonyRecordSummary";
-import {ColonyWatchWidget} from "./InteractiveWidgets";
+import {ColonyWatchWidget,SubstrateCalculatorWidget} from "./InteractiveWidgets";
 import {PodscapeLineIcon} from "./PodscapeLineIcon";
 import {binCardIdentity} from "@/lib/bin-identity";
 import type {Enclosure} from "@/lib/keeper";
@@ -60,7 +60,7 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   {id:"watch",title:"Colony Watch",icon:"jar",render:size=><ColonyWatchWidget bins={managerBins} scope={scope} size={size}/>},
   {id:"overview",title:"Collection Overview",icon:"jar",render:size=><WidgetMetric title="Collection Overview" icon="jar" metrics={[{label:"Recorded pods",value:population},...(size==="small"?[]:[{label:"Active bins",value:active.length}]),...(size!=="large"?[]:[{label:"Collected species",value:collectedIds.length},{label:"Archived",value:archived.length}])]} href="/keeper/collection?view=active" action="Browse colonies"/>},
   {id:"population",title:"Population Trends",icon:"community",render:size=><ColonyRecordSummary mode="population" bins={managerBins} events={events} available={activityAvailable} size={size}/>},
-  {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <HabitatPlanner scope={scope} records={records} mode="substrate" size={size}/>},
+  {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget options={substrateOptions(records)} size={size}/>},
   {id:"feedingEssentials",title:"Feeding Reference",icon:"leaf",render:size=> <HabitatPlanner scope={scope} records={records} mode="feeding" size={size}/>},
   {id:"gradient",title:"Moisture Guide",icon:"droplet",render:size=> <HabitatPlanner scope={scope} records={records} mode="gradient" size={size}/>}
  ];

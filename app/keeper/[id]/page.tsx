@@ -1,3 +1,4 @@
+import {substrateOptions} from "@/data/species";
 import type {Metadata} from "next";
 import {notFound} from "next/navigation";
 import {PlatformShell} from "@/components/PlatformShell";
@@ -40,6 +41,7 @@ export default async function EnclosurePage({params,searchParams}:{params:Promis
    initialEvents={events}
    careDates={careDates}
    initialPanel={panel}
+   depthOptions={substrateOptions(species)}
    referenceUrl={record?.status==="published"&&record.kind==="species"?"/ledger/"+record.slug:undefined}
    photoGallery={record?<MemberPhotoGallery species={[{id:record.id,name:organismDisplayName(record)}]} initialPhotos={gallery} signedIn enclosureId={enclosure.id}/>:undefined}
   />

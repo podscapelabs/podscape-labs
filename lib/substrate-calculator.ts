@@ -23,9 +23,13 @@ export function substrateResult(litres:number,unit:SubstrateUnit):string{
  return volume.toLocaleString("en-CA",{maximumFractionDigits:2})+(unit==="imperial"?" US qt":" L");
 }
 
-/** Only interpret an unqualified measurement. Preserve editorial prose for the keeper. */
+/** Read a leading depth or range; keep conditional or open-ended advice manual. */
 export function indexDepths(value: string): DimensionInput[] {
- const match = value.trim().match(/^(\d+(?:\.\d+)?)(?:\s*(?:[-–—]|to)\s*(\d+(?:\.\d+)?))?\s*(cm|in|inches|inch|")$/i);
+ const recommendation = value.trim()
+  .replace(/\s*\(\d+(?:\.\d+)?(?:\s*[-–—]\s*\d+(?:\.\d+)?)?\s*(?:cm|inches|in|")\)\s*/i, " ")
+  .trim();
+ if (/\d[^;]*;|\b(?:at least|minimum|maximum|or deeper|or more|or less|up to)\b/i.test(recommendation)) return [];
+ const match = recommendation.match(/^(\d+(?:\.\d+)?)(?:\s*(?:[-–—]|to)\s*(\d+(?:\.\d+)?))?\s*(cm|in|inches|inch|")(?:\s*(?:\([^\d]*\)\.?|(?:of|as|for)\s+[^\d]+|,\s*[^\d]+))?$/i);
  if (!match) return [];
  const unit = match[3].toLowerCase() === "cm" ? "metric" : "imperial";
  const depths: DimensionInput[] = [match[1], match[2]].filter(Boolean).map(text => ({text, unit}));

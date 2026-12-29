@@ -29,10 +29,12 @@ export function HabitatPlanner({records,mode="all",size="large",scope="local"}:{
  const species=records.find(r=>r.id===setup.speciesId);
  const min=percent(species?.humidityMin),max=percent(species?.humidityMax),coverage=percent(species?.moistZoneCoverage);
  const humidity=min!==null&&max!==null&&min<=max?min+"–"+max+"%":"—";
- const dimensions=[setup.length,setup.width].map(text=>({text,unit:setup.unit}));
- const depths=setup.depth.trim()?[{text:setup.depth,unit:setup.unit}]:indexDepths(species?.substrateDepth||"");
+ const calculation=mode==="substrate" && draft ? draft : setup;
+ const indexDepth=records.find(record=>record.id===calculation.speciesId)?.substrateDepth||"";
+ const dimensions=[calculation.length,calculation.width].map(text=>({text,unit:calculation.unit}));
+ const depths=calculation.depth.trim()?[{text:calculation.depth,unit:calculation.unit}]:indexDepths(indexDepth);
  const volumes=depths.map(depth=>substrateLitres([...dimensions,depth])).filter((v):v is number=>v!==null);
- const volume=volumes.length?volumes.map(v=>substrateResult(v,setup.unit)).join(" – "):"—";
+ const volume=volumes.length?volumes.map(v=>substrateResult(v,calculation.unit)).join(" – "):"—";
  const reading=percent(setup.reading);
  const length=Number(setup.length);
  const validLength=Number.isFinite(length)&&length>0&&length<=(setup.unit==="metric"?1000:1000/2.54);
@@ -52,9 +54,11 @@ export function HabitatPlanner({records,mode="all",size="large",scope="local"}:{
  <div className={h.footer}><small>{species?speciesDisplayName(species):"No species selected"}</small><button type="button" onClick={open} aria-label={"Configure "+titles[mode]}>{species||setup.length?"Edit":"Set up"}</button></div>
  {size==="large"&&species&&<Link href={"/ledger/"+species.slug}>Species profile →</Link>}
  {draft&&<PodscapeInfoDialog title={titles[mode]} eyebrow="Keeper tools" icon="jar" onClose={()=>setDraft(null)}>
- <div className={h.editor}><label>Species</label><IndexSpeciesPicker records={records} initialId={draft.speciesId} onSelect={record=>setDraft(prev=>prev?{...prev,speciesId:record?.id||""}:prev)}>{()=>null}</IndexSpeciesPicker>
+ <div className={h.editor}><label>Species</label><IndexSpeciesPicker records={records} initialId={draft.speciesId} onSelect={record=>setDraft(prev=>prev?{...prev,speciesId:record?.id||"",depth:mode==="substrate"?"":prev.depth}:prev)}>{()=>null}</IndexSpeciesPicker>
  {mode==="substrate"&&<><label>Units<select value={draft.unit} onChange={e=>{const unit=e.target.value as SubstrateUnit;setDraft({...draft,unit,length:dimensionDisplay({text:draft.length,unit:draft.unit},unit),width:dimensionDisplay({text:draft.width,unit:draft.unit},unit),depth:dimensionDisplay({text:draft.depth,unit:draft.unit},unit)})}}><option value="metric">Centimetres / litres</option><option value="imperial">Inches / US quarts</option></select></label>
- <div className={h.inputs}>{(["length","width","depth"] as const).map(field=><label key={field}>{field==="depth"?"Substrate depth":field==="length"?"Inside length":"Inside width"}<input type="number" min="0" step="any" value={draft[field]} placeholder={field==="depth"?"Index depth":""} onChange={e=>setDraft({...draft,[field]:e.target.value})}/></label>)}</div>
+ <div className={h.inputs}>{(["length","width","depth"] as const).map(field=><label key={field}>{field==="depth"?"Substrate depth":field==="length"?"Inside length":"Inside width"}<input type="number" min="0" step="any" value={draft[field]} placeholder={field==="depth" && indexDepths(indexDepth).length?"Use Index depth":""} onChange={e=>setDraft({...draft,[field]:e.target.value})}/></label>)}</div>
+ <small>{indexDepth?"Index depth: "+indexDepth:"Enter your own substrate depth."}</small>
+ <output aria-live="polite">Substrate needed: {volume}</output>
  </>}
  {error&&<p role="alert">{error}</p>}
  <button type="button" data-ps-action="primary" onClick={save}>Save settings</button></div>

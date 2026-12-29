@@ -23,5 +23,5 @@ export async function GET(request: NextRequest) {
   }
   const { data: { user } } = await db.auth.getUser();
   const permitted = user?.app_metadata?.role === "owner" || Boolean(user?.email && await isApprovedTesterEmail(user.email));
-  return NextResponse.redirect(`${origin}${permitted ? "/app" : "/early-access"}`);
+  return NextResponse.redirect(`${origin}${permitted ? (request.nextUrl.searchParams.get("flow")==="email-change" ? "/account?view=personal" : "/app") : "/early-access"}`);
 }
