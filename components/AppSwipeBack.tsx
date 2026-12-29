@@ -2,7 +2,7 @@
 import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 
 import {useEffect,useRef} from "react";
-import {usePathname,useRouter} from "next/navigation";
+import {usePathname,useRouter,useSearchParams} from "next/navigation";
 import styles from "./AppSwipeBack.module.css";
 
 // Native browser edge gestures remain the first choice. In installed PWAs,
@@ -36,8 +36,15 @@ function isInteractive(start:Element|null){
  * History is tab-local: never use router.back() just because a tab has external
  * browser history; doing so could exit PodScape on a first visit.
  */
+let observedRoutes:string[]=[];
+export function canReturnToColoniesPortal(){
+ return observedRoutes.at(-1)==="/keeper/collection?workspace"&&observedRoutes.at(-2)==="/keeper/collection";
+}
 export function AppSwipeBack(){
  const pathname=usePathname();
+ const searchParams=useSearchParams();
+ // The portal and directory share a pathname, but are separate navigation destinations.
+ const routeKey=pathname==="/keeper/collection"&&(["view","species","q","intent"].some(key=>!!searchParams.get(key))||["care","bulk","population"].includes(searchParams.get("workflow")||""))?pathname+"?workspace":pathname;
  const router=useRouter();
  const historyRef=useRef<string[]>([]);
  const popped=useRef(false);
@@ -55,17 +62,17 @@ export function AppSwipeBack(){
   return ()=>window.removeEventListener("popstate",onPop);
  },[]);
  useEffect(()=>{
-  const stack=historyRef.current;
-  if(stack.length===0){stack.push(pathname);return;}
-  if(stack[stack.length-1]===pathname){popped.current=false;navigating.current=false;return;}
+  const stack=historyRef.current;observedRoutes=stack;
+  if(stack.length===0){stack.push(routeKey);return;}
+  if(stack[stack.length-1]===routeKey){popped.current=false;navigating.current=false;return;}
   if(popped.current){
-   const index=stack.lastIndexOf(pathname);
+   const index=stack.lastIndexOf(routeKey);
    if(index>=0)stack.splice(index+1);
-   else stack.splice(0,stack.length,pathname);
-  }else stack.push(pathname);
+   else stack.splice(0,stack.length,routeKey);
+  }else stack.push(routeKey);
   if(stack.length>40)stack.splice(0,stack.length-40);
   popped.current=false;navigating.current=false;
- },[pathname]);
+ },[routeKey]);
 
  useEffect(()=>{
   const onStart=(event:TouchEvent)=>{

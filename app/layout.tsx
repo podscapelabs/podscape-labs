@@ -61,7 +61,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body><RetiredGameStorage/><ThemePersistence/><OnlinePresenceProvider><InitialAppSplash/>{children}<AppSwipeBack /><ConnectionStatus /><AppVersionNotice initialVersion={process.env.VERCEL_GIT_COMMIT_SHA||null}/><AchievementToast /><Suspense fallback={null}><OwnerAwareMobileNav /></Suspense></OnlinePresenceProvider></body>
+      <body><RetiredGameStorage/><ThemePersistence/><OnlinePresenceProvider><InitialAppSplash/>{children}<Suspense fallback={null}><AppSwipeBack /></Suspense><ConnectionStatus /><AppVersionNotice initialVersion={process.env.VERCEL_GIT_COMMIT_SHA||null}/><AchievementToast /><Suspense fallback={null}><OwnerAwareMobileNav /></Suspense></OnlinePresenceProvider></body>
     </html>
   );
 }

@@ -202,3 +202,23 @@
 
 /* Care selection is a compact mode of the same directory, not a second dashboard. */
 .sessionOverview{gap:6px}.sessionMetrics{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px;color:var(--theme-text-secondary,var(--text-secondary));font-size:.76rem}.sessionMetrics strong{font:700 .95rem/1.2 var(--sans,inherit);color:var(--theme-text-primary,var(--text-primary))}.sessionProgress{height:5px}.sessionOverview button{min-height:40px}.selectionControls{gap:8px}.selectionControls .selectShown{min-height:38px}
+
+/* Focused Colony Care: quiet navigation tabs, one control row, and consistent close. */
+.directory .workspaceHero{gap:10px;padding:12px}
+.collectionTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--theme-border,var(--border));gap:4px}
+.collectionTabs a{display:grid;place-items:center;min-height:44px;padding:7px 4px;color:var(--theme-text-secondary,var(--text-secondary));font:650 .85rem/1.2 var(--ps-font-ui,inherit);text-decoration:none;border-bottom:2px solid transparent}
+.collectionTabs a[aria-current="page"]{color:var(--theme-accent,var(--accent));border-bottom-color:var(--theme-accent,var(--accent))}
+.directory .titleRow{flex-wrap:wrap;gap:4px 8px}
+.directory .directoryTools{flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-left:auto}
+.directoryTools .directoryFilter,.directoryTools .directorySelect,.directoryTools .directoryAdd[data-ps-action]{min-height:44px;padding:7px 9px;border-radius:var(--ps-action-radius,10px);font:650 .75rem/1.2 var(--ps-font-ui,inherit);gap:5px}
+.directoryTools .directoryAdd[data-ps-action]{display:inline-flex;align-items:center;white-space:nowrap;color:var(--theme-accent,var(--accent));text-decoration:none}
+.directoryTools .directoryFilter svg,.directoryTools .directorySelect svg,.directoryTools .directoryAdd svg{width:16px;height:16px;flex:none}
+.sheetFilters .directoryFilterFields{display:grid;gap:16px}
+.sortChoices{margin:0;padding:0;border:0;display:grid;gap:4px;min-width:0}
+.sortChoices legend{font-size:.78rem;color:var(--theme-text-secondary,var(--text-secondary));font-weight:650;padding:0;margin-bottom:6px}
+.sortChoices label{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid var(--theme-border,var(--border));border-radius:10px;color:var(--theme-text-primary,var(--text-primary));font-size:.86rem;cursor:pointer}
+.sortChoices label:has(input:checked){border-color:var(--theme-accent,var(--accent));background:var(--theme-surface-secondary,var(--surface-secondary))}
+.sortChoices input{margin:0;width:17px;height:17px;flex:none;accent-color:var(--theme-accent,var(--accent))}
+.directoryFilterFields .indexFilterLabel{grid-column:auto}
+@media(max-width:400px){.directory .titleRow{display:grid;grid-template-columns:1fr;gap:3px}.directory .directoryTools{width:100%;justify-content:stretch;margin-left:0}.directoryTools>*{flex:1;justify-content:center}.directory .browserCount{padding-inline:2px}}
+@media(max-width:720px){.directory .selectionBar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}.directory.selecting{padding-bottom:12px}}

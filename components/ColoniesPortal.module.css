@@ -19,3 +19,11 @@
 .directory>header{margin-bottom:0}
 /* Directory uses the shared PortalShell title, search and controls in one surface. */
 .add{display:inline-flex;gap:5px;align-items:center;white-space:nowrap!important;max-width:none!important;font-size:.75rem!important;padding:7px 9px!important;min-height:44px}.add svg{width:17px;height:17px;flex:none}.viewTabs{padding:3px;gap:4px;border-radius:12px;background:var(--theme-surface-secondary,var(--surface-secondary))}.viewTabs a{min-height:40px;padding:5px 4px;font-size:.8rem}
+
+/* The route is a focused workspace; portal chrome cannot overlap ongoing care. */
+:global(body):has(.directory[data-colony-care-workspace]) :global(nav[aria-label="PodScape mobile navigation"]),
+:global(body):has(.directory[data-colony-care-workspace]) :global([aria-label="Customize bottom navigation"]),
+:global(body):has(.directory[data-colony-care-workspace]) :global(button[aria-label="Send PodScape feedback"]),
+:global(body):has(.directory[data-colony-care-workspace]) :global(div:has(> div > button[aria-label="Owner theme quick switcher"])),
+:global(.v2-site):has(.directory[data-colony-care-workspace]) > :global(.v2-header){display:none!important}
+@media(max-width:720px){:global(body):has(.directory[data-colony-care-workspace]){padding-bottom:env(safe-area-inset-bottom,0px)}}
