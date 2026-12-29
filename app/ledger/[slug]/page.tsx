@@ -25,7 +25,7 @@ import { isSpeciesRecordActive, speciesDisplayName, speciesGenus, speciesRecordL
 import { isGuideActive } from "@/data/guides";
 import { getGuideRecords } from "@/lib/guide-store";
 import { getMemberCollectionState } from "@/lib/member-collection";
-import { getSpeciesRecord, getSpeciesRecords } from "@/lib/species-store";
+import { getSpeciesRecord, getIndexDisplayRecords } from "@/lib/species-store";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 
 export const dynamic = "force-dynamic";
@@ -63,7 +63,7 @@ function displayTemperature(value:string){
 export default async function SpeciesPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ ownerPreview?: string }> }) {
   const awaitedSlug = (await params).slug;
   // Load the catalogue once: the active profile and adjacent navigation use the same snapshot.
-  const allRecords = await getSpeciesRecords();
+  const allRecords = await getIndexDisplayRecords();
   const record = allRecords.find(item => item.slug === awaitedSlug);
   if (!record) notFound();
   const previewRequested = (await searchParams).ownerPreview === "1";
