@@ -8,7 +8,6 @@ import Link from "next/link";
 import { PodscapeLineIcon } from "@/components/PodscapeLineIcon";
 import {CollectionButton} from "./CollectionButton";
 import {SpeciesQuickCare} from "./SpeciesQuickCare";
-import {ManagerInlineCare} from "./ManagerInlineCare";
 import {QuickAddBin} from "@/components/QuickAddBin";
 import { speciesDisplayName, speciesScientificName, type SpeciesRecord } from "@/data/species";
 import type { Enclosure } from "@/lib/keeper";
@@ -18,8 +17,10 @@ const sortOptions=["recent","name","scientific","bin-name","count"] as const;
 type SortOption=typeof sortOptions[number];
 function isSortOption(value:unknown):value is SortOption{return sortOptions.includes(value as SortOption);}
 
-export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",fixedMode,explicitView=false,externalQuery,onQueryChange,onPopulation }: {
+export function ManagerColonies({ records, bins, allBins=bins, collectedIds, intent, initialSpecies, initialQuery="", archivedView=false, savedView=false,scope="guest",fixedMode,explicitView=false,externalQuery,onQueryChange,onPopulation,onCare,dedicated=false }: {
   onPopulation?:(binId:string)=>void;
+  onCare?:(binId:string)=>void;
+  dedicated?:boolean;
   scope?:string;
   externalQuery?:string;
   onQueryChange?:(query:string)=>void;
@@ -120,15 +121,19 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
     return !lowered || matching([bin.name,bin.label,record?.morph||"",record?speciesDisplayName(record):"",record?speciesScientificName(record):""].join(" "));
   }).sort((a,b)=>sort==="name"||sort==="scientific"||sort==="bin-name"?compareBinIdentity(a,speciesMap.get(a.speciesId),b,speciesMap.get(b.speciesId),sort):sort==="count"?b.quantity-a.quantity:Date.parse(b.updatedAt)-Date.parse(a.updatedAt));
   function reset(){setQuery("");setGenus("all");setCare("all");setSort("recent");}
-  return <section id="colonies" className={styles.section} aria-label="My Colonies">
-    <div className={styles.titleRow}><div><h2>{savedView?"Saved for later":archivedView?"Archived bins":tab==="species"?"Your species":"Your bins"}</h2></div><span className={styles.browserCount}>{savedView?visibleSpecies.length:tab==="species"?visibleSpecies.length:visibleBins.length} {tab==="species"||savedView?"species":"bins"}</span></div>
-    {!fixedMode&&!savedView?<div className={styles.browseMode}><span>Group by</span><div className={styles.tabs} role="group" aria-label="Group collection by">
+  return <section id="colonies" className={dedicated?styles.directory:styles.section} aria-label="My Colonies">
+    <div className={styles.titleRow}>{!dedicated&&<div><h2>{savedView?"Saved for later":archivedView?"Archived bins":tab==="species"?"Your species":"Your bins"}</h2></div>}<span className={styles.browserCount}>{savedView?visibleSpecies.length:tab==="species"?visibleSpecies.length:visibleBins.length} {tab==="species"||savedView?"species":"bins"}</span></div>
+    {!dedicated&&!fixedMode&&!savedView?<div className={styles.browseMode}><span>Group by</span><div className={styles.tabs} role="group" aria-label="Group collection by">
       <button type="button" className={tab==="species"?styles.selected:""} aria-pressed={tab==="species"} onClick={()=>{setTab("species");setGenus("all");setCare("all");if(sort==="bin-name")setSort("name");}}>Species</button>
       <button type="button" className={tab==="bins"?styles.selected:""} aria-pressed={tab==="bins"} onClick={()=>{setTab("bins");setGenus("all");setCare("all");}}>Bins</button>
     </div></div>:null}
     {intent==="notes"?<p style={{color:"var(--text-secondary)",fontSize:".82rem",margin:"0 0 12px"}}>Select a bin to add a dated observation to its care history.</p>:null}
     <div className={styles.searchRow}>{!controlledSearch?<div className={styles.search}><PodscapeLineIcon name="search" /><input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder={tab==="species"?"Find a species…":"Find a bin or species…"} aria-label="Search your colonies" /></div>:null}<button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} aria-controls="colony-collection-filters" onClick={()=>setFiltersOpen(v=>!v)}><PodscapeLineIcon name="filter"/> Filters</button></div>
     <div id="colony-collection-filters" className={styles.filters} hidden={!filtersOpen}>
+      {dedicated&&!fixedMode&&!savedView?<div className={styles.browseMode}><span>Group by</span><div className={styles.tabs} role="group" aria-label="Group collection by">
+      <button type="button" className={tab==="species"?styles.selected:""} aria-pressed={tab==="species"} onClick={()=>{setTab("species");setGenus("all");setCare("all");if(sort==="bin-name")setSort("name");}}>Species</button>
+      <button type="button" className={tab==="bins"?styles.selected:""} aria-pressed={tab==="bins"} onClick={()=>{setTab("bins");setGenus("all");setCare("all");}}>Bins</button>
+    </div></div>:null}
       {tab==="species" && <>
         <select aria-label="Filter by genus" value={genus} onChange={e=>setGenus(e.target.value)}><option value="all">Genus</option>{genera.map(g=><option value={g} key={g}>{g}</option>)}</select>
         <select aria-label="Filter by care level" value={care} onChange={e=>setCare(e.target.value)}><option value="all">Care level</option>{careLevels.map(c=><option key={c} value={c}>{c}</option>)}</select>
@@ -156,8 +161,8 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
         {open?<div id={"species-bins-"+record.id} className={styles.groupDetails}>
           {owned.length?owned.map(bin=><div className={styles.groupBin} key={bin.id}>
             <Link href={binHref(bin.id)}><strong>{binCardIdentity(bin,record).title}</strong><small>{binCardIdentity(bin,record).scientific}</small><small>{binCardSummary(bin,record)}</small></Link>
-            {!archivedView&&onPopulation?<button type="button" onClick={()=>onPopulation(bin.id)}>Population</button>:null}
-            {!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
+            {!archivedView&&onPopulation?<button data-ps-action="secondary" type="button" aria-label={"Update population for "+binCardIdentity(bin,record).title} onClick={()=>onPopulation(bin.id)}><PodscapeLineIcon name="community"/>Population</button>:null}
+            {!archivedView&&onCare?<button data-ps-action="secondary" type="button" aria-label={"Quick Care for "+binCardIdentity(bin,record).title} onClick={()=>onCare(bin.id)}><PodscapeLineIcon name="droplet"/>Care</button>:null}
           </div>):<p className={styles.noBins}>This species is saved for reference. No enclosure has been created.</p>}
 
           <div className={styles.groupActions}>
@@ -171,12 +176,12 @@ export function ManagerColonies({ records, bins, allBins=bins, collectedIds, int
       const record=speciesMap.get(bin.speciesId);
       return <div className={styles.binRow} key={bin.id}>
         <Link className={styles.binRowLink} href={binHref(bin.id)} aria-label={"Open "+binCardIdentity(bin,record).title}>
-          <span className={styles.binRowPhoto}><PortalMedia src={record?.image} kind="thumbnail" icon="bin" focalX={record?.imagePositionX??50} focalY={record?.imagePositionY??50}/></span>
+          <span className={styles.binRowPhoto}><PortalMedia src={record?.image} kind="species" icon="leaf" focalX={record?.imagePositionX??50} focalY={record?.imagePositionY??50}/></span>
           <span className={styles.binRowDetails}><strong>{binCardIdentity(bin,record).title}</strong><small>{binCardIdentity(bin,record).scientific}</small><small>{binCardSummary(bin,record)}</small></span><span aria-hidden="true" className={styles.arrow}>›</span>
         </Link>
-        <div className={styles.binRowActions}>{!archivedView&&onPopulation?<button type="button" onClick={()=>onPopulation(bin.id)}>Population</button>:null}
-            {!archivedView?<ManagerInlineCare binId={bin.id} binName={binCardIdentity(bin,record).title} compact/>:null}
-        {record?.status==="published"&&!record.archivedAt?<Link className={styles.profileLink} href={"/ledger/"+record.slug}>Species profile →</Link>:null}</div>
+        <div className={styles.binRowActions} hidden={archivedView||(!onCare&&!onPopulation)}>{!archivedView&&onPopulation?<button data-ps-action="secondary" type="button" aria-label={"Update population for "+binCardIdentity(bin,record).title} onClick={()=>onPopulation(bin.id)}><PodscapeLineIcon name="community"/>Population</button>:null}
+            {!archivedView&&onCare?<button data-ps-action="secondary" type="button" aria-label={"Quick Care for "+binCardIdentity(bin,record).title} onClick={()=>onCare(bin.id)}><PodscapeLineIcon name="droplet"/>Care</button>:null}
+        </div>
       </div>;
     })}
     {((tab==="species" && !visibleSpecies.length)||(tab==="bins"&&!visibleBins.length))&&<div className={styles.empty}><p>{(tab==="bins"?bins.length:entries.length)?"No matching records.":savedView?"No saved species without bins. Save a species from Leaf Ledger to find it here.":archivedView?"No archived bins.":"No active colonies yet. Add a bin for a saved species to get started."}</p>{(tab==="bins"?bins.length:entries.length)?<button onClick={reset} type="button">Clear filters</button>:<Link href={savedView?"/ledger":"/keeper/collection?view=saved"}>{savedView?"Browse Leaf Ledger →":"View saved species →"}</Link>}</div>}

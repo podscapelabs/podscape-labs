@@ -6,3 +6,14 @@
 .controls>button{flex:none;display:grid;place-items:center;padding:7px}
 .controls svg{width:20px;height:20px}
 .panel :global(#colonies){margin-top:12px;padding-bottom:0}
+
+/* Dedicated bin directory: one surface, no dashboard underneath. */
+.directory{width:min(780px,100%);margin:0 auto;display:grid;gap:12px;min-width:0;padding:8px 0 32px}
+.back{display:inline-flex;align-items:center;min-height:40px;width:fit-content;color:var(--theme-text-secondary,var(--text-secondary));font-size:.85rem;text-decoration:none}
+.add{white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.viewTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;border:1px solid var(--theme-border,var(--border));border-radius:14px;background:var(--theme-surface,var(--surface))}
+.viewTabs a{display:grid;place-items:center;min-height:44px;padding:7px 4px;border-radius:10px;color:var(--theme-text-primary,var(--text-primary));font-weight:650;font-size:.85rem;text-decoration:none}
+.viewTabs a[aria-current="page"]{background:var(--theme-accent,var(--accent));color:var(--theme-accent-contrast,var(--accent-contrast))}
+.feedback{position:fixed;z-index:9999;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(420px,calc(100% - 28px));display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--theme-surface,var(--surface));color:var(--theme-text-primary,var(--text-primary));border:1px solid var(--theme-accent,var(--accent));border-radius:14px;padding:10px 12px;font-size:.85rem;box-shadow:var(--shadow-soft)}
+.feedback button{flex:none;background:transparent;color:inherit;border:0;min-height:44px;min-width:44px}.feedback svg{width:20px;height:20px}
+.directory>header{margin-bottom:0}
