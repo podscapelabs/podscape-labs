@@ -133,3 +133,9 @@ export function verifiedSpeciesGroup(record:SpeciesRecord):string|null {
  if(record.scientificName.trim().toLowerCase()!==binomial.toLowerCase())return null;
  return binomial;
 }
+
+export function substrateOptions(records:SpeciesRecord[]){
+ return records.filter(record=>record.kind==="species" && record.status==="published" && !record.archivedAt)
+  .map(record=>({id:record.id,name:speciesDisplayName(record),depth:record.substrateDepth||""}))
+  .sort((a,b)=>a.name.localeCompare(b.name));
+}
