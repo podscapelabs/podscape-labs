@@ -27,7 +27,7 @@ type WidgetKey=CoreWidget|`game:${string}`;
 type SavedLayout={order:WidgetKey[];visible:WidgetKey[]};
 const defaultOrder:WidgetKey[]=["featured","categories","rankings","favourites","progress","surprise","gameCoverage",...ARCADE_GAME_KEYS.map(key=>`game:${key}` as const)];
 const defaultVisible:WidgetKey[]=["featured","surprise","progress"];
-const widgetNames:Record<CoreWidget,string>={rankings:"Rankings Spotlight",featured:"Featured Games",categories:"Game Categories",favourites:"My Favourite Games",progress:"My Play Progress",surprise:"Surprise Me",gameCoverage:"Games Explored"};
+const widgetNames:Record<CoreWidget,string>={rankings:"Rankings",featured:"Featured Games",categories:"Game Categories",favourites:"My Favourite Games",progress:"My Play Progress",surprise:"Surprise Me",gameCoverage:"Games Explored"};
 const widgetIcons:Record<CoreWidget,PodscapeIconName>={rankings:"trophy",featured:"gamepad",categories:"grid",favourites:"bookmark",progress:"achievement",surprise:"gamepad",gameCoverage:"achievement"};
 function label(id:WidgetKey):string{return id.startsWith("game:")?ARCADE_GAMES.find(game=>game.key===id.slice(5))?.title||id:widgetNames[id as CoreWidget];}
 function icon(id:WidgetKey):PodscapeIconName{return id.startsWith("game:")?ARCADE_GAMES.find(game=>game.key===id.slice(5))?.icon||"gamepad":widgetIcons[id as CoreWidget];}

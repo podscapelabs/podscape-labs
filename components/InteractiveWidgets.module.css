@@ -84,3 +84,28 @@
 .calculator>label select{flex:1 1 9rem;min-width:0;max-width:100%}
 .calculator>label input[type="checkbox"]{width:1rem;height:1rem;min-height:0;flex:none}
 .calculator output{margin-top:auto}
+
+/* To-do pages are disjoint, stable and manually navigated. No rotating or swipe overlap. */
+.panel.todo{display:flex;flex-direction:column;gap:4px;padding:8px;overflow:hidden;min-height:0}
+.todo header{min-height:20px;gap:4px}.todo header small{white-space:nowrap;flex:none}
+.todo .taskViewport{flex:1;min-height:0;display:flex;flex-direction:column;align-content:start;gap:2px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+.todo .task{min-height:26px;flex:none;display:flex;align-items:center;gap:4px;min-width:0}
+.todo .task label{min-width:0;flex:1;display:flex;align-items:center;gap:5px;cursor:pointer}
+.todo .task input[type=checkbox]{width:17px;height:17px;flex:none;margin:0;accent-color:var(--theme-accent)}
+.todo .task label span{font-size:.74rem;line-height:1.25;min-width:0;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.todo .task button{flex:0 0 26px;min-width:26px;min-height:26px;width:26px;height:26px;padding:0;background:none!important;border-color:transparent;font-size:1.05rem}
+.todo[data-tool-size=small] .taskViewport{justify-content:center}.todo[data-tool-size=small] .task label span,.todo[data-tool-size=large] .task label span{-webkit-line-clamp:3}
+.todo[data-tool-size=large] .task{min-height:36px;border-bottom:1px solid var(--theme-border)}.todo[data-tool-size=large] .task button{min-height:36px;min-width:34px}
+.todo .taskNav{flex:none;display:flex;align-items:center;gap:3px;min-height:30px}
+.todo .taskNav small{flex:0 0 auto;font-size:.65rem;white-space:nowrap}
+.todo .taskNav button{min-height:30px;min-width:26px;padding:2px 4px;flex:none;font-size:.73rem}
+.todo .taskNav .taskAdd{margin-left:auto;min-width:44px;padding:2px 5px;white-space:nowrap}
+.todoForm{display:flex;align-items:center;gap:4px;min-width:0;flex:none}
+.todoForm input{flex:1;min-width:0;width:0!important}
+.todoForm button{flex:none;min-height:36px;padding:4px}
+.todo[data-tool-size=small] .todoForm{flex-wrap:wrap;align-items:center;margin:auto 0}
+.todo[data-tool-size=small] .todoForm input{flex:1 1 100%;width:100%!important}
+.todo[data-tool-size=small] .todoForm button{flex:1}
+.todoFoot{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none}
+.todoFoot button{min-height:32px!important}.todoEmpty{margin:auto 0;text-align:center}
+.todo button:focus-visible,.todo input:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}

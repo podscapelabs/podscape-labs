@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(p,"utf8");
+const sql=read("docs/wishlist-privacy-cutover.sql");
+assert.match(sql,/wishlist_public boolean not null default false/);
+assert.match(sql,/p.id=p_user_id and p.wishlist_public/);
+assert.match(sql,/revoke all on function public.read_shared_wishlist\(uuid\) from public,anon,authenticated/);
+assert.match(sql,/grant execute on function public.read_shared_wishlist\(uuid\) to service_role/);
+assert.doesNotMatch(read("app/ledger/[slug]/page.tsx"),/SpeciesWishlistPanel|Also looking for this species/);
+assert.match(read("app/account/wishlist/actions.ts"),/eq\("id",user.id\)/);
+assert.match(read("app/account/wishlist/[id]/page.tsx"),/if\(error\|\|!data/);
+assert.match(read("components/WishlistVisibilitySettings.tsx"),/Private · only me/);
+assert.match(read("middleware.ts"),/"\/account"/);
+assert.match(read("app/ledger/collection/share-wish.ts"),/return false/);
+console.log("Wishlist privacy source checks passed.");

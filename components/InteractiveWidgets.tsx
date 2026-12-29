@@ -1,9 +1,10 @@
 "use client";
-import {useEffect,useRef,useState,type ReactNode} from "react";
+import {useEffect,useState,type ReactNode} from "react";
 import Link from "next/link";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import type {WidgetSize} from "./WidgetGrid";
 import styles from "./InteractiveWidgets.module.css";
+import {taskWidgetPage} from "@/lib/task-widget-pages";
 import {indexDepths,dimensionDisplay,substrateLitres,substrateResult,SUBSTRATE_UNIT_KEY,CM_PER_INCH,type DimensionInput,type SubstrateUnit} from "@/lib/substrate-calculator";
 type Choice={id:string;title:string;href:string;detail?:string;group?:string};
 export function InteractiveWidgetPanel({title,icon,children,inline=false}:{title:string;icon:PodscapeIconName;children:ReactNode;inline?:boolean}){
@@ -27,20 +28,23 @@ export function TodayPlanWidget({scope,size}:{scope:string;size:WidgetSize}){
  const key="podscape-today-plan-v1:"+scope;
  const [tasks,setTasks]=useState<Task[]>([]),[draft,setDraft]=useState(""),[ready,setReady]=useState(false),[notice,setNotice]=useState("");
  const [page,setPage]=useState(0),[adding,setAdding]=useState(false);
- const touch=useRef<number|null>(null);
- useEffect(()=>{setReady(false);const load=()=>{try{const raw=JSON.parse(localStorage.getItem(key)||"[]");setTasks(Array.isArray(raw)?raw.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"&&typeof t.done==="boolean").slice(0,12):[])}catch{setTasks([])}};load();setReady(true);const sync=(e:StorageEvent)=>{if(e.key===key)load()};window.addEventListener("storage",sync);return()=>window.removeEventListener("storage",sync)},[key]);
+ useEffect(()=>{setReady(false);setPage(0);const load=()=>{try{const raw=JSON.parse(localStorage.getItem(key)||"[]");setTasks(Array.isArray(raw)?raw.filter(t=>t&&typeof t.id==="string"&&typeof t.title==="string"&&typeof t.done==="boolean").slice(0,12):[])}catch{setTasks([])}};load();setReady(true);const sync=(e:StorageEvent)=>{if(e.key===key)load()};window.addEventListener("storage",sync);return()=>window.removeEventListener("storage",sync)},[key]);
  function save(next:Task[]){setTasks(next);try{localStorage.setItem(key,JSON.stringify(next));setNotice("")}catch{setNotice("Not saved on this device.")}}
- const remaining=tasks.filter(t=>!t.done),ordered=[...remaining,...tasks.filter(t=>t.done)];
- const index=Math.min(page,Math.max(0,ordered.length-1));
- const pageSize=size==="medium"?2:1;
- const shown=size==="large"?ordered:ordered.slice(index,index+pageSize);
- const step=(delta:number)=>setPage(Math.max(0,Math.min(ordered.length-1,index+delta)));
- const compact=size!=="large";
- const form=<form className={styles.actions} onSubmit={e=>{e.preventDefault();const title=draft.trim();if(ready&&title&&tasks.length<12){save([...tasks,{id:crypto.randomUUID(),title,done:false}]);setDraft("");setAdding(false);setPage(remaining.length)}}}><input aria-label="New personal task" placeholder="Add task…" maxLength={80} value={draft} onChange={e=>setDraft(e.target.value)}/><button type="submit" disabled={!ready||!draft.trim()||tasks.length>=12}>Add</button>{compact?<button type="button" aria-label="Cancel adding task" onClick={()=>setAdding(false)}>×</button>:null}</form>;
- return <section className={styles.panel+" "+styles.todo} data-tool-size={size} aria-label="My To-do List"><header><h2>My To-do List</h2><small>{remaining.length} left</small></header>{compact&&adding?form:<>
- <div className={styles.taskViewport} tabIndex={compact&&ordered.length>pageSize?0:undefined} onKeyDown={e=>{if(compact&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();step(e.key==="ArrowLeft"?-1:1)}}} onTouchCancel={()=>{touch.current=null}} onTouchStart={e=>{touch.current=e.touches[0].clientX}} onTouchEnd={e=>{if(touch.current!==null){const dx=e.changedTouches[0].clientX-touch.current;if(Math.abs(dx)>40)step(dx<0?1:-1)}touch.current=null}}>
- {shown.length?shown.map(t=><div className={styles.task} key={t.id}><label><input type="checkbox" checked={t.done} disabled={!ready} onChange={e=>save(tasks.map(item=>item.id===t.id?{...item,done:e.target.checked}:item))}/><span title={t.title} className={t.done?styles.doneTask:undefined}>{t.title}</span></label>{size!=="small"?<button type="button" aria-label={"Remove "+t.title} onClick={()=>save(tasks.filter(item=>item.id!==t.id))}>×</button>:null}</div>):<small>No tasks yet</small>}
- </div>{compact?<div className={styles.taskNav}><small>{ordered.length?index+1:0}{shown.length>1?"–"+Math.min(index+pageSize,ordered.length):""}/{ordered.length}</small><button type="button" aria-label="Add task" disabled={!ready||tasks.length>=12} onClick={()=>setAdding(true)}>＋</button></div>:<>{form}{tasks.some(t=>t.done)?<button type="button" onClick={()=>save(remaining)}>Clear completed</button>:null}<small>Personal reminders · on this device · {tasks.length}/12</small></>}</>}{notice?<small role="status">{notice}</small>:null}</section>
+ const remaining=tasks.filter(t=>!t.done),compact=size!=="large";
+ const {pageSize,pages,index,shown}=taskWidgetPage(tasks,size,page);
+ function add(){const title=draft.trim();if(!ready||!title||tasks.length>=12)return;save([...tasks,{id:crypto.randomUUID(),title,done:false}]);setDraft("");setAdding(false);setPage(Math.floor(tasks.length/pageSize))}
+ const form=<form className={styles.todoForm} onSubmit={e=>{e.preventDefault();add()}}><input aria-label="New personal task" placeholder="Add task…" maxLength={80} value={draft} onChange={e=>setDraft(e.target.value)} autoFocus={compact&&adding}/><button type="submit" disabled={!ready||!draft.trim()||tasks.length>=12}>Add</button>{compact&&<button type="button" aria-label="Cancel adding task" onClick={()=>setAdding(false)}>×</button>}</form>;
+ return <section className={styles.panel+" "+styles.todo} data-tool-size={size} aria-label="My To-do List">
+  <header><h2>My To-do List</h2><small>{remaining.length} left</small></header>
+  {compact&&adding?form:<>
+   <div className={styles.taskViewport} aria-label="Tasks">{shown.length?shown.map(t=><div className={styles.task} key={t.id}><label><input type="checkbox" checked={t.done} disabled={!ready} onChange={e=>save(tasks.map(item=>item.id===t.id?{...item,done:e.target.checked}:item))}/><span title={t.title} className={t.done?styles.doneTask:undefined}>{t.title}</span></label><button type="button" aria-label={"Remove "+t.title} onClick={()=>save(tasks.filter(item=>item.id!==t.id))}>×</button></div>):<small className={styles.todoEmpty}>{ready?"No tasks yet":"Loading tasks…"}</small>}</div>
+   {compact?<div className={styles.taskNav}>
+    {pages>1&&<><button type="button" aria-label="Previous task page" disabled={index===0} onClick={()=>setPage(index-1)}>‹</button><small aria-live="polite">{index+1}/{pages}</small><button type="button" aria-label="Next task page" disabled={index===pages-1} onClick={()=>setPage(index+1)}>›</button></>}
+    <button className={styles.taskAdd} type="button" aria-label="Add task" disabled={!ready||tasks.length>=12} onClick={()=>setAdding(true)}>+ Add</button>
+   </div>:<>{form}<div className={styles.todoFoot}><small>{tasks.length}/12 · saved on this device</small>{tasks.some(t=>t.done)&&<button type="button" onClick={()=>save(remaining)}>Clear completed</button>}</div></>}
+  </>}
+  {notice&&<small role="status">{notice}</small>}
+ </section>
 }
 export function BudgetFinderWidget({products,size}:{products:{id:string;title:string;href:string;priceCents:number}[];size:WidgetSize}){
  const [budget,setBudget]=useState("25");

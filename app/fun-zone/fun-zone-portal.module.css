@@ -435,3 +435,28 @@
 @media(max-width:720px){.quickStart{margin:10px 0 16px;padding:0;border:0;border-radius:0;background:transparent}.quickStartHeading{margin-bottom:8px}.quickStartHeading strong{font-size:1.2rem}.quickStartHeading span{font-size:10px}}
 
 .categoryPicker{display:grid;gap:5px;margin-block:12px;font-weight:650}.categoryPicker select{width:100%;min-height:44px;padding:8px;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit}
+
+/* Clear placements in compact sizes; a single static leaderboard in large. */
+.rankWidget{height:100%;min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--theme-border);border-radius:var(--ps-widget-radius,14px);background:var(--theme-surface);color:var(--theme-text-primary)}
+.rankWidget header{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}
+.rankWidget h2{font:700 .82rem/1.2 var(--ps-font-ui,system-ui,sans-serif);margin:0}
+.rankWidget header svg{width:19px;height:19px;color:var(--theme-accent)}
+.rankPlacements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:1;min-height:0;align-items:stretch}
+.rankPlacements>a{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;text-decoration:none;text-align:center;color:var(--theme-text-primary);background:var(--theme-surface-secondary);border:1px solid var(--theme-border);border-radius:var(--theme-radius-small);padding:8px 4px}
+.rankPlacements small{font-size:.72rem;color:var(--theme-text-secondary);line-height:1.2}
+.rankPlacements strong,.rankPersonal strong{font-size:1.02rem;line-height:1.1;font-weight:750;overflow-wrap:anywhere}
+.rankPlacements strong[data-ranked=true]{font-size:clamp(1.45rem,5vw,2.2rem);font-variant-numeric:tabular-nums;color:var(--theme-accent)}
+.rankWidget[data-ranking-size=small] .rankPlacements{grid-template-columns:minmax(0,1fr)}
+.rankWidget[data-ranking-size=small] .rankPlacements>a{background:none;border:0}
+.rankTabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.rankTabs button{min-height:36px;border-radius:var(--theme-radius-small);border:1px solid var(--theme-border);background:var(--theme-surface-secondary);color:var(--theme-text-secondary);font:700 .74rem/1.2 var(--ps-font-ui,system-ui,sans-serif);cursor:pointer}
+.rankTabs button[aria-pressed=true]{color:var(--theme-accent-contrast);background:var(--theme-accent)}
+.rankPersonal{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border-radius:var(--theme-radius-small);background:var(--theme-surface-secondary);font-size:.8rem;color:var(--theme-text-secondary)}
+.rankPersonal strong[data-ranked=true]{color:var(--theme-accent);font-size:1.5rem}
+.rankTop{display:grid;gap:4px;align-content:start;flex:1;min-height:0;overflow:auto}
+.rankTopRow{display:grid;grid-template-columns:35px minmax(0,1fr) auto;gap:6px;align-items:center;padding:7px 3px;border-bottom:1px solid var(--theme-border);font-size:.76rem}
+.rankTopRow>strong{color:var(--theme-accent);font-variant-numeric:tabular-nums}.rankTopRow>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rankTopRow>b{font-size:.73rem;white-space:nowrap}
+.rankTop p{font-size:.78rem;color:var(--theme-text-secondary);margin:8px 0}
+.rankLink{display:flex;align-items:center;gap:4px;min-height:34px;font-size:.76rem;font-weight:750;color:var(--theme-accent);text-decoration:none}
+.rankLink svg{width:17px;height:17px}
+.rankWidget a:focus-visible,.rankWidget button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}

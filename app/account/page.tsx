@@ -1,3 +1,4 @@
+import {WishlistVisibilitySettings} from "@/components/WishlistVisibilitySettings";
 import {RankingNameSettings} from "@/components/RankingNameSettings";
 import {PushNotificationSettings} from "@/components/PushNotificationSettings";
 import {pushConfigured} from "@/lib/push-delivery";
@@ -26,7 +27,8 @@ export default async function CustomerAccountPage({searchParams}:{searchParams:P
  const shipping=<div className={styles.panel}><p>Your saved address is private and is not automatically shared with vendors.</p>{params.shippingStatus?<p role="status">{params.shippingStatus==="saved"?"Address saved.":params.shippingStatus==="removed"?"Address removed.":params.shippingStatus==="invalid"?"Complete the required fields.":"Unable to save your changes. Please try again."}</p>:null}{addressResult?.error?<p role="alert">Shipping information is temporarily unavailable.</p>:<><form action={saveShippingAddress} className={styles.shippingForm}>{fields.map(([key,label,autocomplete,maxLength,required])=><label key={key}>{label}<input name={key} autoComplete={autocomplete} maxLength={maxLength} required={required} defaultValue={address?.[key]||""}/></label>)}<button data-ps-action="primary" type="submit">Save address</button></form>{address?<form action={removeShippingAddress}><button className={styles.signout} type="submit">Remove saved address</button></form>:null}</>}</div>;
 
  const preferences=<div className={styles.panel}><AppearancePreference/><CurrencyPreference scope={user.id}/><UnitPreferences scope={user.id}/><p><Link href="/app?onboarding=1">Replay welcome tour and choose a starter layout →</Link></p><InstallPodscape variant="settings"/></div>;
- const privacy=<div className={styles.panel}><RankingNameSettings/></div>;
+ const wishlistPrivacy=params.view==="privacy"?await db.from("customer_profiles").select("wishlist_public").eq("id",user.id).maybeSingle():null;
+ const privacy=<div className={styles.panel}><WishlistVisibilitySettings userId={user.id} initial={wishlistPrivacy?.data?.wishlist_public===true} available={!!wishlistPrivacy?.data&&!wishlistPrivacy.error} preview={process.env.VERCEL_ENV==="preview"}/><RankingNameSettings/></div>;
  const notifications=<div className={styles.panel}><Link href="/account/notifications">Open inbox →</Link><PushNotificationSettings publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY||""} enabled={pushConfigured()&&owner}/></div>;
  const security=<div className={styles.panel}><h3>Account security</h3><p>{user.email_confirmed_at?"Your email is verified.":"Your email is not verified."}</p><Link href="/account/change-password">Change password →</Link><Link href="/account/forgot-password">Password recovery →</Link><h3>Other devices</h3><CustomerAccountForm kind="sessions"/></div>;
  const signout=<form action={signOutCustomer}><button data-ps-action="secondary" type="submit" className={styles.signout}>Sign out</button></form>;
