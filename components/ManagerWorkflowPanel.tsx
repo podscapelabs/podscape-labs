@@ -1,4 +1,5 @@
 "use client";
+import {careSelectionHref} from "@/lib/colony-workspace-navigation";
 import {CARE_SCHEDULE_CHANGED} from "@/lib/care-schedule-date";
 import {useRef,useState,useTransition} from "react";
 import {useUnsavedBinChanges} from "./useUnsavedBinChanges";
@@ -118,7 +119,7 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
  {pending?<p role="status" className={styles.footer}>Saving your changes…</p>:null}
  {message?<div className={styles.message} role="status">{message}{undo?<button data-ps-action="secondary" type="button" disabled={pending} onClick={undoCare}>Undo</button>:null}</div>:null}
  {error?<p role="alert" className={styles.error}>{error}</p>:null}
- {presentation==="sheet"&&mode==="care"&&fixedBin&&onSwitchWorkflow?<button className={styles.multiCare} type="button" disabled={pending||!!confirm||!!completeConfirm||uncertain} onClick={()=>{if(bin)setIds([bin.id]);setMode("bulk");setPickerOpen(true)}}>Care for multiple bins →</button>:null}
+ {presentation==="sheet"&&mode==="care"&&fixedBin&&bin&&!logged.length?<button className={styles.multiCare} type="button" disabled={pending||!!confirm||!!completeConfirm||uncertain} onClick={()=>{if(saving.current)return;onClose();router.push(careSelectionHref(bin.id));}}>Care for multiple bins →</button>:null}
  {!fixedBin&&presentation==="inline"?<p className={styles.footer}>Uses the same private records as Quick Care and My Colonies. <Link href="/keeper/collection?view=active">All bins →</Link></p>:null}
  </>}
  </Container>;

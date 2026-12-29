@@ -13,3 +13,11 @@ export const COLONY_WORKSPACE_HREFS={
 export function addBinHref(species?:string){
  return COLONY_WORKSPACE_HREFS.add+(species?"?species="+encodeURIComponent(species):"");
 }
+
+/** Open the shared active-bin selection mode, optionally carrying one bin across. */
+export function careSelectionHref(binId?:string){
+ return COLONY_WORKSPACE_HREFS.care+(binId?"&selectedBin="+encodeURIComponent(binId):"");
+}
+export function resolveCareSelection(binId:unknown,bins:readonly {id:string;isArchived:boolean}[]):string|undefined{
+ return typeof binId==="string"&&bins.some(bin=>bin.id===binId&&!bin.isArchived)?binId:undefined;
+}

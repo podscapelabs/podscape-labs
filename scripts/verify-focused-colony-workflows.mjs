@@ -5,7 +5,7 @@ const portal=read("components/ColoniesPortal.tsx"),list=read("components/Manager
 assert.match(portal,/router.push\("\/keeper\/collection\?"\+params.toString\(\)\)/);
 assert.match(portal,/if\(view\)return <section/);
 assert.ok(portal.indexOf("if(view)return")<portal.indexOf("<PortalWidgetWorkspace"));
-assert.match(route,/key=\{JSON.stringify\(\[options.view,options.species,options.q,options.intent,options.workflow\]\)\}/);
+assert.match(route,/key=\{JSON.stringify\(\[options.view,options.species,options.q,options.intent,options.workflow,initialSelectedBin\]\)\}/);
 assert.match(portal,/onCare=\{id=>open\("care",null,id\)\}/);
 assert.match(portal,/onPopulation=\{id=>open\("population",null,id\)\}/);
 assert.match(portal,/fixedBin=\{focused.mode!=="bulk"&&!!focused.id\}/);
@@ -58,4 +58,9 @@ assert.match(panel,/onClick=\{\(\)=>setCompleteConfirm\(completePlan\)\}/);
 assert.match(panel,/const taskOrder=\[\.\.\.routineCareTasks,"complete-all",careTasks\[careTasks.length-1\]\]/);
 assert.match(panel,/<div className=\{styles.tasks\}>\{taskOrder.map/);
 assert.match(read("components/FocusedColonySheet.module.css"),/\.sheet::backdrop/);
+assert.match(panel,/router.push\(careSelectionHref\(bin.id\)\)/);
+assert.doesNotMatch(panel,/if\(bin\)setIds\(\[bin.id\]\);setMode\("bulk"\);setPickerOpen\(true\)/);
+assert.match(route,/resolveCareSelection\(options.selectedBin,bins\)/);
+assert.match(list,/initialSelectedBin&&bins.some\(bin=>bin.id===initialSelectedBin&&!bin.isArchived\)/);
+assert.match(list,/className=\{styles.directorySelect\}/);
 console.log("Dedicated bin list, single focused care/population sheet, selected-bin context, existing save/undo, scroll restoration and dirty-form protection checks passed.");
