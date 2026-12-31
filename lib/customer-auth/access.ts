@@ -2,6 +2,7 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
+import type { User } from "@supabase/supabase-js";
 import { customerSupabase } from "@/lib/customer-auth/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -31,11 +32,10 @@ export async function isApprovedTesterEmail(email: string): Promise<boolean> {
 }
 
 /** Owner or invited, confirmed member access for account mutations. */
-export async function requireCustomerPreviewAccess(): Promise<void> {
+export async function requireCustomerPreviewAccess(verified?: { user: User | null }): Promise<void> {
   if (await isAdminAuthenticated()) return;
-  const db = await customerSupabase();
-  if (!db) redirect("/early-access");
-  const { data: { user } } = await db.auth.getUser();
+  const db = verified ? null : await customerSupabase();
+  const user = verified ? verified.user : db ? (await db.auth.getUser()).data.user : null;
   if (!user?.email || !user.email_confirmed_at || !(await isApprovedTesterEmail(user.email))) {
     redirect("/early-access");
   }

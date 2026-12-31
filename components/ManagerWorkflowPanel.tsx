@@ -20,7 +20,7 @@ const taskOrder=[...routineCareTasks,"complete-all",careTasks[careTasks.length-1
 type UndoRecord={id:string;binId:string;label:string;previous?:string|null};
 function mistReminder(id:string){try{const k="podscape-keeper-reminder-"+id,old=localStorage.getItem(k);if(!old)return undefined;const obj=JSON.parse(old);if(!Number.isInteger(obj.intervalDays))return undefined;const now=new Date(),day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");localStorage.setItem(k,JSON.stringify({...obj,lastMisted:day,updatedAt:now.toISOString()}));window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));return old}catch{return undefined}}
 function restoreReminder(id:string,value:string|null|undefined){if(value===undefined)return;try{const k="podscape-keeper-reminder-"+id;if(value===null)localStorage.removeItem(k);else localStorage.setItem(k,value);window.dispatchEvent(new Event(CARE_SCHEDULE_CHANGED));}catch{}}
-export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId,initialBinIds,speciesOptions=[],onBinCreated,events=[],activityAvailable=true,onSwitchWorkflow,fixedBin:fixedBinProp=false,presentation="inline",onPopulationSaved,onCareFinished,initialLogged=[],onLoggedChange,onRequestSelection,onChangeSelection}:{bins:ManagerBin[];mode:ManagerWorkflow;onClose:()=>void;initialBinId?:string|null;initialBinIds?:string[];speciesOptions?:{id:string;name:string;scientific:string;existingNames:string[]}[];onBinCreated?:()=>void;events?:ManagerEvent[];activityAvailable?:boolean;onSwitchWorkflow?:(mode:ManagerWorkflow,id?:string)=>void;fixedBin?:boolean;presentation?:"inline"|"sheet";onPopulationSaved?:(message:string)=>void;onCareFinished?:(message:string)=>void;initialLogged?:string[];onLoggedChange?:(logged:string[])=>void;onRequestSelection?:(binId:string)=>void;onChangeSelection?:()=>void}){
+export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId,initialBinIds,speciesOptions=[],onBinCreated,events=[],activityAvailable=true,onSwitchWorkflow,fixedBin:fixedBinProp=false,presentation="inline",onPopulationSaved,onCareFinished,initialLogged=[],onLoggedChange,onRequestSelection,onChangeSelection,onFastMutation}:{bins:ManagerBin[];mode:ManagerWorkflow;onClose:()=>void;initialBinId?:string|null;initialBinIds?:string[];speciesOptions?:{id:string;name:string;scientific:string;existingNames:string[]}[];onBinCreated?:()=>void;events?:ManagerEvent[];activityAvailable?:boolean;onSwitchWorkflow?:(mode:ManagerWorkflow,id?:string)=>void;fixedBin?:boolean;presentation?:"inline"|"sheet";onPopulationSaved?:(message:string,population?:{id:string;quantity:number;breeding:string;updatedAt:string})=>void;onCareFinished?:(message:string)=>void;initialLogged?:string[];onLoggedChange?:(logged:string[])=>void;onRequestSelection?:(binId:string)=>void;onChangeSelection?:()=>void;onFastMutation?:()=>void}){
  const [mode,setMode]=useState(initialMode);
  const initialBin=bins.find(item=>item.id===initialBinId);
  const directSelection=initialMode==="bulk"&&!!initialBinIds?.length;
@@ -43,6 +43,18 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
  const dirty=mode==="notes"?Boolean(note.trim()):mode==="population"&&!!selectedBin&&(count!==(baseline?.count??String(selectedBin.quantity))||breeding!==(baseline?.breeding??(selectedBin.breeding||"unknown")));
  useUnsavedBinChanges(dirty);
  const canDiscard=()=>!dirty||window.confirm("Discard your unsaved changes?");
+ // The directory owns the refresh. Only confirmed writes update the session;
+ // an interrupted request is never retried automatically.
+ async function quickAction<T>(operation:string,input:unknown,fallback:()=>Promise<T>):Promise<T>{
+  if(!onFastMutation)return fallback();
+  onFastMutation();
+  const response=await fetch("/api/keeper/quick-actions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({operation,input}),cache:"no-store",redirect:"error"});
+  if(!response.ok)throw new Error("Quick action request failed");
+  const result=await response.json();
+  if(typeof result?.success!=="boolean")throw new Error("Invalid quick action response");
+  return result as T;
+ }
+ const refreshAfterSave=()=>{if(!onFastMutation)router.refresh()};
  const close=()=>{if(!saving.current&&!pending&&canDiscard())onClose()};
  const selectedTargets=ids.filter(id=>bins.some(item=>item.id===id));
  const hiddenSelected=selectedTargets.filter(id=>!matches.some(item=>item.id===id)).length;
@@ -61,28 +73,28 @@ export function ManagerWorkflowPanel({bins,mode:initialMode,onClose,initialBinId
   setConfirm(null);setError("");setMessage("");
   saving.current=true;start(async()=>{try{
    let records:UndoRecord[]=[];
-   if(pendingTargets.length===1){const result=await logKeeperEvent({id:pendingTargets[0],kind,note:label});if(!result.success||!result.id){setError(result.error||"Save failed.");return}records=[{id:result.id,binId:pendingTargets[0],label,previous:label==="Misted"?mistReminder(pendingTargets[0]):undefined}]}else{
-    const result=await logKeeperEventBatch({ids:pendingTargets,kind,note:label});if(!result.success||!result.events){setError(result.error||"Bulk save failed.");return}records=result.events.map(item=>({id:item.id,binId:item.enclosureId,label,previous:label==="Misted"?mistReminder(item.enclosureId):undefined}));
+   if(pendingTargets.length===1&&!onFastMutation){const result=await logKeeperEvent({id:pendingTargets[0],kind,note:label});if(!result.success||!result.id){setError(result.error||"Save failed.");return}records=[{id:result.id,binId:pendingTargets[0],label,previous:label==="Misted"?mistReminder(pendingTargets[0]):undefined}]}else{
+    const result=await quickAction("care",{ids:pendingTargets,kind,note:label},()=>logKeeperEventBatch({ids:pendingTargets,kind,note:label}));if(!result.success||!result.events){setError(result.error||"Bulk save failed.");return}records=result.events.map(item=>({id:item.id,binId:item.enclosureId,label,previous:label==="Misted"?mistReminder(item.enclosureId):undefined}));
    }
-   setUndo(records);updateLogged([...logged,...records.map(item=>item.label+":"+item.binId)]);setMessage(label+" recorded for "+records.length+" "+(records.length===1?"bin":"bins")+".");router.refresh();
+   setUndo(records);updateLogged([...logged,...records.map(item=>item.label+":"+item.binId)]);setMessage(label+" recorded for "+records.length+" "+(records.length===1?"bin":"bins")+".");refreshAfterSave();
   }catch{setUncertain(true);setError("Connection interrupted. Close and check your care history before retrying.")}finally{saving.current=false}});
  }
  function saveCompleteCare(entries:RoutineCareEntry[]){
   if(!entries.length||entries.length>MAX_CARE_ENTRIES||pending||saving.current||uncertain)return;
   setCompleteConfirm(null);setError("");setMessage("");saving.current=true;
   start(async()=>{try{
-   const result=await completeRoutineCare({entries});
+   const result=await quickAction("complete",{entries},()=>completeRoutineCare({entries}));
    if(!result.success||!result.events){setUncertain(true);setError(result.error||"Could not confirm care. Check history before retrying.");return;}
    const records=result.events.map(item=>({id:item.id,binId:item.enclosureId,label:item.label,previous:item.label==="Misted"?mistReminder(item.enclosureId):undefined}));
-   setUndo(records);updateLogged([...logged,...records.map(item=>item.label+":"+item.binId)]);setMessage(records.length+" remaining care activities recorded.");router.refresh();
+   setUndo(records);updateLogged([...logged,...records.map(item=>item.label+":"+item.binId)]);setMessage(records.length+" remaining care activities recorded.");refreshAfterSave();
   }catch{setUncertain(true);setError("Connection interrupted. Close and check your care history before retrying.")}finally{saving.current=false}});
  }
  function undoCare(){
   if(!undo?.length||pending||saving.current)return;const records=undo;saving.current=true;
-  start(async()=>{try{const result=records.length===1?await undoKeeperEvent({id:records[0].id,enclosureId:records[0].binId}):await undoKeeperEventBatch({eventIds:records.map(item=>item.id)});if(!result.success){setError(result.error||"Undo failed.");return}for(const item of records)restoreReminder(item.binId,item.previous);updateLogged(logged.filter(key=>!records.some(item=>key===item.label+":"+item.binId)));setUndo(null);setError("");setMessage("Care action undone.");router.refresh()}catch{setError("Undo failed. Check your care history.")}finally{saving.current=false}});
+  start(async()=>{try{const result=records.length===1?await quickAction("undo",{id:records[0].id,enclosureId:records[0].binId},()=>undoKeeperEvent({id:records[0].id,enclosureId:records[0].binId})):await quickAction("undoBatch",{eventIds:records.map(item=>item.id)},()=>undoKeeperEventBatch({eventIds:records.map(item=>item.id)}));if(!result.success){setError(result.error||"Undo failed.");return}for(const item of records)restoreReminder(item.binId,item.previous);updateLogged(logged.filter(key=>!records.some(item=>key===item.label+":"+item.binId)));setUndo(null);setError("");setMessage("Care action undone.");refreshAfterSave()}catch{setError("Undo failed. Check your care history.")}finally{saving.current=false}});
  }
- function saveNote(){if(!bin||!note.trim()||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await logKeeperEvent({id:bin.id,kind:"observation",note:note.trim()});if(!result.success){setError(result.error||"Save failed.");return}setNote("");setMessage("Observation saved.");setError("");router.refresh()}catch{setError("Connection interrupted. Check observations before retrying.")}finally{saving.current=false}})}
- function saveCount(){if(!bin||!/^\d+$/.test(count)||Number(count)>99999||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await updateEnclosureEssentials({id:bin.id,quantity:Number(count),breeding});if(!result.success){setError(result.error||"Save failed.");return}setSavedPopulation({id:bin.id,count,breeding});setMessage("Colony details updated.");setError("");router.refresh();onPopulationSaved?.("Population updated for "+bin.displayName+".")}catch{setError("Save interrupted. Check the bin before retrying.")}finally{saving.current=false}})}
+ function saveNote(){if(!bin||!note.trim()||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await logKeeperEvent({id:bin.id,kind:"observation",note:note.trim()});if(!result.success){setError(result.error||"Save failed.");return}setNote("");setMessage("Observation saved.");setError("");refreshAfterSave()}catch{setError("Connection interrupted. Check observations before retrying.")}finally{saving.current=false}})}
+ function saveCount(){if(!bin||!/^\d+$/.test(count)||Number(count)>99999||pending||saving.current)return;saving.current=true;start(async()=>{try{const result=await quickAction("population",{id:bin.id,quantity:Number(count),breeding},()=>updateEnclosureEssentials({id:bin.id,quantity:Number(count),breeding}));if(!result.success){setError(result.error||"Save failed.");return}setSavedPopulation({id:bin.id,count,breeding});setMessage("Colony details updated.");setError("");refreshAfterSave();onPopulationSaved?.("Population updated for "+bin.displayName+".",result.updatedAt?{id:bin.id,quantity:Number(count),breeding,updatedAt:result.updatedAt}:undefined)}catch{setError("Save interrupted. Check the bin before retrying.")}finally{saving.current=false}})}
  const Container=presentation==="sheet"?FocusedColonySheet:PortalInlinePanel;
  const footer=presentation==="sheet"&&isCare?(mode==="bulk"&&showPicker?<button className={styles.continueCare} data-ps-action="primary" type="button" disabled={pending||!selectedTargets.length} onClick={()=>{setPickerOpen(false);setQuery("")}}>Continue with {selectedTargets.length} {selectedTargets.length===1?"bin":"bins"}</button>:<div className={styles.finishCare}><span role="status">{newlyLogged.length?newlyLogged.length+" recorded in this round":"Activities save when tapped"}</span><button data-ps-action="primary" type="button" disabled={pending||!!confirm||!!completeConfirm} onClick={finishCare}>{pending?"Saving…":"Done"}</button></div>):undefined;
  return <Container title={title} onClose={close} disabled={pending} dirty={dirty} saving={pending} {...(footer?{footer}:{})}>

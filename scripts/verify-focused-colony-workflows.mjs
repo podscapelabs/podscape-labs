@@ -10,7 +10,7 @@ assert.match(portal,/onCare=\{id=>open\("care",null,id\)\}/);
 assert.match(portal,/onPopulation=\{id=>open\("population",null,id\)\}/);
 assert.match(portal,/fixedBin=\{focused.mode!=="bulk"&&!!focused.id\}/);
 assert.match(portal,/presentation="sheet"/);
-assert.match(portal,/onPopulationSaved=\{message=>\{setNotice\(message\);setFocused\(null\)\}\}/);
+assert.match(portal,/onPopulationSaved=\{\(message,updated\)=>\{[^\n]*setNotice\(message\);finishFocused\(\)\}\}/);
 assert.match(panel,/showPicker\?<><label className=\{styles.search\}>Find a bin/);
 assert.match(panel,/presentation==="sheet"&&!showPicker&&mode!=="bulk"&&bin/);
 assert.match(panel,/const showPicker=!fixedBin/);

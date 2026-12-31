@@ -2,7 +2,7 @@
 import {canLeaveInlineWorkflow} from "./inline-workflow-guard";
 import {RotatingUpdateWidget} from "./RotatingUpdateWidget";
 import {CollectionMarketValue} from "./CollectionMarketValue";
-import {useState,useRef,useEffect} from "react";
+import {useState,useRef,useEffect,startTransition} from "react";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
 import {ManagerColonies} from "./ManagerColonies";
@@ -27,8 +27,11 @@ import type {SpeciesRecord} from "@/data/species";
 import {ColonyWorkspaceClose} from "./ColonyWorkspaceClose";
 import {KeeperCareSchedule} from "./KeeperCareSchedule";
 
-export function ColoniesPortal({scope,bins,records,collectedIds,initialView,initialQuery="",initialSpecies,intent,initialWorkflow,initialDirectoryTask,initialSelectedBin,careDates=null,events=[],activityAvailable=true,embedded=false}:{scope:string;bins:Enclosure[];records:SpeciesRecord[];collectedIds:string[];initialView?:CollectionView;initialQuery?:string;initialSpecies?:string;intent?:"notes";initialWorkflow?:ManagerWorkflow;initialDirectoryTask?:ColonyDirectoryTask;initialSelectedBin?:string;careDates?:Record<string,string|null>|null;events?:ManagerEvent[];activityAvailable?:boolean;speciesView?:boolean;embedded?:boolean}){
+export function ColoniesPortal({scope,bins:serverBins,records,collectedIds,initialView,initialQuery="",initialSpecies,intent,initialWorkflow,initialDirectoryTask,initialSelectedBin,careDates=null,events=[],activityAvailable=true,embedded=false}:{scope:string;bins:Enclosure[];records:SpeciesRecord[];collectedIds:string[];initialView?:CollectionView;initialQuery?:string;initialSpecies?:string;intent?:"notes";initialWorkflow?:ManagerWorkflow;initialDirectoryTask?:ColonyDirectoryTask;initialSelectedBin?:string;careDates?:Record<string,string|null>|null;events?:ManagerEvent[];activityAvailable?:boolean;speciesView?:boolean;embedded?:boolean}){
  const router=useRouter();
+ const [populationUpdates,setPopulationUpdates]=useState<Record<string,Pick<Enclosure,"quantity"|"breeding"|"updatedAt">>>({});
+ const bins=serverBins.map(bin=>{const updated=populationUpdates[bin.id];return updated&&Date.parse(updated.updatedAt)>Date.parse(bin.updatedAt)?{...bin,...updated}:bin});
+
  const isFocused=(mode:ManagerWorkflow|undefined|null)=>mode==="care"||mode==="population"||mode==="bulk";
  const [anchor,setAnchor]=useState<string|null>(null);
  const [workflow,setWorkflow]=useState<ManagerWorkflow|null>(initialWorkflow&&!isFocused(initialWorkflow)?initialWorkflow:null);
@@ -68,7 +71,9 @@ export function ColoniesPortal({scope,bins,records,collectedIds,initialView,init
   }
   setFocused(null);setAnchor(origin);setWorkflowBin(id);setWorkflow(mode);scrollPanel();
  };
- const focusedSheet=focused?<ManagerWorkflowPanel key={focused.mode+":"+focused.id} mode={focused.mode} initialBinId={focused.id} initialBinIds={focused.ids} fixedBin={focused.mode!=="bulk"&&!!focused.id} presentation="sheet" initialLogged={careSession?sessionLogged:undefined} onLoggedChange={careSession?setSessionLogged:undefined} bins={managerBins} onClose={()=>{if(careSession)setSelectionVersion(v=>v+1);setFocused(null)}} onChangeSelection={()=>setFocused(null)} onSwitchWorkflow={(mode,id)=>setFocused({mode,id:id??null})} onRequestSelection={view==="active"&&!initialSpecies?id=>{setFocused(null);setSelectionRequest(old=>({binId:id,version:(old?.version??0)+1}))}:undefined} onPopulationSaved={message=>{setNotice(message);setFocused(null)}} onCareFinished={message=>{setNotice(message);setFocused(null);setSelectionVersion(v=>v+1)}}/>:null;
+ const needsRefresh=useRef(false);
+ const finishFocused=()=>{setFocused(null);if(needsRefresh.current){needsRefresh.current=false;startTransition(()=>router.refresh())}};
+ const focusedSheet=focused?<ManagerWorkflowPanel key={focused.mode+":"+focused.id} mode={focused.mode} initialBinId={focused.id} initialBinIds={focused.ids} fixedBin={focused.mode!=="bulk"&&!!focused.id} presentation="sheet" onFastMutation={()=>{needsRefresh.current=true}} initialLogged={careSession?sessionLogged:undefined} onLoggedChange={careSession?setSessionLogged:undefined} bins={managerBins} onClose={()=>{if(careSession)setSelectionVersion(v=>v+1);finishFocused()}} onChangeSelection={()=>finishFocused()} onSwitchWorkflow={(mode,id)=>{finishFocused();setFocused({mode,id:id??null})}} onRequestSelection={view==="active"&&!initialSpecies?id=>{finishFocused();setSelectionRequest(old=>({binId:id,version:(old?.version??0)+1}))}:undefined} onPopulationSaved={(message,updated)=>{if(updated)setPopulationUpdates(old=>({...old,[updated.id]:updated}));setNotice(message);finishFocused()}} onCareFinished={message=>{setNotice(message);finishFocused();setSelectionVersion(v=>v+1)}}/>:null;
  const feedback=notice?<p className={browser.feedback} role="status">{notice}<button type="button" aria-label="Dismiss confirmation" onClick={()=>setNotice("")}><PodscapeLineIcon name="close"/></button></p>:null;
  if(initialWorkflow==="schedule"&&!view)return <section className={browser.directory} aria-label="Care Schedule" data-colony-care-workspace>
   <PortalShell title="Care Schedule" icon="calendar" actions={<ColonyWorkspaceClose title="Care Schedule" routeKey="/keeper/collection?workspace"/>} search={null} shortcuts={null}/>

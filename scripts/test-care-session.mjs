@@ -46,8 +46,8 @@ assert.match(read("app/keeper/new/NewBinForm.tsx"),/data-saving=\{!embedded&&pen
 
 // Both dismissal and completion reset bin selection, but changing selection keeps it.
 const portal=read("components/ColoniesPortal.tsx");
-assert.match(portal,/onClose=\{\(\)=>\{if\(careSession\)setSelectionVersion\(v=>v\+1\);setFocused\(null\)\}\}/);
-assert.match(portal,/onChangeSelection=\{\(\)=>setFocused\(null\)\}/);
+assert.match(portal,/onClose=\{\(\)=>\{if\(careSession\)setSelectionVersion\(v=>v\+1\);finishFocused\(\)\}\}/);
+assert.match(portal,/onChangeSelection=\{\(\)=>finishFocused\(\)\}/);
 assert.match(portal,/title="My Colonies" icon="grid" actions=\{null\} search=\{null\}/);
 assert.match(portal,/router.push\("\/keeper\/collection\?workflow=schedule"\)/);
 assert.match(read("app/keeper/scan/page.tsx"),/<ColonyWorkspaceClose title="Scan QR"/);

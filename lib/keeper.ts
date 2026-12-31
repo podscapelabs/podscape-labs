@@ -16,8 +16,8 @@ export async function keeperContext() {
  const { data: { user } } = await db.auth.getUser();
  return { db, user };
 }
-export async function listEnclosures(speciesId?:string): Promise<Enclosure[]> {
- const { db, user } = await keeperContext();
+export async function listEnclosures(speciesId?:string,context?:Awaited<ReturnType<typeof keeperContext>>): Promise<Enclosure[]> {
+ const { db, user } = context??await keeperContext();
  if (!db || !user) return [];
  let query=db.from("keeper_enclosures").select("*").eq("user_id",user.id);
  if(speciesId)query=query.eq("species_id",speciesId);
@@ -58,8 +58,8 @@ export type ManagerActivity={
  id:string;enclosureId:string;enclosureName:string;kind:string;note:string;createdAt:string;quantityChange:number|null;
 };
 /** Recent activity across the signed-in keeper's enclosures; never includes other users' records. */
-export async function listManagerActivity(limit=12):Promise<ManagerActivity[]>{
- const {db,user}=await keeperContext();
+export async function listManagerActivity(limit=12,context?:Awaited<ReturnType<typeof keeperContext>>):Promise<ManagerActivity[]>{
+ const {db,user}=context??await keeperContext();
  if(!db||!user)return [];
  const {data,error}=await db.from("keeper_events")
   .select("id,enclosure_id,kind,note,quantity_change,created_at")
@@ -114,8 +114,8 @@ export async function listQuickCareActivity(enclosureIds:string[]):Promise<Recor
 }
 
 /** One latest care/inspection event per active, owned bin; never the truncated activity feed. */
-export async function listCareSessionDates():Promise<Record<string,string|null>>{
- const {db,user}=await keeperContext();if(!db||!user)return{};
+export async function listCareSessionDates(context?:Awaited<ReturnType<typeof keeperContext>>):Promise<Record<string,string|null>>{
+ const {db,user}=context??await keeperContext();if(!db||!user)return{};
  const {data,error}=await db.from("keeper_enclosures").select("id,keeper_events(created_at)")
   .eq("user_id",user.id).eq("is_archived",false).eq("keeper_events.user_id",user.id)
   .or('kind.in.(maintenance,feeding),and(kind.eq.observation,note.eq."Inspected · No care")',{referencedTable:"keeper_events"})
