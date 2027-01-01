@@ -18,7 +18,7 @@ function Medallion({seal,large=false}:{seal:Seal;large?:boolean}){
    <circle cx="56" cy="56" r="50" className={styles.track}/>
    <circle cx="56" cy="56" r="50" pathLength="100" strokeDasharray={seal.earned/seal.total*100+" 100"} transform="rotate(-90 56 56)" className={styles.fill}/>
   </svg>
-  <span className={styles.photo}>{seal.image?<img src={seal.image} alt="" loading={large?"eager":"lazy"} style={{objectPosition:(seal.imagePositionX??50)+"% "+(seal.imagePositionY??50)+"%"}}/>:<PodscapeLineIcon name="leaf"/>}</span>
+  <span className={styles.photo}>{seal.image?<img src={seal.image} alt="" loading={large?"eager":"lazy"} style={{objectPosition:(seal.imagePositionX??50)+"% "+(seal.imagePositionY??50)+"%",transform:"scale("+(seal.imageZoom||1)+")"}}/>:<PodscapeLineIcon name="leaf"/>}</span>
   {complete&&<span className={styles.goldBadge}><PodscapeLineIcon name="trophy"/></span>}
  </span>;
 }
@@ -90,7 +90,7 @@ export default function AchievementPortal({exp,actualExp=exp,retirementExp=0,ret
    <div className={styles.keeperMark}><PodscapeLineIcon name="achievement"/></div>
    <div className={styles.keeperCopy}><h2 id="keeper">{prestige?"Keeper Level "+prestige.level:"Keeper progression"}</h2>
     {prestige&&exp!==null?<><p>Molt {prestige.molt} · {count(exp)} lifetime EXP</p><progress aria-label="Level progress" value={prestige.cycleExp-prestige.levelStart} max={prestige.levelEnd-prestige.levelStart}/><small>{count(prestige.levelEnd-prestige.cycleExp)} EXP to {prestige.level===50?"next Molt":"level "+(prestige.level+1)}</small></>:<p>Lifetime EXP is temporarily unavailable.</p>}
-    {retirementExp>0&&actualExp!==null&&<details className={styles.rebalance}><summary>Preview: {count(retirementExp)} EXP retired</summary><p>Current live balance: {count(actualExp)} EXP. This preview excludes retired achievement rewards; no balance has been changed.</p></details>}
+    {retirementExp>0&&actualExp!==null&&<details className={styles.rebalance}><summary>Planned EXP cleanup: {count(retirementExp)} EXP</summary><p>Estimated balance after approved cleanup: {count(Math.max(0,actualExp-retirementExp))} EXP (Level {keeperPrestige(Math.max(0,actualExp-retirementExp)).level}). Your current earned balance is unchanged.</p></details>}
     {retirementUnavailable&&<small role="status">EXP cleanup estimate unavailable; showing your existing balance.</small>}
    </div>
   </section>

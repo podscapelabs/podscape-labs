@@ -13,6 +13,11 @@ export const keeperPreviewKey=(id:string)=>"ps-preview-keeper-privacy:"+id;
 export const validKeeperUsername=(name:string)=>/^[A-Za-z0-9_]{3,24}$/.test(name);
 export type KeeperSpecies={id:string;name:string;slug:string;image:string|null;positionX:number;positionY:number;zoom:number};
 export type KeeperProfile={username:string;wishlist:KeeperSpecies[]|null;collection:KeeperSpecies[]|null;mastery:KeeperSpecies[]|null;progress:{level:number;molt:number}|null};
+/** Apply discovery and section consent to an owner's local visitor preview. */
+export function keeperVisitorPreview(profile:KeeperProfile,prefs:KeeperPrivacy|undefined,shareable:boolean):KeeperProfile{
+ const visible=shareable&&prefs?.keeper_profile_public===true;
+ return {...profile,wishlist:visible&&prefs?.wishlist_public?profile.wishlist:null,collection:visible&&prefs?.keeper_collection_public?profile.collection:null,mastery:visible&&prefs?.keeper_mastery_public?profile.mastery:null,progress:visible&&prefs?.keeper_progress_public?profile.progress:null};
+}
 export type KeeperDirectoryRow={username:string;wishlist:boolean;collection:boolean;mastery:boolean;progress:boolean;wishlist_ids?:string[]|null;demo?:boolean};
 export function earnedMasteryIds(keys:string[]){
  const families=new Map<string,Map<string,number>>();

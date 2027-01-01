@@ -3,6 +3,7 @@ import {customerSupabase} from "@/lib/customer-auth/server";
 import {getSupabaseAdmin} from "@/lib/supabase-admin";
 import {getSpeciesRecords} from "@/lib/species-store";
 import {speciesDisplayName} from "@/data/species";
+import {getApprovedSpeciesThumbnails} from "@/lib/member-photo-gallery";
 import {masteryAlbum,type Colony,type Observation,type Unlock} from "@/lib/achievement-engine/mastery-album";
 import AchievementPortal from "./AchievementPortal";
 import {forecastRetirement,type RewardEvent} from "@/lib/achievement-engine/reward-retirement";
@@ -49,12 +50,14 @@ export default async function ProgressPage({searchParams}:{searchParams:Promise<
    const rows=(result.data||[]) as Colony[];colonies.push(...rows);if(rows.length<500)break;
   }
  })()]);
- const art=records.filter(r=>r.kind==="species"&&r.status==="published").map(r=>({id:r.id,name:speciesDisplayName(r),image:r.image,imagePositionX:r.imagePositionX,imagePositionY:r.imagePositionY,imageZoom:r.imageZoom}));
+ const published=records.filter(r=>r.kind==="species"&&r.status==="published");
+ const thumbs=await getApprovedSpeciesThumbnails(published.filter(r=>!r.image).map(r=>r.id)).catch(()=>({} as Record<string,string>));
+ const art=published.map(r=>({id:r.id,name:speciesDisplayName(r),image:r.image||thumbs[r.id]||null,imagePositionX:r.image?r.imagePositionX:50,imagePositionY:r.image?r.imagePositionY:50,imageZoom:r.image?r.imageZoom:1}));
  const album=masteryAlbum({art,colonies,observations:(metrics?.data||[]) as Observation[],unlocks,legacy,indexViews:views.count||0,verifiedObservations:verifiedMetrics&&!verifiedMetrics.error?(verifiedMetrics.data||[]) as Observation[]:null});
  const query=typeof params.q==="string"?params.q.trim().slice(0,100):"";
  const selected=typeof params.species==="string"?album.seals.find(s=>s.id===params.species):undefined;
  const actualExp=progress.error?null:Math.max(0,Number(progress.data?.total_exp||0));
  const forecast=actualExp===null||rewardError?null:forecastRetirement(actualExp,rewardEvents);
  const view=params.view==="collection"||query?"collection":params.view==="milestones"?"milestones":"";
- return <AchievementPortal exp={forecast?.balanced?forecast.projected:actualExp} actualExp={actualExp} retirementExp={forecast?.balanced?forecast.retiredExp:0} retirementUnavailable={actualExp!==null&&(!forecast||!forecast.balanced)} seals={album.seals} keeper={album.keeper} selected={selected} query={query} partial={partial} view={view}/>;
+ return <AchievementPortal exp={actualExp} actualExp={actualExp} retirementExp={forecast?.balanced?forecast.retiredExp:0} retirementUnavailable={actualExp!==null&&(!forecast||!forecast.balanced)} seals={album.seals} keeper={album.keeper} selected={selected} query={query} partial={partial} view={view}/>;
 }

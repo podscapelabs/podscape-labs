@@ -5,11 +5,11 @@ import {useAutoRotation} from "./useAutoRotation";
 import type {ApprovedSpeciesPhoto} from "@/lib/approved-species-photos";
 
 export function RotatingSpeciesPhoto({
- official,officialAlt="",approved=[],className="",positionX=50,positionY=50,zoom=1,mode="card"
+ official,officialAlt="",approved=[],className="",positionX=50,positionY=50,zoom=1,mode="card",eager=false
 }:{
  official?:string|null;officialAlt?:string;approved?:ApprovedSpeciesPhoto[];
  className?:string;positionX?:number;positionY?:number;zoom?:number;
- mode?:"card"|"hero";
+ mode?:"card"|"hero";eager?:boolean;
 }){
  const [index,setIndex]=useState(0);
  const anchor=useRef<HTMLSpanElement>(null);
@@ -37,8 +37,8 @@ export function RotatingSpeciesPhoto({
  return <>
   {mode==="card"&&available>1?<span ref={anchor} aria-hidden="true" style={{position:"absolute",inset:0,pointerEvents:"none"}}/>:null}
   {isOfficial&&official?
-   <Image className={className} src={official} alt={officialAlt} fill sizes={sizes} loading={mode==="hero"?"eager":"lazy"} decoding="async" style={sharedStyle}/>:
-   community?<img className={className} src={community.url} alt={`Community species photo by ${community.credit}`} loading="lazy" decoding="async" style={{position:"absolute",inset:0,width:"100%",height:"100%",...sharedStyle}}/>:null}
+   <Image className={className} src={official} alt={officialAlt} fill sizes={sizes} loading={mode==="hero"||eager?"eager":"lazy"} decoding="async" style={sharedStyle}/>:
+   community?<img className={className} src={community.url} alt={`Community species photo by ${community.credit}`} loading={mode==="hero"||eager?"eager":"lazy"} decoding="async" style={{position:"absolute",inset:0,width:"100%",height:"100%",...sharedStyle}}/>:null}
   {rotating&&nextSrc?<span key={nextKey} aria-hidden="true" style={{position:"absolute",inset:0,opacity:0,pointerEvents:"none",overflow:"hidden"}}>{nextOfficial?<Image src={nextSrc} alt="" fill sizes={sizes} loading="eager" onLoad={markReady}/>:<img src={nextSrc} alt="" loading="eager" onLoad={markReady} style={{width:"100%",height:"100%",objectFit:"cover"}}/>}</span>:null}
   {community&&mode==="hero"?<span aria-label={`Community photo by ${community.credit}`} style={{position:"absolute",right:12,bottom:12,zIndex:2,padding:"5px 9px",borderRadius:9,fontSize:10,background:"rgba(10,21,15,.78)",color:"#fff",pointerEvents:"none"}}>Photo: {community.credit}</span>:null}
  </>;

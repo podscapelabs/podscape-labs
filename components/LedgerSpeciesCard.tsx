@@ -6,8 +6,9 @@ import { RotatingSpeciesPhoto } from "./RotatingSpeciesPhoto";
 import { colonyStatusLabels, type ColonyStatus } from "@/data/collection";
 import { speciesDisplayName, speciesScientificName, type SpeciesRecord } from "@/data/species";
 
-export function LedgerSpeciesCard({ record, compact = false, showCollectionAction = false, collected = false, wished = false, signedIn = false, collectionDetails, nativeNavigation = false, approvedPhotos = [] }: {
+export function LedgerSpeciesCard({ record, compact = false, showCollectionAction = false, collected = false, wished = false, signedIn = false, collectionDetails, nativeNavigation = false, approvedPhotos = [], eagerPhoto=false }: {
   record: SpeciesRecord;
+  eagerPhoto?:boolean;
   approvedPhotos?: ApprovedSpeciesPhoto[];
   nativeNavigation?: boolean;
   compact?: boolean;
@@ -19,7 +20,7 @@ export function LedgerSpeciesCard({ record, compact = false, showCollectionActio
 }) {
   const cardContent = <>
     <div className={styles.cardPhoto}>
-      {record.image || approvedPhotos.length ? <RotatingSpeciesPhoto official={record.image} officialAlt={record.imageAlt || speciesScientificName(record)} approved={approvedPhotos} positionX={record.imagePositionX} positionY={record.imagePositionY} zoom={record.imageZoom} /> : <span className={styles.photoPending}><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/></svg>Photo pending</span>}
+      {record.image || approvedPhotos.length ? <RotatingSpeciesPhoto eager={eagerPhoto} official={record.image} officialAlt={record.imageAlt || speciesScientificName(record)} approved={approvedPhotos} positionX={record.imagePositionX} positionY={record.imagePositionY} zoom={record.imageZoom} /> : <span className={styles.photoPending}><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m3 17 5-5 4 4 4-5 5 6"/></svg>Photo pending</span>}
     </div>
     <strong>{speciesDisplayName(record)}</strong>
     <em>{speciesScientificName(record)}</em>
