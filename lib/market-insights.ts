@@ -12,9 +12,8 @@ export function summarizeMarket(rows:Observation[],quantity:number,now=Date.now(
 
 /** Prices must be converted to a common currency before calling this function. */
 export type ValuationObservation = Observation & { priceBasis?: "pack" | "perPod"; country?: string };
-export function estimateMarketValue(rows: ValuationObservation[], cultureSize: number, country?: string, now = Date.now()) {
-  if (!Number.isSafeInteger(cultureSize) || cultureSize < 1) throw new RangeError("Invalid culture size");
-  const latest = new Map<string, ValuationObservation>();
+export function selectValuationEvidence<T extends ValuationObservation>(rows:T[],country?:string,now=Date.now()) {
+  const latest = new Map<string,T>();
   for (const row of rows) {
     const date = Date.parse(row.observedAt);
     if (!Number.isFinite(date) || date > now || !row.vendor.trim() || !row.listing.trim()) continue;
@@ -29,6 +28,12 @@ export function estimateMarketValue(rows: ValuationObservation[], cultureSize: n
   const vendorKey = (r: ValuationObservation) => r.vendor.trim().toLowerCase();
   const useLocal = !!country && new Set(local.map(vendorKey)).size >= 3;
   const selected = useLocal ? local : eligible;
+  return {selected,useLocal};
+}
+export function estimateMarketValue(rows: ValuationObservation[], cultureSize: number, country?: string, now = Date.now()) {
+  if (!Number.isSafeInteger(cultureSize) || cultureSize < 1) throw new RangeError("Invalid culture size");
+  const {selected,useLocal}=selectValuationEvidence(rows,country,now);
+  const vendorKey = (r: ValuationObservation) => r.vendor.trim().toLowerCase();
   const groups = new Map<string, {value:number; weight:number}[]>();
   for (const r of selected) {
     const value = r.priceBasis === "perPod" ? r.price : r.price / r.quantity;
@@ -62,4 +67,16 @@ export function estimateMarketValue(rows: ValuationObservation[], cultureSize: n
     averagePerPod:vendors?estimates.reduce((s,r)=>s+r.value,0)/vendors:null,
     listings:selected.length, vendors, scope:useLocal?"local":"global",
     confidence:vendors>=5&&recentVendors>=5&&selected.length>=10?"high":vendors>=3&&recentVendors>=2?"moderate":vendors?"low":"unavailable" };
+}
+
+/** Never calculate a valuation from an FX-selected subset of the eligible evidence. */
+export function convertValuationEvidence<T extends ValuationObservation & {currency:string}>(rows:T[],country:string,currency:string,convert:(price:number,from:string,to:string)=>number|null,now=Date.now()){
+ const {selected}=selectValuationEvidence(rows,country,now);
+ const converted:ValuationObservation[]=[],missing=new Set<string>();
+ for(const row of selected){
+  const price=row.currency===currency?row.price:convert(row.price,row.currency,currency);
+  if(price===null||!Number.isFinite(price)||price<=0){missing.add(row.currency);continue}
+  converted.push({...row,price});
+ }
+ return {rows:missing.size?[]:converted,missingCurrencies:[...missing].sort(),selected};
 }
