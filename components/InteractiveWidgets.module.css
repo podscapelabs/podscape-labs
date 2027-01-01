@@ -109,3 +109,16 @@
 .todoFoot{display:flex;justify-content:space-between;align-items:center;gap:6px;flex:none}
 .todoFoot button{min-height:32px!important}.todoEmpty{margin:auto 0;text-align:center}
 .todo button:focus-visible,.todo input:focus-visible{outline:2px solid var(--theme-accent);outline-offset:1px}
+
+/* Keep one visible to-do count; arrows navigate the stable compact pages. */
+.todo header .taskCount{font-variant-numeric:tabular-nums;color:var(--ps-text-secondary,var(--muted));font-size:.67rem;font-weight:600}
+.todo .taskPageControls{display:flex;align-items:center;flex:none;gap:2px}
+.todo .taskPageControls button{min-width:30px;min-height:30px;border-color:transparent;background:transparent;font-size:1.2rem;line-height:1}
+.todo .taskPageControls button:disabled{opacity:.27}
+.todo .taskNav .taskAdd{min-height:32px;min-width:34px;border-radius:9px;gap:4px;font-weight:700}
+.todo .taskAdd span{font-size:1.05rem;line-height:1}
+.todo[data-tool-size="small"] .taskNav .taskAdd{width:34px;padding:0}
+.todo[data-tool-size="medium"]{padding:7px;gap:3px}
+.todo[data-tool-size="medium"] .taskViewport{justify-content:flex-start;gap:1px}
+.todo[data-tool-size="large"] .taskViewport{flex:1 1 0}
+.todo[data-tool-size="large"]{height:100%}

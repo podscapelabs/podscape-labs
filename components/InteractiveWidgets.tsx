@@ -34,16 +34,17 @@ export function TodayPlanWidget({scope,size}:{scope:string;size:WidgetSize}){
  function save(next:Task[]){setTasks(next);try{localStorage.setItem(key,JSON.stringify(next));setNotice("")}catch{setNotice("Not saved on this device.")}}
  const remaining=tasks.filter(t=>!t.done),compact=size!=="large";
  const {pageSize,pages,index,shown}=taskWidgetPage(tasks,size,page);
+ const full=tasks.length>=12;
  function add(){const title=draft.trim();if(!ready||!title||tasks.length>=12)return;save([...tasks,{id:crypto.randomUUID(),title,done:false}]);setDraft("");setAdding(false);setPage(Math.floor(tasks.length/pageSize))}
  const form=<form className={styles.todoForm} onSubmit={e=>{e.preventDefault();add()}}><input aria-label="New personal task" placeholder="Add task…" maxLength={80} value={draft} onChange={e=>setDraft(e.target.value)} autoFocus={compact&&adding}/><button type="submit" disabled={!ready||!draft.trim()||tasks.length>=12}>Add</button>{compact&&<button type="button" aria-label="Cancel adding task" onClick={()=>setAdding(false)}>×</button>}</form>;
  return <section className={styles.panel+" "+styles.todo} data-tool-size={size} aria-label="My To-do List">
-  <header><h2>My To-do List</h2><small>{remaining.length} left</small></header>
+  <header><h2>My To-do List</h2>{ready&&tasks.length>0&&<small className={styles.taskCount} aria-live="polite">{remaining.length?remaining.length+" left":"All done"}</small>}</header>
   {compact&&adding?form:<>
    <div className={styles.taskViewport} aria-label="Tasks">{shown.length?shown.map(t=><div className={styles.task} key={t.id}><label><input type="checkbox" checked={t.done} disabled={!ready} onChange={e=>save(tasks.map(item=>item.id===t.id?{...item,done:e.target.checked}:item))}/><span title={t.title} className={t.done?styles.doneTask:undefined}>{t.title}</span></label><button type="button" aria-label={"Remove "+t.title} onClick={()=>save(tasks.filter(item=>item.id!==t.id))}>×</button></div>):<small className={styles.todoEmpty}>{ready?"No tasks yet":"Loading tasks…"}</small>}</div>
    {compact?<div className={styles.taskNav}>
-    {pages>1&&<><button type="button" aria-label="Previous task page" disabled={index===0} onClick={()=>setPage(index-1)}>‹</button><small aria-live="polite">{index+1}/{pages}</small><button type="button" aria-label="Next task page" disabled={index===pages-1} onClick={()=>setPage(index+1)}>›</button></>}
-    <button className={styles.taskAdd} type="button" aria-label="Add task" disabled={!ready||tasks.length>=12} onClick={()=>setAdding(true)}>+ Add</button>
-   </div>:<>{form}<div className={styles.todoFoot}><small>{tasks.length}/12 · saved on this device</small>{tasks.some(t=>t.done)&&<button type="button" onClick={()=>save(remaining)}>Clear completed</button>}</div></>}
+    {pages>1&&<div className={styles.taskPageControls} role="group" aria-label="Task page navigation"><button type="button" aria-label="Previous task page" disabled={index===0} onClick={()=>setPage(index-1)}>‹</button><span className="sr-only" aria-live="polite">Page {index+1} of {pages}</span><button type="button" aria-label="Next task page" disabled={index===pages-1} onClick={()=>setPage(index+1)}>›</button></div>}
+    <button className={styles.taskAdd} type="button" aria-label="Add task" title={full?"List full. Remove a task to add another.":"Add task"} disabled={!ready||full} onClick={()=>setAdding(true)}><span aria-hidden="true">+</span>{size==="medium"&&" Add task"}</button>
+   </div>:<>{!full&&form}<div className={styles.todoFoot}><small>{full?"List full — remove a task to add another.":"Saved on this device"}</small>{tasks.some(t=>t.done)&&<button type="button" onClick={()=>save(remaining)}>Clear completed</button>}</div></>}
   </>}
   {notice&&<small role="status">{notice}</small>}
  </section>
