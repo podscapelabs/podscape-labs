@@ -25,4 +25,8 @@ assert.match(page,/Molt & Prestige/,"Molt is visible as a future system only");
 assert.match(page,/no reset is active now/,"No fake reset should be implied");
 assert.match(hub,/href="\/account\/progress\/rankings"/,"My Progress must link to standings");
 assert.match(arcade,/href="\/account\/progress\/rankings"/,"Arcade Rankings must link to lifetime leaderboard");
+assert.ok(page.includes('import styles from "@/app/fun-zone/leaderboard/leaderboard.module.css"'),"Lifetime and Arcade must share leaderboard styling");
+assert.ok(page.indexOf('className={styles.personal}')<page.indexOf('className={styles.standings}')&&page.indexOf('className={styles.standings}')<page.indexOf('className={styles.actions}'),"Personal rank and standings must precede secondary controls");
+assert.ok(page.includes('className={styles.points}><b>{format(keeper.exp)}</b><small>Level {format(keeper.level)}</small>'),"Keeper level belongs beneath EXP in the shared score column");
+assert.ok(page.includes('trigger="Name privacy"'),"Keep privacy discoverable with a concise control");
 console.log("Lifetime EXP rankings source checks passed: privacy, level parity, ranking and navigation.");
