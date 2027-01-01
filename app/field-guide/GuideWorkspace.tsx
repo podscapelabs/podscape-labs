@@ -1,9 +1,8 @@
 "use client";
 import {PortalWidgetWorkspace,type PortalGridWidget} from "@/components/PortalWidgetWorkspace";
-import {WidgetBulletin} from "@/components/WidgetGrid";
 import {SubstrateCalculatorWidget} from "@/components/InteractiveWidgets";
 import {RotatingUpdateWidget} from "@/components/RotatingUpdateWidget";
-import {LatestReadingWidget} from "@/components/ReadingPortalWidgets";
+import {LatestReadingWidget,FeaturedReadingWidget} from "@/components/ReadingPortalWidgets";
 type Guide={id:string;slug:string;title:string;summary:string;category:string;updatedAt:string;image?:string};
 const allHref="/field-guide?view=all#all-guides";
 export function GuideWorkspace({scope,guides,depthOptions}:{scope:string;guides:Guide[];depthOptions:{id:string;name:string;depth:string}[]}){
@@ -12,8 +11,8 @@ export function GuideWorkspace({scope,guides,depthOptions}:{scope:string;guides:
  const discovery=latest.filter(g=>g.id!==featured?.id);
  const href=(g:Guide)=>"/field-guide/"+g.slug;
  const widgets:PortalGridWidget[]=[
- {id:"featured",title:"Featured Guide",icon:"book",render:size=><WidgetBulletin title="Featured Guide" icon="book" label={size==="medium"?featured?.category:undefined} headline={featured?.title||"Guides are taking shape"} href={featured?href(featured):allHref} action="Read"/>},
- {id:"latest",title:"Latest Guides",icon:"note",render:()=> <LatestReadingWidget title="Latest Guides" icon="note" entries={latest.map(g=>({id:g.id,title:g.title,detail:g.category,href:href(g),image:g.image}))} allHref={allHref} empty="No published guides yet."/>},
+ {id:"featured",title:"Featured Guide",icon:"book",render:size=><FeaturedReadingWidget size={size} entry={featured?{id:featured.id,title:featured.title,detail:featured.category,href:href(featured),image:featured.image}:undefined} summary={featured?.summary} allHref={allHref}/>},
+ {id:"latest",title:"Latest Guides",icon:"note",render:size=> <LatestReadingWidget size={size} title="Latest Guides" icon="note" entries={latest.map(g=>({id:g.id,title:g.title,detail:g.category,href:href(g),image:g.image}))} allHref={allHref} empty="No published guides yet."/>},
  {id:"discover",title:"Discover a Guide",icon:"book",render:()=> <RotatingUpdateWidget title="Discover a Guide" icon="book" heroImage items={(discovery.length?discovery:latest).map(g=>({title:g.title,href:href(g),label:g.category,description:g.summary,image:g.image}))} href={allHref} empty="No published guides yet."/>},
  {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget options={depthOptions} size={size}/>}
  ];

@@ -67,3 +67,11 @@
 .gallery{gap:18px}
 .gallery>section{gap:8px}
 .gallery>section>h3{padding-inline:2px}
+
+/* Size selection and the live example belong together; only actions stay pinned. */
+.detailScroll{flex:0 1 auto}
+.detailScroll>.stage{min-height:0;margin:0;padding-block:8px 12px;align-items:start}
+.sizeChoices{display:flex;gap:4px;padding:4px;border:1px solid var(--ps-border,var(--line));border-radius:12px;background:var(--ps-surface-muted,var(--paper));flex:none}
+.sizeChoices button{flex:1;min-width:0;min-height:44px;border:0;border-radius:8px;background:transparent;color:var(--ps-text-secondary,var(--muted));font:700 .8rem/1.2 var(--ps-font-ui,system-ui,sans-serif);cursor:pointer}
+.sizeChoices button[aria-pressed=true]{background:var(--ps-accent,var(--forest));color:var(--ps-accent-text,var(--theme-accent-contrast,var(--paper)))}
+.sizeChoices button:focus-visible{outline:2px solid var(--ps-focus,var(--forest));outline-offset:-2px}

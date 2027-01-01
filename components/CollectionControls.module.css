@@ -204,3 +204,9 @@
 .photoPending svg{flex:none;width:18px;height:18px}
 .photoCard>strong{line-height:1.25;margin-top:0}.photoCard>em{line-height:1.3}
 @media(max-width:450px){.cardPhoto[data-photo-pending=true]{height:78px}.photoPending{flex-direction:column;gap:3px;padding-right:32px;font-size:.62rem}}
+
+/* Unphotographed records stay compact and visibly distinct from real photos. */
+.cardPhoto[data-photo-pending=true]{height:82px;border-style:solid;background:var(--ps-surface-muted,var(--surface));border-color:var(--ps-border,var(--border))}
+.photoPending{color:var(--ps-text-secondary,var(--text-secondary));font-weight:500}
+.photoPending svg{color:var(--ps-accent,var(--text-secondary))}
+@media(max-width:450px){.cardPhoto[data-photo-pending=true]{height:74px}}

@@ -8,17 +8,17 @@ import calc from "./SubstrateCalculatorWidget.module.css";
 import {FocusedColonySheet} from "./FocusedColonySheet";
 import {taskWidgetPage} from "@/lib/task-widget-pages";
 import {indexDepths,dimensionDisplay,substrateLitres,substrateResult,substrateResultRange,SUBSTRATE_UNIT_KEY,CM_PER_INCH,type DimensionInput,type SubstrateUnit} from "@/lib/substrate-calculator";
-type Choice={id:string;title:string;href:string;detail?:string;group?:string};
+type Choice={id:string;title:string;href:string;detail?:string;group?:string;icon?:PodscapeIconName};
 export function InteractiveWidgetPanel({title,icon,children,inline=false}:{title:string;icon:PodscapeIconName;children:ReactNode;inline?:boolean}){
  return <section className={styles.panel+(inline?" "+styles.inlineTool:"")} aria-label={title}>{!inline&&<header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>}{children}</section>;
 }
-export function DiscoveryWidget({title,icon,choices,size,action="Explore",empty="No matching entries yet."}:{title:string;icon:PodscapeIconName;choices:Choice[];size:WidgetSize;action?:string;empty?:string}){
+export function DiscoveryWidget({title,icon,choices,size,action="Explore",empty="No matching entries yet.",presentation}:{title:string;icon:PodscapeIconName;choices:Choice[];size:WidgetSize;action?:string;empty?:string;presentation?:"game"}){
  const [selected,setSelected]=useState(""),[group,setGroup]=useState("");
  const groups=[...new Set(choices.map(item=>item.group).filter((g):g is string=>Boolean(g)))];
  const eligible=choices.filter(item=>size!=="large"||!group||item.group===group);
  const item=eligible.find(item=>item.id===selected)||eligible[0];
  function shuffle(){const others=eligible.filter(next=>next.id!==item?.id);if(others.length)setSelected(others[Math.floor(Math.random()*others.length)].id)}
- return <InteractiveWidgetPanel title={title} icon={icon}>{size==="large"&&groups.length>1?<select aria-label={title+" category"} value={group} onChange={e=>{setGroup(e.target.value);setSelected("")}}><option value="">All categories</option>{groups.map(g=><option key={g}>{g}</option>)}</select>:null}<div className={styles.body} aria-live="polite">{item?<><strong className={styles.headline}>{item.title}</strong>{size==="large"&&item.detail?<small>{item.detail}</small>:null}</>:<small>{empty}</small>}</div>{item?<div className={styles.actions}>{eligible.length>1?<button type="button" onClick={shuffle}>Shuffle</button>:null}<Link href={item.href}>{action} →</Link></div>:null}</InteractiveWidgetPanel>
+ return <InteractiveWidgetPanel title={title} icon={icon}>{size==="large"&&groups.length>1?<select aria-label={title+" category"} value={group} onChange={e=>{setGroup(e.target.value);setSelected("")}}><option value="">All categories</option>{groups.map(g=><option key={g}>{g}</option>)}</select>:null}<div className={styles.body} aria-live="polite">{item?presentation==="game"?<div className={styles.gameDiscovery}><span className={styles.gameDiscoveryIcon}><PodscapeLineIcon name={item.icon||"gamepad"}/></span><div>{item.group?<small>{item.group}</small>:null}<strong className={styles.headline}>{item.title}</strong>{size==="large"&&item.detail?<small>{item.detail}</small>:null}</div></div>:<><strong className={styles.headline}>{item.title}</strong>{size==="large"&&item.detail?<small>{item.detail}</small>:null}</>:<small>{empty}</small>}</div>{item?<div className={styles.actions}>{eligible.length>1?<button type="button" onClick={shuffle}>Shuffle</button>:null}<Link href={item.href}>{action} →</Link></div>:null}</InteractiveWidgetPanel>
 }
 export function QuickBinWidget({bins,onOpen,size}:{bins:{id:string;displayName:string;quantity:number}[];onOpen:(action:"care"|"notes"|"population",id:string)=>void;size:WidgetSize}){
  const [id,setId]=useState("");

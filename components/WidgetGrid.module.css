@@ -197,3 +197,9 @@ button.bulletin{width:100%;text-align:left;cursor:pointer;font:inherit}
 .metrics[data-metric-count="0"]{display:none}.grid>[data-widget-size="small"] .metric:has(.metrics[data-metric-count="0"]){grid-template-columns:42px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}.grid>[data-widget-size="small"] .metric:has(.metrics[data-metric-count="0"])>div:not(.metrics){grid-column:2;grid-row:2;min-width:0}
 
 .grid>[data-widget-size] [data-widget-content] .metric,.grid>[data-widget-size] [data-widget-content] .bulletin{min-width:0}.grid .metrics>div{min-width:0}.grid .metrics strong{overflow-wrap:anywhere;max-width:100%}.grid>[data-widget-size="small"] .metric:has(.metrics[data-metric-count="0"])>div:not(.metrics){max-width:100%;overflow-wrap:anywhere}
+
+/* Short strips center their content rather than stretching a mostly empty row. */
+.grid>[data-widget-size="small"] .metric:not(:has(.levelProgress)):not(:has(.metrics[data-metric-count="0"])),.grid>[data-widget-size="small"] .bulletin{grid-template-rows:auto auto;align-content:center}
+.grid>[data-widget-size="small"] .metric:not(:has(.levelProgress)) .metrics,.grid>[data-widget-size="small"] .bulletin .bulletinBody{align-content:center}
+/* Row spans absorb differing card heights without dense reordering or touching saved layouts. */
+@media(min-width:900px){.grid[data-compact-desktop=true]:not([data-widget-preview-mode]){grid-auto-rows:4px;row-gap:0;grid-auto-flow:row}.grid[data-compact-desktop=true]>[data-widget-size]{grid-row-end:span var(--widget-row-span,1)}}

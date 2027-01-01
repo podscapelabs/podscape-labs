@@ -4,7 +4,7 @@ import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
 import {WidgetGrid,type WidgetSize} from "./WidgetGrid";
 import styles from "./VisualWidgetGallery.module.css";
 export type VisualWidgetEntry={id:string;title:string;description:string;icon:PodscapeIconName;group:string;added:boolean;size:WidgetSize;options:readonly WidgetSize[];render:(size:WidgetSize)=>ReactNode;onSize:(size:WidgetSize)=>void;onToggle:()=>void;unavailable?:boolean};
-const sizeLabel:Record<WidgetSize,string>={small:"Small · short strip",medium:"Medium · square",large:"Large · detailed panel"};
+const sizeLabel:Record<WidgetSize,string>={small:"Small · short strip",medium:"Medium · compact card",large:"Large · detailed panel"};
 function Preview({entry,size}:{entry:VisualWidgetEntry;size:WidgetSize}){
  const previewRef=useRef<HTMLDivElement>(null);
  useLayoutEffect(()=>{
@@ -49,17 +49,14 @@ export function VisualWidgetGallery({entries}:{entries:VisualWidgetEntry[]}){
   <div className={styles.detailScroll}>
   <button ref={backRef} className={styles.back} type="button" onClick={goBack}><PodscapeLineIcon name="arrow-right"/> Back to widgets</button>
   <div className={styles.detailTitle}><h3>{entry.title}</h3><p>{entry.description}</p></div>
+  <div className={styles.sizeChoices} role="group" aria-label="Widget size previews" onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}}}>
+   {entry.options.map(size=><button key={size} type="button" aria-pressed={size===activeSize} aria-label={sizeLabel[size]} onClick={()=>setDraft(size)}>{size[0].toUpperCase()+size.slice(1)}{entry.options.length===1?" only":""}</button>)}
+  </div>
   <div className={styles.stage} onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}} onTouchEnd={e=>{const start=touch.current;touch.current=null;if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)}}>
    <Preview key={entry.id+":"+activeSize} entry={entry} size={activeSize}/>
   </div>
   </div>
   <div className={styles.detailFooter}>
-  {entry.options.length>1?<div className={styles.variantNav} role="group" aria-label="Widget size previews" onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();step(e.key==="ArrowRight"?1:-1)}}}>
-   <button data-ps-action="icon" type="button" aria-label="Previous size" disabled={entry.options.indexOf(activeSize)<=0} onClick={()=>step(-1)}><PodscapeLineIcon name="arrow-right"/></button>
-   <div className={styles.dots}>{entry.options.map(size=><button key={size} type="button" aria-pressed={size===activeSize} aria-label={sizeLabel[size]} onClick={()=>setDraft(size)}><span/></button>)}</div>
-   <button data-ps-action="icon" type="button" aria-label="Next size" disabled={entry.options.indexOf(activeSize)>=entry.options.length-1} onClick={()=>step(1)}><PodscapeLineIcon name="arrow-right"/></button>
-  </div>:null}
-  <p className={styles.sizeCaption} aria-live="polite">{sizeLabel[activeSize]}{entry.options.length===1?" · Only size":""}</p>
   {entry.unavailable?<p className={styles.notice}>This species does not have this information yet. Your choice applies to other species.</p>:null}
   <div className={styles.detailActions}><button data-ps-action="primary" type="button" className={styles.primary} disabled={entry.added&&entry.size===activeSize} onClick={()=>{entry.onSize(activeSize);if(!entry.added)entry.onToggle();goBack()}}>{entry.added?(entry.size===activeSize?"Added":"Apply size"):"＋ Add Widget"}</button>{entry.added?<button data-ps-action="secondary" type="button" className={styles.remove} onClick={()=>{entry.onToggle();goBack()}}>Remove Widget</button>:null}</div>
  </div>

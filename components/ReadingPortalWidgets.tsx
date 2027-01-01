@@ -6,7 +6,7 @@ import {useAutoRotation} from "./useAutoRotation";
 import {PodscapeInfoDialog} from "./PodscapeInfoDialog";
 import {createPortal} from "react-dom";
 import {PodscapeLineIcon,type PodscapeIconName} from "./PodscapeLineIcon";
-import type {WidgetSize} from "./WidgetGrid";
+import {WidgetBulletin,type WidgetSize} from "./WidgetGrid";
 import styles from "./InteractiveWidgets.module.css";
 import extra from "./ReadingPortalWidgets.module.css";
 export type BrowseChoice={id:string;label:string;count:number;href:string};
@@ -16,8 +16,13 @@ export function BrowseCountsWidget({title,icon,choices,size,noun}:{title:string;
  return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header><select aria-label={title+" category"} value={item?.id||""} onChange={e=>setSelected(e.target.value)}>{choices.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</select><div className={styles.body}><strong className={styles.result} aria-live="polite">{item?.count??0}</strong><small>Published {noun}</small></div>{item?<Link href={item.href}>Browse {noun} →</Link>:null}{size==="large"?<small>Choose a category to explore its full published catalogue.</small>:null}</section>
 }
 export type ReadingEntry={id:string;title:string;detail:string;href:string;image?:string|null;imageFit?:"contain"|"cover"};
-export function LatestReadingWidget({title,icon,entries,allHref,empty}:{title:string;icon:PodscapeIconName;entries:ReadingEntry[];allHref:string;empty:string}){
- return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header><div className={extra.readingList}>{entries.length?entries.slice(0,4).map(e=><Link href={e.href} key={e.id}>{e.image?<span style={{width:44,height:44,flexShrink:0,overflow:"hidden",borderRadius:8}}><PortalMedia src={e.image} alt="" kind={e.imageFit==="contain"?"logo":"thumbnail"} icon={icon}/></span>:null}<div><strong>{e.title}</strong><small>{e.detail}</small></div><PodscapeLineIcon name="arrow-right"/></Link>):<small>{empty}</small>}</div><Link href={allHref}>View all →</Link></section>
+export function LatestReadingWidget({title,icon,entries,allHref,empty,size}:{title:string;icon:PodscapeIconName;entries:ReadingEntry[];allHref:string;empty:string;size?:WidgetSize}){
+ if(size==="small")return <WidgetBulletin title={title} icon={icon} headline={entries[0]?.title||empty} label={entries[0]?.detail} href={entries[0]?.href||allHref} action="Read"/>;
+ return <section className={styles.panel}><header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header><div className={extra.readingList} data-reading-size={size}>{entries.length?entries.slice(0,size==="medium"?2:4).map(e=><Link href={e.href} key={e.id}><span className={extra.readingThumb}>{e.image?<PortalMedia src={e.image} alt="" kind={e.imageFit==="contain"?"logo":"thumbnail"} icon={icon}/>:<PodscapeLineIcon name={icon}/>}</span><div><strong>{e.title}</strong>{e.detail&&e.detail!==e.title?<small>{e.detail}</small>:null}</div><PodscapeLineIcon name="arrow-right"/></Link>):<small>{empty}</small>}</div><Link href={allHref}>View all →</Link></section>
+}
+export function FeaturedReadingWidget({entry,size,summary,allHref}:{entry?:ReadingEntry;size:WidgetSize;summary?:string;allHref:string}){
+ if(size==="small"||!entry)return <WidgetBulletin title="Featured Guide" icon="book" headline={entry?.title||"No published guides yet"} href={entry?.href||allHref} action="Read"/>;
+ return <section className={styles.panel+" "+extra.featuredReading} data-reading-size={size}><header><h2>Featured Guide</h2><PodscapeLineIcon name="book"/></header><Link href={entry.href} className={extra.featuredLead}><span className={extra.featuredMedia}>{entry.image?<PortalMedia src={entry.image} alt="" kind="thumbnail" icon="book"/>:<PodscapeLineIcon name="book"/>}</span><div>{entry.detail&&entry.detail!==entry.title?<small>{entry.detail}</small>:null}<strong>{entry.title}</strong>{size==="large"&&summary?<small>{summary}</small>:null}</div></Link><Link href={entry.href}>Read guide →</Link></section>
 }
 export type ArtEntry={id:string;title:string;image:string;alt:string;artist:string;href:string};
 export function PublishedArtWidget({entries,size,title="Card Artwork",action="View card"}:{entries:ArtEntry[];size:WidgetSize;title?:string;action?:string}){
