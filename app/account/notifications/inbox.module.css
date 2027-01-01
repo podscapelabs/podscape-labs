@@ -47,3 +47,19 @@
 @media(max-width:360px){.item{grid-template-columns:29px minmax(0,1fr) 44px;gap:5px;padding-left:8px}.icon{width:29px;height:29px}.icon svg{width:19px;height:19px}.filters button{padding:6px 7px}.categories button{font-size:.64rem}}
 
 .wrap>header{margin-bottom:0}
+
+/* One compact headline row; readable message details use the full card width. */
+.item{grid-template-columns:minmax(0,1fr) 44px;gap:6px 8px;padding:12px;align-items:start}
+.itemHeader{grid-column:1;grid-row:1;display:flex;align-items:center;gap:9px;min-width:0}
+.itemHeading{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
+.itemHeading h2{font-size:clamp(.94rem,3.8vw,1.1rem);font-weight:750;line-height:1.25;margin:0;letter-spacing:-.012em}
+.item>.delete{grid-column:2;grid-row:1;margin:-3px -3px 0 0;justify-self:end}
+.item>.content{grid-column:1/-1;grid-row:2;gap:7px;padding-top:4px}
+.item .icon{flex:none}
+.feedback{gap:8px}.feedback>div{background:var(--theme-surface-secondary);border-radius:var(--theme-radius-small);padding:9px 11px}
+.feedback h3{font-size:.74rem}.content p{font-size:.85rem;line-height:1.5}
+.actions{justify-content:space-between;gap:5px 12px}
+.actions a,.actions button,.textButton{min-height:44px}
+.markAll{padding:5px 9px;border:1px solid var(--theme-border);border-radius:var(--theme-radius-small);background:var(--theme-surface)}
+.markAll:disabled{background:transparent;border-color:transparent}
+@media(max-width:360px){.item{padding:10px;gap:6px}.itemHeader{gap:7px}.filters button{padding:6px 6px}.markAll{padding:5px 6px;font-size:.7rem}}

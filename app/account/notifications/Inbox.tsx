@@ -60,9 +60,11 @@ export default function Inbox({items,userId,persistentDismissal,preview,initialC
    {visible.slice(0,limit).map(item=>{
     const kind=notificationCategory(item.event_key),open=expanded.has(item.id),long=!!item.feedback&&(item.feedback.feedback.length>200||item.feedback.fix.length>220)||!item.feedback&&item.body.length>220;
     return <article className={styles.item} key={item.id} data-unread={!item.read_at}>
-     <span className={styles.icon}><PodscapeLineIcon name={item.feedback?"check":kind==="achievements"?"trophy":kind==="messages"?"community":"note"}/></span>
-     <div className={styles.content}><div className={styles.meta}><span>{!item.read_at&&<i className={styles.dot}/>} {kind==="achievements"?"Milestone":kind==="messages"?"Message":item.feedback?"Feedback":"Update"} · {item.created_at?date(item.created_at):"Preview"}</span></div>
-      <h2>{item.title}</h2>
+     <header className={styles.itemHeader}><span className={styles.icon}><PodscapeLineIcon name={item.feedback?"check":kind==="achievements"?"trophy":kind==="messages"?"community":"note"}/></span>
+     <div className={styles.itemHeading}><div className={styles.meta}><span>{!item.read_at&&<i className={styles.dot}/>} {kind==="achievements"?"Milestone":kind==="messages"?"Message":item.feedback?"Feedback":"Update"} · {item.created_at?date(item.created_at):"Preview"}</span></div>
+      <h2>{item.title}</h2></div>
+     </header>
+     <div className={styles.content}>
       {item.feedback?<div className={styles.feedback}><div><h3>Your feedback</h3><p className={!open&&long?styles.clamp:""}>{item.feedback.feedback}</p></div><div><h3>What we fixed</h3><p className={!open&&long?styles.clamp:""}>{item.feedback.fix}</p></div></div>:<p className={!open&&long?styles.clamp:""}>{item.body}</p>}
       {long&&<button className={styles.textButton} aria-expanded={open} onClick={()=>toggle(item.id)}>{open?"Show less":"Read more"}</button>}
       <div className={styles.actions}><Link href={item.href}>{kind==="achievements"?"My Progress":kind==="messages"?"Open conversation":item.feedback?"View affected page":"View details"} <PodscapeLineIcon name="arrow-right"/></Link>{!item.read_at&&<button type="button" disabled={pending} onClick={()=>mark(item.id)}>Mark read</button>}</div>

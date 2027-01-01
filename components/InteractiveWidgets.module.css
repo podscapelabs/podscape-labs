@@ -122,3 +122,18 @@
 .todo[data-tool-size="medium"] .taskViewport{justify-content:flex-start;gap:1px}
 .todo[data-tool-size="large"] .taskViewport{flex:1 1 0}
 .todo[data-tool-size="large"]{height:100%}
+
+/* Quiet task controls. Keep the existing 1/3/all task paging and widget dimensions. */
+.todo .task label{min-height:26px}
+.todo .task label span{font-size:.76rem}
+.todo .task button svg{width:14px;height:14px;flex:none;color:var(--theme-text-secondary)}
+.todo .task button:hover svg{color:var(--theme-text-primary)}
+.todo .taskPageControls{gap:3px}
+.todo .taskPageControls button{border:1px solid var(--theme-border);border-radius:8px;min-width:30px;height:30px;padding:0}
+.todo .taskPageControls button svg{width:15px;height:15px}
+.todo .taskPageControls button:first-child svg{transform:rotate(180deg)}
+.todo .taskNav .taskAdd{background:var(--theme-surface-secondary);border-color:var(--theme-border);color:var(--theme-accent)}
+.todo .taskNav .taskAdd span{font-size:1rem}
+.todo .taskAdd:disabled{opacity:.45}
+.todo[data-tool-size=medium] .taskNav .taskAdd{font-size:.68rem;min-width:0;padding-inline:5px}
+.todo[data-tool-size=large] .task button svg{width:17px;height:17px}
