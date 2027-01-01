@@ -1,3 +1,4 @@
+-- SUPERSEDED by keeper-profile-privacy-cutover.sql. Do not apply separately.
 -- REVIEW ONLY: apply after owner approval and isolated RLS/privacy tests.
 -- Existing per-species sharing never implies account-wide consent.
 alter table public.customer_profiles add column wishlist_public boolean not null default false;

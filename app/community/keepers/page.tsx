@@ -12,7 +12,7 @@ export const metadata={title:"Keepers | PodScape",robots:{index:false,follow:fal
 export default async function KeepersPage({searchParams}:{searchParams:Promise<{q?:string;view?:string;page?:string}>}){
  const db=await customerSupabase();if(!db)redirect("/account/login");
  const {data:{user}}=await db.auth.getUser();if(!user?.email_confirmed_at)redirect("/account/login");
- const params=await searchParams, q=typeof params.q==="string"?params.q.trim().slice(0,24):"",wish=params.view==="wishlists",page=Math.max(1,Math.min(10000,Math.floor(Number(params.page)||1)));
+ const params=await searchParams, q=typeof params.q==="string"?params.q.trim().replace(/^@/,"").slice(0,24):"",wish=params.view==="wishlists",page=Math.max(1,Math.min(10000,Math.floor(Number(params.page)||1)));
  const preview=process.env.VERCEL_ENV==="preview";
  const admin=getSupabaseAdmin();
  const result=preview?null:await admin?.rpc("list_public_keepers",{p_query:q,p_wishlists:wish,p_offset:(page-1)*24});
@@ -20,7 +20,7 @@ export default async function KeepersPage({searchParams}:{searchParams:Promise<{
  const species=await keeperSpecies();
  const link=(view:boolean,p=1)=>"/community/keepers?"+new URLSearchParams({q,view:view?"wishlists":"all",page:String(p)});
  return <main className={styles.page}><Link className={styles.back} href="/community">← Community</Link>
- <PortalShell title="Keepers" icon="community" description="Discover fellow keepers and the species on their wishlists." shortcuts={null} search={<form className={styles.search} action="/community/keepers"><PodscapeLineIcon name="search"/><input name="q" type="search" maxLength={24} placeholder="Find a keeper by username" aria-label="Find a keeper by username" defaultValue={q}/><input type="hidden" name="view" value={wish?"wishlists":"all"}/><button type="submit" aria-label="Search keepers"><PodscapeLineIcon name="arrow-right"/></button></form>}/>
+ <PortalShell title="Keepers" icon="community" description="Discover fellow keepers and the species on their wishlists." shortcuts={null} search={<form className={styles.search} action="/community/keepers"><PodscapeLineIcon name="search"/><input name="q" type="search" maxLength={25} placeholder="Search usernames…" aria-label="Find a keeper by username" defaultValue={q}/><input type="hidden" name="view" value={wish?"wishlists":"all"}/><button type="submit" aria-label="Search keepers"><PodscapeLineIcon name="arrow-right"/></button></form>}/>
  <div className={styles.myProfile}><span><strong>Your keeper profile</strong><small>Choose what you want to share.</small></span><Link data-ps-action="secondary" href="/community/keepers/me">My profile →</Link></div>
  <nav className={styles.tabs} aria-label="Keeper directory filters"><Link href={link(false)} aria-current={!wish?"page":undefined}>All keepers</Link><Link href={link(true)} aria-current={wish?"page":undefined}>Public wishlists</Link></nav>
  {preview&&<p className={styles.notice}>Preview · sample keepers only. No real member profiles have been published.</p>}

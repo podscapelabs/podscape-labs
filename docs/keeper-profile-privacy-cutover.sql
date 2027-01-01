@@ -1,12 +1,16 @@
--- REVIEW ONLY. Execute after wishlist-privacy-cutover.sql and isolated tests.
+-- REVIEW ONLY. Apply atomically after approved My Progress integrity/retirement cutover
+-- and isolated two-account tests. Supersedes wishlist-privacy-cutover.sql; do not run it separately.
 -- Existing RLS remains owner-only. No backfill or inferred consent from rankings or wishlist history.
 begin;
 alter table public.customer_profiles
+ add column if not exists wishlist_public boolean not null default false,
  add column keeper_profile_public boolean not null default false,
  add column keeper_collection_public boolean not null default false,
  add column keeper_progress_public boolean not null default false,
  add column keeper_mastery_public boolean not null default false;
-grant update(keeper_profile_public,keeper_collection_public,keeper_progress_public,keeper_mastery_public) on public.customer_profiles to authenticated;
+alter table public.customer_profiles add constraint keeper_public_valid_username
+ check (not keeper_profile_public or display_name ~ '^[A-Za-z0-9_]{3,24}$');
+grant update(wishlist_public,keeper_profile_public,keeper_collection_public,keeper_progress_public,keeper_mastery_public) on public.customer_profiles to authenticated;
 create index keeper_public_username_idx on public.customer_profiles (lower(display_name)) where keeper_profile_public;
 
 -- Only server-validated member viewers reach the service RPCs; profile FK enforces existing account.
@@ -30,6 +34,52 @@ returns jsonb language sql stable security invoker set search_path='' as $$
   order by lower(p.display_name) offset greatest(0,least(coalesce(p_offset,0),240000)) limit 25
  ) v
 $$;
+-- Mirrors My Progress: retained earned evidence or verified tracking. A 100-population
+-- unlock qualifies all lower thresholds. Otherwise EACH threshold needs its seven-day
+-- hold or a retained unlock; original creation dates determine current keeping duration.
+-- No writes, retroactive hold assumptions, or reward grants.
+create function public.read_completed_keeper_mastery(p_user_id uuid)
+returns jsonb language sql stable security invoker set search_path='' as $$
+ with earned as (
+  select d.subject_id,d.family_key,max(d.threshold) threshold
+  from public.dynamic_achievement_unlocks u
+  join public.dynamic_achievement_definitions d on d.achievement_key=u.achievement_key
+  where u.user_id=p_user_id and d.family_key in ('species_population','species_longevity','species_breeding')
+   and u.unlocked_at is not null
+  group by d.subject_id,d.family_key
+ ), verified as (
+  select v.subject_id,v.family_key,max(v.observed) observed
+  from public.read_mastery_verified_progress(p_user_id) v
+  where v.subject_id<>'account' group by v.subject_id,v.family_key
+ ), longevity as (
+  select c.species_id subject_id,max((now() at time zone 'UTC')::date-(c.created_at at time zone 'UTC')::date) days
+  from public.keeper_enclosures c
+  where c.user_id=p_user_id and not c.is_archived and c.quantity>0 and c.status not in ('planning','no-longer-kept') and c.created_at<=now()
+  group by c.species_id
+ ), subjects as (
+  select subject_id from earned union select subject_id from verified union select subject_id from longevity
+ )
+ select coalesce(jsonb_agg(s.subject_id order by s.subject_id),'[]'::jsonb)
+ from subjects s
+ where s.subject_id<>'account'
+  and greatest(
+   coalesce((select e.threshold from earned e where e.subject_id=s.subject_id and e.family_key='species_longevity'),0),
+   coalesce((select l.days from longevity l where l.subject_id=s.subject_id),0)
+  )>=365
+  and greatest(
+   coalesce((select e.threshold from earned e where e.subject_id=s.subject_id and e.family_key='species_breeding'),0),
+   coalesce((select v.observed from verified v where v.subject_id=s.subject_id and v.family_key='species_breeding'),0)
+  )>=1
+  and not exists (
+   select 1 from unnest(array[10,25,50,100]) t(threshold)
+   where coalesce((select e.threshold from earned e where e.subject_id=s.subject_id and e.family_key='species_population'),0)<t.threshold
+   and (coalesce((select v.observed from verified v where v.subject_id=s.subject_id and v.family_key='species_population'),0)<t.threshold
+      or coalesce((select v.observed from verified v where v.subject_id=s.subject_id and v.family_key='species_population_hold:'||t.threshold),0)<7)
+  )
+$$;
+revoke all on function public.read_completed_keeper_mastery(uuid) from public,anon,authenticated;
+grant execute on function public.read_completed_keeper_mastery(uuid) to service_role;
+
 -- Each optional section returns NULL unless independently opted in. Empty array is an
 -- intentionally shared empty list. Only catalogue identifiers, no enclosure information.
 create function public.read_public_keeper(p_username text)
@@ -46,17 +96,7 @@ returns jsonb language sql stable security invoker set search_path='' as $$
   'exp',case when p.keeper_progress_public then coalesce((
    select m.total_exp from public.member_progress m where m.user_id=p.id
   ),0) end,
-  'mastery',case when p.keeper_mastery_public then coalesce((
-   select jsonb_agg(a.subject_id order by a.subject_id) from (
-    select d.subject_id from public.dynamic_achievement_unlocks x
-    join public.dynamic_achievement_definitions d on d.achievement_key=x.achievement_key
-    where x.user_id=p.id and d.family_key in ('species_population','species_longevity','species_breeding')
-    group by d.subject_id
-    having max(d.threshold) filter(where d.family_key='species_population')>=100
-       and max(d.threshold) filter(where d.family_key='species_longevity')>=365
-       and max(d.threshold) filter(where d.family_key='species_breeding')>=1
-   ) a
-  ),'[]'::jsonb) end
+  'mastery',case when p.keeper_mastery_public then public.read_completed_keeper_mastery(p.id) end
  )
  from public.customer_profiles p
  where p.keeper_profile_public and p.display_name ~ '^[A-Za-z0-9_]{3,24}$'

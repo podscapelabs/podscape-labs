@@ -1,11 +1,14 @@
 import "server-only";
 import {getSpeciesRecords} from "@/lib/species-store";
+import {getApprovedSpeciesThumbnails} from "@/lib/member-photo-gallery";
 import {speciesDisplayName} from "@/data/species";
 import {keeperPrestige} from "@/lib/achievement-engine/prestige";
 import type {KeeperProfile, KeeperSpecies, KeeperDirectoryRow} from "@/lib/keeper-profile";
 import {validKeeperUsername} from "@/lib/keeper-profile";
 export async function keeperSpecies(){
- return (await getSpeciesRecords()).filter(r=>r.kind==="species"&&r.status==="published"&&!r.archivedAt).map(r=>({id:r.id,name:speciesDisplayName(r),slug:r.slug,image:r.image||null,positionX:r.imagePositionX,positionY:r.imagePositionY,zoom:r.imageZoom})).sort((a,b)=>a.name.localeCompare(b.name));
+ const records=(await getSpeciesRecords()).filter(r=>r.kind==="species"&&r.status==="published"&&!r.archivedAt);
+ const thumbs=await getApprovedSpeciesThumbnails(records.filter(r=>!r.image).map(r=>r.id)).catch(()=>({} as Record<string,string>));
+ return records.map(r=>({id:r.id,name:speciesDisplayName(r),slug:r.slug,image:r.image||thumbs[r.id]||null,positionX:r.image? r.imagePositionX:50,positionY:r.image?r.imagePositionY:50,zoom:r.image?r.imageZoom:1})).sort((a,b)=>a.name.localeCompare(b.name));
 }
 export function projectKeeperProfile(raw:Record<string,unknown>,species:KeeperSpecies[]):KeeperProfile{
  const match=(value:unknown)=>Array.isArray(value)?species.filter(r=>value.includes(r.id)):null;
