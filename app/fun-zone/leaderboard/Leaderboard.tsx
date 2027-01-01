@@ -9,7 +9,7 @@ import styles from "./leaderboard.module.css";
 type Period="daily"|"weekly"|"monthly"|"all-time";
 type Standing={name:string;points:number;completions:number;position:number;mine:boolean};
 type Award={board:string;period:string;place:number;exp:number;date:string};
-type Board={rows:Standing[];mine:Standing|null;participating:boolean;hideUsername:boolean;signedIn:boolean;timezone:string;awards:Award[]};
+type Board={period:Period;game:string;rows:Standing[];mine:Standing|null;participating:boolean;hideUsername:boolean;signedIn:boolean;timezone:string;awards:Award[]};
 const periods:{id:Period;label:string}[]=[{id:"daily",label:"Daily"},{id:"weekly",label:"Weekly"},{id:"monthly",label:"Monthly"},{id:"all-time",label:"All time"}];
 const games=ARCADE_GAMES;
 const format=(n:number)=>n.toLocaleString("en-CA");
@@ -40,7 +40,7 @@ export default function Leaderboard(){
    });
    const result=await response.json();
    if(!response.ok)throw new Error(result.error||"Could not save username privacy");
-   setReload(x=>x+1);
+   setLoading(true);setReload(x=>x+1);
   }catch(e){setError(e instanceof Error?e.message:"Could not update username privacy");}
   finally{setUpdating(false)}
  };
@@ -56,47 +56,48 @@ export default function Leaderboard(){
   "word-search":"Find every hidden term in a Word Search puzzle."
  };
  const entryDescription=selectedGame?gameEntryGuides[selectedGame.key]||"Complete a puzzle in this game.":"Complete a verified puzzle in any eligible arcade game. Each unique puzzle contributes to the overall board.";
- const entries=board?.rows||[];
- const top=entries.slice(0,3);
- const others=entries.slice(3);
+ const current=board?.period===period&&board?.game===game?board:null;
+ const pending=loading||(!current&&!error);
+ const entries=current?.rows||[];
+ const periodLabel=periods.find(item=>item.id===period)?.label||"Weekly";
+ const periodHint=period==="daily"?"Resets at midnight UTC":period==="weekly"?"Resets Monday at midnight UTC":period==="monthly"?"Resets on the 1st at midnight UTC":"All verified completions";
  return <main className={styles.page}><div className={styles.wrap}>
-  <Link href="/fun-zone" className={styles.back}><span aria-hidden="true">←</span> Fun Zone</Link>
   <header className={styles.hero}>
-   <div><p className={styles.eyebrow}>PODSCAPE / FUN ZONE</p><h1>Arcade Rankings</h1><p>Rankings for verified puzzle completions.</p></div>
-   <span className={styles.heroIcon} aria-hidden="true"><PodscapeLineIcon name="trophy"/></span>
+   <div className={styles.heroTitle}><span className={styles.heroIcon} aria-hidden="true"><PodscapeLineIcon name="trophy"/></span><h1>Arcade Rankings</h1></div>
+   <Link href="/fun-zone" className={styles.close} data-ps-action="icon" aria-label="Close Arcade Rankings"><PodscapeLineIcon name="close"/></Link>
   </header>
-  {error?<div role="alert" className={styles.alert}>{error} <button type="button" onClick={()=>setReload(x=>x+1)}>Try again</button></div>:null}
-  <section className={styles.personal} aria-label="Your ranking participation">
-   <div className={styles.personalTitle}><span><PodscapeLineIcon name="achievement"/></span><div><h2>Your standing</h2></div></div>
-   {!board&&loading?<p role="status">Loading your standing…</p>:!board?<p>Personal rankings are temporarily unavailable.</p>:!board.signedIn?<div className={styles.joinSignIn}><p>Sign in to save your puzzle scores. Verified completions are ranked automatically.</p><Link href="/account" className={styles.joinLink}>Sign in <span aria-hidden="true">→</span></Link></div>:
-    <>
-     <div className={styles.privacyAction}><RankingModal trigger={board.hideUsername?"Username hidden · Manage":"Username visible · Manage"} title="Ranking name privacy" subtle>
-      <label className={styles.namePrivacy}>
-      <input type="checkbox" checked={board.hideUsername===true} disabled={updating||loading}
-       onChange={event=>setHidden(event.target.checked)}/>
-      <span><strong>Hide my username</strong><small>{board.hideUsername?"You appear as Anonymous Keeper. Your points and placement remain visible.":"Show Anonymous Keeper instead of your display name on public rankings."}</small></span>
-     </label>
-     <small className={styles.privacyHint}>Your rank and score update automatically · You control your public name</small>
-      <p className={styles.rewardRule}>Only your public display name is replaced. Your rank, points, achievements and EXP rewards remain unchanged.</p>
-     </RankingModal></div>
-     {board.mine?<div className={styles.myStanding}><span>#{board.mine.position} · {periods.find(p=>p.id===period)?.label} rank</span><b>{format(board.mine.points)} pts</b></div>:<p>You haven&apos;t completed a ranked puzzle in this period yet.</p>}</>}
-  </section>
   <section className={styles.controls} aria-label="Ranking filters">
-   <div className={styles.controlHead}><div><h2>Ranking filters</h2></div><span className={styles.utc}>UTC</span></div>
-   <div className={styles.tabs} role="group" aria-label="Ranking period">{periods.map(p=><button key={p.id} type="button" aria-pressed={period===p.id} className={period===p.id?styles.active:""} onClick={()=>setPeriod(p.id)}>{p.label}</button>)}</div>
-   <label className={styles.filterLabel} htmlFor="ranking-game">Game</label>
-   <select id="ranking-game" className={styles.select} value={game} onChange={e=>setGame(e.target.value)}>
-    <option value="all">All ranked games</option>
+   <div className={styles.tabs} role="group" aria-label="Ranking period">{periods.map(p=><button key={p.id} type="button" aria-pressed={period===p.id} onClick={()=>{if(period!==p.id){setLoading(true);setPeriod(p.id)}}}>{p.label}</button>)}</div>
+   <div className={styles.gameSelect}><PodscapeLineIcon name="grid"/><select id="ranking-game" aria-label="Ranked game" className={styles.select} value={game} onChange={e=>{if(game!==e.target.value){setLoading(true);setGame(e.target.value)}}}>
+    <option value="all">All games</option>
     {games.map(item=><option key={item.key} value={item.key}>{item.title}</option>)}
-   </select>
-   <p className={styles.helper}>{period==="daily"?"Today, starting 00:00 UTC.":period==="weekly"?"This week, starting Monday 00:00 UTC.":period==="monthly"?"This month, starting on the 1st at 00:00 UTC.":"Every verified completion since tracking began."}</p>
+   </select></div>
   </section>
-  <div className={styles.helpAction}><RankingModal trigger="Rules, rewards & achievements" title="Arcade Rankings guide">
+  {error?<div role="alert" className={styles.alert}>{error} <button type="button" onClick={()=>setReload(x=>x+1)}>Try again</button></div>:null}
+  <section className={styles.personal} aria-label="Your standing" aria-busy={pending}>
+   <span className={styles.personalIcon} aria-hidden="true"><PodscapeLineIcon name="trophy"/></span>
+   <div className={styles.personalLabel}><strong>Your rank</strong>{!pending&&current?.mine?<small>{format(current.mine.points)} pts</small>:null}</div>
+   {pending?<span className={styles.personalValue}>—</span>:!current?<span className={styles.personalValue}>Unavailable</span>:!current.signedIn?<Link href="/account" className={styles.signIn}>Sign in</Link>:<strong className={styles.personalValue} data-ranked={!!current.mine}>{current.mine?"#"+format(current.mine.position):"Unranked"}</strong>}
+  </section>
+  <section className={styles.standings} aria-label="Ranking standings" aria-busy={pending}>
+   <header className={styles.standingsHead}><h2>{periodLabel} leaderboard</h2><span>{!pending&&current?entries.length+" "+(entries.length===1?"player":"players")+" shown":null}</span></header>
+   {pending?<div role="status" className={styles.empty}>Loading standings…</div>:!current?<p className={styles.empty}>Standings unavailable. Try again.</p>:!entries.length?<div className={styles.empty}><PodscapeLineIcon name="trophy"/><h3>No ranked players yet</h3><p>Complete a verified puzzle to appear here.</p><Link href={selectedGame?.href||"/fun-zone"}>Play a game →</Link></div>:<>
+    <div className={styles.columnHead} aria-hidden="true"><span>Rank</span><span>Keeper</span><span>Points</span></div>
+    <ol className={styles.list} aria-label={periodLabel+" rankings"}>{entries.map((entry,i)=><li key={entry.position+"-"+entry.name+"-"+i} className={styles.row} data-mine={entry.mine} data-place={entry.position<=3?entry.position:undefined}>
+     <span className={styles.rank} aria-label={"Rank "+entry.position}>{entry.position===1?<PodscapeLineIcon name="trophy"/>:null}<b>{entry.position}</b></span>
+     <div className={styles.player}><strong>{entry.name}</strong>{entry.mine?<span className={styles.you}>You</span>:null}</div>
+     <div className={styles.points}><b>{format(entry.points)}</b><small>{format(entry.completions)} {entry.completions===1?"puzzle":"puzzles"}</small></div>
+    </li>)}</ol>
+   </>}
+   <footer className={styles.boardFoot}>{periodHint}</footer>
+  </section>
+  <div className={styles.actions}>
+  <div className={styles.helpAction}><RankingModal trigger="Rules & rewards" title="Arcade Rankings guide">
   <section className={styles.entryGuide}>
    <div className={styles.entryGuideHead}>
     <span className={styles.detailIcon} aria-hidden="true"><PodscapeLineIcon name="book"/></span>
     <span className={styles.detailCopy}><strong>How rankings work</strong><small>{selectedGame?selectedGame.title+" · ":""}One verified puzzle = 100 points</small></span>
-    
+
    </div>
    <div className={styles.detailBody}>
     <h2 className={styles.visuallyHidden}>How to enter arcade rankings</h2>
@@ -115,8 +116,8 @@ export default function Leaderboard(){
   <section className={styles.rewards}>
    <div className={styles.rewardsTitle}>
     <span className={styles.detailIcon} aria-hidden="true"><PodscapeLineIcon name="trophy"/></span>
-    <span className={styles.detailCopy}><strong>Podium rewards & achievements</strong><small>Daily +50 · Weekly +200 · Monthly +500 EXP for 1st</small></span>
-    <span className={styles.detailChevron} aria-hidden="true"><PodscapeLineIcon name="arrow-down"/></span>
+    <span className={styles.detailCopy}><strong>Podium rewards & achievements</strong><small>Bonus EXP for eligible placements</small></span>
+
    </div>
    <div className={styles.detailBody}>
     <p className={styles.rewardRule}>Finish on the podium to earn bonus EXP when eligible ranking periods close.</p>
@@ -147,24 +148,19 @@ export default function Leaderboard(){
    </div>
   </section>
 
-  <p className={styles.note}>Ranking points = 100 per unique server-verified puzzle completion. Ties share a rank. Daily, weekly and monthly boards reset by UTC calendar periods; All time persists. Verified puzzle players appear automatically. You can hide your username in privacy settings.</p>
+  <p className={styles.note}>Ties share a rank. Daily, weekly and monthly boards reset by UTC calendar periods; all-time standings persist. You can hide your username in privacy settings.</p>
   </RankingModal></div>
-  <section className={styles.standings} aria-label="Ranking standings" aria-busy={loading}>
-   <div className={styles.standingsHead}><div><h2>{periods.find(x=>x.id===period)?.label} leaders</h2></div><span>{loading?"Updating…":entries.length?format(entries.length)+" ranked players":"No entries"}</span></div>
-   {loading?<p className={styles.empty}>Loading verified arcade results…</p>:
-    !entries.length?<div className={styles.empty}><PodscapeLineIcon name="trophy"/><h3>First place is waiting.</h3><p>No verified completions for this selection yet. Play a puzzle to appear here automatically.</p><Link href="/fun-zone">Explore games →</Link></div>:
-    <>
-     <div className={`${styles.podium} ${top.length===1?styles.soloPodium:top.length===2?styles.duoPodium:""}`}>{top.map((entry,i)=><article key={entry.position+"-"+entry.name+"-"+i} className={styles.podiumCard} aria-label={"Position "+entry.position}>
-      <span className={styles.place}>#{entry.position}</span><span className={styles.medal} aria-hidden="true"><PodscapeLineIcon name="trophy"/></span>
-      <strong>{entry.name}{entry.mine?" · You":""}</strong><b>{format(entry.points)} <small>pts</small></b><span>{entry.completions} verified {entry.completions===1?"puzzle":"puzzles"}</span>
-     </article>)}</div>
-     {others.length?<div className={styles.list}>{others.map((entry,i)=><div key={entry.position+"-"+entry.name+"-"+i} className={entry.mine?styles.myRow:styles.row}><span className={styles.rank}>#{entry.position}</span><div><strong>{entry.name}{entry.mine?" · You":""}</strong><small>{entry.completions} completed</small></div><b>{format(entry.points)} pts</b></div>)}</div>:null}
-    </>}
-  </section>
-  <div className={styles.expRankingsLink}>
-    <div><strong>More than games?</strong><p>See how your lifetime EXP and keeper level compare across all of PodScape.</p></div>
-    <Link href="/account/progress/rankings">Lifetime EXP Rankings <span aria-hidden="true">→</span></Link>
-  </div>
 
+  {board?.signedIn?<div className={styles.privacyAction}><RankingModal trigger="Name privacy" title="Ranking name privacy" subtle>
+      <label className={styles.namePrivacy}>
+      <input type="checkbox" checked={board.hideUsername===true} disabled={updating||loading}
+       onChange={event=>setHidden(event.target.checked)}/>
+      <span><strong>Hide my username</strong><small>{board.hideUsername?"You appear as Anonymous Keeper. Your points and placement remain visible.":"Show Anonymous Keeper instead of your display name on public rankings."}</small></span>
+     </label>
+     <small className={styles.privacyHint}>Your rank and score update automatically · You control your public name</small>
+      <p className={styles.rewardRule}>Only your public display name is replaced. Your rank, points, achievements and EXP rewards remain unchanged.</p>
+     </RankingModal></div>:null}
+  </div>
+  <Link href="/account/progress/rankings" className={styles.expLink}><span><PodscapeLineIcon name="achievement"/> Lifetime EXP rankings</span><PodscapeLineIcon name="arrow-right"/></Link>
  </div></main>;
 }
