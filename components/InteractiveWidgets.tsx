@@ -12,13 +12,13 @@ type Choice={id:string;title:string;href:string;detail?:string;group?:string};
 export function InteractiveWidgetPanel({title,icon,children,inline=false}:{title:string;icon:PodscapeIconName;children:ReactNode;inline?:boolean}){
  return <section className={styles.panel+(inline?" "+styles.inlineTool:"")} aria-label={title}>{!inline&&<header><h2>{title}</h2><PodscapeLineIcon name={icon}/></header>}{children}</section>;
 }
-export function DiscoveryWidget({title,icon,choices,size,action="Explore"}:{title:string;icon:PodscapeIconName;choices:Choice[];size:WidgetSize;action?:string}){
+export function DiscoveryWidget({title,icon,choices,size,action="Explore",empty="No matching entries yet."}:{title:string;icon:PodscapeIconName;choices:Choice[];size:WidgetSize;action?:string;empty?:string}){
  const [selected,setSelected]=useState(""),[group,setGroup]=useState("");
  const groups=[...new Set(choices.map(item=>item.group).filter((g):g is string=>Boolean(g)))];
  const eligible=choices.filter(item=>size!=="large"||!group||item.group===group);
  const item=eligible.find(item=>item.id===selected)||eligible[0];
  function shuffle(){const others=eligible.filter(next=>next.id!==item?.id);if(others.length)setSelected(others[Math.floor(Math.random()*others.length)].id)}
- return <InteractiveWidgetPanel title={title} icon={icon}>{size==="large"&&groups.length>1?<select aria-label={title+" category"} value={group} onChange={e=>{setGroup(e.target.value);setSelected("")}}><option value="">All categories</option>{groups.map(g=><option key={g}>{g}</option>)}</select>:null}<div className={styles.body} aria-live="polite">{item?<><strong className={styles.headline}>{item.title}</strong>{size==="large"&&item.detail?<small>{item.detail}</small>:null}</>:<small>No matching entries yet.</small>}</div><div className={styles.actions}><button type="button" onClick={shuffle} disabled={eligible.length<2}>Shuffle</button>{item?<Link href={item.href}>{action} →</Link>:null}</div></InteractiveWidgetPanel>
+ return <InteractiveWidgetPanel title={title} icon={icon}>{size==="large"&&groups.length>1?<select aria-label={title+" category"} value={group} onChange={e=>{setGroup(e.target.value);setSelected("")}}><option value="">All categories</option>{groups.map(g=><option key={g}>{g}</option>)}</select>:null}<div className={styles.body} aria-live="polite">{item?<><strong className={styles.headline}>{item.title}</strong>{size==="large"&&item.detail?<small>{item.detail}</small>:null}</>:<small>{empty}</small>}</div>{item?<div className={styles.actions}>{eligible.length>1?<button type="button" onClick={shuffle}>Shuffle</button>:null}<Link href={item.href}>{action} →</Link></div>:null}</InteractiveWidgetPanel>
 }
 export function QuickBinWidget({bins,onOpen,size}:{bins:{id:string;displayName:string;quantity:number}[];onOpen:(action:"care"|"notes"|"population",id:string)=>void;size:WidgetSize}){
  const [id,setId]=useState("");
@@ -58,6 +58,8 @@ export function SubstrateCalculatorWidget({size="large",indexDepth:profileDepth,
  const [unit,setUnit]=useState<SubstrateUnit>("metric");
  const [speciesId,setSpeciesId]=useState(initialSpeciesId);
  const [custom,setCustom]=useState(false);
+ const [speciesPicker,setSpeciesPicker]=useState(false);
+ const [speciesQuery,setSpeciesQuery]=useState("");
  const [open,setOpen]=useState(false);
  const selectedSpecies=options?.find(option=>option.id===speciesId);
  const indexDepth=options ? selectedSpecies?.depth : profileDepth;
@@ -88,12 +90,13 @@ export function SubstrateCalculatorWidget({size="large",indexDepth:profileDepth,
  const depthLabel=plannedDepths.map(depth=>Number(dimensionDisplay(depth,unit)).toLocaleString("en-CA",{maximumFractionDigits:2})).join("–")+" "+symbol;
  const unitToggle=<button className={calc.unitToggle} type="button" aria-label={metric?"Switch to imperial (inches)":"Switch to metric (centimetres)"} onClick={changeUnit}><span data-active={metric}>cm</span><span aria-hidden="true">/</span><span data-active={!metric}>in</span></button>;
  const fields=<div className={calc.dimensions} data-custom={!useRange}>{(useRange?["Length","Width"]:["Length","Width","Depth"]).map((label,index)=><label key={label}>{label} ({symbol})<input aria-label={(index===2?"Substrate depth":"Inside "+label.toLowerCase())+" ("+symbol+")"} type="number" min="0" max={metric?1000:1000/CM_PER_INCH} step="any" inputMode="decimal" placeholder="—" value={dimensionDisplay(dimensions[index],unit)} onChange={e=>{const text=e.target.value;setDimensions(previous=>previous.map((value,i)=>i===index?{text,unit}:value))}}/></label>)}</div>;
+ const matchingSpecies=(options||[]).filter(option=>option.name.toLocaleLowerCase().includes(speciesQuery.trim().toLocaleLowerCase()));
+ function chooseSpecies(id:string){setSpeciesId(id);setCustom(false);setSpeciesPicker(false);setSpeciesQuery("");setDimensions(previous=>[previous[0],previous[1],{text:"",unit}])}
  const form=<div className={calc.form}>
-  {options&&<label className={calc.species}>Species<select value={speciesId} onChange={event=>{
-   setSpeciesId(event.target.value);
-   setCustom(false);
-   setDimensions(previous=>[previous[0],previous[1],{text:"",unit}]);
-  }}><option value="">Custom substrate depth</option>{options.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}</select></label>}
+  {options&&<div className={calc.species}><span>Species</span><button type="button" className={calc.speciesTrigger} aria-expanded={speciesPicker} onClick={()=>{setSpeciesPicker(!speciesPicker);setSpeciesQuery("")}}><span>{selectedSpecies?.name||"Custom substrate depth"}</span><PodscapeLineIcon name="search"/></button>{speciesPicker?<div className={calc.speciesChoices}>
+   <input type="search" aria-label="Search calculator species" placeholder="Search species…" value={speciesQuery} onChange={e=>setSpeciesQuery(e.target.value)} autoComplete="off"/>
+   <div role="group" aria-label="Choose substrate species" className={calc.speciesResults}><button type="button" aria-pressed={!speciesId} onClick={()=>chooseSpecies("")}>Custom substrate depth</button>{matchingSpecies.map(option=><button key={option.id} type="button" aria-pressed={speciesId===option.id} onClick={()=>chooseSpecies(option.id)}>{option.name}</button>)}{!matchingSpecies.length?<small>No matching species.</small>:null}</div>
+  </div>:null}</div>}
   <div className={calc.depthRow}>
    <small>{useRange?"Index depth: "+depthLabel:plannedDepths.length?"Custom depth":speciesId||indexDepth?"No exact Index depth · enter your own":"Enter your own depth"}</small>
    {plannedDepths.length>0?<button type="button" className={calc.depthChoice} onClick={()=>setCustom(!custom)}>{custom?"Use Index depth":"Custom depth"}</button>:null}

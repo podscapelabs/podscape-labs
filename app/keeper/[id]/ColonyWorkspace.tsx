@@ -14,6 +14,7 @@ import {binDisplayName} from "@/lib/bin-identity";
 import shell from "@/components/PortalShell.module.css";
 import {useRouter} from "next/navigation";
 import Link from "next/link";
+import {careActivityLabel,colonyBreedingLabel} from "@/components/ManagerCareWidgets";
 import {logKeeperEvent,undoKeeperEvent} from "@/app/keeper/actions";
 import {PodscapeLineIcon} from "@/components/PodscapeLineIcon";
 import type {SwitchableBin} from "@/components/BinSwitcher";
@@ -96,7 +97,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
     <div className={styles.sectionTitle}><div><p>COLONY RECORDS</p><h2>Population & breeding</h2></div>{colony.archived?<Link href={detailsUrl}>Details →</Link>:<button data-ps-action="text" type="button" onClick={()=>openInline("population")}>Update →</button>}</div>
     <div className={styles.miniMetrics}>
       <div><span>Recorded population</span><strong>~{colony.quantity.toLocaleString()}</strong></div>
-      <div><span>Breeding</span><strong>{colony.breeding.replaceAll("-"," ")}</strong></div>
+      <div><span>Breeding</span><strong>{colonyBreedingLabel(colony.breeding)}</strong></div>
     </div>
     <p className={styles.dataHint}>Values come from your saved colony record, not automatic estimates.</p>
    </section>,
@@ -105,7 +106,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
     <div className={styles.factList}>
      <div><span>Enclosure</span><strong>{colony.enclosureType||"Not recorded"}</strong></div>
      <div><span>Location</span><strong>{colony.label||"Not assigned"}</strong></div>
-     <div><span>Status</span><strong>{colony.status.replaceAll("-"," ")}</strong></div>
+     <div><span>Status</span><strong>{colony.status.replaceAll("-"," ").replace(/^./,letter=>letter.toUpperCase())}</strong></div>
     </div>
     <p className={styles.dataHint}>Recorded setup only. No live humidity or temperature readings.</p>
    </section>,
@@ -118,7 +119,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
    </section>,
   activity:<section className={styles.widgetPanel} aria-label="Recent colony activity">
     <div className={styles.sectionTitle}><div><p>CARE HISTORY</p><h2>Recent care</h2></div><Link href={"/keeper/"+id+"/history"}>Full history →</Link></div>
-    {events.length?<div className={styles.historyList}>{events.slice(0,3).map(event=><div key={event.id}><span><strong>{event.note||event.kind.replaceAll("-"," ")}</strong><small>{event.kind.replaceAll("-"," ")}</small></span><time dateTime={event.createdAt}>{dayLabel(event.createdAt)}</time></div>)}</div>:<p className={styles.empty}>No entries yet. Record care to start your colony history.</p>}
+    {events.length?<div className={styles.historyList}>{events.slice(0,3).map(event=><div key={event.id}><span><strong>{event.note||careActivityLabel(event.kind)}</strong><small>{careActivityLabel(event.kind)}</small></span><time dateTime={event.createdAt}>{dayLabel(event.createdAt)}</time></div>)}</div>:<p className={styles.empty}>No entries yet. Record care to start your colony history.</p>}
    </section>
  };
  const legacyScope=scope+":"+colony.id;
@@ -159,15 +160,15 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  ...(referenceUrl&&!colony.archived?[{id:"colonyMarketValue",title:"Individual Bin Value",icon:"market" as const,render:(size:"small"|"medium"|"large")=><CollectionMarketValue bins={[entry]} size={size} scope={scope} title="Individual Bin Value"/>}]:[]),
  ...(referenceUrl&&!colony.archived&&speciesBins.length>1?[{id:"speciesTotalValue",title:"Species Total Value",icon:"market" as const,render:(size:"small"|"medium"|"large")=><CollectionMarketValue bins={speciesBins.map(bin=>bin.id===entry.id?entry:bin)} size={size} scope={scope} title="Species Total Value"/>}]:[]),
  {id:"care",title:"Care at a glance",icon:"droplet",render:size=>size==="large"?richWidgets.care:<WidgetMetric title="Care at a glance" icon="droplet" metrics={size==="small"?[{label:"Last misted",value:lastMisted?dayLabel(lastMisted):"Not logged"}]:[{label:"Last misted",value:lastMisted?dayLabel(lastMisted):"Not logged"},{label:"Last fed",value:lastFed?dayLabel(lastFed):"Not logged"}]} onAction={()=>openInline(colony.archived?"history":"care")} action={colony.archived?"History":"Care"}/>},
- {id:"population",title:"Population & breeding",icon:"jar",render:size=>size==="large"?richWidgets.population:<WidgetMetric title="Population & breeding" icon="jar" metrics={[{label:"Recorded population",value:"~"+colony.quantity.toLocaleString("en-CA")},...(size==="medium"?[{label:"Breeding",value:colony.breeding.replaceAll("-"," ")}]:[])]} href={colony.archived?detailsUrl:undefined} onAction={colony.archived?undefined:()=>openInline("population")} action={colony.archived?"Details":"Update"}/>},
+ {id:"population",title:"Population & breeding",icon:"jar",render:size=>size==="large"?richWidgets.population:<WidgetMetric title="Population & breeding" icon="jar" metrics={[{label:"Recorded population",value:"~"+colony.quantity.toLocaleString("en-CA")},...(size==="medium"?[{label:"Breeding",value:colonyBreedingLabel(colony.breeding)}]:[])]} href={colony.archived?detailsUrl:undefined} onAction={colony.archived?undefined:()=>openInline("population")} action={colony.archived?"Details":"Update"}/>},
  {id:"environment",title:"Enclosure & environment",icon:"leaf",render:size=>size==="large"?richWidgets.environment:<WidgetMetric title="Enclosure & environment" icon="leaf" metrics={[{label:"Enclosure",value:colony.enclosureType||"Not recorded"},...(size==="medium"?[{label:"Location",value:colony.label||"Not assigned"}]:[])]} onAction={()=>openInline("details")} action="Details"/>},
  {id:"observations",title:"Colony notes",icon:"note",render:size=>size==="large"?richWidgets.observations:<WidgetBulletin title="Colony notes" icon="note" headline={latestObservation?.note||"No observations recorded"} label={size==="medium"&&latestObservation?dayLabel(latestObservation.createdAt):undefined} href={historyUrl} onAction={()=>openInline("history")} action="Notes"/>},
- {id:"activity",title:"Recent care",icon:"calendar",render:size=>size==="large"?richWidgets.activity:<WidgetBulletin title="Recent care" icon="calendar" headline={events[0]?.note||events[0]?.kind||"No activity recorded"} label={size==="medium"&&events[0]?dayLabel(events[0].createdAt):undefined} href={historyUrl} onAction={()=>openInline("history")} action="History"/>},
+ {id:"activity",title:"Recent care",icon:"calendar",render:size=>size==="large"?richWidgets.activity:<WidgetBulletin title="Recent care" icon="calendar" headline={events[0]?(events[0].note||careActivityLabel(events[0].kind)):"No activity recorded"} label={size==="medium"&&events[0]?dayLabel(events[0].createdAt):undefined} href={historyUrl} onAction={()=>openInline("history")} action="History"/>},
  {id:"substrate",title:"Substrate Calculator",icon:"jar",render:size=> <SubstrateCalculatorWidget options={depthOptions} initialSpeciesId={colony.speciesId} size={size}/>},
  {id:"photos",title:"Photo Gallery",icon:"camera",render:()=>photoGallery||<section className={styles.widgetPanel}><h2>Photo Gallery</h2><p>Link a species to view its photos.</p></section>}
  ];
  return <div className={styles.root}>
-  <PortalShell title={colony.species} icon="jar" destination={<><h1>{referenceUrl?<button className={styles.speciesTitleLink} type="button" onClick={()=>navigate(referenceUrl)} aria-label={"Open species profile for "+colony.species}>{colony.species}<PodscapeLineIcon name="arrow-right"/></button>:colony.species}</h1><p>{[colony.scientificName,binCardIdentity({name:colony.name,label:colony.label},{commonName:colony.species,scientificName:colony.scientificName}).binName,colony.label,colony.archived?"Archived":colony.status.replaceAll("-"," ")].filter(Boolean).join(" · ")}</p></>}
+  <PortalShell title={colony.species} icon="jar" destination={<><h1>{referenceUrl?<button className={styles.speciesTitleLink} type="button" onClick={()=>navigate(referenceUrl)} aria-label={"Open species profile for "+colony.species}>{colony.species}<PodscapeLineIcon name="arrow-right"/></button>:colony.species}</h1><p>{[colony.scientificName,binCardIdentity({name:colony.name,label:colony.label},{commonName:colony.species,scientificName:colony.scientificName}).binName,colony.label,colony.archived?"Archived":colony.status.replaceAll("-"," ").replace(/^./,letter=>letter.toUpperCase())].filter(Boolean).join(" · ")}</p></>}
   search={<form role="search" className={shell.searchField} onSubmit={e=>{e.preventDefault();if(query.trim()&&matchingBins.length===1)navigate("/keeper/"+matchingBins[0].id)}}><PodscapeLineIcon name="search"/><input aria-label="Find a colony" placeholder="Find a colony…" type="search" value={query} onChange={e=>setQuery(e.target.value)}/><button type="submit" aria-label="Find colony"><PodscapeLineIcon name="arrow-right"/></button></form>}
   shortcuts={<PortalShortcutDock portal="colony" scope={scope} label="Colony shortcuts" features={features} defaults={["care","note","schedule","details","history","qr"]}/>}/>
   {query.trim()?<section className={shell.results} aria-label="Matching colonies"><p>{matchingBins.length} matching colonies</p>{matchingBins.map(bin=><button className={styles.colonyResult} type="button" key={bin.id} onClick={()=>navigate("/keeper/"+bin.id)}>{binDisplayName(bin,bin.species)}</button>)}{!matchingBins.length?<p>No matching active colonies.</p>:null}</section>:null}

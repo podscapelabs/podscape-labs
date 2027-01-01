@@ -12,7 +12,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
  analytics:{accounts:all,keeper:all,growth:all,operations:all,online:all,registered:all,confirmed:all,daily:all,weekly:all,monthly:all,isopods:all,springtails:all,population:all,keepers:all,bins:all,species:all,logs:all,recentLogs:all,collections:all,wishlists:all,average:all,profiles:all,testers:all,confirmation:all},
  home:{spotlight:large,recent:all,pins:all,collectionSummary:all,colony:all,progress:all,schedule:all,guides:all,games:all,community:all,todayPlan:all,podbound:all,shopRecent:all,newVendors:all},
  manager:{stats:all,care:all,enclosures:all,activity:all,insights:all,quickBin:wide,substrate:all,watch:wide},
- "fun-zone":{progress:all,favourites:all,featured:large,categories:all,rankings:all,surprise:wide,gameCoverage:all},
+ "fun-zone":{progress:all,favourites:all,featured:all,categories:all,rankings:all,surprise:wide,gameCoverage:all},
  shop:{featured:all,categories:all,recent:all,availability:all,vendors:all,budget:all,sale:all,history:all},
  species:{marketValue:all,care:all,photos:wide,search:large,moisture:all,about:large,traits:all,guides:all,breeding:all,taxonomy:all,nutrition:all,behaviour:all,habitatAdvanced:all,sources:large,personal:large,navigation:large,substrate:all},
  index:{catalogue:all,collection:all,wishlist:all,featured:wide,discover:wide,photoShowcase:wide},
@@ -25,7 +25,7 @@ export const widgetSizePolicy:Record<GridPortal,Record<string,readonly WidgetSiz
 };
 export function supportedSizes(portal:GridPortal,id:string):readonly WidgetSize[]{return portal==="fun-zone"&&id.startsWith("game:")?all:portal==="owner-studio"&&id.startsWith("desk:")?compact:widgetSizePolicy[portal][id]??large}
 export function defaultWidgetSize(portal:GridPortal,id:string):WidgetSize{
- if(portal==="home"&&id==="spotlight")return "large";
+ if((portal==="home"&&id==="spotlight")||(portal==="fun-zone"&&id==="featured"))return "large";
  if(portal==="achievements"&&["showcase","rarity","nearby","mastery"].includes(id))return "large";
  if(portal==="achievements"&&id==="rarest")return "medium";
  if(portal==="account"&&id==="appearance")return "large";

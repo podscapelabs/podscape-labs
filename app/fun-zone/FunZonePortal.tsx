@@ -61,7 +61,7 @@ function GameCard({game,isFavourite,onToggle,compact=false}:{game:ArcadeGame;isF
   </div>
  </article>;
 }
-export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{userId:string|null;completedByGame:Record<string,number>;trackingAvailable:boolean;exp:number;}){
+export function FunZonePortal({userId,completedByGame,trackingAvailable}:{userId:string|null;completedByGame:Record<string,number>;trackingAvailable:boolean;exp:number;}){
  const scopeKey=userId||"guest";
  const sizes=useWidgetSizes("fun-zone",scopeKey);
  const layoutKey=ARCADE_LAYOUT_KEY+":"+scopeKey;
@@ -122,14 +122,16 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
  const move=(id:WidgetKey,dir:number)=>saveLayout({...layout,order:moveBlock(layout.order,layout.visible,id,dir)});
  const favouriteGames=favourites.flatMap(key=>{const game=ARCADE_GAMES.find(g=>g.key===key);return game?[game]:[]});
  const done=Object.values(completedByGame).reduce((sum,n)=>sum+n,0);
+ const played=ARCADE_GAMES.filter(game=>(completedByGame[game.key]||0)>0).length;
+ const playKnown=!!userId&&trackingAvailable;
  const renderWidget=(id:WidgetKey,override?: WidgetSize)=>{
   const size=override||sizes.sizeFor(id);
-  if(id==="progress"&&size!=="large")return <WidgetMetric title="My Play Progress" icon="achievement" metrics={[{label:"Lifetime EXP",value:userId?exp:"—"},...(size==="medium"?[{label:"Puzzle completions",value:trackingAvailable?done:"—"},{label:"Distinct games completed",value:trackingAvailable&&userId?ARCADE_GAMES.filter(game=>(completedByGame[game.key]||0)>0).length:"—"}]:[])]} href="/account/progress" action="Progress"/>;
+  if(id==="progress"&&size!=="large")return <WidgetMetric title="My Play Progress" icon="achievement" metrics={[{label:"Puzzle completions",value:playKnown?done:"—"},...(size==="medium"?[{label:"Games completed",value:playKnown?played:"—"}]:[])]} href="/fun-zone/leaderboard" action="Rankings"/>;
   if(id==="favourites"&&size!=="large")return <WidgetMetric title="My Games" icon="bookmark" metrics={[{label:"Saved games",value:favouriteGames.length},...(size==="medium"&&favouriteGames[0]?[{label:"First favorite",value:favouriteGames[0].title}]:[])]} onAction={()=>setShortcutPanel("favourites")} action="View games"/>;
   if(id==="gameCoverage"){const played=ARCADE_GAMES.filter(game=>(completedByGame[game.key]||0)>0).length;return <WidgetMetric title="Games Explored" icon="achievement" metrics={[{label:"Games completed",value:trackingAvailable&&userId?played:"—"},...(size!=="small"?[{label:"Playable games",value:ARCADE_GAMES.length},{label:"Not completed",value:trackingAvailable&&userId?ARCADE_GAMES.length-played:"—"}]:[])]} onAction={()=>setShortcutPanel("categories")} action="Browse games" note={size==="large"?"Counts distinct games with at least one recorded completion.":undefined}/>;}
   if(id==="surprise")return <DiscoveryWidget title="Surprise Me" icon="gamepad" size={size} choices={ARCADE_GAMES.map(game=>({id:game.key,title:game.title,href:game.href,group:game.category,detail:game.description}))} action="Play"/>;
   if(id==="rankings")return <FunZoneRankingsSpotlight size={size}/>;
-  if(id==="featured")return <FunZoneCarousel/>;
+  if(id==="featured")return <FunZoneCarousel size={size}/>;
   if(id==="categories"&&size!=="large")return <WidgetMetric title="Game Categories" icon="grid" metrics={[{label:"Playable games",value:ARCADE_GAMES.length},...(size==="medium"?[{label:"Categories",value:ARCADE_CATEGORIES.length}]:[])]} onAction={()=>setShortcutPanel("categories")} action="Browse games"/>;
   if(id==="categories")return <section className={styles.card} aria-label="Game categories">
    <div className={styles.blockTitle}><div><h2>Pick a game.</h2></div><span className={styles.subtle}>{ARCADE_GAMES.length} games</span></div>
@@ -155,8 +157,8 @@ export function FunZonePortal({userId,completedByGame,trackingAvailable,exp}:{us
     {favouriteGames.length?<div className={styles.favouritesGrid}>{favouriteGames.map(game=><GameCard key={game.key} game={game} compact isFavourite onToggle={toggleFavourite}/>)}</div>:<p className={styles.empty}>Save a game with the heart icon to keep it here. Puzzle progress stays separate.</p>}
    </section>;
   if(id==="progress")return <section className={styles.card} aria-label="Game progress"><div className={styles.blockTitle}><div><h2>My Play Progress</h2></div><PodscapeLineIcon name="achievement"/></div>
-   <div className={styles.statGrid}><div><strong>{userId?exp.toLocaleString("en-CA"):"—"}</strong><small>Lifetime EXP</small></div><div><strong>{trackingAvailable?done:"—"}</strong><small>Puzzles completed</small></div></div>
-   <div className={styles.inlineLinks}><Link href="/account/progress">View My Progress →</Link></div>
+   <div className={styles.statGrid}><div><strong>{playKnown?done.toLocaleString("en-CA"):"—"}</strong><small>Puzzles completed</small></div><div><strong>{playKnown?played:"—"}</strong><small>Games completed</small></div></div>
+   <div className={styles.inlineLinks}><Link href="/fun-zone/leaderboard">Arcade Rankings →</Link></div>
   </section>;
   if(id.startsWith("game:")){
    const game=ARCADE_GAMES.find(g=>g.key===id.slice(5));

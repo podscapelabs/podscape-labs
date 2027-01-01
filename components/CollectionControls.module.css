@@ -197,3 +197,10 @@
 .statusMenu button[data-status="collected"] svg { color:var(--index-collected); }
 .statusMenu button:focus-visible { outline:2px solid var(--focus); }
 .savedRemoval{min-width:0}.savedRemoval>button{width:44px;min-height:44px;display:grid;place-items:center;background:transparent;color:var(--theme-text-secondary,var(--text-secondary));border:1px solid var(--theme-border,var(--border));border-radius:10px}.savedRemoval>button svg{width:18px;height:18px}
+
+/* Keep unpublished photos quiet; reserve enough room for the separate ownership button. */
+.cardPhoto[data-photo-pending=true]{aspect-ratio:auto;height:96px;border:1px dashed var(--border);background:var(--surface);margin-bottom:8px}
+.photoPending{flex-direction:row;gap:5px;padding:10px 38px 10px 8px;text-align:center;font-size:.69rem}
+.photoPending svg{flex:none;width:18px;height:18px}
+.photoCard>strong{line-height:1.25;margin-top:0}.photoCard>em{line-height:1.3}
+@media(max-width:450px){.cardPhoto[data-photo-pending=true]{height:78px}.photoPending{flex-direction:column;gap:3px;padding-right:32px;font-size:.62rem}}

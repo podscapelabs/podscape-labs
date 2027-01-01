@@ -219,3 +219,8 @@
 
 /* View selector is independent of the result count and its legend. */
 .catalogueControls{display:grid;gap:12px;min-width:0;width:100%}.catalogueViews{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;box-sizing:border-box;border:1px solid var(--border);border-radius:12px;background:var(--surface);width:100%;min-width:0}.catalogueViews>button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;min-width:0;padding:6px 3px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--text-secondary);font:650 clamp(.69rem,2.7vw,.86rem)/1.2 var(--sans,inherit);text-transform:none;letter-spacing:0;white-space:nowrap;cursor:pointer}.catalogueViews>button svg{width:17px;height:17px;flex:none;color:var(--accent)}.catalogueViews>button[aria-pressed="true"]{background:var(--accent);color:var(--accent-contrast,var(--theme-accent-contrast,var(--paper)));border-color:var(--accent)}.catalogueViews>button[aria-pressed="true"] svg{color:inherit}.catalogueViews>button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}@media(max-width:350px){.catalogueViews>button svg{width:14px;height:14px}.catalogueViews>button{gap:3px;font-size:.68rem}}
+
+/* Keep catalogue results aligned with the hero, independent of global grid rules. */
+.catalogueGrid{width:min(1100px,100%);margin-inline:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px!important;align-items:start!important}
+@media(min-width:700px){.catalogueGrid.catalogueGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px!important}}
+@media(min-width:1024px){.catalogueGrid.catalogueGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}

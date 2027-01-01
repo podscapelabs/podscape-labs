@@ -25,13 +25,11 @@ export default async function UpdatesPage({searchParams}:{searchParams:Promise<{
  const params=await searchParams;
  const selected=params.category&&validCategory(params.category)?params.category:null;
  const announcements=await getPublishedUpdates();
- const visible=selected?announcements.filter(entry=>entry.category===selected):announcements;
+ const visible=(selected?announcements.filter(entry=>entry.category===selected):[...announcements]).sort((a,b)=>Date.parse(b.published_at||b.created_at)-Date.parse(a.published_at||a.created_at));
  return <PlatformShell><main className={styles.page}><div className={styles.wrap}>
   <header className={styles.hero}>
-   <span className={styles.eyebrow}>PODSCAPE LABS · RELEASE NOTES</span>
-   <h1>Updates &amp; Improvements</h1>
-   <p>See what&apos;s changed, what&apos;s new, and how PodScape is growing. Every note below comes from a published platform update.</p>
-   <Link href="/app" className={styles.homeLink}>Return to Home <PodscapeLineIcon name="arrow-right"/></Link>
+   <span className={styles.heroIcon}><PodscapeLineIcon name="news"/></span><h1>Updates &amp; Improvements</h1>
+   <Link href="/app" data-ps-action="icon" className={styles.close} aria-label="Close updates"><PodscapeLineIcon name="close"/></Link>
   </header>
   <nav className={styles.filters} aria-label="Filter PodScape updates">
    <Link href={categoryUrl()} className={!selected?styles.active:styles.filter} aria-current={!selected?"page":undefined}>All updates</Link>
@@ -49,11 +47,11 @@ export default async function UpdatesPage({searchParams}:{searchParams:Promise<{
     <div className={styles.entryTop}><span className={styles.category}><PodscapeLineIcon name={updateCategoryById[entry.category]?.icon||"news"}/>
      {updateCategoryById[entry.category]?.label||"PodScape"}</span><time dateTime={entry.published_at||entry.created_at}>{readableDate(entry.published_at||entry.created_at)}</time></div>
     <h3>{entry.title}</h3><p className={styles.summary}>{entry.summary}</p>
-    {Array.isArray(entry.details)&&entry.details.length>0?<ul className={styles.details}>{entry.details.map((line,index)=>
-     <li key={index}><PodscapeLineIcon name="check"/><span>{line}</span></li>)}</ul>:null}
+    {Array.isArray(entry.details)&&entry.details.length>0?<details className={styles.detailDisclosure} open={entry.details.length<=3?true:undefined}><summary>{entry.details.length} change{entry.details.length===1?"":"s"}</summary><ul className={styles.details}>{entry.details.map((line,index)=>
+     <li key={index}><PodscapeLineIcon name="check"/><span>{line}</span></li>)}</ul></details>:null}
     {entry.href&&entry.href!=="/app"&&entry.href!=="/updates"?
      <Link className={styles.destination} href={entry.href}>Explore this area <PodscapeLineIcon name="arrow-right"/></Link>:null}
    </article>)}</div>}
-  <footer className={styles.footer}>A record of the improvements we&apos;ve made—without the endless scrolling to find out what changed.</footer>
+
  </div></main></PlatformShell>;
 }

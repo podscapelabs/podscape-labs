@@ -35,38 +35,20 @@ export default function LifetimeExpRankings(){
   }catch(error){setError(error instanceof Error?error.message:"Could not update username privacy");}
   finally{setUpdating(false)}
  };
- const top=board?.rows.slice(0,3)||[];
- const others=board?.rows.slice(3)||[];
+ const rows=board?.rows||[];
  return <main className={styles.page}><div className={styles.wrap}>
-  <nav className={styles.breadcrumbs} aria-label="Breadcrumb"><Link href="/account/progress">← My Progress</Link><span>/</span><span>Lifetime Rankings</span></nav>
   <header className={styles.hero}>
-   <div><p className={styles.eyebrow}>PODSCAPE / MY PROGRESS</p><h1>Lifetime EXP Rankings</h1><p>Every discovery, achievement and adventure adds to your keeper journey. See where you stand across PodScape.</p></div>
-   <span className={styles.heroIcon} aria-hidden="true"><PodscapeLineIcon name="trophy"/></span>
+   <div className={styles.heroTitle}><span className={styles.heroIcon} aria-hidden="true"><PodscapeLineIcon name="trophy"/></span><h1>Lifetime EXP Rankings</h1></div>
+   <Link href="/account/progress" className={styles.close} data-ps-action="icon" aria-label="Close Lifetime EXP Rankings"><PodscapeLineIcon name="close"/></Link>
   </header>
   {error?<div role="alert" className={styles.alert}><span>{error}</span><button type="button" onClick={()=>setReload(v=>v+1)}>Retry</button></div>:null}
-  <section className={styles.board} aria-label="Lifetime EXP standings" aria-busy={loading}>
-   <div className={styles.sectionHead}><div><small>THE KEEPER BOARD</small><h2>All-time standings</h2></div><span>{loading?"Updating…":board?board.rows.length+" ranked keepers":"Unavailable"}</span></div>
-   {loading?<p className={styles.empty}>Loading verified keeper progress…</p>:
-    !board?<p className={styles.empty}>Rankings are temporarily unavailable.</p>:
-    !top.length?<div className={styles.empty}><PodscapeLineIcon name="trophy"/><h3>The podium is waiting.</h3><p>As members earn EXP, their keeper levels appear automatically.</p></div>:
-    <>
-     <div className={styles.podium}>{top.map((keeper,index)=><article key={index} className={styles.podiumCard}>
-      <span className={styles.place}>#{keeper.position}</span>
-      <span className={styles.medal}><PodscapeLineIcon name="trophy"/></span>
-      <strong>{keeper.name}{keeper.mine?" · You":""}</strong>
-      <span className={styles.level}>Level {format(keeper.level)}</span><b>{format(keeper.exp)} <small>EXP</small></b>
-     </article>)}</div>
-     {others.length?<div className={styles.list}>{others.map((keeper,index)=><div key={index} className={keeper.mine?styles.myRow:styles.row}>
-      <strong className={styles.position}>#{keeper.position}</strong><div className={styles.person}><strong>{keeper.name}{keeper.mine?" · You":""}</strong><small>Level {format(keeper.level)}</small></div><b>{format(keeper.exp)} EXP</b>
-     </div>)}</div>:null}
-    </>}
+  <section className={styles.personal} aria-label="Your lifetime standing" aria-busy={loading}>
+   <span className={styles.personalIcon} aria-hidden="true"><PodscapeLineIcon name="achievement"/></span>
+   <div className={styles.personalLabel}><strong>Your rank</strong>{!loading&&board?.mine?<small>Level {format(board.mine.level)} · {format(board.mine.exp)} EXP</small>:null}</div>
+   {loading?<span className={styles.personalValue}>—</span>:!board?<span className={styles.personalValue}>Unavailable</span>:!board.signedIn?<Link href="/account" className={styles.joinLink}>Sign in</Link>:<strong className={styles.personalValue} data-ranked={!!board.mine}>{board.mine?"#"+format(board.mine.position):"Unranked"}</strong>}
   </section>
-  <section className={styles.personal} aria-label="Your leaderboard visibility">
-   <div className={styles.sectionHead}><div><small>YOUR KEEPER PROFILE</small><h2>Your lifetime standing</h2></div><PodscapeLineIcon name="achievement"/></div>
-   {loading&&!board?<p>Loading your standing…</p>:!board?<p>Personal rankings are currently unavailable.</p>:
-    !board?.signedIn?<div className={styles.joinSignIn}><p>Sign in to see your lifetime EXP and level ranked automatically.</p><Link href="/account" className={styles.joinLink}>Sign in <span aria-hidden="true">→</span></Link></div>:
-    <>
-     <div className={styles.privacyAction}><RankingModal trigger={board.hideUsername?"Username hidden · Manage":"Username visible · Manage"} title="Lifetime ranking privacy" subtle>
+  <div className={styles.actions}>
+   {board?.signedIn?<div className={styles.privacyAction}><RankingModal trigger={board.hideUsername?"Username hidden · Manage":"Username visible · Manage"} title="Lifetime ranking privacy" subtle>
       <label className={styles.namePrivacy}>
       <input type="checkbox" checked={board.hideUsername===true} disabled={updating||loading}
        onChange={event=>setHidden(event.target.checked)}/>
@@ -74,10 +56,7 @@ export default function LifetimeExpRankings(){
      </label>
      <small className={styles.privacyHint}>Your level and EXP are ranked automatically · Username privacy is optional</small>
       <p className={styles.note}>Hiding your name does not hide your EXP, keeper level or leaderboard placement.</p>
-     </RankingModal></div>
-     {board.mine?<div className={styles.personalStanding}><span><strong>#{board.mine.position}</strong><small>Your lifetime placement</small></span><span><strong>Level {format(board.mine.level)}</strong><small>{format(board.mine.exp)} EXP</small></span></div>:<p>Your profile is public. Earn your first EXP to enter the board.</p>}
-    </>}
-  </section>
+     </RankingModal></div>:null}
   <div className={styles.helpAction}><RankingModal trigger="How lifetime rankings work" title="Keeper rankings explained">
   <div className={styles.explainer}>
    <div><span className={styles.statIcon}><PodscapeLineIcon name="achievement"/></span><div><strong>Lifetime EXP</strong><small>Ranked by total earned experience, across every eligible PodScape activity.</small></div></div>
@@ -91,7 +70,18 @@ export default function LifetimeExpRankings(){
 
   <p className={styles.note}>Rankings use recorded lifetime EXP. Tied totals share a rank. Earned EXP is ranked automatically; usernames can be anonymized. There are no extra rewards just for appearing on this leaderboard.</p>
   </RankingModal></div>
-  <div className={styles.links}><Link href="/account/progress">View My Progress</Link><Link href="/fun-zone/leaderboard">Arcade Rankings</Link></div>
-
+  </div>
+  <section className={styles.board} aria-label="Lifetime EXP standings" aria-busy={loading}>
+   <header className={styles.sectionHead}><h2>All-time standings</h2><span>{!loading&&board?rows.length+" "+(rows.length===1?"keeper":"keepers")+" shown":null}</span></header>
+   {loading?<div role="status" className={styles.empty}>Loading standings…</div>:!board?<p className={styles.empty}>Rankings temporarily unavailable.</p>:!rows.length?<div className={styles.empty}><PodscapeLineIcon name="trophy"/><h3>No ranked keepers yet</h3><p>Earn EXP to enter the leaderboard.</p></div>:<>
+    <div className={styles.columnHead} aria-hidden="true"><span>Rank</span><span>Keeper</span><span>EXP</span></div>
+    <ol className={styles.list} aria-label="Lifetime rankings">{rows.map((keeper,index)=><li key={keeper.position+"-"+index} className={styles.row} data-mine={keeper.mine} data-place={keeper.position<=3?keeper.position:undefined}>
+     <span className={styles.rank} aria-label={"Rank "+keeper.position}>{keeper.position===1?<PodscapeLineIcon name="trophy"/>:null}<b>{keeper.position}</b></span>
+     <div className={styles.person}><strong>{keeper.name}{keeper.mine?<span className={styles.you}> · You</span>:null}</strong><small>Level {format(keeper.level)}</small></div>
+     <b className={styles.points}>{format(keeper.exp)}</b>
+    </li>)}</ol>
+   </>}
+  </section>
+  <div className={styles.links}><Link href="/fun-zone/leaderboard">Arcade Rankings →</Link></div>
  </div></main>;
 }

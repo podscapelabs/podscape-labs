@@ -43,3 +43,7 @@
 .indexNote{margin:0}
 .done{width:100%;min-height:44px}
 .card :is(button,input,select):focus-visible,.sheetForm :is(button,input,select):focus-visible{outline:2px solid var(--ps-focus,var(--calc-accent));outline-offset:1px}
+
+.speciesTrigger{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;padding:8px 10px;min-height:44px;border:1px solid var(--ps-border,var(--border));border-radius:9px;background:var(--ps-surface-secondary,var(--surface-secondary));color:var(--ps-text,var(--text-primary));font:inherit;cursor:pointer}.speciesTrigger span{min-width:0;overflow-wrap:anywhere}.speciesTrigger svg{width:19px;height:19px;flex:none;color:var(--calc-accent)}
+.speciesChoices{display:grid;gap:5px;padding:8px;border:1px solid var(--ps-border,var(--border));border-radius:10px;background:var(--ps-surface,var(--surface))}
+.speciesResults{display:grid;gap:4px;max-height:184px;overflow-y:auto;overscroll-behavior:contain}.speciesResults button{min-height:44px;text-align:left;padding:7px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--ps-text,var(--text-primary));font:inherit;cursor:pointer}.speciesResults button[aria-pressed=true]{background:var(--ps-surface-secondary,var(--surface-secondary));border-color:var(--calc-accent);font-weight:700}.speciesResults small{padding:7px}
