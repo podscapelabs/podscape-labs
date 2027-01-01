@@ -67,7 +67,7 @@ export function KeeperBulkQrCreator({bins}:{bins:Bin[]}) {
  const style={"--bulk-qr-size":chosen.qr+"cm","--bulk-label-width":chosen.width+"cm","--bulk-columns":chosen.columns} as CSSProperties;
  return <div className={styles.root} style={style}>
   <section className={styles.selector} aria-label="Bulk QR label settings">
-   <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>01 / SELECT</p><h2>Choose your bins</h2><span>Each selected bin gets its own unique QR label.</span></div><span className={styles.selectedCount}>{selectedIds.length} / {bins.length} selected</span></div>
+   <div className={styles.sectionHeading}><div><h2>Choose your bins</h2></div><span className={styles.selectedCount}>{selectedIds.length} / {bins.length} selected</span></div>
    <div className={styles.search}><PodscapeLineIcon name="search"/><input type="search" aria-label="Search bins for labels" placeholder="Search species, bin name or label…" value={query} onChange={event=>setQuery(event.target.value)}/></div>
    <div className={styles.selectionTools}><button type="button" onClick={toggleAllVisible} disabled={visible.length===0}>{allVisibleSelected?"Deselect visible":"Select all visible"}</button><button type="button" onClick={()=>setSelectedIds([])} disabled={!selectedIds.length}>Clear selection</button><small>{visible.length} matching bins</small></div>
    <div className={styles.binList} role="group" aria-label="Bins to include on sheet">
@@ -80,7 +80,7 @@ export function KeeperBulkQrCreator({bins}:{bins:Bin[]}) {
    </div>
   </section>
   <section className={styles.settings} aria-label="Print label settings">
-   <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>02 / FORMAT</p><h2>Sheet layout</h2><span>Clean, readable labels with a QR and the bin identity.</span></div></div>
+   <div className={styles.sectionHeading}><div><h2>Sheet layout</h2></div></div>
    <div className={styles.presets} role="group" aria-label="Label size">
     {presets.map(item=><button type="button" key={item.id} className={preset===item.id?styles.activePreset:styles.preset} aria-pressed={preset===item.id} onClick={()=>setPreset(item.id)}>
      <strong>{item.title}</strong><span>{item.qr} × {item.qr} cm QR</span><small>{item.columns} per row</small>
@@ -89,7 +89,7 @@ export function KeeperBulkQrCreator({bins}:{bins:Bin[]}) {
    <p className={styles.note}>Designed for Letter or A4 paper. Choose <strong>Actual size / 100%</strong> in print settings and disable “Fit to page.” A 3 cm or larger QR is recommended for reliable scanning.</p>
   </section>
   <section className={styles.previewSection} aria-label="Printable label sheet preview">
-   <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>03 / PREVIEW</p><h2>Your label sheet</h2><span>{selectedBins.length?selectedBins.length+" unique labels, arranged in bin order":"Select at least one bin to preview."}</span></div></div>
+   <div className={styles.sectionHeading}><div><h2>Your label sheet</h2><span>{selectedBins.length?selectedBins.length+" unique labels, arranged in bin order":"Select at least one bin to preview."}</span></div></div>
    {error?<p role="alert" className={styles.error}>{error}</p>:null}
    {selectedBins.length===0?<div className={styles.emptyPreview}>Choose bins above to create your sheet.</div>:<>
     <div className={styles.previewScroll}><div className={styles.previewGrid}>

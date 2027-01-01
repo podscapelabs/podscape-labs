@@ -69,3 +69,26 @@
 .activePreset,.binSelected{border-color:var(--ps-accent,var(--forest))}
 @media(max-width:720px){.root{padding-bottom:18px}.previewScroll{max-height:420px}}
 @media print{.root{padding:0!important}.previewLabel,.printLabel{background:#fff!important;color:#142c20!important}}
+
+/* Shared colony control styling; QR artwork and printed labels stay untouched. */
+@media screen{
+.root{gap:10px;color:var(--ps-text)}
+.selector,.settings,.previewSection{padding:16px;border-radius:var(--ps-radius-card,16px)}
+.sectionHeading{align-items:center;gap:8px;margin-bottom:12px}
+.sectionHeading h2{font:550 1.22rem/1.2 var(--ps-font-display,serif);color:var(--ps-text);margin:0}
+.selectedCount{color:var(--ps-accent);border-color:var(--ps-border);font-size:.75rem;white-space:normal}
+.search input,.selectionTools button{border-radius:var(--ps-action-radius,12px);background:var(--ps-surface-muted);border-color:var(--ps-border);color:var(--ps-text)}
+.search svg{color:var(--ps-accent)}
+.selectionTools button{min-height:44px;font-size:.75rem;color:var(--ps-accent)}
+.bin,.binSelected{padding:9px 10px;min-height:54px;background:var(--ps-surface-muted);border-color:var(--ps-border);border-radius:var(--ps-action-radius,12px)}
+.binSelected{border-color:var(--ps-accent);background:color-mix(in srgb,var(--ps-accent) 10%,var(--ps-surface))}
+.bin input,.binSelected input{accent-color:var(--ps-accent);width:20px;height:20px}
+.binCopy strong{font-size:.83rem;color:var(--ps-text)}
+.binCopy small,.note,.sectionHeading span:not(.selectedCount){color:var(--ps-text-secondary);font-size:.77rem}
+.bin svg,.binSelected svg{color:var(--ps-accent)}
+.preset,.activePreset{padding:10px;min-height:78px;border-radius:var(--ps-action-radius,12px);border-color:var(--ps-border);background:var(--ps-surface-muted);color:var(--ps-text)}
+.activePreset{border-color:var(--ps-accent);box-shadow:inset 0 0 0 1px var(--ps-accent)}
+.presets span,.presets small{color:var(--ps-text-secondary)}
+.printButton{border-radius:var(--ps-action-radius,12px)}
+.error{color:var(--ps-danger,var(--ps-text))}
+}

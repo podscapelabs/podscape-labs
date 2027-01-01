@@ -1,0 +1,19 @@
+.page{max-width:900px;margin:0 auto;padding:16px 0 92px;color:var(--ps-text);min-width:0}
+.resultsHeader{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 10px}
+.resultsHeader h2{font:550 1.25rem/1.25 var(--ps-font-display,serif);margin:0}
+.resultsHeader span{font-size:.78rem;color:var(--ps-text-secondary);white-space:nowrap}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.result{display:grid;grid-template-columns:40px minmax(0,1fr) 18px;align-items:center;gap:10px;padding:12px;min-height:78px;min-width:0;background:var(--ps-surface);border:1px solid var(--ps-border);border-radius:var(--ps-radius-card,16px);color:var(--ps-text);text-decoration:none}
+.icon{display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:color-mix(in srgb,var(--ps-accent) 13%,var(--ps-surface));color:var(--ps-accent)}
+.icon svg{width:23px;height:23px}
+.copy{display:grid;gap:3px;min-width:0}
+.copy small{color:var(--ps-accent);font-size:.69rem;font-weight:650}
+.copy strong{font:650 .96rem/1.25 var(--ps-font-ui,inherit);overflow-wrap:anywhere}
+.copy>span{color:var(--ps-text-secondary);font-size:.8rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.result>svg{width:18px;height:18px;color:var(--ps-accent)}
+.result:focus-visible,.resultsHeader h2:focus-visible{outline:2px solid var(--ps-focus);outline-offset:2px}
+.empty{display:grid;justify-items:center;text-align:center;gap:8px;padding:24px 16px;border:1px solid var(--ps-border);background:var(--ps-surface);border-radius:var(--ps-radius-card,16px)}
+.empty>svg{width:32px;height:32px;color:var(--ps-accent)}
+.empty h3,.empty p{margin:0}.empty p{color:var(--ps-text-secondary);font-size:.86rem}
+@media(hover:hover){.result:hover{background:var(--ps-surface-muted);border-color:var(--ps-accent)}}
+@media(max-width:650px){.page{padding-top:12px}.results{grid-template-columns:minmax(0,1fr)}.result{padding:10px;min-height:74px}}
