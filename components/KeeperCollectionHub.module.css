@@ -52,3 +52,14 @@
 .scheduleInterval select{width:100%;min-width:0;min-height:44px;border:1px solid var(--theme-border,var(--border));border-radius:10px;background:var(--theme-surface-secondary,var(--surface-secondary));color:var(--theme-text-primary,var(--text-primary));padding:6px 9px;font:inherit;font-size:.85rem}
 .scheduleNotice{margin:0;padding:7px 10px;border-radius:10px;background:var(--theme-surface-secondary,var(--surface-secondary));color:var(--theme-text-secondary,var(--text-secondary));font-size:.77rem}
 @media(max-width:360px){.scheduleCard{grid-template-columns:minmax(0,1fr)}.scheduleInterval{grid-template-columns:1fr 1fr;align-items:center}.schedulePhoto{width:43px;height:43px}}
+
+/* Clear selected states, readable care labels and full-size touch targets. */
+.scheduleFilters{gap:5px;padding:4px;border:1px solid var(--theme-border,var(--border));border-radius:15px;background:var(--theme-surface-secondary,var(--surface-secondary))}
+.scheduleFilters button{border-color:transparent;background:transparent;min-height:60px}
+.scheduleFilters button[aria-pressed=true]{background:var(--ps-accent,var(--accent));color:var(--ps-accent-text,var(--accent-contrast));border-color:transparent}
+.scheduleCard{padding:13px;gap:12px}
+.scheduleInterval select{font-size:16px}
+.scheduleWorkspace :is(button,a,input,select):focus-visible{outline:2px solid var(--focus,var(--accent));outline-offset:3px}
+.scheduleSearch button{display:grid;place-items:center;flex:0 0 44px;min-height:44px;border:0;background:transparent;color:var(--theme-accent,var(--accent));cursor:pointer}
+.scheduleSearch button svg{width:18px;height:18px}
+@media(max-width:440px){.scheduleCard{grid-template-columns:minmax(0,1fr)}.scheduleInterval{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}.scheduleIdentity{gap:12px}}

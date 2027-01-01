@@ -258,7 +258,7 @@ export function LedgerExplorer({ records, collectedIds = EMPTY_IDS, wishlistIds 
             {id:"add-photo",label:"Add Photo",icon:"camera",...(signedIn?{onClick:()=>setPhotoLaunch(value=>value+1)}:{href:"/account/login"})},
             {id:"isopods",label:"Isopods",icon:"leaf",onClick:()=>{setOrganism("isopod");setGenus("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"})}},
             {id:"springtails",label:"Springtails",icon:"leaf",onClick:()=>{setOrganism("springtail");setGenus("all");document.getElementById("ledger-directory")?.scrollIntoView({behavior:"smooth"})}},
-            {id:"manager",label:"Manager",icon:"manager",href:signedIn?"/keeper":"/account/login"},
+            {id:"manager",label:"My Colonies",icon:"manager",href:signedIn?"/keeper":"/account/login"},
             {id:"progress",label:"My Progress",icon:"achievement",href:signedIn?"/account/progress":"/account/login"}
           ]}/>}/></div> : null}
     

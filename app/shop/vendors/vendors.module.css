@@ -57,7 +57,7 @@
 @media(max-width:620px){.directoryFilters{grid-template-columns:1fr;padding:13px}.directoryFilters .searchField{grid-column:auto}.cards{grid-template-columns:1fr}.card{gap:12px;padding:17px}.cardHead>img,.card .fallback{width:58px;height:58px}.destinationChooser{align-items:stretch;flex-wrap:wrap}.destinationChooser select{flex:1 1 200px}.destinationChooser button{flex:1}}
 @media(prefers-reduced-motion:reduce){.vendorDetails summary svg{transition:none}}
 
-/* Fill the square without distorting uploaded artwork. */
-.cardHead>img{object-fit:cover;object-position:center;display:block;box-sizing:border-box}
+/* Preserve the full uploaded brand mark, including wide logos. */
+.cardHead>img{object-fit:contain;object-position:center;display:block;box-sizing:border-box;padding:3px}
 
 .vendorApply,.hero .vendorApply{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 16px;margin:8px 0 14px;border:1px solid var(--ps-accent);border-radius:12px;background:var(--ps-accent);color:var(--ps-accent-text);font-size:.8rem;font-weight:750;text-decoration:none}.vendorApply svg{width:19px;height:19px;flex:none}.vendorApply:focus-visible{outline:3px solid var(--forest);outline-offset:3px}

@@ -30,8 +30,8 @@ export default async function ColonyDetails({params,searchParams}:{params:Promis
  const record=(await getSpeciesRecords()).find(x=>x.id===enclosure.speciesId);
  const species=record?speciesDisplayName(record):"Unlinked species";
  return <PlatformShell><main className={styles.page}><div className="v2-container">
-  <Breadcrumbs items={[{label:"Manager",href:"/keeper"},{label:enclosure.name,href:enclosure.isArchived?"/keeper":"/keeper/"+id},{label:"Settings"}]}/>
-  <WorkspaceHeader section="MANAGER / BIN SETTINGS" title={species} description={enclosure.name+(enclosure.label?" · "+enclosure.label:"")} backHref={enclosure.isArchived?"/keeper":"/keeper/"+id} backLabel={enclosure.isArchived?"Manager":"Back to bin"}/>
+  <Breadcrumbs items={[{label:"My Colonies",href:"/keeper"},{label:enclosure.name,href:enclosure.isArchived?"/keeper":"/keeper/"+id},{label:"Settings"}]}/>
+  <WorkspaceHeader section="MY COLONIES / BIN SETTINGS" title={species} description={enclosure.name+(enclosure.label?" · "+enclosure.label:"")} backHref={enclosure.isArchived?"/keeper":"/keeper/"+id} backLabel={enclosure.isArchived?"My Colonies":"Back to bin"}/>
   <div className={styles.extras}><PinToHome pin={{kind:"colony",id}} userId={user?.id||null}/>{record?<Link href={"/ledger/"+record.slug}>Species reference ↗</Link>:null}</div>
   
   <BinLifecycleControls id={id} name={enclosure.name} speciesId={enclosure.speciesId} archived={enclosure.isArchived}/>

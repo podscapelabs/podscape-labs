@@ -150,7 +150,7 @@ export function ColonyWorkspace({entry,colony,initialEvents,careDates,initialPan
  {id:"history",label:"History",icon:"calendar",onClick:()=>openInline("history")},
  {id:"species",label:"Species",icon:"leaf",disabled:!referenceUrl,onClick:()=>{if(referenceUrl)navigate(referenceUrl)}},
  {id:"photos",label:"Photos",icon:"camera",disabled:!photoGallery,onClick:openPhotos},
- {id:"manager",label:"Manager",icon:"jar",onClick:()=>navigate("/keeper")},
+ {id:"manager",label:"My Colonies",icon:"jar",onClick:()=>navigate("/keeper")},
  {id:"colonies",label:"Colonies",icon:"grid",onClick:()=>navigate("/keeper/collection")},
  {id:"guides",label:"Guides",icon:"book",onClick:()=>navigate("/field-guide")}
  ];

@@ -40,7 +40,7 @@ export function CollectionMarketValue({bins,size,scope="guest",mode="value",name
    }:undefined} className={styles.leaderCard} data-size={primary?size:"medium"}>
     <div className={styles.leaderImage}><PortalMedia src={images[row.id]} kind="species" icon="leaf"/></div>
     <div className={styles.leaderCopy}><strong>{names[row.id]||"Species"}</strong><b>{money(row.value)}</b>
-     {primary&&size==="large"?<small>{row.count.toLocaleString("en-CA")} recorded · {money(row.value/row.count)} per pod</small>:null}
+     {primary&&size==="large"?<small>{row.count.toLocaleString("en-CA")} recorded · {money(row.value/row.count)} per individual</small>:null}
     </div>
    </Link>;
   };
